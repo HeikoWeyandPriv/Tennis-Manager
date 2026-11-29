@@ -75,9 +75,9 @@ export default tseslint.config(
     ...reactHooks.configs.flat["recommended-latest"],
   },
 
-  // Konfigurationsdateien laufen in Node
+  // Konfigurationsdateien, tools/ und config/ laufen in Node
   {
-    files: ["*.js", "packages/*/*.config.ts"],
+    files: ["*.js", "packages/*/*.config.ts", "tools/**/*.ts", "config/**/*.ts"],
     languageOptions: {
       globals: globals.node,
     },
