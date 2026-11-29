@@ -1,6 +1,6 @@
 # Balancing
 
-Dieses Dokument sammelt **konkrete Zahlenwerte**. Alle Werte sind **Platzhalter** und werden beim Testen der Simulation angepasst. Später werden sie in Konfigurationsdateien überführt.
+Dieses Dokument sammelt **konkrete Zahlenwerte**. Alle Werte sind **Platzhalter** und werden beim Testen der Simulation angepasst. Später werden sie in typisierte TypeScript-Module in `config/` überführt (zur Laufzeit nicht änderbar, Wertebereiche per Vitest-Tests geprüft; siehe [ADR 0013](../architecture/adr/0013-konfiguration-balancing-werte-als-typisierte-module.md)).
 
 ## Wichtigkeit von Punkten
 
