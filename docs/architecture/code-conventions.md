@@ -37,11 +37,12 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Erzwungener Fehler     | `forcedError`    | Schlag                  | `shot`            |
 | Game                   | `game`           | Ereignis (ADR 0012)     | `event`           |
 | Geschwindigkeitsregler | `speedControl`   | Spielzustand (ADR 0003) | `gameState`       |
-| Matchball              | `matchPoint`     | Zufallsgenerator (Seed) | `rng`             |
+| Matchball              | `matchPoint`     | Zufallsgenerator        | `rng`             |
 | Momentum               | `momentum`       | Satz                    | `set`             |
 | Satzball               | `setPoint`       | Satzpause               | `setBreak`        |
 | Schlagauflösung        | `shotResolution` | Schlagmix               | `shotMix`         |
 | Seed                   | `seed`           | Teilstrom               | `rngStream`       |
+| Match-Start            | `matchStart`     | Punktsimulation         | `pointSimulation` |
 
 Ergänzung für Werte, die im Glossar als Aufzählung stehen (z. B. Schlagtypen, Zielzonen, Beläge): String-Literale in `camelCase`, englisch, z. B. `"topspin"`, `"slice"`, `"clay"`, `"grass"`, `"hardCourt"`. Neue Werte werden im Glossar oder im betroffenen Design-Dokument ergänzt, bevor sie im Code stehen.
 
