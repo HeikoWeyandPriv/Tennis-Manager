@@ -18,9 +18,22 @@ Die Zählung folgt dem echten Tennis: Punkte im Game (0, 15, 30, 40, Einstand, V
 
 Aufschlag:
 
+- Den **ersten Aufschläger** bestimmt immer ein **Münzwurf**, den die Engine einmal beim Match-Start aus dem Seed zieht (kein `Math.random`, siehe [ADR 0003](../architecture/adr/0003-trennung-engine-oberflaeche-darstellung.md)). Im MVP kann der Spieler ihn nicht wählen. Für Tests und Massentests kann die Match-Konfiguration den ersten Aufschläger zusätzlich vorgeben; diese Vorgabe ist nur eine Eingabe der Engine und nicht in der Oberfläche sichtbar. Die spätere Wahl von Aufschlag oder Return durch den Gewinner des Münzwurfs ist Issue #86.
 - Der Aufschlag wechselt nach jedem Game.
 - Im Tiebreak schlägt ein Spieler den ersten Punkt auf, danach wechselt der Aufschlag alle zwei Punkte.
 - Im folgenden Satz schlägt der Spieler auf, der im Tiebreak zuerst zurückgeschlagen hat.
+
+### Match-Konfiguration
+
+Die **Match-Konfiguration** ist die vollständige Eingabe, mit der die Engine ein Match beginnt:
+
+- Zählformat (siehe unten)
+- Belag
+- beide Spieler mit Attributen, Start-Tendenzen und Händigkeit
+- Seed
+- optional: erster Aufschläger (nur für Tests und Massentests, sonst Münzwurf aus dem Seed)
+
+Gleiche Match-Konfiguration und gleicher Seed ergeben exakt dasselbe Match, auch denselben Münzwurf.
 
 ### Zählformat
 
@@ -141,7 +154,7 @@ Dafür muss die Engine das Momentum nach jedem Punkt im Spielzustand festhalten.
 
 Der Spieler hat zwei Optionen:
 
-- **Match nochmal starten:** gleiches Match „genau so“, also mit den gleichen Einstellungen wie zuvor (Attribute und Start-Tendenzen). Ob dabei der gleiche oder ein neuer Seed verwendet wird, wird mit dem Match-Start im MVP in Issue #35 entschieden; die Engine kann beides ([ADR 0016](../architecture/adr/0016-zufallsgenerator-seed-und-teilstroeme.md)).
+- **Match nochmal starten:** gleiches Match „genau so“, also mit den gleichen Einstellungen wie zuvor (Attribute und Start-Tendenzen). Auch der **Seed** bleibt gleich, das Match beginnt also mit demselben Münzwurf. Der Seed kann bei Bedarf geändert werden; wo das geschieht (Oberfläche oder Entwickler-Werkzeuge), klärt Issue #35.
 - **Neues Match:** zurück an den Anfang, Attribute und Tendenzen werden neu eingestellt wie beim ersten Start des MVP.
 
 ## Gegnerische KI
