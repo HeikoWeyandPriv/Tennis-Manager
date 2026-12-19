@@ -8,5 +8,5 @@
 /** Placeholder until the first real engine function exists. */
 export const ENGINE_NAME = "Tennis Manager Engine";
 
-export { RNG_PURPOSES, assertValidSeed, createRngStreams, nextFloat, nextInt } from "./rng/rng";
-export type { RngDraw, RngPurpose, RngState, RngStreams } from "./rng/rng";
+export { createRngStreams, nextFloat, nextInt } from "./rng/rng";
+export type { RngDraw, RngPurpose, RngStream, RngStreams } from "./rng/rng";
