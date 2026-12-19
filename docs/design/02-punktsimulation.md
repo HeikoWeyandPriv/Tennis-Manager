@@ -84,7 +84,7 @@ Ein Punkt endet durch:
 - **Winner** – Ball nicht erreicht
 - **Unerzwungener Fehler** – Fehler bei bequemer Ankunft
 - **Erzwungener Fehler** – Fehler bei Ankunft unter Druck oder knapp
-- beim Aufschlag zusätzlich **Ass** und **Doppelfehler**
+- beim Aufschlag zusätzlich **Ass** und **Doppelfehler** (siehe [Aufschlagablauf](#aufschlagablauf))
 
 ## Situationsfilter
 
@@ -123,9 +123,24 @@ Die Situation schlägt die Tendenz. Beispiele:
 | **Kick**          | Sicher, springt hoch ab; klassischer 2. Aufschlag, stark gegen die Rückhand |
 | **Slice**         | Zieht nach außen und öffnet das Feld für den nächsten Schlag                |
 
+### Aufschlagablauf
+
+Der Aufschlag wird wie ein Schlag aufgelöst (Ausführung, dann Ankunft des Rückschlägers), mit diesem Ablauf:
+
+1. **1. Aufschlag:** Gelingt er (Ergebnis schwach, solide oder stark), geht der Ball ins Spiel. Ist er ein **Aufschlagfehler**, folgt der 2. Aufschlag.
+2. **2. Aufschlag:** Ist auch er ein Aufschlagfehler, endet der Punkt als **Doppelfehler** zugunsten des Rückschlägers.
+3. **Fehlerarten:** nur **Netz** und **Aus**. „Aus“ heißt: Der Aufsetzpunkt liegt außerhalb des diagonalen Aufschlagfelds (zu kurz, zu lang oder seitlich daneben). Einen Fußfehler gibt es nicht. Jede Netzberührung ist ein Fehler.
+4. **Let und Netzroller** (Netzberührung mit Aufschlag im Feld) gibt es im MVP nicht. Dafür werden bei Bedarf eigene Issues angelegt.
+5. **Ass:** Ein Ass liegt nur vor, wenn der Rückschläger den Aufschlag nicht erreicht (Ankunft „nicht erreicht“). Erreicht er den Ball und patzt beim Return, ist es kein Ass, sondern ein normaler Return-Fehler (erzwungen oder unerzwungen, je nach Ankunft).
+6. **Statistik:** Aufschlagfehler werden wie im echten Tennis erfasst (Quote 1. Aufschlag, Quote 2. Aufschlag, Doppelfehler als eigene Kategorie, siehe [01 Match-Loop](01-match-loop.md#statistiken-wie-bei-tv-übertragungen)). Ein Doppelfehler zählt **nicht** als Unerzwungener Fehler.
+
+**Abgrenzung der Modelle:** Positionen bei Aufschlag und Return, Ballpositionen und das Aufschlagfeld gehören ins Koordinatenmodell (Issue #51). Alles, was vom konkreten Ziel des Balls und von den konkreten Spielerpositionen abhängt, gehört ins Rechenmodell (Issue #42).
+
 ### Zielseite beim Aufschlag
 
 Die Taktik legt die Zielseite als **Vorhand oder Rückhand des Gegners** fest. Die Engine rechnet das abhängig von Spielfeldseite (Einstand/Vorteil) und Händigkeit des Gegners intern in _außen_, _Körper_ oder _durch die Mitte_ um.
+
+Die Seite hat **keine eigene Wirkung**, sondern wirkt implizit über die Erreichbarkeit: Zielpunkt und Position des Rückschlägers bestimmen den Laufweg und damit die Ankunft. Ein Aufschlag auf die Rückhandseite kann also einen weiten Weg bedeuten, sodass der Rückschläger den Ball nicht erreicht.
 
 ## Return
 
