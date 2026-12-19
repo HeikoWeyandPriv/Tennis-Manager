@@ -2,7 +2,7 @@
 
 - **Status:** angenommen
 - **Datum:** 2026-12-19
-- **Issue:** #74, ergänzt durch #94
+- **Issue:** #74, ergänzt durch #94 und #97
 - **Offene Klärung:** –
 
 ## Kontext
@@ -19,7 +19,7 @@ ADR 0003 legt fest: Die Engine erhält Zustand und Eingaben und liefert einen ne
 Option 1.
 
 - **Eine Schritt-Funktion** nimmt den Zustand und eine Eingabe und liefert den neuen Zustand und die Ereignisse.
-- **Eingaben** sind Daten und werden über das Feld `art` unterschieden. Die Liste ist erweiterbar. In M1 gibt es nur die Eingabe „Punktergebnis“ (Gewinner des Punktes) aus der Test-Punktquelle. „Nächsten Punkt spielen“ kommt mit der Punktsimulation (M2), „Taktik ändern“ mit dem Changeover.
+- **Eingaben** sind Daten und werden über das Feld `kind` unterschieden (englisch nach den Code-Konventionen; bis #97 hieß das Feld `art`). Ereignisse werden ebenso über `kind` unterschieden. Die Liste ist erweiterbar. In M1 gibt es nur die Eingabe „Punktergebnis“ (Gewinner des Punktes) aus der Test-Punktquelle. „Nächsten Punkt spielen“ kommt mit der Punktsimulation (M2), „Taktik ändern“ mit dem Changeover.
 - **Match-Zustand:** eigener Teil eines späteren, größeren Spielzustands. Er enthält Zählung, Aufschläger, Zufallszustand und die **Wichtigkeit des zuletzt gespielten Punktes**; später Energie und Momentum.
 - **Wichtigkeit im Zustand:** Sie ist aus dem Spielstand ableitbar und steht dennoch im Zustand. Die Engine berechnet sie nach jedem Punkt neu; ein Test stellt sicher, dass der Wert zum Spielstand passt. Schwellen und Zielwerte kommen aus dem Zählformat und der Konfiguration (ADR 0013), nicht fest aus dem Code. Der Zustand liefert die Wichtigkeit des **nächsten** Punktes nicht vorab; die Oberfläche entscheidet im Modus „Nur entscheidende Punkte“ anhand des Punkt-Ereignisses.
 - **Ereignisse in M1:** Punkt (mit der Wichtigkeit des gespielten Punktes), Game, Satz, Match, Changeover, Satzpause. Die Schlag-Ereignisse nach ADR 0012 kommen ab M2 je Punkt dazu (abhängig von #51).
@@ -27,6 +27,8 @@ Option 1.
 - **Match-Konfiguration in M1 (Ergänzung aus #94):** Die Engine nimmt nur Zählformat, Seed und optional den ersten Aufschläger an. Ungültige Zählformate (Gewinnsätze oder Games pro Satz unter 1, Tiebreak-Punkte unter 3) werden beim Match-Start als Fehler abgelehnt.
 - **Test-Punktquelle (Ergänzung aus #94):** Sie ist ein Hilfsprogramm in `tools/` und kein Teil der Engine. Sie füttert die Engine von außen mit der Eingabe „Punktergebnis“; ihr Zufall ist ein eigener Seed und ändert ADR 0016 nicht.
 - **Ungültige Eingaben** (z. B. nach Matchende oder an falscher Stelle) werden **als Fehler abgelehnt**; der Zustand bleibt unverändert. Die Fehlerarten im Code regelt `docs/architecture/code-conventions.md` (#22).
+- **Ungültige Eingaben werfen (Ergänzung aus #97):** Sie gelten als Programmierfehler des Aufrufers und werden mit einem `Error` abgelehnt, nicht als Daten im Ergebnis zurückgegeben. Die Oberfläche lässt solche Eingaben gar nicht erst zu (Klarstellung in `docs/architecture/code-conventions.md`, Fehlerbehandlung).
+- **Spielstand im Game (Ergänzung aus #97):** Die Punkte eines Games laufen von 0 bis 4: 0, 1, 2, 3 stehen für 0, 15, 30, 40, 4 für Vorteil. Einstand ist immer 3:3; verliert der Spieler mit Vorteil den Punkt, geht es zurück auf 3:3. Die Anzeige als 0/15/30/40, Einstand und Vorteil übernimmt die Oberfläche als reine Darstellung. Das Punkt-Ereignis enthält den Spielstand nach Auflösung des Punktes; gewinnt der Punkt das Game, ist das derselbe Stand wie im folgenden Game-Ereignis. Der Tiebreak zählt seine Punkte eigens (#98).
 - **Formatversion:** Der Zustand führt sie ab dem ersten gespeicherten Zustand (ADR 0007), also erst, wenn Spielstände gespeichert werden.
 
 ## Begründung

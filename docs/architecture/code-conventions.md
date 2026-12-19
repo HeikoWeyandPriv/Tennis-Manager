@@ -16,33 +16,70 @@ Konfiguration: [`eslint.config.js`](../../eslint.config.js), [`.prettierrc.json`
 
 ### Zuordnung Glossarbegriff → Bezeichner
 
-Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `PascalCase` (Typ) oder `UPPER_CASE` (Konstante). Die Tabelle nennt die Grundform in `camelCase`.
+Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `PascalCase` (Typ) oder `UPPER_CASE` (Konstante). Die Tabelle nennt die Grundform in `camelCase`. Neue Einträge werden alphabetisch einsortiert, es gibt nur diese eine Tabelle.
 
-| Glossarbegriff         | Bezeichner       | Glossarbegriff          | Bezeichner        |
-| ---------------------- | ---------------- | ----------------------- | ----------------- |
-| Ankunft                | `arrival`        | Schlagwahl              | `shotChoice`      |
-| Ansichtsmodus          | `viewMode`       | Situationsfilter        | `situationFilter` |
-| Archetyp               | `archetype`      | Spielball               | `gamePoint`       |
-| Aufsetzpunkt           | `bouncePoint`    | Spielerposition         | `playerPosition`  |
-| Aufschlagmix           | `serveMix`       | Tendenz                 | `tendency`        |
-| Ausführung             | `execution`      | Tiebreak                | `tiebreak`        |
-| Belag                  | `surface`        | Übergabe                | `handover`        |
-| Breakball              | `breakPoint`     | Unerzwungener Fehler    | `unforcedError`   |
-| Changeover             | `changeover`     | Vorteil                 | `advantage`       |
-| Entwicklermodus        | `developerMode`  | Winner                  | `winner`          |
-| Entwickler-Werkzeuge   | `developerTools` | Wichtigkeit             | `importance`      |
-| Einstand               | `deuce`          | Zählformat              | `scoringFormat`   |
-| Energie                | `energy`         | Zielzone                | `targetZone`      |
-| Ergebnisbildschirm     | `resultScreen`   | Punkt (Spielstand)      | `point`           |
-| Erzwungener Fehler     | `forcedError`    | Schlag                  | `shot`            |
-| Game                   | `game`           | Ereignis (ADR 0012)     | `event`           |
-| Geschwindigkeitsregler | `speedControl`   | Spielzustand (ADR 0003) | `gameState`       |
-| Matchball              | `matchPoint`     | Zufallsgenerator        | `rng`             |
-| Momentum               | `momentum`       | Satz                    | `set`             |
-| Satzball               | `setPoint`       | Satzpause               | `setBreak`        |
-| Schlagauflösung        | `shotResolution` | Schlagmix               | `shotMix`         |
-| Seed                   | `seed`           | Teilstrom               | `rngStream`       |
-| Match-Start            | `matchStart`     | Punktsimulation         | `pointSimulation` |
+| Glossarbegriff          | Bezeichner        |
+| ----------------------- | ----------------- |
+| Ankunft                 | `arrival`         |
+| Ansichtsmodus           | `viewMode`        |
+| Archetyp                | `archetype`       |
+| Aufschläger             | `server`          |
+| Aufschlagmix            | `serveMix`        |
+| Aufsetzpunkt            | `bouncePoint`     |
+| Ausführung              | `execution`       |
+| Belag                   | `surface`         |
+| Breakball               | `breakPoint`      |
+| Changeover              | `changeover`      |
+| Eingabe                 | `input`           |
+| Einstand                | `deuce`           |
+| Energie                 | `energy`          |
+| Entwickler-Werkzeuge    | `developerTools`  |
+| Entwicklermodus         | `developerMode`   |
+| Ereignis (ADR 0012)     | `event`           |
+| Ergebnisbildschirm      | `resultScreen`    |
+| Erzwungener Fehler      | `forcedError`     |
+| Game                    | `game`            |
+| Games pro Satz          | `gamesPerSet`     |
+| Geschwindigkeitsregler  | `speedControl`    |
+| Gewinner                | `winningPlayer`   |
+| Gewinnsätze             | `setsToWin`       |
+| Match-Konfiguration     | `matchConfig`     |
+| Match-Start             | `matchStart`      |
+| Match-Zustand           | `matchState`      |
+| Matchball               | `matchPoint`      |
+| Momentum                | `momentum`        |
+| Münzwurf                | `coinToss`        |
+| Punkt (Spielstand)      | `point`           |
+| Punktergebnis           | `pointResult`     |
+| Punktsimulation         | `pointSimulation` |
+| Rückschläger            | `receiver`        |
+| Satz                    | `set`             |
+| Satzball                | `setPoint`        |
+| Satzpause               | `setBreak`        |
+| Schlag                  | `shot`            |
+| Schlagauflösung         | `shotResolution`  |
+| Schlagmix               | `shotMix`         |
+| Schlagwahl              | `shotChoice`      |
+| Schritt-Funktion        | `step`            |
+| Seed                    | `seed`            |
+| Situationsfilter        | `situationFilter` |
+| Spielball               | `gamePoint`       |
+| Spieler                 | `player`          |
+| Spielerposition         | `playerPosition`  |
+| Spielstand              | `score`           |
+| Spielzustand (ADR 0003) | `gameState`       |
+| Teilstrom               | `rngStream`       |
+| Tendenz                 | `tendency`        |
+| Tiebreak                | `tiebreak`        |
+| Tiebreak-Punkte         | `tiebreakPoints`  |
+| Übergabe                | `handover`        |
+| Unerzwungener Fehler    | `unforcedError`   |
+| Vorteil                 | `advantage`       |
+| Wichtigkeit             | `importance`      |
+| Winner                  | `winner`          |
+| Zählformat              | `scoringFormat`   |
+| Zielzone                | `targetZone`      |
+| Zufallsgenerator        | `rng`             |
 
 Ergänzung für Werte, die im Glossar als Aufzählung stehen (z. B. Schlagtypen, Zielzonen, Beläge): String-Literale in `camelCase`, englisch, z. B. `"topspin"`, `"slice"`, `"clay"`, `"grass"`, `"hardCourt"`. Neue Werte werden im Glossar oder im betroffenen Design-Dokument ergänzt, bevor sie im Code stehen.
 
@@ -100,23 +137,23 @@ Neue Ordner innerhalb eines Pakets sind erlaubt. Neue Pakete sind eine Architekt
 
 ### Fehlerbehandlung
 
-| Regel                                                                                                                                                                                                                                                                                                      | Prüfung                             |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
-| **Engine:** Eine Funktion wirft nur bei verletzter Voraussetzung oder Invariante (Programmierfehler), mit einem `Error` und einer englischen Meldung, die Wert und Erwartung nennt. Erwartbare Spielsituationen (Fehler im Ballwechsel, ungültige Spielereingabe) sind Daten im Ergebnis, keine Ausnahmen. | manuell                             |
-| **Nur `Error`-Objekte werfen**, keine Strings oder Objekte.                                                                                                                                                                                                                                                | ESLint `no-throw-literal`           |
-| **Keine leeren `catch`-Blöcke** und keine verschluckten Fehler. Wer fängt, behandelt den Fehler oder wirft ihn weiter.                                                                                                                                                                                     | ESLint `no-empty`; Rest manuell     |
-| **App:** Fehler aus der Engine oder Persistenz werden an der Grenze der Oberfläche (Store oder Komponente) abgefangen und den Spielenden verständlich auf Deutsch gemeldet; die technische Ursache bleibt am `Error` (`cause`).                                                                            | manuell                             |
-| **Determinismus:** Fehlerbehandlung darf das Ergebnis der Engine nicht von Zeit oder Zufall abhängig machen (ADR 0003).                                                                                                                                                                                    | ESLint (Zeit, Zufall); Rest manuell |
+| Regel                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | Prüfung                             |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| **Engine:** Eine Funktion wirft nur bei verletzter Voraussetzung oder Invariante (Programmierfehler), mit einem `Error` und einer englischen Meldung, die Wert und Erwartung nennt. Erwartbare Spielsituationen (z. B. Fehler im Ballwechsel) sind Daten im Ergebnis, keine Ausnahmen. Ungültige Eingaben an die Engine (unbekannte Eingabeart, unbekannter Spieler, Eingabe nach Matchende) sind Programmierfehler des Aufrufers und werden geworfen (ADR 0015); die Oberfläche lässt solche Eingaben gar nicht erst zu. | manuell                             |
+| **Nur `Error`-Objekte werfen**, keine Strings oder Objekte.                                                                                                                                                                                                                                                                                                                                                                                                                                                               | ESLint `no-throw-literal`           |
+| **Keine leeren `catch`-Blöcke** und keine verschluckten Fehler. Wer fängt, behandelt den Fehler oder wirft ihn weiter.                                                                                                                                                                                                                                                                                                                                                                                                    | ESLint `no-empty`; Rest manuell     |
+| **App:** Fehler aus der Engine oder Persistenz werden an der Grenze der Oberfläche (Store oder Komponente) abgefangen und den Spielenden verständlich auf Deutsch gemeldet; die technische Ursache bleibt am `Error` (`cause`).                                                                                                                                                                                                                                                                                           | manuell                             |
+| **Determinismus:** Fehlerbehandlung darf das Ergebnis der Engine nicht von Zeit oder Zufall abhängig machen (ADR 0003).                                                                                                                                                                                                                                                                                                                                                                                                   | ESLint (Zeit, Zufall); Rest manuell |
 
 ## 4. Kommentare und Dokumentation im Code
 
-| Regel                                                                                                                                            | Prüfung |
-| ------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
-| Kommentare erklären das **Warum**, nicht das Was. Code, der sich selbst erklärt, bekommt keinen Kommentar.                                       | manuell |
-| Regeln, die aus einem Design-Dokument oder ADR folgen, verweisen darauf (z. B. `// See docs/design/03-energie-momentum.md` oder `// ADR 0003`).  | manuell |
-| Öffentliche Funktionen und Typen der Engine bekommen einen kurzen JSDoc-Kommentar (ein bis zwei Sätze, Bedeutung statt Wiederholung des Namens). | manuell |
-| Kein auskommentierter Code. Kein `TODO` ohne Issue-Nummer (`// TODO(#123): …`).                                                                  | manuell |
-| Zahlenwerte mit Spielbedeutung stehen in der Konfiguration, nicht als Kommentar oder Literal im Code (Regel 8 aus `CLAUDE.md`).                  | manuell |
+| Regel                                                                                                                                                                                                                                                                                                                                                                                                                                   | Prüfung |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| Kommentare erklären das **Warum**, nicht das Was. Code, der sich selbst erklärt, bekommt keinen Kommentar.                                                                                                                                                                                                                                                                                                                              | manuell |
+| Regeln, die aus einem Design-Dokument oder ADR folgen, verweisen darauf (z. B. `// See docs/design/03-energie-momentum.md` oder `// ADR 0003`).                                                                                                                                                                                                                                                                                         | manuell |
+| Öffentliche Funktionen und Typen der Engine bekommen einen kurzen JSDoc-Kommentar (ein bis zwei Sätze, Bedeutung statt Wiederholung des Namens).                                                                                                                                                                                                                                                                                        | manuell |
+| Kein auskommentierter Code. Kein `TODO` ohne Issue-Nummer (`// TODO(#123): …`).                                                                                                                                                                                                                                                                                                                                                         | manuell |
+| Zahlenwerte mit Spielbedeutung stehen in der Konfiguration, nicht als Kommentar oder Literal im Code (Regel 8 aus `CLAUDE.md`). Ausgenommen sind **feste Tennisregeln**, die nicht balanciert werden (z. B. 4 Punkte mit 2 Punkten Vorsprung im Game, Einstand bei 40:40, die Variante „Standard“ und die Mindestwerte des Zählformats): Sie stehen als benannte Konstanten im Code, mit Kommentar und Verweis auf das Design-Dokument. | manuell |
 
 ## 5. Git
 
