@@ -1,3 +1,4 @@
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import type { RngPurpose, RngStream, RngStreams } from "./rng";
 import { createRngStreams, nextFloat, nextInt } from "./rng";
@@ -242,5 +243,78 @@ describe("nextInt", () => {
     [0, 2 ** 32],
   ])("rejects range [%s, %s]", (min, max) => {
     expect(() => nextInt(createRngStreams(1).matchStart, min, max)).toThrow(Error);
+  });
+});
+
+// Property tests with fast-check (ADR 0008). A fixed fast-check seed and a bounded
+// number of runs keep them fast and reproducible in CI; a failure prints the
+// counterexample, which can be replayed with this seed. The seed value is arbitrary.
+const PROPERTY_TEST_PARAMETERS = { seed: 42, numRuns: 200 } as const;
+// ADR 0016: a seed is an unsigned 32-bit integer.
+const seedArbitrary = fc.integer({ min: 0, max: 2 ** 32 - 1 });
+// Enough draws to move away from the start state; the seed hash spreads the rest.
+const MAX_DRAWS = 200;
+const drawCountArbitrary = fc.integer({ min: 0, max: MAX_DRAWS });
+// rng.ts: nextInt supports ranges of at most 2^32 values within the safe integers.
+const MAX_RANGE_WIDTH = 2 ** 32 - 1;
+const rangeArbitrary = fc
+  .oneof(
+    // Small ranges around zero, including negative bounds.
+    fc.tuple(fc.integer({ min: -1000, max: 1000 }), fc.integer({ min: 0, max: 100 })),
+    // min equal to max.
+    fc.tuple(fc.integer({ min: -1000, max: 1000 }), fc.constant(0)),
+    // Large ranges up to 2^32 values anywhere within the safe integers.
+    fc.tuple(
+      fc.integer({ min: -Number.MAX_SAFE_INTEGER, max: Number.MAX_SAFE_INTEGER }),
+      fc.integer({ min: 0, max: MAX_RANGE_WIDTH }),
+    ),
+  )
+  .map(([anchor, width]) => {
+    const min = Math.min(anchor, Number.MAX_SAFE_INTEGER - width);
+    return { min, max: min + width };
+  });
+
+describe("properties", () => {
+  it("nextFloat stays in [0, 1) for any seed, stream and number of draws", () => {
+    fc.assert(
+      fc.property(
+        seedArbitrary,
+        fc.constantFrom(...PURPOSES),
+        drawCountArbitrary,
+        (seed, purpose, count) => {
+          const { value } = nextFloat(drawFloats(createRngStreams(seed)[purpose], count).rngStream);
+          return value >= 0 && value < 1;
+        },
+      ),
+      PROPERTY_TEST_PARAMETERS,
+    );
+  });
+
+  it("nextInt stays in [min, max] for any valid range", () => {
+    fc.assert(
+      fc.property(seedArbitrary, drawCountArbitrary, rangeArbitrary, (seed, count, range) => {
+        const start = drawFloats(createRngStreams(seed).bouncePoint, count).rngStream;
+        const { value } = nextInt(start, range.min, range.max);
+        return Number.isInteger(value) && value >= range.min && value <= range.max;
+      }),
+      PROPERTY_TEST_PARAMETERS,
+    );
+  });
+
+  it("all streams restored from JSON continue with the identical sequences", () => {
+    fc.assert(
+      fc.property(seedArbitrary, drawCountArbitrary, (seed, count) => {
+        const streams = createRngStreams(seed);
+        return PURPOSES.every((purpose) => {
+          const { rngStream } = drawFloats(streams[purpose], count);
+          const restored: unknown = JSON.parse(JSON.stringify(rngStream));
+          return (
+            isRngStream(restored) &&
+            JSON.stringify(drawFloats(restored, 10)) === JSON.stringify(drawFloats(rngStream, 10))
+          );
+        });
+      }),
+      PROPERTY_TEST_PARAMETERS,
+    );
   });
 });
