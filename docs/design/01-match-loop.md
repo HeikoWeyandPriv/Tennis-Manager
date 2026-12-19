@@ -124,6 +124,7 @@ Verwendung:
 | Asse                               | ✓             |
 | Doppelfehler                       | ✓             |
 | 1. Aufschlag in %                  | ✓             |
+| 2. Aufschlag in % (im Feld)        | ✓             |
 | Gewonnene Punkte nach 1. Aufschlag | ✓             |
 | Gewonnene Punkte nach 2. Aufschlag | ✓             |
 | Winner                             | ✓             |
@@ -131,6 +132,8 @@ Verwendung:
 | Netzpunkte gewonnen / gespielt     | ✓             |
 | Breakbälle genutzt                 | ✓             |
 | Gewonnene Punkte gesamt            | ✓             |
+
+Die **Quote 2. Aufschlag** ist der Anteil der 2. Aufschläge im Feld, also ohne Doppelfehler. Doppelfehler sind eine eigene Kategorie und zählen nicht als Unerzwungene Fehler.
 
 ### Zustand
 
