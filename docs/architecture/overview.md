@@ -16,7 +16,7 @@ Zusammenfassung des aktuellen Stands. Die Begründungen stehen in den [ADRs](adr
 | ----------------- | ----------------------------------------------------------- | ------------------------------------------------------------------ |
 | Technologie       | Web-Technik, TypeScript (strikt)                            | [0002](adr/0002-web-technik-mit-typescript.md)                     |
 | Architektur       | Eigenständige, deterministische Engine                      | [0003](adr/0003-trennung-engine-oberflaeche-darstellung.md)        |
-| Struktur          | pnpm-Workspace mit `engine` und `app`                       | [0004](adr/0004-projektstruktur-pnpm-workspace.md)                 |
+| Struktur          | pnpm-Workspace mit `engine`, `app`, `tools` und `config`    | [0004](adr/0004-projektstruktur-pnpm-workspace.md)                 |
 | Oberfläche        | React, Vite, Zustand                                        | [0005](adr/0005-react-fuer-die-oberflaeche.md)                     |
 | Match-Darstellung | PixiJS                                                      | [0006](adr/0006-pixijs-fuer-die-match-darstellung.md)              |
 | Persistenz        | IndexedDB (Dexie), Export/Import, versionierte Spielstände  | [0007](adr/0007-persistenz-indexeddb-export-versionierung.md)      |
@@ -42,6 +42,15 @@ tools/         Hilfsskripte, z. B. Balancing-Simulation
 | **Oberfläche**        | Alle Bildschirme, Taktikeinstellung, Changeover                            | Engine (öffentliche Schnittstelle)           |
 | **Match-Darstellung** | Animiert die Ereignisse der Engine                                         | Engine-Typen und -Ereignisse                 |
 | **Persistenz**        | Speichern, Laden, Export, Import, Migrationen                              | serialisierter Spielzustand                  |
+
+### `tools/` und `config/`
+
+Beide sind Workspace-Pakete (ADR 0004) und werden von `pnpm typecheck`, `pnpm lint`, `pnpm format:check` und der CI miterfasst.
+
+- **`tools/`** (`@tennis-manager/tools`): Hilfsskripte, z. B. Spielstandverlauf, Massentest, Textprotokoll (ADR 0008). Jedes Skript liegt als `tools/src/<name>.ts` und exportiert `main(args)`. Ausführung über den festen Befehl `pnpm tool <name> [Argumente]`, z. B. `pnpm tool beispiel`. `beispiel` enthält keine Spiellogik und belegt nur die Ausführung.
+- **`config/`** (`@tennis-manager/config`): Ablage der Balancing-Werte. Aktuell nur ein Platzhalter; das Format regelt Issue #49.
+- **Ausführungswerkzeug:** Node.js selbst (Type Stripping, ab Node 22.18 ohne Flag). Das vermeidet eine zusätzliche Laufzeit-Abhängigkeit wie `tsx`; deshalb ist kein eigener ADR nötig. Folge: `engines.node` ist `>=22.18`, Skripte nutzen nur löschbare TypeScript-Syntax (`erasableSyntaxOnly`) und Importe mit Endung `.ts`. Neu ist nur `@types/node` (Typen) in `tools`.
+- **Abhängigkeitsregeln:** `tools` und `app` dürfen `engine` und `config` nutzen; `engine` importiert nichts daraus (ESLint-Regel für `@tennis-manager/*`).
 
 ## Datenfluss
 
