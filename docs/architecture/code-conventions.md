@@ -41,6 +41,7 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Momentum               | `momentum`       | Satz                    | `set`             |
 | Satzball               | `setPoint`       | Satzpause               | `setBreak`        |
 | Schlagauflösung        | `shotResolution` | Schlagmix               | `shotMix`         |
+| Seed                   | `seed`           | Teilstrom               | `rngStream`       |
 
 Ergänzung für Werte, die im Glossar als Aufzählung stehen (z. B. Schlagtypen, Zielzonen, Beläge): String-Literale in `camelCase`, englisch, z. B. `"topspin"`, `"slice"`, `"clay"`, `"grass"`, `"hardCourt"`. Neue Werte werden im Glossar oder im betroffenen Design-Dokument ergänzt, bevor sie im Code stehen.
 
