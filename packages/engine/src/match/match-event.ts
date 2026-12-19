@@ -1,37 +1,37 @@
 /**
  * Events of the step function (ADR 0015, ADR 0012), told apart by `kind`.
  */
-import type { MatchScore, PerPlayer, PlayerId } from "./match-state";
+import type { MatchScore, PlayerId, SetResult } from "./match-state";
 
-/**
- * Event: a point was played. The score is the one after the point is resolved;
- * when the point wins a game, it equals the score of the following game event.
- */
+// Every event of a step carries the same score: the one after the whole step is
+// resolved, i.e. the score of the new state (ADR 0015, supplements from #97 and #98).
+
+/** Event: a point was played. */
 export type PointEvent = {
   readonly kind: "point";
   readonly winningPlayer: PlayerId;
   readonly score: MatchScore;
 };
 
-/** Event: a game ended. The score is the one after the game (points reset). */
+/** Event: a game ended (a tiebreak counts as one game). */
 export type GameEvent = {
   readonly kind: "game";
   readonly winningPlayer: PlayerId;
   readonly score: MatchScore;
 };
 
-/**
- * Event: a set ended. The score is the one after the set (games reset to 0:0,
- * set counted); `games` are the final games of the finished set, e.g. 7:6.
- */
+/** Event: a set ended. `setResult` holds its final games and, if any, the tiebreak. */
 export type SetEvent = {
   readonly kind: "set";
   readonly winningPlayer: PlayerId;
   readonly score: MatchScore;
-  readonly games: PerPlayer;
+  readonly setResult: SetResult;
 };
 
-/** Event: the match ended. The score is the final score (sets decide). */
+/**
+ * Event: the match ended. `score.setResults` is the final score with every set,
+ * e.g. 6:4, 3:6, 7:6 (5). Named `MatchEndEvent` because `MatchEvent` is the union.
+ */
 export type MatchEndEvent = {
   readonly kind: "match";
   readonly winningPlayer: PlayerId;

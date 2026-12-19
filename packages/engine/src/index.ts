@@ -22,6 +22,13 @@ export type {
   SetEvent,
 } from "./match/match-event";
 export type { MatchInput, PointResultInput } from "./match/match-input";
-export type { MatchScore, MatchState, PerPlayer, PlayerId } from "./match/match-state";
+export type {
+  MatchScore,
+  MatchState,
+  PerPlayer,
+  PlayerId,
+  SetResult,
+  TiebreakScore,
+} from "./match/match-state";
 export { STANDARD_SCORING_FORMAT } from "./match/scoring-format";
 export type { ScoringFormat } from "./match/scoring-format";
