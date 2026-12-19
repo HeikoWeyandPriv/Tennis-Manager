@@ -3,7 +3,7 @@
 - **Status:** angenommen
 - **Datum:** 2026-11-15
 - **Issue:** #34
-- **Offene Klärung:** #51 (Zonenmodell); berührt auch #74 (Engine-Schnittstelle und Ereignisse)
+- **Offene Klärung:** #51 (Zonenmodell); Engine-Schnittstelle und M1-Ereignisse: siehe ADR 0015 (#74)
 
 ## Kontext
 
@@ -34,4 +34,5 @@ Die genaue Form der Koordinaten und ein möglicher **optimaler Schlagort** sind 
 
 - Die Punktsimulation muss pro Schlag einen Aufsetzpunkt bestimmen (siehe `docs/design/02-punktsimulation.md`).
 - Die Ereignisliste wird zum öffentlichen, zu testenden Vertrag der Engine.
+- Die Schlag-Ereignisse dieses ADR kommen ab M2 zu den Zählungs-Ereignissen aus ADR 0015 (Punkt, Game, Satz, Match, Changeover, Satzpause) hinzu.
 - Änderungen am Zonenmodell (Issue #51) können die Koordinaten und Felder der Ereignisse berühren.

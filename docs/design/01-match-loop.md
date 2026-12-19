@@ -70,7 +70,7 @@ Der Modus soll **während des Matches wechselbar** sein – spannt sich ein Satz
 
 ## Wichtigkeit von Punkten
 
-Jeder Punkt hat eine **Wichtigkeit** (Stufe 0 bis 5): wie entscheidend er für das Gesamtmatch ist. Sie bezieht sich auf den **Punkt**, nicht auf einen Spieler, und ist eine reine Funktion des Spielstands. Die Wichtigkeit ist **nicht gedämpft**: Wie stark die Lage (z. B. 5:0 im Satz mit drei Matchbällen) den Druck verändert, gehört nur in die Druck-Berechnung (Issue #38).
+Jeder Punkt hat eine **Wichtigkeit** (Stufe 0 bis 5): wie entscheidend er für das Gesamtmatch ist. Sie bezieht sich auf den **Punkt**, nicht auf einen Spieler, und ist eine reine Funktion des Spielstands. Die Engine legt die Wichtigkeit des zuletzt gespielten Punktes dennoch im Zustand ab und liefert sie im Punkt-Ereignis (ADR 0015); ein Test stellt sicher, dass sie zum Spielstand passt. Die Wichtigkeit ist **nicht gedämpft**: Wie stark die Lage (z. B. 5:0 im Satz mit drei Matchbällen) den Druck verändert, gehört nur in die Druck-Berechnung (Issue #38).
 
 Es gilt immer die **höchste zutreffende Stufe**, es gibt keine Zuschläge. Ein Breakball oder Spielball, der zugleich den Satz oder das Match beenden kann, zählt als Satzball bzw. Matchball.
 
