@@ -15,6 +15,11 @@ import { assertValidScoringFormat } from "./scoring-format";
 const POINTS_TO_WIN_GAME = 4;
 const GAME_LEAD = 2;
 const DEUCE_POINTS = 3;
+// Fixed tennis rules for sets and tiebreaks: a two-lead is needed for a set and
+// a tiebreak; the server changes after the first and then after every two tiebreak points.
+const SET_LEAD = 2;
+const TIEBREAK_LEAD = 2;
+const TIEBREAK_SERVE_CHANGE_INTERVAL = 2;
 
 /** Result of one step: the new state and the events in order (ADR 0015). */
 export type StepResult = { readonly state: MatchState; readonly events: readonly MatchEvent[] };
@@ -45,7 +50,12 @@ export function startMatch(config: MatchConfig): MatchState {
   return {
     // Copied so that the state never shares objects with the caller.
     scoringFormat: { ...config.scoringFormat },
-    score: { points: zeroPerPlayer(), games: zeroPerPlayer() },
+    score: {
+      points: zeroPerPlayer(),
+      games: zeroPerPlayer(),
+      sets: zeroPerPlayer(),
+      tiebreak: null,
+    },
     server,
     rngStreams: { ...rngStreams, matchStart },
   };
@@ -85,31 +95,128 @@ function readPointResult(input: unknown): PlayerId {
   return winningPlayer;
 }
 
+/** True once a player has won the sets needed for the match (docs/design/01-match-loop.md). */
+function isMatchOver(state: MatchState): boolean {
+  return PLAYER_IDS.some((player) => state.score.sets[player] >= state.scoringFormat.setsToWin);
+}
+
+/** True if `winningPlayer` has at least `target` and a lead of `lead` over the opponent. */
+function hasWon(counts: PerPlayer, winningPlayer: PlayerId, target: number, lead: number): boolean {
+  const own = counts[winningPlayer];
+  return own >= target && own - counts[otherPlayer(winningPlayer)] >= lead;
+}
+
+/** Adds one to the count of `player`. */
+function increment(counts: PerPlayer, player: PlayerId): PerPlayer {
+  return { ...counts, [player]: counts[player] + 1 };
+}
+
 /**
- * Applies one input. Returns the new state and the events (point, then game);
- * the old state stays unchanged. Throws on an invalid input: it is a programming
- * error of the caller (ADR 0015, code-conventions.md §3).
+ * Server of the next tiebreak point: it changes after the first point and then after
+ * every two points, i.e. after an odd number of played tiebreak points.
+ */
+function tiebreakServerAfter(server: PlayerId, tiebreak: PerPlayer): PlayerId {
+  const played = tiebreak.playerA + tiebreak.playerB;
+  return played % TIEBREAK_SERVE_CHANGE_INTERVAL === 1 ? otherPlayer(server) : server;
+}
+
+/**
+ * Server of the set after a tiebreak: the player who received first in the tiebreak.
+ * `server` serves the last tiebreak point, which was the point with index `played - 1`
+ * before it was counted; the first server serves at indices 0, 3, 4, 7, 8 ...
+ */
+function serverAfterTiebreak(server: PlayerId, playedBefore: number): PlayerId {
+  const firstServerServes = [0, 3].includes(playedBefore % (2 * TIEBREAK_SERVE_CHANGE_INTERVAL));
+  const firstServer = firstServerServes ? server : otherPlayer(server);
+  return otherPlayer(firstServer);
+}
+
+/** Result of a point that did not end the game. */
+function continueGame(
+  state: MatchState,
+  score: MatchScore,
+  winningPlayer: PlayerId,
+  server: PlayerId = state.server,
+): StepResult {
+  return {
+    state: { ...state, score, server },
+    events: [{ kind: "point", winningPlayer, score }],
+  };
+}
+
+/**
+ * Ends a game (a tiebreak counts as one): counts it, starts a tiebreak at games level,
+ * ends the set and the match when the format says so. Events: point, game, set, match.
+ */
+function endGame(
+  state: MatchState,
+  winningPlayer: PlayerId,
+  server: PlayerId,
+  endedByTiebreak: boolean,
+): StepResult {
+  const { gamesPerSet } = state.scoringFormat;
+  const games = increment(state.score.games, winningPlayer);
+  const scoreAfterGame: MatchScore = {
+    ...state.score,
+    points: zeroPerPlayer(),
+    games,
+    tiebreak: null,
+  };
+  const events: MatchEvent[] = [
+    { kind: "point", winningPlayer, score: scoreAfterGame },
+    { kind: "game", winningPlayer, score: scoreAfterGame },
+  ];
+  const setWon = endedByTiebreak || hasWon(games, winningPlayer, gamesPerSet, SET_LEAD);
+  if (!setWon) {
+    const startsTiebreak = games.playerA === gamesPerSet && games.playerB === gamesPerSet;
+    const score = startsTiebreak
+      ? { ...scoreAfterGame, tiebreak: zeroPerPlayer() }
+      : scoreAfterGame;
+    return { state: { ...state, score, server }, events };
+  }
+  const sets = increment(state.score.sets, winningPlayer);
+  const scoreAfterSet: MatchScore = { ...scoreAfterGame, games: zeroPerPlayer(), sets };
+  events.push({ kind: "set", winningPlayer, score: scoreAfterSet, games });
+  if (sets[winningPlayer] >= state.scoringFormat.setsToWin) {
+    events.push({ kind: "match", winningPlayer, score: scoreAfterSet });
+  }
+  return { state: { ...state, score: scoreAfterSet, server }, events };
+}
+
+/** Counts a point in a normal game. */
+function stepGame(state: MatchState, winningPlayer: PlayerId): StepResult {
+  const points = pointsAfterPoint(state.score.points, winningPlayer);
+  if (points !== null) {
+    return continueGame(state, { ...state.score, points }, winningPlayer);
+  }
+  return endGame(state, winningPlayer, otherPlayer(state.server), false);
+}
+
+/** Counts a point in the running tiebreak (ADR 0015, supplement from #98). */
+function stepTiebreak(state: MatchState, tiebreak: PerPlayer, winningPlayer: PlayerId): StepResult {
+  const counted = increment(tiebreak, winningPlayer);
+  if (!hasWon(counted, winningPlayer, state.scoringFormat.tiebreakPoints, TIEBREAK_LEAD)) {
+    const server = tiebreakServerAfter(state.server, counted);
+    const score = { ...state.score, tiebreak: counted };
+    return continueGame(state, score, winningPlayer, server);
+  }
+  const playedBefore = tiebreak.playerA + tiebreak.playerB;
+  return endGame(state, winningPlayer, serverAfterTiebreak(state.server, playedBefore), true);
+}
+
+/**
+ * Applies one input. Returns the new state and the events in the order
+ * point, game, set, match; the old state stays unchanged. Throws on an invalid
+ * input, also any input after the match end: it is a programming error of the
+ * caller (ADR 0015, code-conventions.md §3).
  */
 export function step(state: MatchState, input: MatchInput): StepResult {
   const winningPlayer = readPointResult(input);
-  const points = pointsAfterPoint(state.score.points, winningPlayer);
-
-  if (points !== null) {
-    const score: MatchScore = { points, games: state.score.games };
-    return {
-      state: { ...state, score },
-      events: [{ kind: "point", winningPlayer, score }],
-    };
+  if (isMatchOver(state)) {
+    throw new Error("Invalid input: the match is over, no further input is accepted.");
   }
-  const score: MatchScore = {
-    points: zeroPerPlayer(),
-    games: { ...state.score.games, [winningPlayer]: state.score.games[winningPlayer] + 1 },
-  };
-  return {
-    state: { ...state, score, server: otherPlayer(state.server) },
-    events: [
-      { kind: "point", winningPlayer, score },
-      { kind: "game", winningPlayer, score },
-    ],
-  };
+  const { tiebreak } = state.score;
+  return tiebreak === null
+    ? stepGame(state, winningPlayer)
+    : stepTiebreak(state, tiebreak, winningPlayer);
 }

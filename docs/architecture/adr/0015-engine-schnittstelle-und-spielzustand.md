@@ -2,7 +2,7 @@
 
 - **Status:** angenommen
 - **Datum:** 2026-12-19
-- **Issue:** #74, ergänzt durch #94 und #97
+- **Issue:** #74, ergänzt durch #94, #97 und #98
 - **Offene Klärung:** –
 
 ## Kontext
@@ -28,7 +28,8 @@ Option 1.
 - **Test-Punktquelle (Ergänzung aus #94):** Sie ist ein Hilfsprogramm in `tools/` und kein Teil der Engine. Sie füttert die Engine von außen mit der Eingabe „Punktergebnis“; ihr Zufall ist ein eigener Seed und ändert ADR 0016 nicht.
 - **Ungültige Eingaben** (z. B. nach Matchende oder an falscher Stelle) werden **als Fehler abgelehnt**; der Zustand bleibt unverändert. Die Fehlerarten im Code regelt `docs/architecture/code-conventions.md` (#22).
 - **Ungültige Eingaben werfen (Ergänzung aus #97):** Sie gelten als Programmierfehler des Aufrufers und werden mit einem `Error` abgelehnt, nicht als Daten im Ergebnis zurückgegeben. Die Oberfläche lässt solche Eingaben gar nicht erst zu (Klarstellung in `docs/architecture/code-conventions.md`, Fehlerbehandlung).
-- **Spielstand im Game (Ergänzung aus #97):** Die Punkte eines Games laufen von 0 bis 4: 0, 1, 2, 3 stehen für 0, 15, 30, 40, 4 für Vorteil. Einstand ist immer 3:3; verliert der Spieler mit Vorteil den Punkt, geht es zurück auf 3:3. Die Anzeige als 0/15/30/40, Einstand und Vorteil übernimmt die Oberfläche als reine Darstellung. Das Punkt-Ereignis enthält den Spielstand nach Auflösung des Punktes; gewinnt der Punkt das Game, ist das derselbe Stand wie im folgenden Game-Ereignis. Der Tiebreak zählt seine Punkte eigens (#98).
+- **Spielstand im Game (Ergänzung aus #97):** Die Punkte eines Games laufen von 0 bis 4: 0, 1, 2, 3 stehen für 0, 15, 30, 40, 4 für Vorteil. Einstand ist immer 3:3; verliert der Spieler mit Vorteil den Punkt, geht es zurück auf 3:3. Die Anzeige als 0/15/30/40, Einstand und Vorteil übernimmt die Oberfläche als reine Darstellung. Das Punkt-Ereignis enthält den Spielstand nach Auflösung des Punktes; gewinnt der Punkt das Game, ist das derselbe Stand wie im folgenden Game-Ereignis. Der Tiebreak zählt seine Punkte eigens (siehe nächste Ergänzung).
+- **Spielstand mit Sätzen und Tiebreak (Ergänzung aus #98):** Der Spielstand hat zusätzlich `sets` (gewonnene Sätze je Spieler) und `tiebreak`. Solange ein Tiebreak läuft, zählt `tiebreak` seine Punkte unbegrenzt (zwei Punkte Vorsprung, z. B. 9:7) und `points` bleibt 0:0, damit es im Bereich 0–4 bleibt; sonst ist `tiebreak` `null`. Der Tiebreak beginnt bei Gleichstand auf „Games pro Satz“, zählt als ein Game (Game-Ereignis, Satz endet z. B. 7:6) und beendet den Satz. Der Aufschläger im Tiebreak steht weiter in `server` (wechselt nach dem ersten und dann alle zwei Punkte); nach dem Tiebreak schlägt der Spieler auf, der zuerst zurückgeschlagen hat. Nach einem Satz werden die Games auf 0:0 zurückgesetzt; das Satz-Ereignis nennt zusätzlich die Games des beendeten Satzes (`games`). Punkt- und Game-Ereignis zeigen den Spielstand nach dem Game (Games noch ohne Satz-Rücksetzung), Satz- und Match-Ereignis den Stand danach. Nach dem Matchende (`setsToWin` Sätze) wirft `step` bei jeder Eingabe.
 - **Formatversion:** Der Zustand führt sie ab dem ersten gespeicherten Zustand (ADR 0007), also erst, wenn Spielstände gespeichert werden.
 
 ## Begründung

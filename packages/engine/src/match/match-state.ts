@@ -19,13 +19,19 @@ export type PerPlayer = { readonly [P in PlayerId]: number };
  * Points in a game run from 0 to 4: 0, 1, 2, 3 stand for 0, 15, 30, 40 and 4 for
  * advantage. Deuce is always 3:3; losing the advantage goes back to 3:3. Showing
  * the points as 0/15/30/40/deuce/advantage is up to the user interface.
- * Sets and tiebreak are added in #98 as further fields.
+ * Sets won are counted in `sets`. While a tiebreak runs, its points are counted
+ * unbounded in `tiebreak` (two-point lead, e.g. 9:7); `points` then stays 0:0 so
+ * that it keeps its 0 to 4 range (ADR 0015, supplement from #98).
  */
 export type MatchScore = {
   /** Points in the current game (0 to 4). */
   readonly points: PerPlayer;
   /** Games in the current set. */
   readonly games: PerPlayer;
+  /** Sets won in the match. */
+  readonly sets: PerPlayer;
+  /** Points in the running tiebreak, or `null` when no tiebreak is running. */
+  readonly tiebreak: PerPlayer | null;
 };
 
 /** Match state: plain, JSON-serializable data. */

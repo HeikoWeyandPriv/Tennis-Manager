@@ -14,7 +14,13 @@ export type { RngDraw, RngPurpose, RngStream, RngStreams } from "./rng/rng";
 export { startMatch, step } from "./match/match";
 export type { StepResult } from "./match/match";
 export type { MatchConfig } from "./match/match-config";
-export type { GameEvent, MatchEvent, PointEvent } from "./match/match-event";
+export type {
+  GameEvent,
+  MatchEndEvent,
+  MatchEvent,
+  PointEvent,
+  SetEvent,
+} from "./match/match-event";
 export type { MatchInput, PointResultInput } from "./match/match-input";
 export type { MatchScore, MatchState, PerPlayer, PlayerId } from "./match/match-state";
 export { STANDARD_SCORING_FORMAT } from "./match/scoring-format";

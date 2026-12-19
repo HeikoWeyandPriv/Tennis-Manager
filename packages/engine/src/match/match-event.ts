@@ -1,7 +1,7 @@
 /**
  * Events of the step function (ADR 0015, ADR 0012), told apart by `kind`.
  */
-import type { MatchScore, PlayerId } from "./match-state";
+import type { MatchScore, PerPlayer, PlayerId } from "./match-state";
 
 /**
  * Event: a point was played. The score is the one after the point is resolved;
@@ -20,5 +20,23 @@ export type GameEvent = {
   readonly score: MatchScore;
 };
 
-/** All events of the step function, in the order point -> game (ADR 0015). */
-export type MatchEvent = PointEvent | GameEvent;
+/**
+ * Event: a set ended. The score is the one after the set (games reset to 0:0,
+ * set counted); `games` are the final games of the finished set, e.g. 7:6.
+ */
+export type SetEvent = {
+  readonly kind: "set";
+  readonly winningPlayer: PlayerId;
+  readonly score: MatchScore;
+  readonly games: PerPlayer;
+};
+
+/** Event: the match ended. The score is the final score (sets decide). */
+export type MatchEndEvent = {
+  readonly kind: "match";
+  readonly winningPlayer: PlayerId;
+  readonly score: MatchScore;
+};
+
+/** All events of the step function, in the order point -> game -> set -> match (ADR 0015). */
+export type MatchEvent = PointEvent | GameEvent | SetEvent | MatchEndEvent;
