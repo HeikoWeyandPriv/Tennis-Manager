@@ -37,6 +37,7 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Entwicklermodus         | `developerMode`   |
 | Ereignis (ADR 0012)     | `event`           |
 | Ergebnisbildschirm      | `resultScreen`    |
+| Erster Aufschläger      | `firstServer`     |
 | Erzwungener Fehler      | `forcedError`     |
 | Game                    | `game`            |
 | Games pro Satz          | `gamesPerSet`     |
@@ -55,6 +56,7 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Rückschläger            | `receiver`        |
 | Satz                    | `set`             |
 | Satzball                | `setPoint`        |
+| Satzergebnis            | `setResult`       |
 | Satzpause               | `setBreak`        |
 | Schlag                  | `shot`            |
 | Schlagauflösung         | `shotResolution`  |

@@ -14,18 +14,39 @@ export type PlayerId = (typeof PLAYER_IDS)[number];
 /** A count per player. */
 export type PerPlayer = { readonly [P in PlayerId]: number };
 
+/** Running tiebreak: its points (unbounded, two-point lead) and who served first in it. */
+export type TiebreakScore = {
+  readonly points: PerPlayer;
+  readonly firstServer: PlayerId;
+};
+
+/** Result of a finished set, e.g. 7:6 with the tiebreak 7:5 (ADR 0015, supplement from #98). */
+export type SetResult = {
+  readonly winningPlayer: PlayerId;
+  /** Final games of the set, e.g. 6:4 or 7:6. */
+  readonly games: PerPlayer;
+  /** Final points of the tiebreak, e.g. 7:5, or `null` if the set had no tiebreak. */
+  readonly tiebreak: PerPlayer | null;
+};
+
 /**
- * Score of the match (ADR 0015, supplement from #97).
+ * Score of the match (ADR 0015, supplements from #97 and #98).
  * Points in a game run from 0 to 4: 0, 1, 2, 3 stand for 0, 15, 30, 40 and 4 for
  * advantage. Deuce is always 3:3; losing the advantage goes back to 3:3. Showing
  * the points as 0/15/30/40/deuce/advantage is up to the user interface.
- * Sets and tiebreak are added in #98 as further fields.
+ * While a tiebreak runs, its points are counted in `tiebreak` and `points` stays 0:0.
  */
 export type MatchScore = {
   /** Points in the current game (0 to 4). */
   readonly points: PerPlayer;
   /** Games in the current set. */
   readonly games: PerPlayer;
+  /** Sets won in the match. */
+  readonly sets: PerPlayer;
+  /** The running tiebreak, or `null` when no tiebreak is running. */
+  readonly tiebreak: TiebreakScore | null;
+  /** Results of all finished sets in order; at the match end this is the final score. */
+  readonly setResults: readonly SetResult[];
 };
 
 /** Match state: plain, JSON-serializable data. */
