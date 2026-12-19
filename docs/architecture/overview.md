@@ -28,6 +28,7 @@ Zusammenfassung des aktuellen Stands. Die Begründungen stehen in den [ADRs](adr
 | Konfiguration     | Balancing-Werte als typisierte TS-Module in `config/`         | [0013](adr/0013-konfiguration-balancing-werte-als-typisierte-module.md) |
 | Konventionen      | Verbindliche, per Lint und CI geprüfte Code-Konventionen      | [0014](adr/0014-code-konventionen-verbindlich-und-geprueft.md)          |
 | Schnittstelle     | Eine Schritt-Funktion, Eingaben mit Feld `art`, Match-Zustand | [0015](adr/0015-engine-schnittstelle-und-spielzustand.md)               |
+| Zufall            | Eigener Zufallsgenerator, 32-Bit-Seed, Teilströme je Zweck    | [0016](adr/0016-zufallsgenerator-seed-und-teilstroeme.md)               |
 
 ## Bausteine
 
@@ -64,7 +65,7 @@ Beide sind Workspace-Pakete (ADR 0004) und werden von `pnpm typecheck`, `pnpm li
 
 ## Kernregeln
 
-- Die Engine ist **deterministisch**: Zufall nur über den Zufallsgenerator mit Seed, dessen Zustand Teil des Spielzustands ist.
+- Die Engine ist **deterministisch**: Zufall nur über den Zufallsgenerator mit Seed (Teilströme je Zweck, ADR 0016), dessen Zustand Teil des Spielzustands ist; die Oberfläche erzeugt den Start-Seed.
 - Der Spielzustand ist **reine, serialisierbare Daten**.
 - Die Darstellung **erfindet nichts**, sie visualisiert nur Engine-Ereignisse.
 - Keine Spiellogik in React-Komponenten, Stores oder der Darstellung.
