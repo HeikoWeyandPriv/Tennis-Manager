@@ -10,3 +10,20 @@ export const ENGINE_NAME = "Tennis Manager Engine";
 
 export { createRngStreams, nextFloat, nextInt } from "./rng/rng";
 export type { RngDraw, RngPurpose, RngStream, RngStreams } from "./rng/rng";
+
+export { startMatch, step } from "./match/match";
+export type {
+  GameEvent,
+  MatchConfig,
+  MatchEvent,
+  MatchInput,
+  MatchScore,
+  MatchState,
+  PerPlayer,
+  PlayerId,
+  PointEvent,
+  PointResultInput,
+  StepResult,
+} from "./match/match-state";
+export { STANDARD_SCORING_FORMAT, assertValidScoringFormat } from "./match/scoring-format";
+export type { ScoringFormat } from "./match/scoring-format";
