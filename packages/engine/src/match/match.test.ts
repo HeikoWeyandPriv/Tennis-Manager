@@ -570,10 +570,15 @@ describe("properties", () => {
   it("tiebreak runs only at level games; set results match the sets; the engine ends the match", () => {
     // A small format makes tiebreaks and set ends frequent in random sequences.
     const smallFormat: ScoringFormat = { setsToWin: 3, gamesPerSet: 1, tiebreakPoints: 3 };
+    // At least 100 points, so that most sequences play the small match to its end.
+    const longSequenceArbitrary = fc.array(playerArbitrary, {
+      minLength: 100,
+      maxLength: MAX_POINTS_PER_SEQUENCE,
+    });
     let runsWithTiebreak = 0;
     let runsWithMatchEnd = 0;
     fc.assert(
-      fc.property(seedArbitrary, pointSequenceArbitrary, (seed, winningPlayers) => {
+      fc.property(seedArbitrary, longSequenceArbitrary, (seed, winningPlayers) => {
         const states = playAll(startMatch({ scoringFormat: smallFormat, seed }), winningPlayers);
         if (states.some(({ score }) => score.tiebreak !== null)) {
           runsWithTiebreak += 1;
