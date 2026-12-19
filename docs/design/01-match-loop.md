@@ -141,7 +141,7 @@ Dafür muss die Engine das Momentum nach jedem Punkt im Spielzustand festhalten.
 
 Der Spieler hat zwei Optionen:
 
-- **Match nochmal starten:** gleiches Match „genau so“, also mit den gleichen Einstellungen wie zuvor (Attribute und Start-Tendenzen). Ob dabei ein neuer Zufallsstart verwendet wird, wird mit dem Match-Start im MVP in Issue #35 entschieden.
+- **Match nochmal starten:** gleiches Match „genau so“, also mit den gleichen Einstellungen wie zuvor (Attribute und Start-Tendenzen). Ob dabei der gleiche oder ein neuer Seed verwendet wird, wird mit dem Match-Start im MVP in Issue #35 entschieden; die Engine kann beides ([ADR 0016](../architecture/adr/0016-zufallsgenerator-seed-und-teilstroeme.md)).
 - **Neues Match:** zurück an den Anfang, Attribute und Tendenzen werden neu eingestellt wie beim ersten Start des MVP.
 
 ## Gegnerische KI

@@ -31,6 +31,10 @@ Nicht änderbar sind **globale Balancing-Werte** (siehe [Balancing](balancing.md
 
 Änderungen gelten nur für die **aktuelle Sitzung** und werden nicht gespeichert.
 
+## Seed
+
+Der **Seed** eines Matches (siehe [ADR 0016](../architecture/adr/0016-zufallsgenerator-seed-und-teilstroeme.md)) lässt sich **nur im Entwicklermodus** vor dem Match-Start eingeben, als Dezimalzahl. Ohne Entwicklermodus erzeugt die Oberfläche den Seed selbst, und der Spieler ändert ihn nicht. Gleicher Seed läuft nur bei gleichen Balancing-Werten gleich ab. Wo die Eingabe vor dem Match-Start erscheint, klärt Issue #35.
+
 ## Ablauf kontrollieren
 
 Zusätzlich zur normalen Geschwindigkeit lässt sich das Match **pausieren** und in **Einzelschritten** (Punkt für Punkt) ausführen. Zurückspringen oder Wiederholen eines Punktes gehört nicht dazu.
