@@ -44,6 +44,14 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Seed                   | `seed`           | Teilstrom               | `rngStream`       |
 | Match-Start            | `matchStart`     | Punktsimulation         | `pointSimulation` |
 
+| Glossarbegriff      | Bezeichner    | Glossarbegriff   | Bezeichner       |
+| ------------------- | ------------- | ---------------- | ---------------- |
+| Aufschläger         | `server`      | Rückschläger     | `receiver`       |
+| Eingabe             | `input`       | Schritt-Funktion | `step`           |
+| Punktergebnis       | `pointResult` | Gewinnsätze      | `setsToWin`      |
+| Games pro Satz      | `gamesPerSet` | Tiebreak-Punkte  | `tiebreakPoints` |
+| Match-Konfiguration | `matchConfig` | Münzwurf         | `coinToss`       |
+
 Ergänzung für Werte, die im Glossar als Aufzählung stehen (z. B. Schlagtypen, Zielzonen, Beläge): String-Literale in `camelCase`, englisch, z. B. `"topspin"`, `"slice"`, `"clay"`, `"grass"`, `"hardCourt"`. Neue Werte werden im Glossar oder im betroffenen Design-Dokument ergänzt, bevor sie im Code stehen.
 
 Mehrdeutige Fälle (kein passender Eintrag in der Tabelle): anhalten, im Issue nachfragen und die Tabelle im selben Pull Request ergänzen (Regel 2 und 7 aus `CLAUDE.md`).
