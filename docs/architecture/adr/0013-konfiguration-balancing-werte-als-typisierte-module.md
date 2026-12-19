@@ -1,8 +1,9 @@
 # 0013 – Konfiguration der Balancing-Werte als typisierte TypeScript-Module
 
-- **Status:** vorgeschlagen
+- **Status:** angenommen
 - **Datum:** 2026-11-29
 - **Issue:** #49
+- **Offene Klärung:** –
 
 ## Kontext
 
