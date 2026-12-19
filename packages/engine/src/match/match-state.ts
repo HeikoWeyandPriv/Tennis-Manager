@@ -1,50 +1,32 @@
 /**
- * Types of the match state, inputs and events.
- * See ADR 0015 (interface and state), ADR 0012 (events) and ADR 0003 (plain data).
+ * Match state (Match-Zustand) and score (Spielstand).
+ * See ADR 0015 (interface and state) and ADR 0003 (plain, serializable data).
  */
 import type { RngStreams } from "../rng/rng";
 import type { ScoringFormat } from "./scoring-format";
 
-/** The two players of a match. */
-export type PlayerId = "playerA" | "playerB";
+/** The two players of a match; the only place where their ids are listed. */
+export const PLAYER_IDS = ["playerA", "playerB"] as const;
+
+/** Id of one of the two players of a match. */
+export type PlayerId = (typeof PLAYER_IDS)[number];
 
 /** A count per player. */
 export type PerPlayer = { readonly [P in PlayerId]: number };
 
 /**
- * Score of the match. Points are raw counts (0, 1, 2, 3 ... mean 0, 15, 30, 40 ...),
- * so deuce and advantage follow from the counts. Sets and tiebreak will be added
- * here as further fields (next issue) without changing the existing ones.
+ * Score of the match (ADR 0015, supplement from #97).
+ * Points in a game run from 0 to 4: 0, 1, 2, 3 stand for 0, 15, 30, 40 and 4 for
+ * advantage. Deuce is always 3:3; losing the advantage goes back to 3:3. Showing
+ * the points as 0/15/30/40/deuce/advantage is up to the user interface.
+ * Sets and tiebreak are added in #98 as further fields.
  */
 export type MatchScore = {
-  /** Points in the current game. */
+  /** Points in the current game (0 to 4). */
   readonly points: PerPlayer;
   /** Games in the current set. */
   readonly games: PerPlayer;
 };
-
-/** Input of M1: the winner of a point (from the test point source). */
-export type PointResultInput = { readonly art: "pointResult"; readonly winner: PlayerId };
-
-/** All inputs of the step function, told apart by `art`. */
-export type MatchInput = PointResultInput;
-
-/** Event: a point was played. Score is the one right after the point. */
-export type PointEvent = {
-  readonly art: "point";
-  readonly winner: PlayerId;
-  readonly score: MatchScore;
-};
-
-/** Event: a game ended. Score is the one after the game (points reset). */
-export type GameEvent = {
-  readonly art: "game";
-  readonly winner: PlayerId;
-  readonly score: MatchScore;
-};
-
-/** All events of the step function, in the order point -> game (ADR 0015). */
-export type MatchEvent = PointEvent | GameEvent;
 
 /** Match state: plain, JSON-serializable data. */
 export type MatchState = {
@@ -54,13 +36,17 @@ export type MatchState = {
   readonly rngStreams: RngStreams;
 };
 
-/** Match configuration of M1 (docs/design/01-match-loop.md, "Hinweis zu M1"). */
-export type MatchConfig = {
-  readonly scoringFormat: ScoringFormat;
-  readonly seed: number;
-  /** For tests only; without it the coin toss decides. */
-  readonly firstServer?: PlayerId;
-};
+/** Narrows an unknown value to a player id (inputs may come from JSON). */
+export function isPlayerId(value: unknown): value is PlayerId {
+  return PLAYER_IDS.some((id) => id === value);
+}
 
-/** Result of one step. */
-export type StepResult = { readonly state: MatchState; readonly events: readonly MatchEvent[] };
+/** The opponent of the given player. */
+export function otherPlayer(player: PlayerId): PlayerId {
+  return player === PLAYER_IDS[0] ? PLAYER_IDS[1] : PLAYER_IDS[0];
+}
+
+/** A fresh count of zero per player (never shared between states). */
+export function zeroPerPlayer(): PerPlayer {
+  return { playerA: 0, playerB: 0 };
+}
