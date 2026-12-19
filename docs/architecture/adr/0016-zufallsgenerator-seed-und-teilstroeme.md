@@ -1,0 +1,44 @@
+# 0016 – Zufallsgenerator, Seed und Teilströme
+
+- **Status:** angenommen
+- **Datum:** 2026-12-19
+- **Issue:** #75
+- **Offene Klärung:** – (Neustart mit gleichem oder neuem Seed: #35)
+
+## Kontext
+
+ADR 0003 verlangt: Zufall nur über einen eigenen Zufallsgenerator mit Seed, dessen Zustand Teil des serialisierbaren Spielzustands ist; `Math.random` und Systemzeit sind in der Engine verboten. ADR 0008 verlangt Determinismus-Tests und Massentests mit Seed. Offen war, welcher Algorithmus, welches Seed-Format und welche Ströme gelten und woher der Start-Seed kommt. Die Händigkeit im MVP ist standardmäßig zufällig und kommt aus dem Seed (`docs/design/05-attribute.md`).
+
+## Betrachtete Optionen
+
+1. **A) Eigene kleine Implementierung, ein Strom.** Keine Abhängigkeit, einfach, serialisierbar. Änderungen an der Reihenfolge der Ziehungen verschieben aber spätere Ergebnisse.
+2. **B) Eigene Implementierung mit Teilströmen je Zweck.** Stabilere Ergebnisse bei Änderungen, bessere Vergleichbarkeit in Massentests. Etwas mehr Zustand und Regeln.
+3. **C) Bibliothek.** Erprobt, aber neue Abhängigkeit sowie Bindung an deren Zustandsform und Serialisierung.
+
+## Entscheidung
+
+Option B.
+
+- **Algorithmus:** eigene kleine Implementierung eines bekannten Verfahrens, kein neues Paket. Der Zustand besteht aus wenigen Zahlen und ist JSON-serialisierbar. Welches Verfahren genau, legt die Umsetzung fest und nennt es im Code-Kommentar.
+- **Seed:** ganze Zahl ohne Vorzeichen (32 Bit). Anzeige und Eingabe als Dezimalzahl.
+- **Teilströme:** je Zweck ein eigener Strom (Punktsimulation, Aufsetzpunkte, Match-Start), jeweils aus dem Start-Seed abgeleitet. Der Zustand jedes Stroms ist Teil des Spielzustands.
+- **Herkunft des Start-Seeds:** Die Oberfläche erzeugt ihn (Zufall oder Systemzeit sind nur dort erlaubt) und übergibt ihn der Engine. Die Engine bekommt immer nur einen Start-Seed und kann damit sowohl denselben als auch einen neuen Seed verwenden.
+- **Reproduzierbarkeit:** Gleicher Seed, gleiche Eingaben **und gleiche Balancing-Werte** ergeben einen identischen Ablauf. Ändern sich Balancing-Werte, ändert sich das Ergebnis; das ist gewollt. Determinismus-Tests nutzen eigene Test-Konfigurationen (ADR 0008).
+- **Seed-Eingabe und -Anzeige:** Die Seed-Eingabe gibt es **nur im Entwicklermodus** (`docs/design/07-entwickler-werkzeuge.md`). Ohne Entwicklermodus erzeugt die Oberfläche den Seed selbst, und der Spieler ändert ihn nicht.
+
+## Begründung
+
+- Keine neue Abhängigkeit; der Zustand bleibt einfach und unter eigener Kontrolle serialisierbar.
+- Teilströme verhindern, dass eine Änderung an einer Stelle (z. B. zusätzliche Ziehung bei den Aufsetzpunkten) die Ergebnisse der Punktsimulation verschiebt; das erleichtert den Vergleich in Massentests.
+- Die Herkunft des Seeds außerhalb der Engine hält ADR 0003 ein.
+
+## Konsequenzen
+
+- Die Engine braucht eine kleine Zufallsgenerator-Einheit mit eigenen Tests (Determinismus, Serialisierung).
+- Neue Zwecke für Zufall brauchen einen eigenen Teilstrom; die Zuordnung muss dokumentiert bleiben.
+- Seed-Eingabe und -Anzeige sind Aufgabe der Oberfläche und der Entwickler-Werkzeuge; wo vor dem Match-Start gewählt wird, klärt #35.
+- „Match nochmal starten“ (gleicher oder neuer Seed) wird in #35 entschieden und braucht keine Änderung an der Engine.
+
+## Geltungsbereich
+
+Nicht entschieden und bewusst ausgeklammert: die genaue Seed-Ableitung der Teilströme und das konkrete Verfahren (Umsetzungsdetail), der Neustart in #35.
