@@ -10,6 +10,85 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
 
+  // Code-Konventionen (docs/architecture/code-conventions.md), gelten für alle Pakete
+  {
+    files: ["**/*.{ts,tsx}"],
+    rules: {
+      "@typescript-eslint/naming-convention": [
+        "error",
+        { selector: "default", format: ["camelCase"] },
+        { selector: "variable", format: ["camelCase", "UPPER_CASE", "PascalCase"] },
+        { selector: "function", format: ["camelCase", "PascalCase"] },
+        { selector: "parameter", format: ["camelCase"], leadingUnderscore: "allow" },
+        { selector: "typeLike", format: ["PascalCase"] },
+        {
+          selector: "interface",
+          format: ["PascalCase"],
+          custom: { regex: "^I[A-Z]", match: false },
+        },
+        // Schlüssel, Importe und Enum-ähnliche Namen folgen oft externen Vorgaben.
+        { selector: ["objectLiteralProperty", "typeProperty", "import"], format: null },
+      ],
+      "@typescript-eslint/consistent-type-imports": "error",
+      "@typescript-eslint/consistent-type-definitions": ["error", "type"],
+      "@typescript-eslint/no-explicit-any": "error",
+      "@typescript-eslint/no-non-null-assertion": "error",
+      "@typescript-eslint/ban-ts-comment": [
+        "error",
+        {
+          "ts-expect-error": "allow-with-description",
+          "ts-ignore": true,
+          "ts-nocheck": true,
+          "ts-check": false,
+          minimumDescriptionLength: 10,
+        },
+      ],
+      eqeqeq: ["error", "always"],
+      "no-var": "error",
+      "prefer-const": "error",
+      "no-throw-literal": "error",
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "TSEnumDeclaration",
+          message:
+            "Keine enum-Deklarationen: String-Union-Typen verwenden (Code-Konventionen, Typisierung).",
+        },
+      ],
+    },
+  },
+
+  // Keine Default-Exporte im Quellcode; Konfigurationsdateien der Werkzeuge sind ausgenommen
+  {
+    files: ["packages/*/src/**/*.{ts,tsx}", "tools/src/**/*.ts", "config/src/**/*.ts"],
+    rules: {
+      "no-restricted-exports": [
+        "error",
+        {
+          restrictDefaultExports: {
+            direct: true,
+            named: true,
+            defaultFrom: true,
+            namedFrom: true,
+            namespaceFrom: true,
+          },
+        },
+      ],
+    },
+  },
+
+  // Tests dürfen Annahmen mit `!` ausdrücken
+  {
+    files: ["**/*.test.{ts,tsx}"],
+    rules: { "@typescript-eslint/no-non-null-assertion": "off" },
+  },
+
+  // Keine Konsolenausgabe in Engine und App; `tools/` darf sie nutzen
+  {
+    files: ["packages/*/src/**/*.{ts,tsx}"],
+    rules: { "no-console": "error" },
+  },
+
   // Engine: ADR 0003 – keine Browser-APIs, deterministisch
   {
     files: ["packages/engine/**/*.ts"],
@@ -47,6 +126,7 @@ export default tseslint.config(
             "Die Engine muss deterministisch sein (ADR 0003). Nur den Zufallsgenerator mit Seed aus dem Spielzustand verwenden.",
         },
       ],
+      "@typescript-eslint/explicit-module-boundary-types": "error",
       "no-restricted-imports": [
         "error",
         {

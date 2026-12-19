@@ -1,9 +1,9 @@
 /**
- * Öffentliche Schnittstelle der Engine.
+ * Public interface of the engine.
  *
- * Alles, was andere Pakete aus der Engine verwenden dürfen, wird hier exportiert.
- * Regeln: siehe ADR 0003 (keine Browser-APIs, deterministisch, serialisierbarer Zustand).
+ * Everything other packages may use from the engine is exported here.
+ * Rules: see ADR 0003 (no browser APIs, deterministic, serializable state).
  */
 
-/** Platzhalter bis zur ersten echten Engine-Funktion. */
+/** Placeholder until the first real engine function exists. */
 export const ENGINE_NAME = "Tennis Manager Engine";
