@@ -1,6 +1,6 @@
 ---
 name: entscheidung-uebernehmen
-description: Übernimmt den geklärten Stand eines Entscheidungs-Issues per Pull Request in Design-Dokumente, Entscheidungslog und offene Fragen. Verwenden, wenn der Projektinhaber das Label `entscheidung-uebernehmen` gesetzt hat. Ändert nur Dokumentation, keinen Code.
+description: Übernimmt den geklärten Stand eines Entscheidungs-Issues per Pull Request in Design-Dokumente, Entscheidungslog und offene Fragen. Verwenden, wenn der Projektinhaber das Label `claude-entscheidung-uebernehmen` gesetzt hat. Ändert nur Dokumentation, keinen Code.
 ---
 
 # Entscheidung übernehmen

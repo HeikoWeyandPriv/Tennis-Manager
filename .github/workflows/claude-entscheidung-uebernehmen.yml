@@ -1,6 +1,6 @@
 name: Claude übernimmt Entscheidung
 
-# Startet nur, wenn der Projektinhaber das Label `entscheidung-uebernehmen` an einem
+# Startet nur, wenn der Projektinhaber das Label `claude-entscheidung-uebernehmen` an einem
 # Issue mit `braucht-entscheidung` setzt (siehe ADR 0011).
 # Dieser Lauf nutzt bewusst das Token der Claude-App (nicht GITHUB_TOKEN),
 # damit der Pull Request die CI startet.
@@ -12,7 +12,7 @@ on:
 # Alle anderen Läufe (übersprungen) erhalten eine eigene Gruppe und können echte Läufe nicht abbrechen.
 concurrency:
   group: >-
-    ${{ github.event.label.name == 'entscheidung-uebernehmen'
+    ${{ github.event.label.name == 'claude-entscheidung-uebernehmen'
     && format('claude-issue-{0}', github.event.issue.number)
     || format('ignoriert-{0}', github.run_id) }}
   cancel-in-progress: false
@@ -21,7 +21,7 @@ jobs:
   uebernehmen:
     name: Entscheidung übernehmen
     if: >-
-      github.event.label.name == 'entscheidung-uebernehmen' &&
+      github.event.label.name == 'claude-entscheidung-uebernehmen' &&
       github.event.sender.login == github.repository_owner &&
       contains(github.event.issue.labels.*.name, 'braucht-entscheidung')
     runs-on: ubuntu-latest
@@ -71,4 +71,12 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: >-
           gh issue edit "${{ github.event.issue.number }}" --repo "${{ github.repository }}"
-          --remove-label entscheidung-uebernehmen --add-label claude-hat-geantwortet
+          --remove-label claude-entscheidung-uebernehmen --add-label claude-hat-geantwortet
+
+      - name: Label für offenen Pull Request setzen
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          NUM: ${{ github.event.issue.number }}
+        run: bash .github/scripts/pr-label-setzen.sh

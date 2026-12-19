@@ -19,7 +19,7 @@ Entscheidungs-Issues (Design und fachliche Klärung, Label `braucht-entscheidung
 Option 1.
 
 - Label `claude-antworten`: Workflow `claude-entscheidung-klaeren.yml`, Skill `entscheidung-klaeren`. Claude beantwortet Fragen im Issue und pflegt einen Kommentar „Stand der Entscheidung“. Der Lauf nutzt das `GITHUB_TOKEN` mit Leserechten auf Dateien und kann daher nichts im Repository ändern.
-- Label `entscheidung-uebernehmen`: Workflow `claude-entscheidung-uebernehmen.yml`, Skill `entscheidung-uebernehmen`. Läuft nur bei Issues mit `braucht-entscheidung`. Claude übernimmt den Stand in Design-Dokument, Entscheidungslog und offene Fragen und öffnet einen Pull Request. Dieser Lauf nutzt das Token der Claude-App, damit der Pull Request die CI startet.
+- Label `claude-entscheidung-uebernehmen`: Workflow `claude-entscheidung-uebernehmen.yml`, Skill `entscheidung-uebernehmen`. Läuft nur bei Issues mit `braucht-entscheidung`. Claude übernimmt den Stand in Design-Dokument, Entscheidungslog und offene Fragen und öffnet einen Pull Request. Dieser Lauf nutzt das Token der Claude-App, damit der Pull Request die CI startet.
 - Beide Auslöser-Labels setzt nur der Projektinhaber und entfernt der Workflow nach erfolgreichem Lauf. Stattdessen setzt er `claude-hat-geantwortet` zum Filtern. Bei einem Fehler bleibt das Auslöser-Label stehen.
 - Gesteuert wird ausschließlich über Labels. Kommentare lösen nichts aus.
 - Ein Skript (`.github/scripts/kontext-vorbereiten.sh`) schreibt Issue-Text und Kommentare vor dem Lauf nach `.claude-kontext/`, gefiltert auf den Projektinhaber, `claude[bot]` und `github-actions[bot]`. Die Skills lesen nur von dort (CLAUDE.md, Regel 11).
@@ -30,7 +30,7 @@ Klären und Festschreiben haben unterschiedliche Ziele und brauchen unterschiedl
 
 ## Konsequenzen
 
-- Zwei weitere Workflows und Skills, ein Hilfsskript, drei neue Labels (`claude-antworten`, `entscheidung-uebernehmen`, `claude-hat-geantwortet`).
+- Zwei weitere Workflows und Skills, ein Hilfsskript, drei neue Labels (`claude-antworten`, `claude-entscheidung-uebernehmen`, `claude-hat-geantwortet`).
 - Kommentare von Claude im Klärungs-Workflow erscheinen unter `github-actions[bot]` (sein `GITHUB_TOKEN`), nicht unter `claude[bot]`. Beide gelten als vertrauenswürdig.
 - Jede Antwortrunde ist ein Lauf und verbraucht das Nutzungskontingent des Claude-Abos.
 - Der Workflow zu `issue-umsetzen` filtert Kommentare nicht per Skript, sondern nur per Anweisung im Skill (Regel 11). Das Skript könnte dort später ebenfalls eingebunden werden.
