@@ -2,7 +2,7 @@
 
 - **Status:** angenommen
 - **Datum:** 2026-12-19
-- **Issue:** #74
+- **Issue:** #74, ergänzt durch #94
 - **Offene Klärung:** –
 
 ## Kontext
@@ -23,6 +23,9 @@ Option 1.
 - **Match-Zustand:** eigener Teil eines späteren, größeren Spielzustands. Er enthält Zählung, Aufschläger, Zufallszustand und die **Wichtigkeit des zuletzt gespielten Punktes**; später Energie und Momentum.
 - **Wichtigkeit im Zustand:** Sie ist aus dem Spielstand ableitbar und steht dennoch im Zustand. Die Engine berechnet sie nach jedem Punkt neu; ein Test stellt sicher, dass der Wert zum Spielstand passt. Schwellen und Zielwerte kommen aus dem Zählformat und der Konfiguration (ADR 0013), nicht fest aus dem Code. Der Zustand liefert die Wichtigkeit des **nächsten** Punktes nicht vorab; die Oberfläche entscheidet im Modus „Nur entscheidende Punkte“ anhand des Punkt-Ereignisses.
 - **Ereignisse in M1:** Punkt (mit der Wichtigkeit des gespielten Punktes), Game, Satz, Match, Changeover, Satzpause. Die Schlag-Ereignisse nach ADR 0012 kommen ab M2 je Punkt dazu (abhängig von #51).
+- **Reihenfolge und Mindestinhalt (Ergänzung aus #94):** Löst ein Schritt mehrere Ereignisse aus, kommen sie in fester Reihenfolge: **Punkt → Game → Satz → Changeover oder Satzpause bzw. Match**. Am Satzende folgt auf ein weiterlaufendes Match nur die Satzpause, kein zusätzlicher Changeover; nach dem letzten Satz folgt das Match-Ereignis. Jedes Ereignis enthält mindestens den **Gewinner** (wo zutreffend) und den **Spielstand danach**; das Punkt-Ereignis enthält zusätzlich die Wichtigkeit des gespielten Punktes.
+- **Match-Konfiguration in M1 (Ergänzung aus #94):** Die Engine nimmt nur Zählformat, Seed und optional den ersten Aufschläger an. Ungültige Zählformate (Gewinnsätze oder Games pro Satz unter 1, Tiebreak-Punkte unter 3) werden beim Match-Start als Fehler abgelehnt.
+- **Test-Punktquelle (Ergänzung aus #94):** Sie ist ein Hilfsprogramm in `tools/` und kein Teil der Engine. Sie füttert die Engine von außen mit der Eingabe „Punktergebnis“; ihr Zufall ist ein eigener Seed und ändert ADR 0016 nicht.
 - **Ungültige Eingaben** (z. B. nach Matchende oder an falscher Stelle) werden **als Fehler abgelehnt**; der Zustand bleibt unverändert. Die Fehlerarten im Code regelt `docs/architecture/code-conventions.md` (#22).
 - **Formatversion:** Der Zustand führt sie ab dem ersten gespeicherten Zustand (ADR 0007), also erst, wenn Spielstände gespeichert werden.
 

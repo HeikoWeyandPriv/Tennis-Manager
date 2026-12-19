@@ -33,6 +33,8 @@ Die **Match-Konfiguration** ist die vollständige Eingabe, mit der die Engine ei
 - Seed
 - optional: erster Aufschläger (nur für Tests und Massentests, sonst Münzwurf aus dem Seed)
 
+**Hinweis zu M1:** Die M1-Engine nimmt nur **Zählformat, Seed und optional den ersten Aufschläger** an. Belag sowie Spieler mit Attributen, Start-Tendenzen und Händigkeit kommen mit M2 und M3 dazu, sobald ihre Struktur entschieden ist (Issues #42, #45).
+
 Gleiche Match-Konfiguration und gleicher Seed ergeben exakt dasselbe Match, auch denselben Münzwurf.
 
 ### Zählformat
@@ -43,9 +45,13 @@ Wie ein Match gezählt wird, legt das **Zählformat** fest. Es besteht aus drei 
 - **Games pro Satz:** Games, die für einen Satzgewinn nötig sind (mit zwei Games Vorsprung); bei Gleichstand auf diesem Wert folgt der Tiebreak
 - **Tiebreak-Punkte:** Punkte, die für den Tiebreak-Gewinn nötig sind (mit zwei Punkten Vorsprung)
 
+Der Match-Start **lehnt ungültige Zählformate mit einem Fehler ab**. Mindestwerte: Gewinnsätze mindestens 1, Games pro Satz mindestens 1, Tiebreak-Punkte mindestens 3. Bei weniger als 3 Tiebreak-Punkten würde die Regel „Gleichstand ab Tiebreak-Punkte minus 2“ (siehe [Wichtigkeit von Punkten](#wichtigkeit-von-punkten)) schon bei 0:0 greifen.
+
 Die Logik des Aufschlagspiels ist fest und gilt für jedes Format: Zählweise im Game mit Einstand und Vorteil, Aufschlagwechsel und Changeover-Rhythmus (siehe unten).
 
 Aktuell definiert ist die Variante **Standard**: zwei Gewinnsätze, sechs Games pro Satz, Tiebreak bis sieben Punkte in jedem Satz. Weitere reale Turnierformate folgen später (siehe [Offene Fragen](offene-fragen.md)); das Zählformat ist deshalb bewusst als austauschbarer Parameter angelegt.
+
+Die Grenze der drei Parameter ist bewusst akzeptiert: Ein Entscheidungssatz ohne Tiebreak, ein Tiebreak erst bei 12:12 oder ein Match-Tiebreak statt eines dritten Satzes lassen sich damit nicht abbilden (siehe [Offene Fragen](offene-fragen.md)).
 
 ## Changeover-Rhythmus
 
@@ -55,6 +61,8 @@ Der Rhythmus folgt dem echten Tennis:
 - danach alle zwei Games
 - im Tiebreak alle 6 Punkte
 - zusätzlich in jeder Satzpause
+
+Am Satzende gibt es **nur die Satzpause und keinen zusätzlichen Changeover**, auch wenn die Zahl der Games ungerade ist (z. B. 6:3) oder der Satz im Tiebreak endet. Nach dem letzten Satz gibt es keine Satzpause, nur das Matchende. Im nächsten Satz gilt wieder der Rhythmus „nach dem 1. Game, danach alle zwei Games“.
 
 Das ergibt pro Satz etwa 5–7 Entscheidungsmomente.
 

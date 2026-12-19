@@ -41,7 +41,15 @@ Festgelegt in Issue #50.
 
 **Festlegungen aus der Überprüfung des Plans (Issue #63):**
 
-- M1 enthält zusätzlich die **Wichtigkeit von Punkten** und die **Auslöser für Changeover und Satzpause** (beides folgt allein aus dem Spielstand), eine **Test-Punktquelle** (Platzhalter, Zufall aus dem Seed) und ein **Skript, das ein Beispielmatch als lesbaren Spielstandverlauf ausgibt**. Das Zählformat bleibt bei den drei dokumentierten Parametern; weitere reale Formate folgen später. Alle sieben Voraussetzungen von M1 sind vor dem ersten M1-Code abgeschlossen (Issue #73).
+- M1 enthält zusätzlich die **Wichtigkeit von Punkten** und die **Auslöser für Changeover und Satzpause** (beides folgt allein aus dem Spielstand), eine **Test-Punktquelle** (Platzhalter) und ein **Skript, das ein Beispielmatch als lesbaren Spielstandverlauf ausgibt**. Das Zählformat bleibt bei den drei dokumentierten Parametern; weitere reale Formate folgen später. Alle sieben Voraussetzungen von M1 sind vor dem ersten M1-Code abgeschlossen (Issue #73).
+- **M1-Präzisierungen (Issue #94):**
+  - Die **Test-Punktquelle** ist ein Hilfsprogramm in `tools/` und kein Teil der Engine. Sie nutzt den Zufallsgenerator der Engine mit einem eigenen Seed und gibt der Engine von außen die Eingabe „Punktergebnis“. Der Aufschläger gewinnt einen Punkt mit einer einstellbaren Wahrscheinlichkeit (Vorschlag 65 %); das ist ein Parameter des Skripts, kein Balancing-Wert und steht nicht in `config/`. Mit M2 entfällt sie, ohne die Engine anzufassen.
+  - **Abnahme über feste Punktfolgen („Drehbücher“)** zusätzlich zu einem zufälligen Beispielmatch, jeweils als automatischer Test und als lesbare Ausgabe des Spielstandverlauf-Skripts:
+    - _Game und Satz:_ Einstand und Vorteil mehrfach hin und her, Break, Satz 7:5, Satzball beim Rückschläger
+    - _Tiebreak:_ Aufschlagwechsel alle zwei Punkte, Changeover nach 6 Punkten, Gleichstand 7:7 und darüber, Aufschläger im folgenden Satz
+    - _Changeover-Rhythmus:_ nach dem 1. Game, danach alle zwei Games, Satzpause statt Changeover am Satzende, keine Satzpause nach dem letzten Satz
+    - _Matchende:_ Matchball im normalen Game und im Tiebreak, Eingabe nach Matchende wird als Fehler abgelehnt
+  - Die M1-Engine nimmt nur Zählformat, Seed und optional den ersten Aufschläger an; Details in [01 Match-Loop](01-match-loop.md#match-konfiguration).
 - M2 enthält eine **grobe Plausibilitätsprüfung** mit Zielkorridoren (z. B. Aufschlagquote, Matchlänge, Stärkeverhältnis), damit ein untaugliches Rechenmodell vor M3 auffällt. Das Feinbalancing bleibt M7.
 - M3 enthält die **Statistik-Erfassung** (Engine-Logik); die Anzeige gehört zu M5.
 - M4 wird nur für **Desktop** gebaut und mit **festen, vorgewählten Tendenzen** geprüft; die Einstellbarkeit der Tendenzen folgt in M5. Die Plattform-Entscheidung #47 wird danach geprüft.
