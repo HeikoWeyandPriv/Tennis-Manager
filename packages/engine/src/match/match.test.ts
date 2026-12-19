@@ -523,7 +523,12 @@ const playerArbitrary = fc.constantFrom(A, B);
 // Long enough for several games with long deuces. The Standard match may end within
 // the sequence; the helpers below stop playing then, since step throws after the end.
 const MAX_POINTS_PER_SEQUENCE = 300;
-const pointSequenceArbitrary = fc.array(playerArbitrary, { maxLength: MAX_POINTS_PER_SEQUENCE });
+// `size: "max"` lets fast-check use the whole length range; by default it keeps
+// generated arrays short, which would rarely reach several games.
+const pointSequenceArbitrary = fc.array(playerArbitrary, {
+  maxLength: MAX_POINTS_PER_SEQUENCE,
+  size: "max",
+});
 // ADR 0015 (supplement from #97): points 0 to 4, 4 is advantage, deuce is 3:3.
 const ADVANTAGE_POINTS = 4;
 const DEUCE_POINTS = 3;
