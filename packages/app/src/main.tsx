@@ -4,7 +4,7 @@ import { App } from "./App";
 
 const root = document.getElementById("root");
 if (!root) {
-  throw new Error("Element #root nicht gefunden");
+  throw new Error("Root element #root not found");
 }
 
 createRoot(root).render(

@@ -29,3 +29,4 @@ Jede Architekturentscheidung wird als eigene, nummerierte Datei festgehalten.
 | [0011](0011-entscheidungs-issues-per-label.md)                      | Entscheidungs-Issues per Label klären und in die Dokumentation übernehmen | angenommen |
 | [0012](0012-ereignisliste-schnittstelle-engine-darstellung.md)      | Ereignisliste als Schnittstelle zwischen Engine und Darstellung           | angenommen |
 | [0013](0013-konfiguration-balancing-werte-als-typisierte-module.md) | Konfiguration der Balancing-Werte als typisierte TypeScript-Module        | angenommen |
+| [0014](0014-code-konventionen-verbindlich-und-geprueft.md)          | Code-Konventionen als verbindliche, technisch geprüfte Regeln             | angenommen |

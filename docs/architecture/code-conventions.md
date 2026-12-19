@@ -1,0 +1,137 @@
+# Code-Konventionen
+
+Verbindlich für jede Umsetzung (ADR 0014). Kurz und prüfbar: Jede Regel nennt in der Spalte „Prüfung“, wer sie durchsetzt. Automatische Prüfungen laufen in der CI (`pnpm format:check`, `pnpm typecheck`, `pnpm lint`) und lassen sie bei einem Verstoß fehlschlagen. Mit **manuell** gekennzeichnete Regeln prüft der Projektinhaber im Pull-Request-Review.
+
+Konfiguration: [`eslint.config.js`](../../eslint.config.js), [`.prettierrc.json`](../../.prettierrc.json), [`tsconfig.base.json`](../../tsconfig.base.json).
+
+## 1. Sprache
+
+| Regel                                                                                                                                                              | Prüfung |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
+| Bezeichner und Code-Kommentare sind **englisch**.                                                                                                                  | manuell |
+| Dokumentation, Issues und Pull Requests bleiben **deutsch** (siehe `CLAUDE.md`).                                                                                   | manuell |
+| Texte, die Spielende sehen (Oberfläche), sind deutsch. Fehlermeldungen für Entwickelnde (`Error`-Meldungen, Logs) sind englisch.                                   | manuell |
+| Jeder Bezeichner, der einen Spielbegriff meint, verwendet den englischen Bezeichner aus der Tabelle unten. Neue Spielbegriffe kommen zuerst ins Glossar (Regel 7). | manuell |
+| Ein Glossarbegriff hat genau einen englischen Bezeichner; keine Synonyme (z. B. nicht `shot` für `Schlag` und `stroke` nebeneinander).                             | manuell |
+
+### Zuordnung Glossarbegriff → Bezeichner
+
+Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `PascalCase` (Typ) oder `UPPER_CASE` (Konstante). Die Tabelle nennt die Grundform in `camelCase`.
+
+| Glossarbegriff         | Bezeichner       | Glossarbegriff          | Bezeichner        |
+| ---------------------- | ---------------- | ----------------------- | ----------------- |
+| Ankunft                | `arrival`        | Schlagwahl              | `shotChoice`      |
+| Ansichtsmodus          | `viewMode`       | Situationsfilter        | `situationFilter` |
+| Archetyp               | `archetype`      | Spielball               | `gamePoint`       |
+| Aufsetzpunkt           | `bouncePoint`    | Spielerposition         | `playerPosition`  |
+| Aufschlagmix           | `serveMix`       | Tendenz                 | `tendency`        |
+| Ausführung             | `execution`      | Tiebreak                | `tiebreak`        |
+| Belag                  | `surface`        | Übergabe                | `handover`        |
+| Breakball              | `breakPoint`     | Unerzwungener Fehler    | `unforcedError`   |
+| Changeover             | `changeover`     | Vorteil                 | `advantage`       |
+| Entwicklermodus        | `developerMode`  | Winner                  | `winner`          |
+| Entwickler-Werkzeuge   | `developerTools` | Wichtigkeit             | `importance`      |
+| Einstand               | `deuce`          | Zählformat              | `scoringFormat`   |
+| Energie                | `energy`         | Zielzone                | `targetZone`      |
+| Ergebnisbildschirm     | `resultScreen`   | Punkt (Spielstand)      | `point`           |
+| Erzwungener Fehler     | `forcedError`    | Schlag                  | `shot`            |
+| Game                   | `game`           | Ereignis (ADR 0012)     | `event`           |
+| Geschwindigkeitsregler | `speedControl`   | Spielzustand (ADR 0003) | `gameState`       |
+| Matchball              | `matchPoint`     | Zufallsgenerator (Seed) | `rng`             |
+| Momentum               | `momentum`       | Satz                    | `set`             |
+| Satzball               | `setPoint`       | Satzpause               | `setBreak`        |
+| Schlagauflösung        | `shotResolution` | Schlagmix               | `shotMix`         |
+
+Ergänzung für Werte, die im Glossar als Aufzählung stehen (z. B. Schlagtypen, Zielzonen, Beläge): String-Literale in `camelCase`, englisch, z. B. `"topspin"`, `"slice"`, `"clay"`, `"grass"`, `"hardCourt"`. Neue Werte werden im Glossar oder im betroffenen Design-Dokument ergänzt, bevor sie im Code stehen.
+
+Mehrdeutige Fälle (kein passender Eintrag in der Tabelle): anhalten, im Issue nachfragen und die Tabelle im selben Pull Request ergänzen (Regel 2 und 7 aus `CLAUDE.md`).
+
+## 2. Benennung und Dateistruktur
+
+| Regel                                                                                                                                                                                                             | Prüfung                                                    |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| **Typen, Interfaces, React-Komponenten:** `PascalCase`. Interfaces ohne Präfix `I`.                                                                                                                               | ESLint `naming-convention`                                 |
+| **Funktionen, Variablen, Parameter, Eigenschaften:** `camelCase`.                                                                                                                                                 | ESLint `naming-convention`                                 |
+| **Konstanten** (Modulebene, unveränderlicher Wert): `UPPER_CASE`. Balancing-Werte sind keine Konstanten im Code, sondern Konfiguration (Abschnitt 3).                                                             | ESLint `naming-convention` (nur Format)                    |
+| **Dateien und Ordner:** `kebab-case`, z. B. `point-simulation.ts`. Ausnahme: Dateien mit einer React-Komponente heißen wie die Komponente (`MatchView.tsx`).                                                      | manuell                                                    |
+| **Testdateien** liegen neben der getesteten Datei und heißen `<name>.test.ts` bzw. `<name>.test.tsx`.                                                                                                             | manuell                                                    |
+| **Keine Default-Exporte** im Quellcode; benannte Exporte verwenden. Ausgenommen sind Konfigurationsdateien der Werkzeuge (`vite.config.ts` usw.).                                                                 | ESLint `no-restricted-exports`                             |
+| **Öffentliche Schnittstelle:** Ein Paket exportiert nur über `src/index.ts`. Andere Pakete importieren nichts aus tieferen Pfaden eines Pakets.                                                                   | manuell                                                    |
+| **Importe zwischen Paketen:** `engine` importiert nichts aus dem Workspace und keine UI-, Darstellungs- oder Persistenz-Bibliotheken (ADR 0003, ADR 0004). `app` und `tools` dürfen `engine` und `config` nutzen. | ESLint `no-restricted-imports`                             |
+| **Keine Browser-APIs, keine Systemzeit, kein `Math.random`** in `packages/engine` (ADR 0003).                                                                                                                     | ESLint `no-restricted-globals`, `no-restricted-properties` |
+| **Keine Konsolenausgabe** in `packages/*/src`; `tools/` darf `console` nutzen.                                                                                                                                    | ESLint `no-console`                                        |
+| **Keine Spiellogik** in React-Komponenten, Stores oder der Match-Darstellung (ADR 0003).                                                                                                                          | manuell                                                    |
+| **Formatierung** (Einrückung, Anführungszeichen, Zeilenlänge 100, Semikolons) übernimmt Prettier. Nicht von Hand diskutieren.                                                                                     | Prettier (`pnpm format:check`)                             |
+
+### Aufbau der Pakete
+
+```
+packages/engine/src/
+  index.ts          öffentliche Schnittstelle (ADR 0003)
+  <bereich>/        ein Ordner je Fachbereich, benannt nach Glossarbegriffen
+                    (z. B. point-simulation/, energy/, momentum/)
+packages/app/src/
+  main.tsx          Einstiegspunkt
+  <bildschirm>/     ein Ordner je Bildschirm bzw. Funktionsbereich mit Komponenten,
+                    zugehörigem Store und Tests
+config/src/         Balancing-Werte (ADR 0013)
+tools/src/          ein Skript je Datei, exportiert main(args) (siehe overview.md)
+```
+
+Neue Ordner innerhalb eines Pakets sind erlaubt. Neue Pakete sind eine Architekturentscheidung und brauchen einen ADR (ADR 0004).
+
+## 3. Typisierung und Fehlerbehandlung
+
+| Regel                                                                                                                                                                                       | Prüfung                                                             |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| **Strikter Modus** mit den Optionen aus `tsconfig.base.json` (u. a. `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`). Optionen werden nicht abgeschwächt.                | TypeScript (`pnpm typecheck`); Abschwächung: manuell                |
+| **Kein `any`.** Unbekannte Werte sind `unknown` und werden vor der Verwendung eingegrenzt.                                                                                                  | ESLint `no-explicit-any`                                            |
+| **Keine Typumgehungen:** kein `// @ts-ignore`, kein `// @ts-nocheck`; `// @ts-expect-error` nur mit Begründung (mindestens 10 Zeichen). Kein `as`-Cast, der Typen nur zum Schweigen bringt. | ESLint `ban-ts-comment`; `as`-Casts: manuell                        |
+| **Keine Non-Null-Assertion** (`x!`) außerhalb von Tests. Stattdessen prüfen oder den Typ ändern.                                                                                            | ESLint `no-non-null-assertion`                                      |
+| **`type` statt `interface`** für Datentypen.                                                                                                                                                | ESLint `consistent-type-definitions`                                |
+| **Typ-Importe** mit `import type`.                                                                                                                                                          | ESLint `consistent-type-imports`, TypeScript `verbatimModuleSyntax` |
+| **Kein `enum`.** Stattdessen String-Union-Typen (`type Surface = "clay" \| "grass" \| "hardCourt"`). Grund: serialisierbar und mit Node Type Stripping lauffähig.                           | ESLint `no-restricted-syntax`                                       |
+| **Öffentliche Funktionen der Engine** haben explizite Parameter- und Rückgabetypen.                                                                                                         | ESLint `explicit-module-boundary-types`                             |
+| **Spielzustand = reine Daten:** nur serialisierbare Typen (Zahlen, Strings, Booleans, Arrays, einfache Objekte); keine Klassen, Funktionen, `Date`, `Map`, `Set` im Zustand (ADR 0003).     | manuell (`Date` in der Engine: ESLint)                              |
+| **Gleichheit mit `===`**, `const` bevorzugt, kein `var`.                                                                                                                                    | ESLint `eqeqeq`, `prefer-const`, `no-var`                           |
+| **Ungenutzte Variablen** werden entfernt.                                                                                                                                                   | ESLint `no-unused-vars`                                             |
+
+### Fehlerbehandlung
+
+| Regel                                                                                                                                                                                                                                                                                                      | Prüfung                             |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| **Engine:** Eine Funktion wirft nur bei verletzter Voraussetzung oder Invariante (Programmierfehler), mit einem `Error` und einer englischen Meldung, die Wert und Erwartung nennt. Erwartbare Spielsituationen (Fehler im Ballwechsel, ungültige Spielereingabe) sind Daten im Ergebnis, keine Ausnahmen. | manuell                             |
+| **Nur `Error`-Objekte werfen**, keine Strings oder Objekte.                                                                                                                                                                                                                                                | ESLint `no-throw-literal`           |
+| **Keine leeren `catch`-Blöcke** und keine verschluckten Fehler. Wer fängt, behandelt den Fehler oder wirft ihn weiter.                                                                                                                                                                                     | ESLint `no-empty`; Rest manuell     |
+| **App:** Fehler aus der Engine oder Persistenz werden an der Grenze der Oberfläche (Store oder Komponente) abgefangen und den Spielenden verständlich auf Deutsch gemeldet; die technische Ursache bleibt am `Error` (`cause`).                                                                            | manuell                             |
+| **Determinismus:** Fehlerbehandlung darf das Ergebnis der Engine nicht von Zeit oder Zufall abhängig machen (ADR 0003).                                                                                                                                                                                    | ESLint (Zeit, Zufall); Rest manuell |
+
+## 4. Kommentare und Dokumentation im Code
+
+| Regel                                                                                                                                            | Prüfung |
+| ------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
+| Kommentare erklären das **Warum**, nicht das Was. Code, der sich selbst erklärt, bekommt keinen Kommentar.                                       | manuell |
+| Regeln, die aus einem Design-Dokument oder ADR folgen, verweisen darauf (z. B. `// See docs/design/03-energie-momentum.md` oder `// ADR 0003`).  | manuell |
+| Öffentliche Funktionen und Typen der Engine bekommen einen kurzen JSDoc-Kommentar (ein bis zwei Sätze, Bedeutung statt Wiederholung des Namens). | manuell |
+| Kein auskommentierter Code. Kein `TODO` ohne Issue-Nummer (`// TODO(#123): …`).                                                                  | manuell |
+| Zahlenwerte mit Spielbedeutung stehen in der Konfiguration, nicht als Kommentar oder Literal im Code (Regel 8 aus `CLAUDE.md`).                  | manuell |
+
+## 5. Git
+
+Pflichtregeln zu Branches, Pull Requests und Issues stehen in `CLAUDE.md` (Regeln 5, 6, 9, 10). Hier nur die Details für Branches und Commits.
+
+| Regel                                                                                                                                                                                                                                                         | Prüfung                |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| **Branch-Name:** `issue-<nr>-<kurzer-titel>` in `kebab-case`, z. B. `issue-22-code-konventionen` (wie im Skill `issue-umsetzen`).                                                                                                                             | manuell                |
+| **Commit-Nachricht, Sprache:** Deutsch (wie Issues und Pull Requests).                                                                                                                                                                                        | manuell                |
+| **Commit-Nachricht, Format:** `<typ>: <Kurzbeschreibung> (#<Issue>)` mit `<typ>` aus `feat`, `fix`, `docs`, `test`, `refactor`, `chore`. Erste Zeile höchstens 72 Zeichen, ohne Punkt am Ende. Optional nach einer Leerzeile ein Text, der das Warum erklärt. | manuell                |
+| **Commit-Größe:** Ein Commit enthält eine logische Änderung, die für sich baut und deren Tests grün sind. Reine Formatierung oder Umbenennungen stehen in eigenen Commits.                                                                                    | manuell                |
+| **Keine Geheimnisse und keine erzeugten Dateien** (`dist/`, `coverage/`, `node_modules/`) im Repository.                                                                                                                                                      | manuell (`.gitignore`) |
+
+Das Format der Commit-Nachrichten und deren Sprache sind ein Vorschlag, den der Projektinhaber im Review bestätigt oder ändert.
+
+## Pflege
+
+- Ändert sich eine Regel, wird im selben Pull Request die Konfiguration (`eslint.config.js` usw.) und die Spalte „Prüfung“ angepasst. Dokument und Prüfung dürfen nicht auseinanderlaufen.
+- Regeln, die sich nicht eindeutig anwenden lassen, werden gestrichen oder präzisiert.
+- Ein ESLint-Verstoß wird behoben, nicht mit `eslint-disable` stillgelegt. Eine Ausnahme braucht einen Kommentar mit Begründung und Verweis auf das Issue.

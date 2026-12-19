@@ -1,6 +1,6 @@
 import { ENGINE_NAME } from "@tennis-manager/engine";
 
-/** Platzhalterseite bis zur ersten echten Oberfläche. */
+/** Placeholder page until the first real UI exists. */
 export function App() {
   return (
     <main>

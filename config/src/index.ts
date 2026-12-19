@@ -1,2 +1,2 @@
-// Platzhalter: Balancing-Werte folgen mit M1; das Format regelt Issue #49.
+// Placeholder: balancing values follow with M1; the format is defined by issue #49.
 export {};

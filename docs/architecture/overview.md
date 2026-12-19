@@ -26,6 +26,7 @@ Zusammenfassung des aktuellen Stands. Die Begründungen stehen in den [ADRs](adr
 | Entscheidungen    | Klären und Übernehmen per Labels, getrennte Workflows       | [0011](adr/0011-entscheidungs-issues-per-label.md)                      |
 | Ereignisse        | Ereignisliste je Punkt für die Darstellung                  | [0012](adr/0012-ereignisliste-schnittstelle-engine-darstellung.md)      |
 | Konfiguration     | Balancing-Werte als typisierte TS-Module in `config/`       | [0013](adr/0013-konfiguration-balancing-werte-als-typisierte-module.md) |
+| Konventionen      | Verbindliche, per Lint und CI geprüfte Code-Konventionen    | [0014](adr/0014-code-konventionen-verbindlich-und-geprueft.md)          |
 
 ## Bausteine
 
@@ -48,7 +49,7 @@ tools/         Hilfsskripte, z. B. Balancing-Simulation
 
 Beide sind Workspace-Pakete (ADR 0004) und werden von `pnpm typecheck`, `pnpm lint`, `pnpm format:check` und der CI miterfasst.
 
-- **`tools/`** (`@tennis-manager/tools`): Hilfsskripte, z. B. Spielstandverlauf, Massentest, Textprotokoll (ADR 0008). Jedes Skript liegt als `tools/src/<name>.ts` und exportiert `main(args)`. Ausführung über den festen Befehl `pnpm tool <name> [Argumente]`, z. B. `pnpm tool beispiel`. `beispiel` enthält keine Spiellogik und belegt nur die Ausführung.
+- **`tools/`** (`@tennis-manager/tools`): Hilfsskripte, z. B. Spielstandverlauf, Massentest, Textprotokoll (ADR 0008). Jedes Skript liegt als `tools/src/<name>.ts` und exportiert `main(args)`. Ausführung über den festen Befehl `pnpm tool <name> [Argumente]`, z. B. `pnpm tool example`. `example` enthält keine Spiellogik und belegt nur die Ausführung.
 - **`config/`** (`@tennis-manager/config`): Ablage der Balancing-Werte. Aktuell nur ein Platzhalter; das Format regelt Issue #49.
 - **Ausführungswerkzeug:** Node.js selbst (Type Stripping, ab Node 22.18 ohne Flag). Das vermeidet eine zusätzliche Laufzeit-Abhängigkeit wie `tsx`; deshalb ist kein eigener ADR nötig. Folge: `engines.node` ist `>=22.18`, Skripte nutzen nur löschbare TypeScript-Syntax (`erasableSyntaxOnly`) und Importe mit Endung `.ts`. Neu ist nur `@types/node` (Typen) in `tools`.
 - **Abhängigkeitsregeln:** `tools` und `app` dürfen `engine` und `config` nutzen; `engine` importiert nichts daraus (ESLint-Regel für `@tennis-manager/*`).
@@ -66,6 +67,10 @@ Beide sind Workspace-Pakete (ADR 0004) und werden von `pnpm typecheck`, `pnpm li
 - Der Spielzustand ist **reine, serialisierbare Daten**.
 - Die Darstellung **erfindet nichts**, sie visualisiert nur Engine-Ereignisse.
 - Keine Spiellogik in React-Komponenten, Stores oder der Darstellung.
+
+## Code-Konventionen
+
+Bezeichner und Code-Kommentare sind englisch; Benennung, Dateistruktur, Typisierung, Fehlerbehandlung, Kommentare und Git sind in [code-conventions.md](code-conventions.md) geregelt (ADR 0014). Automatisch prüfbare Regeln laufen in der CI.
 
 ## Entscheidungen
 

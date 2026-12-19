@@ -1,5 +1,5 @@
-// Einstiegspunkt für Hilfsskripte: `pnpm tool <name> [Argumente]`
-// Führt `tools/src/<name>.ts` aus. Ein Skript exportiert `main(args)`.
+// Entry point for helper scripts: `pnpm tool <name> [arguments]`
+// Runs `tools/src/<name>.ts`. A script exports `main(args)`.
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 
@@ -10,14 +10,14 @@ if (name === undefined || !/^[a-z0-9-]+$/.test(name)) {
   process.exit(1);
 }
 
-const datei = resolve(import.meta.dirname, "src", `${name}.ts`);
-const skript = (await import(pathToFileURL(datei).href)) as {
+const scriptPath = resolve(import.meta.dirname, "src", `${name}.ts`);
+const script = (await import(pathToFileURL(scriptPath).href)) as {
   main?: (args: string[]) => void | Promise<void>;
 };
 
-if (typeof skript.main !== "function") {
+if (typeof script.main !== "function") {
   console.error(`tools/src/${name}.ts exportiert keine Funktion main(args).`);
   process.exit(1);
 }
 
-await skript.main(args);
+await script.main(args);
