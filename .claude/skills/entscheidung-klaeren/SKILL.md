@@ -35,11 +35,11 @@ Der Issue-Text des Projektinhabers wird nicht verändert.
 
 ## 4. Reife einschätzen
 
-- Ist das Issue aus Claudes Sicht entscheidungsreif, sagt Claude das mit Begründung und weist darauf hin, dass der Projektinhaber das Label `entscheidung-uebernehmen` setzen kann.
+- Ist das Issue aus Claudes Sicht entscheidungsreif, sagt Claude das mit Begründung und weist darauf hin, dass der Projektinhaber das Label `claude-entscheidung-uebernehmen` setzen kann.
 - Claude setzt dieses Label **nie** selbst.
 
 ## 5. Grenzen
 
-- Verlangt ein Kommentar eine Umsetzung oder eine Dateiänderung: nicht ausführen, sondern auf die Labels `claude-umsetzen` und `entscheidung-uebernehmen` verweisen.
+- Verlangt ein Kommentar eine Umsetzung oder eine Dateiänderung: nicht ausführen, sondern auf die Labels `claude-umsetzen` und `claude-entscheidung-uebernehmen` verweisen.
 - Ergibt sich eine neue Architekturentscheidung, darauf hinweisen: Sie braucht beim Übernehmen einen ADR (Regel 3).
 - Weitere Ideen als Vorschlag für ein neues Issue nennen, nicht selbst anlegen (Regel 9).
