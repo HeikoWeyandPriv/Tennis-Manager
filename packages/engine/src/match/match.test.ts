@@ -1,3 +1,4 @@
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { createRngStreams, nextInt } from "../rng/rng";
 import { startMatch, step } from "./match";
@@ -227,5 +228,99 @@ describe("step function", () => {
   it("rejects an input without kind", () => {
     // @ts-expect-error -- missing kind on purpose (input from JSON)
     expect(() => step(newMatch(), { winningPlayer: A })).toThrow(/field 'kind'/);
+  });
+});
+
+// Property tests with fast-check (ADR 0008). A fixed fast-check seed and a bounded
+// number of runs keep them fast and reproducible in CI; a failure prints the
+// counterexample, which can be replayed with this seed. The seed value is arbitrary.
+const PROPERTY_TEST_PARAMETERS = { seed: 42, numRuns: 200 } as const;
+// ADR 0016: a seed is an unsigned 32-bit integer.
+const seedArbitrary = fc.integer({ min: 0, max: 2 ** 32 - 1 });
+const playerArbitrary = fc.constantFrom(A, B);
+// Long enough for several games with long deuces. TODO(#98): once sets and the match
+// end exist, long sequences can end the match; step then throws on further inputs.
+const MAX_POINTS_PER_SEQUENCE = 300;
+const pointSequenceArbitrary = fc.array(playerArbitrary, { maxLength: MAX_POINTS_PER_SEQUENCE });
+// ADR 0015 (supplement from #97): points 0 to 4, 4 is advantage, deuce is 3:3.
+const ADVANTAGE_POINTS = 4;
+const DEUCE_POINTS = 3;
+
+/** Plays the given winning players in order and returns every state, start included. */
+function playAll(start: MatchState, winningPlayers: readonly PlayerId[]): MatchState[] {
+  const states = [start];
+  let current = start;
+  for (const winningPlayer of winningPlayers) {
+    current = step(current, { kind: "pointResult", winningPlayer }).state;
+    states.push(current);
+  }
+  return states;
+}
+
+function startWithSeed(seed: number): MatchState {
+  return startMatch({ scoringFormat: STANDARD_SCORING_FORMAT, seed });
+}
+
+describe("properties", () => {
+  it("points in the game always stay between 0 and 4", () => {
+    fc.assert(
+      fc.property(seedArbitrary, pointSequenceArbitrary, (seed, winningPlayers) =>
+        playAll(startWithSeed(seed), winningPlayers).every(({ score }) =>
+          [score.points.playerA, score.points.playerB].every(
+            (value) => Number.isInteger(value) && value >= 0 && value <= ADVANTAGE_POINTS,
+          ),
+        ),
+      ),
+      PROPERTY_TEST_PARAMETERS,
+    );
+  });
+
+  it("advantage (4) only exists against exactly 3, and the runs do reach it", () => {
+    let runsWithAdvantage = 0;
+    fc.assert(
+      fc.property(seedArbitrary, pointSequenceArbitrary, (seed, winningPlayers) => {
+        let sawAdvantage = false;
+        const valid = playAll(startWithSeed(seed), winningPlayers).every(({ score }) => {
+          const { playerA, playerB } = score.points;
+          const advantage = playerA === ADVANTAGE_POINTS || playerB === ADVANTAGE_POINTS;
+          sawAdvantage ||= advantage;
+          return !advantage || Math.min(playerA, playerB) === DEUCE_POINTS;
+        });
+        if (sawAdvantage) {
+          runsWithAdvantage += 1;
+        }
+        return valid;
+      }),
+      PROPERTY_TEST_PARAMETERS,
+    );
+    expect(runsWithAdvantage).toBeGreaterThan(0);
+  });
+
+  it("step leaves the old state unchanged", () => {
+    fc.assert(
+      fc.property(
+        seedArbitrary,
+        pointSequenceArbitrary,
+        playerArbitrary,
+        (seed, winningPlayers, nextWinningPlayer) => {
+          const state = play(startWithSeed(seed), winningPlayers);
+          const before = JSON.stringify(state);
+          step(state, { kind: "pointResult", winningPlayer: nextWinningPlayer });
+          return JSON.stringify(state) === before;
+        },
+      ),
+      PROPERTY_TEST_PARAMETERS,
+    );
+  });
+
+  it("the same seed and inputs give the same state", () => {
+    fc.assert(
+      fc.property(seedArbitrary, pointSequenceArbitrary, (seed, winningPlayers) => {
+        const first = play(startWithSeed(seed), winningPlayers);
+        const second = play(startWithSeed(seed), winningPlayers);
+        return JSON.stringify(first) === JSON.stringify(second);
+      }),
+      PROPERTY_TEST_PARAMETERS,
+    );
   });
 });
