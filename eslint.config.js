@@ -33,6 +33,59 @@ const NETWORK_SYNTAX = {
   message: "The application must not load code from the network (ADR 0019).",
 };
 
+// Package boundaries (ADR 0003, ADR 0004; Issue #120). no-restricted-imports only sees
+// the import text, not where the importing file lies. So one block per package and
+// directory depth forbids relative imports with more `../` than the file lies below
+// its package folder. Limit: detours such as `./a/../../..` are not reliably caught.
+const WORKSPACE_PACKAGES = ["packages/engine", "packages/app", "tools", "config"];
+// Deepest directory level below a package folder that is checked (today: 2).
+const MAX_PACKAGE_DEPTH = 8;
+
+const DEEP_PACKAGE_IMPORT = {
+  group: ["@tennis-manager/*/**"],
+  message:
+    "Use only the public interface of a package (its name), not deeper paths (code conventions §2).",
+};
+
+// Engine: no other workspace packages (ADR 0004), no UI or persistence libraries (ADR 0003).
+const ENGINE_IMPORT_PATTERNS = [
+  {
+    group: ["@tennis-manager/*"],
+    message: "Die Engine darf keine anderen Workspace-Pakete importieren (ADR 0004).",
+  },
+  {
+    group: ["react", "react-*", "pixi.js", "dexie", "zustand"],
+    message:
+      "Die Engine darf keine UI-, Darstellungs- oder Persistenz-Bibliotheken importieren (ADR 0003).",
+  },
+];
+
+/** Relative import that climbs `levels` directories, e.g. `../../x` or `../..` for 2. */
+function climbingImport(levels) {
+  return {
+    regex: `^(?:\\./)?(?:\\.\\./){${String(levels - 1)}}\\.\\.(?:/|$)`,
+    message: "Relative imports must not leave their own package (ADR 0004, code conventions §2).",
+  };
+}
+
+const PACKAGE_BOUNDARY_BLOCKS = WORKSPACE_PACKAGES.flatMap((packageDir) =>
+  Array.from({ length: MAX_PACKAGE_DEPTH + 1 }, (_, depth) => ({
+    files: [`${packageDir}/${"*/".repeat(depth)}*.{ts,tsx,js}`],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            climbingImport(depth + 1),
+            DEEP_PACKAGE_IMPORT,
+            ...(packageDir === "packages/engine" ? ENGINE_IMPORT_PATTERNS : []),
+          ],
+        },
+      ],
+    },
+  })),
+);
+
 export default tseslint.config(
   { ignores: ["**/dist/**", "**/coverage/**", "**/node_modules/**"] },
 
@@ -182,24 +235,12 @@ export default tseslint.config(
         ...NETWORK_PROPERTIES,
       ],
       "@typescript-eslint/explicit-module-boundary-types": "error",
-      "no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            {
-              group: ["@tennis-manager/*"],
-              message: "Die Engine darf keine anderen Workspace-Pakete importieren (ADR 0004).",
-            },
-            {
-              group: ["react", "react-*", "pixi.js", "dexie", "zustand"],
-              message:
-                "Die Engine darf keine UI-, Darstellungs- oder Persistenz-Bibliotheken importieren (ADR 0003).",
-            },
-          ],
-        },
-      ],
+      // no-restricted-imports for the engine: see PACKAGE_BOUNDARY_BLOCKS
     },
   },
+
+  // Package boundaries and engine import rules (one rule, set once per file)
+  ...PACKAGE_BOUNDARY_BLOCKS,
 
   // App: Browser-Umgebung und React-Hooks-Regeln
   {
