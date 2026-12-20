@@ -89,6 +89,28 @@ export default tseslint.config(
     rules: { "no-console": "error" },
   },
 
+  // No magic numbers in engine and app (code conventions §4; Issue #124).
+  // Allowed: 0, 1, -1, array indexes, numbers in types, and numbers assigned
+  // directly to a named constant or to a property of a named object
+  // (detectObjects stays off). Tests are excluded.
+  {
+    files: ["packages/engine/src/**/*.ts", "packages/app/src/**/*.{ts,tsx}"],
+    ignores: ["**/*.test.{ts,tsx}"],
+    rules: {
+      "no-magic-numbers": "off",
+      "@typescript-eslint/no-magic-numbers": [
+        "error",
+        {
+          ignore: [0, 1, -1],
+          ignoreArrayIndexes: true,
+          ignoreNumericLiteralTypes: true,
+          ignoreTypeIndexes: true,
+          enforceConst: true,
+        },
+      ],
+    },
+  },
+
   // Engine: ADR 0003 – keine Browser-APIs, deterministisch
   {
     files: ["packages/engine/**/*.ts"],

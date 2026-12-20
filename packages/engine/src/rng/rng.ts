@@ -48,6 +48,27 @@ const UINT32_RANGE = UINT32_MAX + 1;
  */
 const STREAM_SPREAD = 0x9e3779b9;
 
+/*
+ * Constants of the "lowbias32" integer hash (Chris Wellons, hash-prospector),
+ * used to derive the stream states (ADR 0016). They are part of the algorithm:
+ * changing any of them changes every stream and breaks saved seeds.
+ */
+const HASH_SHIFT_FIRST = 16;
+const HASH_MULTIPLIER_FIRST = 0x7feb352d;
+const HASH_SHIFT_SECOND = 15;
+const HASH_MULTIPLIER_SECOND = 0x846ca68b;
+const HASH_SHIFT_THIRD = 16;
+
+/*
+ * Constants of Mulberry32 (Tommy Ettinger), the generator chosen in ADR 0016.
+ * They are part of the algorithm: changing any of them changes every drawn value.
+ */
+const MULBERRY32_INCREMENT = 0x6d2b79f5;
+const MULBERRY32_SHIFT_FIRST = 15;
+const MULBERRY32_SHIFT_SECOND = 7;
+const MULBERRY32_ODD_MASK = 61;
+const MULBERRY32_SHIFT_THIRD = 14;
+
 /** Throws unless the seed is an integer in [0, 2^32 - 1]. */
 function assertValidSeed(seed: number): void {
   if (!Number.isInteger(seed) || seed < 0 || seed > UINT32_MAX) {
@@ -58,11 +79,11 @@ function assertValidSeed(seed: number): void {
 /** Integer hash (lowbias32) that spreads nearby inputs far apart. */
 function hash32(input: number): number {
   let x = input >>> 0;
-  x ^= x >>> 16;
-  x = Math.imul(x, 0x7feb352d);
-  x ^= x >>> 15;
-  x = Math.imul(x, 0x846ca68b);
-  x ^= x >>> 16;
+  x ^= x >>> HASH_SHIFT_FIRST;
+  x = Math.imul(x, HASH_MULTIPLIER_FIRST);
+  x ^= x >>> HASH_SHIFT_SECOND;
+  x = Math.imul(x, HASH_MULTIPLIER_SECOND);
+  x ^= x >>> HASH_SHIFT_THIRD;
   return x >>> 0;
 }
 
@@ -83,11 +104,11 @@ export function createRngStreams(seed: number): RngStreams {
 
 /** Draws a float in [0, 1) and returns it with the advanced stream. */
 export function nextFloat(rngStream: RngStream): RngDraw {
-  const state = (rngStream.state + 0x6d2b79f5) >>> 0;
+  const state = (rngStream.state + MULBERRY32_INCREMENT) >>> 0;
   let t = state;
-  t = Math.imul(t ^ (t >>> 15), t | 1);
-  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-  const bits = (t ^ (t >>> 14)) >>> 0;
+  t = Math.imul(t ^ (t >>> MULBERRY32_SHIFT_FIRST), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> MULBERRY32_SHIFT_SECOND), t | MULBERRY32_ODD_MASK);
+  const bits = (t ^ (t >>> MULBERRY32_SHIFT_THIRD)) >>> 0;
   return { value: bits / UINT32_RANGE, rngStream: { state } };
 }
 
