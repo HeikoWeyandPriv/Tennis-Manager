@@ -27,6 +27,10 @@ Die taktische Tiefe entsteht aus dem Zusammenspiel weniger, klarer Regeln – ni
 6. **Taktik muss sichtbar sein.** Die Darstellung macht erkennbar, welche taktischen Mittel angewendet werden.
 7. **Dramaturgie ohne Willkür.** Energie und Momentum erzeugen Spannung und Wendungen, werden aber gebremst, damit kein früher Vorteil das Match automatisch entscheidet.
 
+## Randbedingungen
+
+- **Keine Kommunikation mit dem Internet oder mit LLMs.** Das Spiel läuft vollständig lokal. Es baut zur Laufzeit keine Verbindungen auf, lädt nichts von außen nach und nutzt keine KI-Dienste. Auch die gegnerische KI ist regelbasiert und läuft lokal. Geltungsbereich und Folgen: [ADR 0019](../architecture/adr/0019-keine-kommunikation-mit-internet-oder-llms.md).
+
 ## Umfang
 
 ### Aktueller Fokus

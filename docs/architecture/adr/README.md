@@ -34,3 +34,4 @@ Jede Architekturentscheidung wird als eigene, nummerierte Datei festgehalten.
 | [0016](0016-zufallsgenerator-seed-und-teilstroeme.md)               | Zufallsgenerator, Seed und Teilströme                                     | angenommen         |
 | [0017](0017-tsx-fuer-die-ausfuehrung-von-skripten.md)               | `tsx` für die Ausführung der Skripte in `tools/`                          | angenommen         |
 | [0018](0018-interaktive-arbeit-mit-skills-im-repository.md)         | Interaktive Arbeit mit Skills im Repository                               | angenommen         |
+| [0019](0019-keine-kommunikation-mit-internet-oder-llms.md)          | Keine Kommunikation mit dem Internet oder mit LLMs                        | angenommen         |

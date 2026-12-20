@@ -9,6 +9,7 @@ Zusammenfassung des aktuellen Stands. Die Begründungen stehen in den [ADRs](adr
 - **Jeder Punkt wird vollständig berechnet**, unabhängig vom Ansichtsmodus (siehe [Match-Loop](../design/01-match-loop.md)).
 - **Balancing-Werte getrennt vom Code** (siehe [Balancing](../design/balancing.md)).
 - **Gute Testbarkeit der Simulation**, damit agentische Entwicklung abgesichert ist.
+- **Keine Kommunikation mit dem Internet oder mit LLMs** ([ADR 0019](adr/0019-keine-kommunikation-mit-internet-oder-llms.md)). Die Anwendung greift zur Laufzeit nicht auf das Netzwerk zu und lädt keine externen Ressourcen nach. Schriften, Grafiken und Bibliotheken liegen im Bundle, Daten nur im lokalen Speicher des Browsers. Ausgenommen sind das einmalige Laden des Bundles, Entwicklungswerkzeuge sowie Export und Import per Datei. Die technische Absicherung folgt in #129.
 
 ## Tech-Stack
 
@@ -29,6 +30,7 @@ Zusammenfassung des aktuellen Stands. Die Begründungen stehen in den [ADRs](adr
 | Schnittstelle     | Eine Schritt-Funktion, Eingaben mit Feld `kind`, Match-Zustand  | [0015](adr/0015-engine-schnittstelle-und-spielzustand.md)               |
 | Zufall            | Eigener Zufallsgenerator, 32-Bit-Seed, Teilströme je Zweck      | [0016](adr/0016-zufallsgenerator-seed-und-teilstroeme.md)               |
 | Skripte           | `tsx` führt die Skripte in `tools/` aus                         | [0017](adr/0017-tsx-fuer-die-ausfuehrung-von-skripten.md)               |
+| Netzwerk          | Keine Kommunikation mit Internet oder LLMs, alles im Bundle     | [0019](adr/0019-keine-kommunikation-mit-internet-oder-llms.md)          |
 
 ## Bausteine
 

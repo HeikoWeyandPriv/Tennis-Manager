@@ -48,12 +48,13 @@ Gearbeitet wird interaktiv: Der Projektinhaber ruft die Skills auf (ADR 0018). J
 
 TypeScript (strikt) · pnpm-Workspace (`packages/engine`, `packages/app`) · React + Vite + Zustand · PixiJS · IndexedDB über Dexie · Vitest, fast-check, Playwright · statisch, ohne Backend. Details und Begründungen: `docs/architecture/overview.md`.
 
-Architektur-Kernregeln (ADR 0003):
+Architektur-Kernregeln (ADR 0003, ADR 0019):
 
 - Die Engine importiert nichts aus anderen Paketen und nutzt keine Browser-APIs.
 - Die Engine ist deterministisch: kein `Math.random`, keine Systemzeit – nur der Zufallsgenerator mit Seed aus dem Spielzustand.
 - Der Spielzustand ist reine, serialisierbare Daten.
 - Keine Spiellogik in React-Komponenten, Stores oder der Match-Darstellung.
+- Die Anwendung kommuniziert nie mit dem Internet oder mit LLMs: keine Netzwerkzugriffe zur Laufzeit, keine externen Ressourcen, keine KI-Dienste, keine Abhängigkeit mit Netzwerkzugriff zur Laufzeit (ADR 0019). Entwicklungswerkzeuge sind davon getrennt.
 
 Code-Konventionen, Kernregeln (Details im Konventionsdokument):
 
