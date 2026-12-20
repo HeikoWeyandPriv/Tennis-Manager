@@ -5,9 +5,6 @@
  * Rules: see ADR 0003 (no browser APIs, deterministic, serializable state).
  */
 
-/** Placeholder until the first real engine function exists. */
-export const ENGINE_NAME = "Tennis Manager Engine";
-
 export { createRngStreams, nextFloat, nextInt } from "./rng/rng";
 export type { RngDraw, RngPurpose, RngStream, RngStreams } from "./rng/rng";
 
