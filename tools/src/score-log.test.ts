@@ -1,0 +1,128 @@
+import { describe, expect, it } from "vitest";
+import { STANDARD_SCORING_FORMAT, step } from "@tennis-manager/engine";
+import type { MatchConfig, PlayerId } from "@tennis-manager/engine";
+import { playMatch } from "./match-play.ts";
+import { createPointSource } from "./point-source.ts";
+import { formatMatch, formatRandomMatch, formatScenario } from "./score-log.ts";
+import { SCENARIOS } from "./scenarios.ts";
+
+const SERVER_RATE = 0.65;
+
+function randomMatch(matchSeed: number, pointSourceSeed: number, rate: number) {
+  const source = createPointSource(pointSourceSeed, rate);
+  const config: MatchConfig = { scoringFormat: STANDARD_SCORING_FORMAT, seed: matchSeed };
+  return playMatch(config, (state) => source.next(state.server));
+}
+
+describe("determinism proof", () => {
+  it("gives identical events and final states for the same seeds and rate", () => {
+    const first = randomMatch(11, 22, SERVER_RATE);
+    const second = randomMatch(11, 22, SERVER_RATE);
+    expect(first.points.length).toBeGreaterThan(40);
+    expect(second.points.map((point) => point.result.events)).toEqual(
+      first.points.map((point) => point.result.events),
+    );
+    expect(second.finalState).toEqual(first.finalState);
+    expect(second.initialState).toEqual(first.initialState);
+  });
+
+  it("gives another course for another seed", () => {
+    const base = randomMatch(11, 22, SERVER_RATE);
+    const otherPointSource = randomMatch(11, 23, SERVER_RATE);
+    // The point source only knows the server, so a match seed must change the coin toss
+    // to change the course; look for the first seed that does.
+    const otherSeed = Array.from({ length: 50 }, (_unused, index) => 12 + index).find(
+      (seed) => randomMatch(seed, 22, SERVER_RATE).initialState.server !== base.initialState.server,
+    );
+    expect(otherSeed).toBeDefined();
+    const otherMatch = randomMatch(otherSeed ?? 12, 22, SERVER_RATE);
+    const events = (match: typeof base): unknown => match.points.map((p) => p.result.events);
+    expect(events(otherPointSource)).not.toEqual(events(base));
+    expect(events(otherMatch)).not.toEqual(events(base));
+  });
+
+  it("gives the same text for the same seeds", () => {
+    expect(formatRandomMatch(5, 6, SERVER_RATE)).toBe(formatRandomMatch(5, 6, SERVER_RATE));
+  });
+});
+
+describe("random example match", () => {
+  it("is a complete standard match that ends with the match end", () => {
+    const played = randomMatch(1, 1, SERVER_RATE);
+    const last = played.points.at(-1)?.result.events.map((event) => event.kind);
+    expect(last).toContain("match");
+    const { sets } = played.finalState.score;
+    expect(Math.max(sets.playerA, sets.playerB)).toBe(STANDARD_SCORING_FORMAT.setsToWin);
+  });
+
+  it("is rejected by the engine when more input follows", () => {
+    const played = randomMatch(1, 1, SERVER_RATE);
+    const winner: PlayerId = "playerA";
+    expect(() => step(played.finalState, { kind: "pointResult", winningPlayer: winner })).toThrow(
+      /match is over/,
+    );
+  });
+
+  it("stops a point source that never ends a match", () => {
+    expect(() => randomMatch(1, 1, 1)).toThrow(/did not end/);
+  });
+});
+
+describe("score log text", () => {
+  const text = formatRandomMatch(1, 1, SERVER_RATE);
+
+  it("shows a line per point with score, server and importance", () => {
+    expect(text).toMatch(
+      /^Punkt {3}1 \| Aufschläger [AB] \| Punkt für [AB] \| Wichtigkeit 0 \(normaler Punkt\) \| Sätze 0:0 \| Games 0:0 \| Punkte (15:0|0:15)$/m,
+    );
+  });
+
+  it("marks game, set and match end", () => {
+    expect(text).toMatch(/>>> GAME für [AB]/);
+    expect(text).toMatch(/=== SATZ für [AB]: /);
+    expect(text).toMatch(/\*\*\* MATCHENDE: [AB] gewinnt /);
+    expect(text).toMatch(/--- CHANGEOVER/);
+  });
+
+  it("names the seeds and the rate in the header", () => {
+    expect(text).toContain("Match-Seed 1, Seed der Punktquelle 1, Aufschlägerquote 65 %");
+  });
+});
+
+describe("script output", () => {
+  const output = (name: string): string => {
+    const scenario = SCENARIOS.find((candidate) => candidate.name === name);
+    if (scenario === undefined) {
+      throw new Error(`Unknown script ${name}.`);
+    }
+    return formatScenario(scenario);
+  };
+
+  it("shows deuce, advantage and break point in the game and set script", () => {
+    const text = output("game-und-satz");
+    expect(text).toMatch(/Wichtigkeit 3 \(Breakball\) .* Punkte Einstand/);
+    expect(text).toMatch(/Punkte Vorteil A/);
+    expect(text).toMatch(/=== SATZ für A: 7:5, Sätze 1:0 ===/);
+    expect(text).toMatch(/--- SATZPAUSE ---/);
+  });
+
+  it("shows the tiebreak with its changeovers", () => {
+    const text = output("tiebreak");
+    expect(text).toMatch(/ein Tiebreak beginnt/);
+    expect(text).toMatch(/Punkte Tiebreak 7:7/);
+    expect(text).toMatch(/=== SATZ für A: 7:6 \(Tiebreak 11:9\)/);
+  });
+
+  it("shows the rejected input after the match end", () => {
+    const text = output("matchende");
+    expect(text).toMatch(/Wichtigkeit 5 \(Matchball\)/);
+    expect(text).toMatch(
+      /Eingabe nach dem Matchende abgelehnt \(Fehler der Engine\): .*match is over/,
+    );
+  });
+
+  it("states a wrongly accepted input as an error", () => {
+    const played = randomMatch(1, 1, SERVER_RATE);
+    expect(formatMatch(played, [], null)).toContain("FEHLER");
+  });
+});
