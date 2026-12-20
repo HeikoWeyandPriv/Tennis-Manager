@@ -3,7 +3,6 @@
 - **Status:** angenommen
 - **Datum:** 2026-12-20
 - **Issue:** #59
-- **Offene Klärung:** #129 (technische Absicherung)
 
 ## Kontext
 
@@ -50,5 +49,9 @@ Ausgeschlossen ist alles, was die Anwendung zur Laufzeit tut. Nicht darunter fal
 - **Schriften, Grafiken und Bibliotheken** werden mit dem Build ausgeliefert. Externe Einbindungen sind nicht erlaubt.
 - **Neue Laufzeit-Abhängigkeiten** werden darauf geprüft, ob sie Verbindungen aufbauen.
 - **Funktionen, die Online-Dienste voraussetzen**, kommen nicht in Frage, etwa Online-Ranglisten, Cloud-Spielstände oder ein KI-Gegner über einen Dienst. Ein späterer Mehrspielermodus (offene Frage) bräuchte einen neuen ADR, der diesen ersetzt.
-- **Die technische Absicherung** folgt in #129: Netzwerk-APIs verbieten, den Build auf externe Verweise prüfen, Abhängigkeiten prüfen.
+- **Technische Absicherung** (#129, Details in den Code-Konventionen):
+  - ESLint verbietet in Engine und App `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource`, `RTCPeerConnection`, `navigator.sendBeacon` und `import()` von URLs.
+  - Die gebaute Anwendung enthält eine **Content-Security-Policy** `default-src 'self'; connect-src 'none'` (nur im Build, nicht im Entwicklungsserver, weil dieser zum Neuladen eine WebSocket-Verbindung braucht). Der Browser blockiert damit auch Verbindungen aus Abhängigkeiten. Braucht eine künftige Funktion mehr (z. B. Worker, Daten-URLs oder Inline-Styles für die Match-Darstellung), wird die Richtlinie bewusst und mit Begründung erweitert, nie um Verbindungen nach außen.
+  - Nach dem Build prüft `pnpm tool check-build-offline` HTML und CSS auf externe Verweise und das Vorhandensein der Richtlinie.
+  - Laufzeit-Abhängigkeiten von Engine und App stehen in einer Freigabeliste (`tools/src/check-dependencies.ts`), die `pnpm lint` prüft.
 - **ADR 0009 bleibt unverändert.** Seine Folge „keine Netzwerkzugriffe zur Laufzeit“ wird hier zur eigenständigen Regel.

@@ -173,6 +173,22 @@ Pflichtregeln zu Branches, Pull Requests und Issues stehen in `CLAUDE.md` (Regel
 | **Umfang eines Pull Requests:** Ein Pull Request enthält eine logische Änderung, die für sich baut und deren Tests grün sind, weil er als ein Commit auf `main` landet. Reine Formatierung oder Umbenennungen größeren Umfangs kommen in einen eigenen Pull Request.                                                                                                                                                                                                                                   | manuell                |
 | **Keine Geheimnisse und keine erzeugten Dateien** (`dist/`, `coverage/`, `node_modules/`) im Repository.                                                                                                                                                                                                                                                                                                                                                                                               | manuell (`.gitignore`) |
 
+## 6. Netzwerk und Abhängigkeiten
+
+Die Anwendung kommuniziert nie mit dem Internet oder mit LLMs (ADR 0019).
+
+| Regel                                                                                                                                                                                                                                                                                                               | Prüfung                                                                            |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| **Keine Netzwerk-APIs** in `packages/engine/src` und `packages/app/src`: kein `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource`, `RTCPeerConnection`, `navigator.sendBeacon`, kein `import()` von URLs.                                                                                                         | ESLint `no-restricted-globals`, `no-restricted-properties`, `no-restricted-syntax` |
+| **Keine externen Ressourcen im Build:** HTML und CSS verweisen nur auf Dateien im Bundle (kein CDN, keine Web-Schriften, keine externen Bilder). Die gebaute `index.html` enthält die Content-Security-Policy `default-src 'self'; connect-src 'none'` (eingefügt von `packages/app/vite.config.ts`, nur im Build). | Skript `tools/src/check-build-offline.ts`, CI-Schritt nach dem Build               |
+| **Laufzeit-Abhängigkeiten** (`dependencies` von Engine und App) stehen in der Freigabeliste in `tools/src/check-dependencies.ts`, jeweils mit Begründung. Entwicklungsabhängigkeiten (`devDependencies`) sind nicht betroffen.                                                                                      | Skript `tools/src/check-dependencies.ts`, Teil von `pnpm lint`                     |
+
+**Verfahren für eine neue Laufzeit-Abhängigkeit:**
+
+1. Im Plan des Issues als Festlegung aufnehmen. Eine neue Bibliothek braucht außerdem einen ADR (`CLAUDE.md`, Regel 3).
+2. Prüfen, dass die Bibliothek zur Laufzeit keine Verbindungen aufbaut und nichts nachlädt: Dokumentation lesen (Telemetrie, Update-Prüfung, CDN-Ressourcen, Fehlerberichte) und den Quellcode nach `fetch`, `XMLHttpRequest`, `WebSocket`, `sendBeacon` und externen URLs durchsuchen. Das gilt auch für ihre eigenen Abhängigkeiten.
+3. Die Bibliothek mit kurzer Begründung in `APPROVED_DEPENDENCIES` eintragen. Ohne Eintrag schlägt `pnpm lint` fehl.
+
 ## Pflege
 
 - Ändert sich eine Regel, wird im selben Pull Request die Konfiguration (`eslint.config.js` usw.) und die Spalte „Prüfung“ angepasst. Dokument und Prüfung dürfen nicht auseinanderlaufen.
