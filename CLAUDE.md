@@ -61,4 +61,4 @@ Code-Konventionen, Kernregeln (Details im Konventionsdokument):
 - Bezeichner und Code-Kommentare **englisch**; Glossarbegriffe nur über die Zuordnungstabelle im Konventionsdokument.
 - Kein `any`, kein `@ts-ignore`, keine `x!`-Assertion, kein `enum`, keine Default-Exporte.
 - Kommentare erklären das Warum und verweisen auf Design-Dokument oder ADR.
-- Branch `issue-<nr>-<kurzer-titel>`; Commit `<typ>: <Kurzbeschreibung> (#<nr>)`, deutsch, eine logische Änderung je Commit.
+- Branch `issue-<nr>-<kurzer-titel>`; PR-Titel `<typ>: <Kurzbeschreibung> (#<nr>)`, deutsch, eine logische Änderung je Pull Request; gemergt wird per „Squash and merge“.
