@@ -4,6 +4,32 @@ import reactHooks from "eslint-plugin-react-hooks";
 import globals from "globals";
 import tseslint from "typescript-eslint";
 
+// Shared rule entries. ESLint replaces a rule completely when a later block sets it
+// again for the same files, so every block repeats the entries it must keep.
+
+const ENUM_SYNTAX = {
+  selector: "TSEnumDeclaration",
+  message:
+    "Keine enum-Deklarationen: String-Union-Typen verwenden (Code-Konventionen, Typisierung).",
+};
+
+// No network access at runtime in engine and app (ADR 0019; Issue #129).
+const NETWORK_MESSAGE = "The application must not access the network (ADR 0019).";
+const NETWORK_GLOBALS = [
+  "fetch",
+  "XMLHttpRequest",
+  "WebSocket",
+  "EventSource",
+  "RTCPeerConnection",
+].map((name) => ({ name, message: NETWORK_MESSAGE }));
+const NETWORK_PROPERTIES = [
+  { object: "navigator", property: "sendBeacon", message: NETWORK_MESSAGE },
+];
+const NETWORK_SYNTAX = {
+  selector: "ImportExpression > Literal[value=/^(https?:)?\\/\\//]",
+  message: "The application must not load code from the network (ADR 0019).",
+};
+
 export default tseslint.config(
   { ignores: ["**/dist/**", "**/coverage/**", "**/node_modules/**"] },
 
@@ -47,14 +73,7 @@ export default tseslint.config(
       "no-var": "error",
       "prefer-const": "error",
       "no-throw-literal": "error",
-      "no-restricted-syntax": [
-        "error",
-        {
-          selector: "TSEnumDeclaration",
-          message:
-            "Keine enum-Deklarationen: String-Union-Typen verwenden (Code-Konventionen, Typisierung).",
-        },
-      ],
+      "no-restricted-syntax": ["error", ENUM_SYNTAX],
     },
   },
 
@@ -111,6 +130,16 @@ export default tseslint.config(
     },
   },
 
+  // Engine and app: no network access (ADR 0019)
+  {
+    files: ["packages/engine/src/**/*.ts", "packages/app/src/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-globals": ["error", ...NETWORK_GLOBALS],
+      "no-restricted-properties": ["error", ...NETWORK_PROPERTIES],
+      "no-restricted-syntax": ["error", ENUM_SYNTAX, NETWORK_SYNTAX],
+    },
+  },
+
   // Engine: ADR 0003 – keine Browser-APIs, deterministisch
   {
     files: ["packages/engine/**/*.ts"],
@@ -124,7 +153,6 @@ export default tseslint.config(
           "localStorage",
           "sessionStorage",
           "indexedDB",
-          "fetch",
           "performance",
           "requestAnimationFrame",
           "setTimeout",
@@ -138,6 +166,7 @@ export default tseslint.config(
           message:
             "Die Engine darf keine Systemzeit verwenden (ADR 0003). Zeit ist Teil des Spielzustands.",
         },
+        ...NETWORK_GLOBALS,
       ],
       "no-restricted-properties": [
         "error",
@@ -147,6 +176,7 @@ export default tseslint.config(
           message:
             "Die Engine muss deterministisch sein (ADR 0003). Nur den Zufallsgenerator mit Seed aus dem Spielzustand verwenden.",
         },
+        ...NETWORK_PROPERTIES,
       ],
       "@typescript-eslint/explicit-module-boundary-types": "error",
       "no-restricted-imports": [
