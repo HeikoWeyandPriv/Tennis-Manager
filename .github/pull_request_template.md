@@ -2,7 +2,7 @@
 
 Bezug: #
 
-<!-- Nur bei Issues mit Label `auto-schliessen` und vollständig erfüllten, abgehakten Akzeptanzkriterien stattdessen: Closes # -->
+<!-- Nur wenn der Projektinhaber es ausdrücklich erlaubt hat und alle Akzeptanzkriterien erfüllt und abgehakt sind, stattdessen: Closes # -->
 
 ## Was wurde geändert?
 
@@ -16,7 +16,7 @@ Bezug: #
 - [ ] Design geändert? → Design-Dokument und `docs/design/entscheidungslog.md` aktualisiert.
 - [ ] Keine Balancing-Werte fest im Code.
 - [ ] Die Code-Konventionen (`docs/architecture/code-conventions.md`) sind eingehalten; Format, Typen und Lint sind grün.
-- [ ] Pro Akzeptanzkriterium steht unten, wie es erfüllt wurde. Abgehakt habe ich sie nur bei Label `auto-schliessen`.
+- [ ] Pro Akzeptanzkriterium steht unten, wie es erfüllt wurde. Abgehakt habe ich sie nur mit ausdrücklicher Erlaubnis des Projektinhabers.
 - [ ] Tests vorhanden und grün (sobald es Code gibt).
 
 ## Offene Punkte
