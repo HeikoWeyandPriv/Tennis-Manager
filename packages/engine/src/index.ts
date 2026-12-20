@@ -15,12 +15,15 @@ export { startMatch, step } from "./match/match";
 export type { StepResult } from "./match/match";
 export type { MatchConfig } from "./match/match-config";
 export type {
+  ChangeoverEvent,
   GameEvent,
   MatchEndEvent,
   MatchEvent,
   PointEvent,
+  SetBreakEvent,
   SetEvent,
 } from "./match/match-event";
+export type { Importance } from "./match/importance";
 export type { MatchInput, PointResultInput } from "./match/match-input";
 export type {
   MatchScore,

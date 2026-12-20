@@ -3,6 +3,7 @@
  * See ADR 0015 (interface and state) and ADR 0003 (plain, serializable data).
  */
 import type { RngStreams } from "../rng/rng";
+import type { Importance } from "./importance";
 import type { ScoringFormat } from "./scoring-format";
 
 /** The two players of a match; the only place where their ids are listed. */
@@ -54,6 +55,8 @@ export type MatchState = {
   readonly scoringFormat: ScoringFormat;
   readonly score: MatchScore;
   readonly server: PlayerId;
+  /** Importance of the last played point (ADR 0015); 0 (normal) before the first point. */
+  readonly importance: Importance;
   readonly rngStreams: RngStreams;
 };
 

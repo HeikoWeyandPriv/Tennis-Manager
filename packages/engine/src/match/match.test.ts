@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createRngStreams, nextInt } from "../rng/rng";
 import type { StepResult } from "./match";
 import type { MatchEvent } from "./match-event";
+import { computeImportance, IMPORTANCE } from "./importance";
 import { startMatch, step } from "./match";
 import type { MatchScore, MatchState, PlayerId, SetResult } from "./match-state";
 import type { ScoringFormat } from "./scoring-format";
@@ -223,7 +224,7 @@ describe("game counting", () => {
     const advantageServer = play(backToDeuce.state, [A]);
     expect(advantageServer.score.points).toEqual(points(4, 3));
     const won = step(advantageServer, { kind: "pointResult", winningPlayer: A });
-    expect(won.events.map((event) => event.kind)).toEqual(["point", "game"]);
+    expect(won.events.map((event) => event.kind)).toEqual(["point", "game", "changeover"]);
     expect(won.state.score).toEqual(scoreOf([1, 0]));
   });
 
@@ -241,8 +242,14 @@ describe("game counting", () => {
     expect(result.state.score.games).toEqual(points(0, 1));
     expect(result.state.server).toBe(B);
     expect(result.events).toEqual([
-      { kind: "point", winningPlayer: B, score: result.state.score },
+      {
+        kind: "point",
+        winningPlayer: B,
+        score: result.state.score,
+        importance: IMPORTANCE.breakPoint,
+      },
       { kind: "game", winningPlayer: B, score: result.state.score },
+      { kind: "changeover", score: result.state.score },
     ]);
   });
 
@@ -269,6 +276,7 @@ describe("events", () => {
         kind: "point",
         winningPlayer: B,
         score: { ...scoreOf([0, 0]), points: points(0, 1) },
+        importance: IMPORTANCE.normal,
       },
     ]);
   });
@@ -278,8 +286,9 @@ describe("events", () => {
     const { events } = step(state, { kind: "pointResult", winningPlayer: A });
     const scoreAfterGame = scoreOf([1, 0]);
     expect(events).toEqual([
-      { kind: "point", winningPlayer: A, score: scoreAfterGame },
+      { kind: "point", winningPlayer: A, score: scoreAfterGame, importance: IMPORTANCE.gamePoint },
       { kind: "game", winningPlayer: A, score: scoreAfterGame },
+      { kind: "changeover", score: scoreAfterGame },
     ]);
   });
 });
@@ -338,15 +347,16 @@ describe("set counting", () => {
     expect(final.score.games).toEqual(ends ? points(0, 0) : points(a, b));
   });
 
-  it("emits point, game, set; all carry the score after the set, the set event its result", () => {
+  it("emits point, game, set, set break; all carry the score after the set, the set event its result", () => {
     const before = playGames(newMatch(A), alternatingWinners(5, 4));
     const result = step(play(before, [A, A, A]), { kind: "pointResult", winningPlayer: A });
     const scoreAfterSet = scoreOf([0, 0], [1, 0], [setResult(A, [6, 4])]);
     expect(result.state.score).toEqual(scoreAfterSet);
     expect(result.events).toEqual([
-      { kind: "point", winningPlayer: A, score: scoreAfterSet },
+      { kind: "point", winningPlayer: A, score: scoreAfterSet, importance: IMPORTANCE.setPoint },
       { kind: "game", winningPlayer: A, score: scoreAfterSet },
       { kind: "set", winningPlayer: A, score: scoreAfterSet, setResult: setResult(A, [6, 4]) },
+      { kind: "setBreak", score: scoreAfterSet },
     ]);
   });
 
@@ -396,7 +406,7 @@ describe("tiebreak", () => {
     const result = step(before, { kind: "pointResult", winningPlayer: A });
     if (ends) {
       const result7to6 = setResult(A, [7, 6], [a, b]);
-      expect(eventKinds(result)).toEqual(["point", "game", "set"]);
+      expect(eventKinds(result)).toEqual(["point", "game", "set", "setBreak"]);
       expect(result.state.score).toEqual(scoreOf([0, 0], [1, 0], [result7to6]));
       expect(result.events[2]).toMatchObject({ kind: "set", setResult: result7to6 });
     } else {
@@ -513,6 +523,91 @@ describe("another scoring format", () => {
   });
 });
 
+describe("changeover and set break", () => {
+  /** Event kinds of the step that wins the next game for `winner` (4 straight points). */
+  function kindsOfGameWin(state: MatchState, winner: PlayerId): MatchEvent["kind"][] {
+    return eventKinds(
+      step(play(state, [winner, winner, winner]), { kind: "pointResult", winningPlayer: winner }),
+    );
+  }
+
+  it("changes over after games 1, 3, 5, 7, 9, 11 of a set, and not at the tiebreak start", () => {
+    let state = newMatch(A);
+    const changeoverAfterGame: boolean[] = [];
+    for (const winner of alternatingWinners(6, 6)) {
+      changeoverAfterGame.push(kindsOfGameWin(state, winner).includes("changeover"));
+      state = winGames(state, winner, 1);
+    }
+    expect(changeoverAfterGame).toEqual(
+      Array.from({ length: 12 }, (_, game) => game % 2 === 0 && game < 11),
+    );
+    expect(state.score.tiebreak).not.toBeNull();
+  });
+
+  it("changes over every 6 tiebreak points", () => {
+    let state = playGames(newMatch(A), alternatingWinners(6, 6));
+    const changeovers: number[] = [];
+    alternatingWinners(6, 6).forEach((winningPlayer, index) => {
+      const result = step(state, { kind: "pointResult", winningPlayer });
+      if (eventKinds(result).includes("changeover")) {
+        changeovers.push(index + 1);
+      }
+      state = result.state;
+    });
+    expect(changeovers).toEqual([6, 12]);
+  });
+
+  it("gives only the set break at the set end with an odd number of games (6:3)", () => {
+    const state = playGames(newMatch(A), alternatingWinners(5, 3));
+    expect(kindsOfGameWin(state, A)).toEqual(["point", "game", "set", "setBreak"]);
+  });
+
+  it("gives only the set break after a tiebreak ending after exactly 12 points (7:5)", () => {
+    const level = playGames(newMatch(A), alternatingWinners(6, 6));
+    const result = step(tiebreakUntil(level, 6, 5), { kind: "pointResult", winningPlayer: A });
+    expect(result.state.score.setResults).toEqual([setResult(A, [7, 6], [7, 5])]);
+    expect(eventKinds(result)).toEqual(["point", "game", "set", "setBreak"]);
+  });
+
+  it("gives no set break and no changeover after the last set, only the match", () => {
+    const state = playGames(winGames(newMatch(A), A, 6), alternatingWinners(5, 3));
+    expect(kindsOfGameWin(state, A)).toEqual(["point", "game", "set", "match"]);
+  });
+
+  it("starts the rhythm again after the 1st game of the new set", () => {
+    const afterSet = playGames(newMatch(A), alternatingWinners(6, 3));
+    expect(afterSet.score.sets).toEqual(points(1, 0));
+    expect(kindsOfGameWin(afterSet, B)).toEqual(["point", "game", "changeover"]);
+  });
+
+  it("carries the score of the new state in every event, the winner where it applies", () => {
+    const result = step(play(newMatch(A), [A, A, A]), { kind: "pointResult", winningPlayer: A });
+    expect(result.events).toEqual([
+      {
+        kind: "point",
+        winningPlayer: A,
+        score: result.state.score,
+        importance: IMPORTANCE.gamePoint,
+      },
+      { kind: "game", winningPlayer: A, score: result.state.score },
+      { kind: "changeover", score: result.state.score },
+    ]);
+  });
+});
+
+describe("importance in the state", () => {
+  it("is 0 (normal) at the match start", () => {
+    expect(newMatch(A).importance).toBe(IMPORTANCE.normal);
+  });
+
+  it("is the importance of the point just played, not of the next one", () => {
+    // 40:30 at 5:4: the next point is a set point; the last one (30:30) was stage 1.
+    const state = play(playGames(newMatch(A), alternatingWinners(5, 4)), [A, B, A, B, A]);
+    expect(state.importance).toBe(IMPORTANCE.deuce);
+    expect(computeImportance(state)).toBe(IMPORTANCE.setPoint);
+  });
+});
+
 // Property tests with fast-check (ADR 0008). A fixed fast-check seed and a bounded
 // number of runs keep them fast and reproducible in CI; a failure prints the
 // counterexample, which can be replayed with this seed. The seed value is arbitrary.
@@ -538,6 +633,42 @@ function startWithSeed(seed: number): MatchState {
 }
 
 describe("properties", () => {
+  it("the importance in the state and the point event is the one of the point just played", () => {
+    const formatArbitrary = fc.record({
+      setsToWin: fc.integer({ min: 1, max: 3 }),
+      gamesPerSet: fc.integer({ min: 1, max: 6 }),
+      tiebreakPoints: fc.integer({ min: 3, max: 9 }),
+    });
+    fc.assert(
+      fc.property(
+        seedArbitrary,
+        formatArbitrary,
+        pointSequenceArbitrary,
+        (seed, scoringFormat, winningPlayers) => {
+          let state = startMatch({ scoringFormat, seed });
+          for (const winningPlayer of winningPlayers) {
+            if (isOver(state)) {
+              break;
+            }
+            const expected = computeImportance(state);
+            const result = step(state, { kind: "pointResult", winningPlayer });
+            const [pointEvent] = result.events;
+            if (
+              pointEvent?.kind !== "point" ||
+              pointEvent.importance !== expected ||
+              result.state.importance !== expected
+            ) {
+              return false;
+            }
+            state = result.state;
+          }
+          return true;
+        },
+      ),
+      PROPERTY_TEST_PARAMETERS,
+    );
+  });
+
   it("points in the game always stay between 0 and 4", () => {
     fc.assert(
       fc.property(seedArbitrary, pointSequenceArbitrary, (seed, winningPlayers) =>
