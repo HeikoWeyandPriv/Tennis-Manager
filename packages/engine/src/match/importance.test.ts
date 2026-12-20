@@ -7,7 +7,6 @@ import type { ScoringFormat } from "./scoring-format";
 import { STANDARD_SCORING_FORMAT } from "./scoring-format";
 
 const A: PlayerId = "playerA";
-const B: PlayerId = "playerB";
 
 const pair = (a: number, b: number): PerPlayer => ({ playerA: a, playerB: b });
 
