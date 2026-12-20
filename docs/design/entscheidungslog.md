@@ -4,10 +4,11 @@ Getroffene Designentscheidungen mit kurzer Begründung. Neueste Einträge oben i
 
 ## Rahmen
 
-| Entscheidung                                                                         | Begründung                                              |
-| ------------------------------------------------------------------------------------ | ------------------------------------------------------- |
-| Man steuert die Karriere eines **einzelnen Spielers** und ist selbst dieser Spieler. | Fokussiert und emotional; hält das Grundprinzip simpel. |
-| **Coaches** können angestellt werden, werden aber erst später ausgearbeitet.         | Fokus liegt zunächst vollständig auf dem Match-Loop.    |
+| Entscheidung                                                                                                                                                                                                                                                                                  | Begründung                                                                                                |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| **Keine Kommunikation mit dem Internet oder mit LLMs:** Die Anwendung baut zur Laufzeit keine Verbindungen auf, lädt nichts von außen nach und nutzt keine KI-Dienste; ausgenommen sind das Laden des Bundles, Entwicklungswerkzeuge sowie Export und Import per Datei. Issue #59 (ADR 0019). | Datenschutz, dauerhafte Offline-Fähigkeit und Determinismus; klare Grenze für die agentische Entwicklung. |
+| Man steuert die Karriere eines **einzelnen Spielers** und ist selbst dieser Spieler.                                                                                                                                                                                                          | Fokussiert und emotional; hält das Grundprinzip simpel.                                                   |
+| **Coaches** können angestellt werden, werden aber erst später ausgearbeitet.                                                                                                                                                                                                                  | Fokus liegt zunächst vollständig auf dem Match-Loop.                                                      |
 
 ## Umsetzungsplan
 
