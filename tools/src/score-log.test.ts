@@ -89,16 +89,16 @@ describe("score log text", () => {
   });
 });
 
-describe("script output", () => {
+describe("scenario output", () => {
   const output = (name: string): string => {
     const scenario = SCENARIOS.find((candidate) => candidate.name === name);
     if (scenario === undefined) {
-      throw new Error(`Unknown script ${name}.`);
+      throw new Error(`Unknown scenario ${name}.`);
     }
     return formatScenario(scenario);
   };
 
-  it("shows deuce, advantage and break point in the game and set script", () => {
+  it("shows deuce, advantage and break point in the game and set scenario", () => {
     const text = output("game-und-satz");
     expect(text).toMatch(/Wichtigkeit 3 \(Breakball\) .* Punkte Einstand/);
     expect(text).toMatch(/Punkte Vorteil A/);
@@ -106,11 +106,44 @@ describe("script output", () => {
     expect(text).toMatch(/--- SATZPAUSE ---/);
   });
 
+  it("shows game points as 0, 15, 30 and 40", () => {
+    const text = output("game-und-satz");
+    expect(text).toMatch(/Games 0:0 \| Punkte 15:0$/m);
+    expect(text).toMatch(/Games 0:0 \| Punkte 30:0$/m);
+    expect(text).toMatch(/Games 0:0 \| Punkte 40:0$/m);
+  });
+
   it("shows the tiebreak with its changeovers", () => {
     const text = output("tiebreak");
     expect(text).toMatch(/ein Tiebreak beginnt/);
     expect(text).toMatch(/Punkte Tiebreak 7:7/);
     expect(text).toMatch(/=== SATZ für A: 7:6 \(Tiebreak 11:9\)/);
+  });
+
+  it("names the importance in the tiebreak without game point and break point", () => {
+    const text = output("tiebreak");
+    expect(text).toMatch(/Wichtigkeit 2 \(Tiebreak-Punkt\) .* Punkte Tiebreak 1:0$/m);
+    expect(text).toMatch(/Wichtigkeit 3 \(Tiebreak-Gleichstand\) .* Punkte Tiebreak 7:6$/m);
+    // The line of the game to 6:6 already shows "Tiebreak 0:0", but its point was a normal game.
+    const tiebreakLines = text
+      .split("\n")
+      .filter((line) => line.includes("Punkte Tiebreak") && !line.endsWith("Tiebreak 0:0"));
+    expect(tiebreakLines.length).toBeGreaterThan(0);
+    for (const line of tiebreakLines) {
+      expect(line).not.toMatch(/Spielball|Breakball/);
+    }
+  });
+
+  it("shows the server of the next set after the tiebreak", () => {
+    expect(output("tiebreak")).toMatch(
+      /^Endstand nach 68 Punkten: Sätze 1:0 \(7:6 \(Tiebreak 11:9\)\) – Match läuft noch, nächster Aufschläger B$/m,
+    );
+  });
+
+  it("has no set break after the last set", () => {
+    const text = output("changeover-rhythmus");
+    expect(text.match(/--- SATZPAUSE ---/g)).toHaveLength(2);
+    expect(text).toMatch(/\*\*\* MATCHENDE: A gewinnt 2:1 \(6:1, 1:6, 6:1\) \*\*\*\n\nEndstand/);
   });
 
   it("shows the rejected input after the match end", () => {

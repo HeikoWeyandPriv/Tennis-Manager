@@ -14,7 +14,7 @@ describe.each(SCENARIOS)("Drehbuch $name", (scenario) => {
     scenario.winners,
   );
 
-  it("plays every point of the script", () => {
+  it("plays every point of the scenario", () => {
     expect(played.points).toHaveLength(scenario.winners.length);
   });
 
@@ -68,10 +68,18 @@ describe.each(SCENARIOS)("Drehbuch $name", (scenario) => {
       expect(kinds.filter((candidate) => candidate === kind)).toHaveLength(count);
     }
   });
+});
 
-  it("rejects an input after the match end if the script says so", () => {
-    if (scenario.rejectsInputAfterMatchEnd) {
-      expect(inputAfterMatchEnd(played.finalState)).toMatch(/match is over/);
-    }
+const REJECTING_SCENARIOS = SCENARIOS.filter(
+  (scenario) => scenario.rejectsInputAfterMatchEnd === true,
+);
+
+describe.each(REJECTING_SCENARIOS)("Drehbuch $name after the match end", (scenario) => {
+  it("rejects one more input", () => {
+    const played = playPoints(
+      { scoringFormat: scenario.scoringFormat, seed: 1, firstServer: scenario.firstServer },
+      scenario.winners,
+    );
+    expect(inputAfterMatchEnd(played.finalState)).toMatch(/match is over/);
   });
 });

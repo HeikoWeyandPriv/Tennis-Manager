@@ -9,6 +9,8 @@ export type PlayedPoint = {
   readonly number: number;
   /** Server of this point (the server of the state before the step). */
   readonly server: PlayerId;
+  /** Whether this point was played in a tiebreak (state before the step). */
+  readonly inTiebreak: boolean;
   readonly winningPlayer: PlayerId;
   readonly result: StepResult;
 };
@@ -41,7 +43,13 @@ export function playMatch(
       return { config, initialState, points, finalState: state };
     }
     const result = step(state, { kind: "pointResult", winningPlayer });
-    points.push({ number, server: state.server, winningPlayer, result });
+    points.push({
+      number,
+      server: state.server,
+      inTiebreak: state.score.tiebreak !== null,
+      winningPlayer,
+      result,
+    });
     state = result.state;
     if (result.events.some((event) => event.kind === "match")) {
       return { config, initialState, points, finalState: state };
@@ -50,7 +58,7 @@ export function playMatch(
   throw new Error(`The match did not end within ${String(MAX_POINTS)} points.`);
 }
 
-/** Plays a fixed sequence of point winners (a script, "Drehbuch"). */
+/** Plays a fixed sequence of point winners (a scenario, "Drehbuch"). */
 export function playPoints(config: MatchConfig, winners: readonly PlayerId[]): PlayedMatch {
   return playMatch(config, (_state, number) => winners[number - 1] ?? null);
 }

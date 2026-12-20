@@ -9,7 +9,7 @@ export type Pair = readonly [number, number];
 
 /** Expected values after one point; fields left out are not checked. */
 export type PointCheck = {
-  /** Number of the point in the script, starting at 1. */
+  /** Number of the point in the scenario, starting at 1. */
   readonly point: number;
   /** Importance of the played point. */
   readonly importance?: Importance;
@@ -27,19 +27,19 @@ export type PointCheck = {
   readonly setResult?: { readonly games: Pair; readonly tiebreak: Pair | null };
 };
 
-/** A script: its point winners and what must hold afterwards. */
+/** A scenario (Drehbuch): its point winners and what must hold afterwards. */
 export type Scenario = {
   /** Name for `--drehbuch`, kebab-case. */
   readonly name: string;
   /** Title in German, for the output. */
   readonly title: string;
-  /** What the script shows, in German, for the output. */
+  /** What the scenario shows, in German, for the output. */
   readonly description: string;
   readonly scoringFormat: ScoringFormat;
   readonly firstServer: PlayerId;
   readonly winners: readonly PlayerId[];
   readonly checks: readonly PointCheck[];
-  /** Number of events per kind over the whole script. */
+  /** Number of events per kind over the whole scenario. */
   readonly eventCounts?: { readonly [kind in MatchEvent["kind"]]?: number };
   /** The match is over at the end and one more input must be rejected. */
   readonly rejectsInputAfterMatchEnd?: boolean;
@@ -119,7 +119,8 @@ const GAME_AND_SET: Scenario = {
       server: "playerB",
     },
     { point: 52, importance: 2, events: ["point", "game", "changeover"], games: [6, 5] },
-    { point: 56, importance: 0, points: [3, 1] },
+    // B serves the set point, so A has it as receiver.
+    { point: 56, importance: 0, points: [3, 1], server: "playerB" },
     {
       point: 57,
       importance: 4,
@@ -284,7 +285,7 @@ const MATCH_END: Scenario = {
   rejectsInputAfterMatchEnd: true,
 };
 
-/** The four scripts for the acceptance of M1, in the order of the issue. */
+/** The four scenarios for the acceptance of M1, in the order of the issue. */
 export const SCENARIOS: readonly Scenario[] = [
   GAME_AND_SET,
   TIEBREAK,

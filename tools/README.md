@@ -12,6 +12,10 @@ Die Skripte laufen mit `tsx`, damit sie die Engine laden können (ADR 0017). Vor
 
 Gibt ein Match als lesbaren deutschen Text aus. Pro Punkt stehen Aufschläger, Gewinner des Punkts, Wichtigkeit (Stufe und Bezeichnung, z. B. „Breakball“) und der Spielstand nach dem Punkt (Sätze, Games, Punkte). Game, Satz, Tiebreak-Beginn, Changeover, Satzpause und Matchende stehen als eigene, eingerückte Markierungszeilen dazwischen.
 
+Die Wichtigkeit gilt für den gespielten Punkt, also für den Stand vor ihm. Ein Tiebreak ist ein Game und hat daher keinen Spielball und keinen Breakball (`docs/design/01-match-loop.md`, „Wichtigkeit“). Dort heißt Stufe 2 „Tiebreak-Punkt“ und Stufe 3 „Tiebreak-Gleichstand“.
+
+Die Schlusszeile nennt den Satzstand mit allen Satzergebnissen. Läuft das Match noch, nennt sie auch den Aufschläger des nächsten Punkts.
+
 ### Zufälliges Beispielmatch
 
 ```

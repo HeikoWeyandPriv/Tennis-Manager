@@ -19,7 +19,10 @@ import type { Scenario } from "./scenarios.ts";
 
 const PLAYER_LABEL: { readonly [P in PlayerId]: string } = { playerA: "A", playerB: "B" };
 
-/** Names of the importance stages, as in the glossary (docs/design/glossar.md). */
+/**
+ * Names of the importance stages in a normal game, as in the table of
+ * docs/design/01-match-loop.md ("Wichtigkeit"); stages 2 to 5 are glossary terms.
+ */
 const IMPORTANCE_LABEL: { readonly [I in Importance]: string } = {
   0: "normaler Punkt",
   1: "Einstand oder 30:30",
@@ -29,8 +32,19 @@ const IMPORTANCE_LABEL: { readonly [I in Importance]: string } = {
   5: "Matchball",
 };
 
+// A tiebreak is one game, so it has no game point and no break point; stages 2 and 3
+// apply directly (docs/design/01-match-loop.md, "Wichtigkeit"). Stages 0 and 1 do not occur.
+const TIEBREAK_IMPORTANCE_LABEL: { readonly [I in Importance]: string } = {
+  ...IMPORTANCE_LABEL,
+  2: "Tiebreak-Punkt",
+  3: "Tiebreak-Gleichstand",
+};
+
 // Game points 0 to 3 are shown as 0, 15, 30, 40; advantage and deuce are special (ADR 0015).
 const GAME_POINT_LABEL = ["0", "15", "30", "40"];
+// Fixed tennis rule, not a balancing value (code-conventions.md, §4): 3 points (40) each
+// is deuce, see docs/design/01-match-loop.md ("Zählung"). The engine keeps its own copy
+// internal, so the display needs this one.
 const DEUCE_POINTS = 3;
 
 function pair(counts: PerPlayer): string {
@@ -100,11 +114,14 @@ function pointLine(played: PlayedPoint): string | null {
     return null;
   }
   const { score, importance } = pointEvent;
+  const importanceLabel = (played.inTiebreak ? TIEBREAK_IMPORTANCE_LABEL : IMPORTANCE_LABEL)[
+    importance
+  ];
   return [
     `Punkt ${String(played.number).padStart(3)}`,
     `Aufschläger ${PLAYER_LABEL[played.server]}`,
     `Punkt für ${PLAYER_LABEL[pointEvent.winningPlayer]}`,
-    `Wichtigkeit ${String(importance)} (${IMPORTANCE_LABEL[importance]})`,
+    `Wichtigkeit ${String(importance)} (${importanceLabel})`,
     `Sätze ${pair(score.sets)}`,
     `Games ${pair(score.games)}`,
     `Punkte ${pointsText(score)}`,
@@ -114,7 +131,7 @@ function pointLine(played: PlayedPoint): string | null {
 /**
  * Formats a played match as German text: a header, one line per point and a marker line
  * for every game, set, changeover, set break and the match end. `headerLines` describe
- * where the points come from (seeds, rate or script).
+ * where the points come from (seeds, rate or scenario).
  */
 export function formatMatch(
   played: PlayedMatch,
@@ -134,11 +151,9 @@ export function formatMatch(
     if (line !== null) {
       lines.push(line);
     }
+    const endsSet = point.result.events.some((event) => event.kind === "set");
     for (const event of point.result.events) {
-      const marker = markerText(
-        event,
-        point.result.events.some((candidate) => candidate.kind === "set"),
-      );
+      const marker = markerText(event, endsSet);
       if (marker !== null) {
         lines.push(`    ${marker}`);
       }
@@ -149,9 +164,13 @@ export function formatMatch(
   const ended = played.points.some((point) =>
     point.result.events.some((event) => event.kind === "match"),
   );
+  const setResults =
+    score.setResults.length === 0 ? "" : ` (${score.setResults.map(setResultText).join(", ")})`;
   lines.push(
-    `Endstand nach ${String(played.points.length)} Punkten: Sätze ${pair(score.sets)}` +
-      (ended ? "" : " (Match läuft noch)"),
+    `Endstand nach ${String(played.points.length)} Punkten: Sätze ${pair(score.sets)}${setResults}` +
+      (ended
+        ? ""
+        : ` – Match läuft noch, nächster Aufschläger ${PLAYER_LABEL[played.finalState.server]}`),
   );
   if (rejection !== undefined) {
     lines.push(
@@ -163,7 +182,7 @@ export function formatMatch(
   return lines.join("\n");
 }
 
-/** Plays a script and formats it. */
+/** Plays a scenario and formats it. */
 export function formatScenario(scenario: Scenario): string {
   const played = playPoints(
     { scoringFormat: scenario.scoringFormat, seed: 1, firstServer: scenario.firstServer },
