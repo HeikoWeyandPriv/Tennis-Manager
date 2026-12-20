@@ -12,7 +12,7 @@
     "build": "pnpm -r build",
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",
-    "lint": "eslint . && pnpm tool check-test-files",
+    "lint": "eslint . && pnpm tool check-test-files && pnpm tool check-dependencies",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
