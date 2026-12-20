@@ -7,7 +7,7 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "tool": "node tools/run.ts",
+    "tool": "tsx tools/run.ts",
     "dev": "pnpm --filter @tennis-manager/app dev",
     "build": "pnpm -r build",
     "test": "pnpm -r test",
@@ -23,6 +23,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.13.0",
     "prettier": "^3.9.10",
+    "tsx": "^4.23.16",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.72.1"
   }
