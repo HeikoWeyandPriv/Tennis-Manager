@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findMisplacedTestFiles } from "./check-test-files.ts";
+import { findMisplacedTestFiles, listFiles, REPOSITORY_ROOT } from "./check-test-files.ts";
 
 const existing = (paths: readonly string[]) => (path: string) => paths.includes(path);
 
@@ -17,30 +17,42 @@ describe("findMisplacedTestFiles", () => {
   });
 
   it("reports a test whose source lies in another folder", () => {
-    const files = ["a/match.ts", "b/match.test.ts"];
-    expect(findMisplacedTestFiles(files, existing(files))).toHaveLength(1);
-  });
-
-  it("reports spec files and loose test helpers", () => {
-    const files = ["a/match.ts", "a/match.spec.ts", "a/test-utils.ts"];
+    const files = ["packages/engine/src/match.ts", "packages/engine/tests/match.test.ts"];
     expect(findMisplacedTestFiles(files, existing(files))).toEqual([
-      "a/match.spec.ts: Testdateien heißen <name>.test.ts(x), Testhilfen sind nicht erlaubt",
-      "a/test-utils.ts: Testdateien heißen <name>.test.ts(x), Testhilfen sind nicht erlaubt",
+      "packages/engine/tests/match.test.ts: keine Quelldatei match.ts(x) im selben Ordner",
     ]);
   });
 
-  it("reports files in a __tests__ folder", () => {
-    const files = ["a/__tests__/match.ts"];
-    expect(findMisplacedTestFiles(files, existing(files))).toHaveLength(1);
+  it("reports spec files and files in a __tests__ folder", () => {
+    const files = ["a/match.ts", "a/match.spec.ts", "a/__tests__/rng.ts"];
+    expect(findMisplacedTestFiles(files, existing(files))).toEqual([
+      "a/match.spec.ts: Testdateien heißen <name>.test.ts(x) und liegen neben ihrer Quelldatei",
+      "a/__tests__/rng.ts: Testdateien heißen <name>.test.ts(x) und liegen neben ihrer Quelldatei",
+    ]);
   });
 
-  it("does not flag scripts that merely mention tests in their name", () => {
-    const files = ["tools/src/check-test-files.ts"];
+  it("leaves other files alone, including test setup files and test helpers", () => {
+    const files = [
+      "packages/app/src/test-setup.ts",
+      "a/test-utils.ts",
+      "tools/src/check-test-files.ts",
+    ];
     expect(findMisplacedTestFiles(files, existing(files))).toEqual([]);
   });
+});
 
-  it("allows the listed exception", () => {
-    const files = ["packages/app/src/test-setup.ts"];
-    expect(findMisplacedTestFiles(files, existing(files))).toEqual([]);
+describe("listFiles", () => {
+  it("finds known files of the real repository outside src/ and skips node_modules", () => {
+    const files = listFiles(REPOSITORY_ROOT, "packages/engine");
+    expect(files).toContain("packages/engine/src/index.ts");
+    expect(files).toContain("packages/engine/src/index.test.ts");
+    expect(files).toContain("packages/engine/vitest.config.ts");
+    expect(files.some((file) => file.includes("node_modules"))).toBe(false);
+  });
+
+  it("fails for a missing package folder instead of finding nothing", () => {
+    expect(() => listFiles(REPOSITORY_ROOT, "packages/engin")).toThrow(
+      "Package folder not found: packages/engin",
+    );
   });
 });

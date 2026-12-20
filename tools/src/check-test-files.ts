@@ -1,26 +1,21 @@
-// Checks where test files live (Code-Konventionen, Testdateien; Issue #124):
-// every `<name>.test.ts(x)` lies next to a source file `<name>.ts(x)`.
+// Checks where test files live (code conventions §2, "Testdateien"; Issue #124):
+// every `<name>.test.ts(x)` lies next to a source file `<name>.ts(x)`, and other
+// test layouts (`*.spec.ts(x)`, `__tests__` folders) are not used.
 // Runs as part of `pnpm lint`: `pnpm tool check-test-files`.
 import { existsSync, readdirSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 
-/** Source roots that are checked, relative to the repository root. */
-export const SOURCE_ROOTS: readonly string[] = [
-  "packages/engine/src",
-  "packages/app/src",
-  "tools/src",
-  "config/src",
-];
+/**
+ * Package folders that are searched completely, relative to the repository root.
+ * Whole folders, not only `src/`, so that a test placed elsewhere is found too.
+ */
+const PACKAGE_ROOTS: readonly string[] = ["packages/engine", "packages/app", "tools", "config"];
 
-/** Files that may contain "test" in their name without being a test file. */
-export const ALLOWED_EXCEPTIONS: readonly string[] = ["packages/app/src/test-setup.ts"];
+/** Folders with installed or generated files that are never checked. */
+const SKIPPED_FOLDERS: readonly string[] = ["node_modules", "dist", "coverage"];
 
 const TEST_FILE = /^(?<name>.+)\.test\.(?<ext>tsx?)$/;
-
-/** Other common test layouts that the conventions do not allow. */
-function looksLikeTestFile(file: string, base: string): boolean {
-  return /\.spec\.tsx?$/.test(base) || /^tests?[-_.]/i.test(base) || file.includes("/__tests__/");
-}
+const SPEC_FILE = /\.spec\.tsx?$/;
 
 /**
  * Returns one message per misplaced file. `files` are paths relative to the
@@ -41,27 +36,41 @@ export function findMisplacedTestFiles(
       if (!exists(`${dir}${name}.ts`) && !exists(`${dir}${name}.tsx`)) {
         problems.push(`${file}: keine Quelldatei ${name}.ts(x) im selben Ordner`);
       }
-    } else if (looksLikeTestFile(file, base) && !ALLOWED_EXCEPTIONS.includes(file)) {
-      problems.push(`${file}: Testdateien heißen <name>.test.ts(x), Testhilfen sind nicht erlaubt`);
+    } else if (SPEC_FILE.test(base) || file.includes("/__tests__/")) {
+      problems.push(
+        `${file}: Testdateien heißen <name>.test.ts(x) und liegen neben ihrer Quelldatei`,
+      );
     }
   }
   return problems;
 }
 
-function listFiles(root: string, sourceRoot: string): string[] {
-  const absolute = join(root, sourceRoot);
+/**
+ * Lists all `.ts`/`.tsx` files below `packageRoot`, relative to `root`.
+ * A missing package folder is an error: a typo must not turn the check green.
+ */
+export function listFiles(root: string, packageRoot: string): string[] {
+  const absolute = join(root, packageRoot);
   if (!existsSync(absolute)) {
-    return [];
+    throw new Error(`Package folder not found: ${packageRoot}`);
   }
   return readdirSync(absolute, { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile() && /\.tsx?$/.test(entry.name))
-    .map((entry) => relative(root, join(entry.parentPath, entry.name)).split("\\").join("/"));
+    .map((entry) => relative(root, join(entry.parentPath, entry.name)).split("\\").join("/"))
+    .filter((file) => !file.split("/").some((part) => SKIPPED_FOLDERS.includes(part)));
 }
 
-export function main(): void {
-  const root = resolve(import.meta.dirname, "..", "..");
-  const files = SOURCE_ROOTS.flatMap((sourceRoot) => listFiles(root, sourceRoot));
-  const problems = findMisplacedTestFiles(files, (path) => existsSync(join(root, path)));
+/** Repository root, resolved from this file's location (`tools/src/`). */
+export const REPOSITORY_ROOT = resolve(import.meta.dirname, "..", "..");
+
+export function main(args: string[]): void {
+  if (args.length > 0) {
+    console.error("Aufruf: pnpm tool check-test-files  (ohne Argumente)");
+    process.exitCode = 1;
+    return;
+  }
+  const files = PACKAGE_ROOTS.flatMap((packageRoot) => listFiles(REPOSITORY_ROOT, packageRoot));
+  const problems = findMisplacedTestFiles(files, (path) => existsSync(join(REPOSITORY_ROOT, path)));
   if (problems.length > 0) {
     console.error("Testablage verletzt (Code-Konventionen, Testdateien):");
     for (const problem of problems) {
