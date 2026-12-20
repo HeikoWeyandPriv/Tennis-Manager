@@ -9,7 +9,7 @@ Zusammenfassung des aktuellen Stands. Die Begründungen stehen in den [ADRs](adr
 - **Jeder Punkt wird vollständig berechnet**, unabhängig vom Ansichtsmodus (siehe [Match-Loop](../design/01-match-loop.md)).
 - **Balancing-Werte getrennt vom Code** (siehe [Balancing](../design/balancing.md)).
 - **Gute Testbarkeit der Simulation**, damit agentische Entwicklung abgesichert ist.
-- **Keine Kommunikation mit dem Internet oder mit LLMs** ([ADR 0019](adr/0019-keine-kommunikation-mit-internet-oder-llms.md)). Die Anwendung greift zur Laufzeit nicht auf das Netzwerk zu und lädt keine externen Ressourcen nach. Schriften, Grafiken und Bibliotheken liegen im Bundle, Daten nur im lokalen Speicher des Browsers. Ausgenommen sind das einmalige Laden des Bundles, Entwicklungswerkzeuge sowie Export und Import per Datei. Die technische Absicherung folgt in #129.
+- **Keine Kommunikation mit dem Internet oder mit LLMs** ([ADR 0019](adr/0019-keine-kommunikation-mit-internet-oder-llms.md)). Die Anwendung greift zur Laufzeit nicht auf das Netzwerk zu und lädt keine externen Ressourcen nach. Schriften, Grafiken und Bibliotheken liegen im Bundle, Daten nur im lokalen Speicher des Browsers. Ausgenommen sind das einmalige Laden des Bundles, Entwicklungswerkzeuge sowie Export und Import per Datei. Abgesichert durch eine Lint-Regel, eine Content-Security-Policy im Build, eine Prüfung des Builds und eine Freigabeliste der Laufzeit-Abhängigkeiten (Code-Konventionen §6).
 
 ## Tech-Stack
 

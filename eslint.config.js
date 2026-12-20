@@ -14,6 +14,9 @@ const ENUM_SYNTAX = {
 };
 
 // No network access at runtime in engine and app (ADR 0019; Issue #129).
+// Purpose: stop network calls from being added casually while developing. Only the
+// direct use is caught (`fetch(...)`, not `window.fetch(...)` or a computed import);
+// the Content Security Policy of the build is the actual block (code conventions §6).
 const NETWORK_MESSAGE = "The application must not access the network (ADR 0019).";
 const NETWORK_GLOBALS = [
   "fetch",
