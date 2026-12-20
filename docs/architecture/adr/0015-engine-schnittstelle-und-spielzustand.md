@@ -2,7 +2,7 @@
 
 - **Status:** angenommen
 - **Datum:** 2026-12-19
-- **Issue:** #74, ergänzt durch #94, #97 und #98
+- **Issue:** #74, ergänzt durch #94, #97, #98 und #99
 - **Offene Klärung:** –
 
 ## Kontext
@@ -20,7 +20,7 @@ Option 1.
 
 - **Eine Schritt-Funktion** nimmt den Zustand und eine Eingabe und liefert den neuen Zustand und die Ereignisse.
 - **Eingaben** sind Daten und werden über das Feld `kind` unterschieden (englisch nach den Code-Konventionen; bis #97 hieß das Feld `art`). Ereignisse werden ebenso über `kind` unterschieden. Die Liste ist erweiterbar. In M1 gibt es nur die Eingabe „Punktergebnis“ (Gewinner des Punktes) aus der Test-Punktquelle. „Nächsten Punkt spielen“ kommt mit der Punktsimulation (M2), „Taktik ändern“ mit dem Changeover.
-- **Match-Zustand:** eigener Teil eines späteren, größeren Spielzustands. Er enthält Zählung, Aufschläger, Zufallszustand und die **Wichtigkeit des zuletzt gespielten Punktes**; später Energie und Momentum.
+- **Match-Zustand:** eigener Teil eines späteren, größeren Spielzustands. Er enthält Zählung, Aufschläger, Zufallszustand und die **Wichtigkeit des zuletzt gespielten Punktes** (vor dem ersten Punkt 0, „normal“; Ergänzung aus #99); später Energie und Momentum.
 - **Wichtigkeit im Zustand:** Sie ist aus dem Spielstand ableitbar und steht dennoch im Zustand. Die Engine berechnet sie nach jedem Punkt neu; ein Test stellt sicher, dass der Wert zum Spielstand passt. Schwellen und Zielwerte kommen aus dem Zählformat und der Konfiguration (ADR 0013), nicht fest aus dem Code. Der Zustand liefert die Wichtigkeit des **nächsten** Punktes nicht vorab; die Oberfläche entscheidet im Modus „Nur entscheidende Punkte“ anhand des Punkt-Ereignisses.
 - **Ereignisse in M1:** Punkt (mit der Wichtigkeit des gespielten Punktes), Game, Satz, Match, Changeover, Satzpause. Die Schlag-Ereignisse nach ADR 0012 kommen ab M2 je Punkt dazu (abhängig von #51).
 - **Reihenfolge und Mindestinhalt (Ergänzung aus #94):** Löst ein Schritt mehrere Ereignisse aus, kommen sie in fester Reihenfolge: **Punkt → Game → Satz → Changeover oder Satzpause bzw. Match**. Am Satzende folgt auf ein weiterlaufendes Match nur die Satzpause, kein zusätzlicher Changeover; nach dem letzten Satz folgt das Match-Ereignis. Jedes Ereignis enthält mindestens den **Gewinner** (wo zutreffend) und den **Spielstand danach**; das Punkt-Ereignis enthält zusätzlich die Wichtigkeit des gespielten Punktes.
@@ -37,7 +37,7 @@ Option 1.
 
 - Eine Schnittstelle hält die öffentliche Fläche klein und macht Determinismus (gleicher Seed, gleiche Eingaben, gleiches Ergebnis) leicht testbar.
 - Fehler statt stillem Ignorieren decken Fehler in Oberfläche oder Punktquelle früh auf.
-- Die Wichtigkeit des zuletzt gespielten Punktes im Zustand macht sie ohne Neuberechnung sichtbar; für das Balancing und die Druck-Berechnung (#38) bleibt die Funktion des Spielstands die einzige Quelle.
+- Die Wichtigkeit des zuletzt gespielten Punktes im Zustand macht sie ohne Neuberechnung sichtbar; für das Balancing und die Druck-Berechnung (#38) bleibt die Funktion des Spielstands die einzige Quelle. Diese Funktion ist engine-intern und nicht Teil der öffentlichen Schnittstelle, weil die Wichtigkeit des nächsten Punktes nicht vorab geliefert wird (Ergänzung aus #99).
 - Die Formatversion erst mit der Persistenz zu führen, vermeidet Migrationen ohne gespeicherte Daten.
 
 ## Konsequenzen
