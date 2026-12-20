@@ -89,6 +89,26 @@ export default tseslint.config(
     rules: { "no-console": "error" },
   },
 
+  // Keine nackten Zahlen in Engine und App (Code-Konventionen, Konstanten; Issue #124).
+  // Frei: 0, 1, -1, Array-Indizes und Zahlen in Typen. Tests sind ausgenommen.
+  {
+    files: ["packages/engine/src/**/*.ts", "packages/app/src/**/*.{ts,tsx}"],
+    ignores: ["**/*.test.{ts,tsx}"],
+    rules: {
+      "no-magic-numbers": "off",
+      "@typescript-eslint/no-magic-numbers": [
+        "error",
+        {
+          ignore: [0, 1, -1],
+          ignoreArrayIndexes: true,
+          ignoreNumericLiteralTypes: true,
+          ignoreTypeIndexes: true,
+          enforceConst: true,
+        },
+      ],
+    },
+  },
+
   // Engine: ADR 0003 – keine Browser-APIs, deterministisch
   {
     files: ["packages/engine/**/*.ts"],
