@@ -89,8 +89,10 @@ export default tseslint.config(
     rules: { "no-console": "error" },
   },
 
-  // Keine nackten Zahlen in Engine und App (Code-Konventionen, Konstanten; Issue #124).
-  // Frei: 0, 1, -1, Array-Indizes und Zahlen in Typen. Tests sind ausgenommen.
+  // No magic numbers in engine and app (code conventions §4; Issue #124).
+  // Allowed: 0, 1, -1, array indexes, numbers in types, and numbers assigned
+  // directly to a named constant or to a property of a named object
+  // (detectObjects stays off). Tests are excluded.
   {
     files: ["packages/engine/src/**/*.ts", "packages/app/src/**/*.{ts,tsx}"],
     ignores: ["**/*.test.{ts,tsx}"],

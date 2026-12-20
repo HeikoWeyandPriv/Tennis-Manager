@@ -49,8 +49,9 @@ const UINT32_RANGE = UINT32_MAX + 1;
 const STREAM_SPREAD = 0x9e3779b9;
 
 /*
- * Constants of the "lowbias32" integer hash (Chris Wellons, hash-prospector).
- * They are part of the algorithm: changing any of them changes every stream.
+ * Constants of the "lowbias32" integer hash (Chris Wellons, hash-prospector),
+ * used to derive the stream states (ADR 0016). They are part of the algorithm:
+ * changing any of them changes every stream and breaks saved seeds.
  */
 const HASH_SHIFT_FIRST = 16;
 const HASH_MULTIPLIER_FIRST = 0x7feb352d;
@@ -59,8 +60,8 @@ const HASH_MULTIPLIER_SECOND = 0x846ca68b;
 const HASH_SHIFT_THIRD = 16;
 
 /*
- * Constants of Mulberry32 (Tommy Ettinger). They are part of the algorithm:
- * changing any of them changes every drawn value.
+ * Constants of Mulberry32 (Tommy Ettinger), the generator chosen in ADR 0016.
+ * They are part of the algorithm: changing any of them changes every drawn value.
  */
 const MULBERRY32_INCREMENT = 0x6d2b79f5;
 const MULBERRY32_SHIFT_FIRST = 15;
