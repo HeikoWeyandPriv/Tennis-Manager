@@ -29,6 +29,7 @@ Zusammenfassung des aktuellen Stands. Die Begründungen stehen in den [ADRs](adr
 | Konventionen      | Verbindliche, per Lint und CI geprüfte Code-Konventionen       | [0014](adr/0014-code-konventionen-verbindlich-und-geprueft.md)          |
 | Schnittstelle     | Eine Schritt-Funktion, Eingaben mit Feld `kind`, Match-Zustand | [0015](adr/0015-engine-schnittstelle-und-spielzustand.md)               |
 | Zufall            | Eigener Zufallsgenerator, 32-Bit-Seed, Teilströme je Zweck     | [0016](adr/0016-zufallsgenerator-seed-und-teilstroeme.md)               |
+| Skripte           | `tsx` führt die Skripte in `tools/` aus                        | [0017](adr/0017-tsx-fuer-die-ausfuehrung-von-skripten.md)               |
 
 ## Bausteine
 
@@ -51,9 +52,9 @@ tools/         Hilfsskripte, z. B. Balancing-Simulation
 
 Beide sind Workspace-Pakete (ADR 0004) und werden von `pnpm typecheck`, `pnpm lint`, `pnpm format:check` und der CI miterfasst.
 
-- **`tools/`** (`@tennis-manager/tools`): Hilfsskripte, z. B. Spielstandverlauf, Massentest, Textprotokoll (ADR 0008). Jedes Skript liegt als `tools/src/<name>.ts` und exportiert `main(args)`. Ausführung über den festen Befehl `pnpm tool <name> [Argumente]`, z. B. `pnpm tool example`. `example` enthält keine Spiellogik und belegt nur die Ausführung.
+- **`tools/`** (`@tennis-manager/tools`): Hilfsskripte, z. B. Spielstandverlauf, Massentest, Textprotokoll (ADR 0008). Jedes Skript liegt als `tools/src/<name>.ts` und exportiert `main(args)`. Ausführung über den festen Befehl `pnpm tool <name> [Argumente]`, z. B. `pnpm tool example`. `example` enthält keine Spiellogik und belegt nur die Ausführung. Aufrufe der Abnahmewerkzeuge für M1 (`score-log`): `tools/README.md`.
 - **`config/`** (`@tennis-manager/config`): Ablage der Balancing-Werte. Aktuell nur ein Platzhalter; das Format regelt Issue #49.
-- **Ausführungswerkzeug:** Node.js selbst (Type Stripping, ab Node 22.18 ohne Flag). Das vermeidet eine zusätzliche Laufzeit-Abhängigkeit wie `tsx`; deshalb ist kein eigener ADR nötig. Folge: `engines.node` ist `>=22.18`, Skripte nutzen nur löschbare TypeScript-Syntax (`erasableSyntaxOnly`) und Importe mit Endung `.ts`. Neu ist nur `@types/node` (Typen) in `tools`.
+- **Ausführungswerkzeug:** `tsx` (Entwicklungsabhängigkeit, [ADR 0017](adr/0017-tsx-fuer-die-ausfuehrung-von-skripten.md)). Node allein kann die Engine nicht laden, weil deren relative Importe ohne Dateiendung geschrieben sind. Folge: `pnpm tool` startet `tsx tools/run.ts`; `tools` hängt per Workspace von `engine` ab. `engines.node` bleibt `>=22.18`, Skripte nutzen weiter nur löschbare TypeScript-Syntax (`erasableSyntaxOnly`) und Importe mit Endung `.ts` innerhalb von `tools/`.
 - **Abhängigkeitsregeln:** `tools` und `app` dürfen `engine` und `config` nutzen; `engine` importiert nichts daraus (ESLint-Regel für `@tennis-manager/*`).
 
 ## Datenfluss

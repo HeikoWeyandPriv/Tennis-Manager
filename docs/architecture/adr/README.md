@@ -32,3 +32,4 @@ Jede Architekturentscheidung wird als eigene, nummerierte Datei festgehalten.
 | [0014](0014-code-konventionen-verbindlich-und-geprueft.md)          | Code-Konventionen als verbindliche, technisch geprüfte Regeln             | angenommen |
 | [0015](0015-engine-schnittstelle-und-spielzustand.md)               | Engine-Schnittstelle und Spielzustand                                     | angenommen |
 | [0016](0016-zufallsgenerator-seed-und-teilstroeme.md)               | Zufallsgenerator, Seed und Teilströme                                     | angenommen |
+| [0017](0017-tsx-fuer-die-ausfuehrung-von-skripten.md)               | `tsx` für die Ausführung der Skripte in `tools/`                          | angenommen |

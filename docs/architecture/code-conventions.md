@@ -18,70 +18,74 @@ Konfiguration: [`eslint.config.js`](../../eslint.config.js), [`.prettierrc.json`
 
 Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `PascalCase` (Typ) oder `UPPER_CASE` (Konstante). Die Tabelle nennt die Grundform in `camelCase`. Neue Einträge werden alphabetisch einsortiert, es gibt nur diese eine Tabelle.
 
-| Glossarbegriff          | Bezeichner        |
-| ----------------------- | ----------------- |
-| Ankunft                 | `arrival`         |
-| Ansichtsmodus           | `viewMode`        |
-| Archetyp                | `archetype`       |
-| Aufschläger             | `server`          |
-| Aufschlagmix            | `serveMix`        |
-| Aufsetzpunkt            | `bouncePoint`     |
-| Ausführung              | `execution`       |
-| Belag                   | `surface`         |
-| Breakball               | `breakPoint`      |
-| Changeover              | `changeover`      |
-| Eingabe                 | `input`           |
-| Einstand                | `deuce`           |
-| Energie                 | `energy`          |
-| Entwickler-Werkzeuge    | `developerTools`  |
-| Entwicklermodus         | `developerMode`   |
-| Ereignis (ADR 0012)     | `event`           |
-| Ergebnisbildschirm      | `resultScreen`    |
-| Erster Aufschläger      | `firstServer`     |
-| Erzwungener Fehler      | `forcedError`     |
-| Game                    | `game`            |
-| Games pro Satz          | `gamesPerSet`     |
-| Geschwindigkeitsregler  | `speedControl`    |
-| Gewinner                | `winningPlayer`   |
-| Gewinnsätze             | `setsToWin`       |
-| Match-Konfiguration     | `matchConfig`     |
-| Match-Start             | `matchStart`      |
-| Match-Zustand           | `matchState`      |
-| Matchball               | `matchPoint`      |
-| Momentum                | `momentum`        |
-| Münzwurf                | `coinToss`        |
-| Punkt (Spielstand)      | `point`           |
-| Punktergebnis           | `pointResult`     |
-| Punktsimulation         | `pointSimulation` |
-| Rückschläger            | `receiver`        |
-| Satz                    | `set`             |
-| Satzball                | `setPoint`        |
-| Satzergebnis            | `setResult`       |
-| Satzpause               | `setBreak`        |
-| Schlag                  | `shot`            |
-| Schlagauflösung         | `shotResolution`  |
-| Schlagmix               | `shotMix`         |
-| Schlagwahl              | `shotChoice`      |
-| Schritt-Funktion        | `step`            |
-| Seed                    | `seed`            |
-| Situationsfilter        | `situationFilter` |
-| Spielball               | `gamePoint`       |
-| Spieler                 | `player`          |
-| Spielerposition         | `playerPosition`  |
-| Spielstand              | `score`           |
-| Spielzustand (ADR 0003) | `gameState`       |
-| Teilstrom               | `rngStream`       |
-| Tendenz                 | `tendency`        |
-| Tiebreak                | `tiebreak`        |
-| Tiebreak-Punkte         | `tiebreakPoints`  |
-| Übergabe                | `handover`        |
-| Unerzwungener Fehler    | `unforcedError`   |
-| Vorteil                 | `advantage`       |
-| Wichtigkeit             | `importance`      |
-| Winner                  | `winner`          |
-| Zählformat              | `scoringFormat`   |
-| Zielzone                | `targetZone`      |
-| Zufallsgenerator        | `rng`             |
+| Glossarbegriff          | Bezeichner             |
+| ----------------------- | ---------------------- |
+| Ankunft                 | `arrival`              |
+| Ansichtsmodus           | `viewMode`             |
+| Archetyp                | `archetype`            |
+| Aufschläger             | `server`               |
+| Aufschlägerquote        | `serverWinProbability` |
+| Aufschlagmix            | `serveMix`             |
+| Aufsetzpunkt            | `bouncePoint`          |
+| Ausführung              | `execution`            |
+| Belag                   | `surface`              |
+| Breakball               | `breakPoint`           |
+| Changeover              | `changeover`           |
+| Drehbuch                | `scenario`             |
+| Eingabe                 | `input`                |
+| Einstand                | `deuce`                |
+| Energie                 | `energy`               |
+| Entwickler-Werkzeuge    | `developerTools`       |
+| Entwicklermodus         | `developerMode`        |
+| Ereignis (ADR 0012)     | `event`                |
+| Ergebnisbildschirm      | `resultScreen`         |
+| Erster Aufschläger      | `firstServer`          |
+| Erzwungener Fehler      | `forcedError`          |
+| Game                    | `game`                 |
+| Games pro Satz          | `gamesPerSet`          |
+| Geschwindigkeitsregler  | `speedControl`         |
+| Gewinner                | `winningPlayer`        |
+| Gewinnsätze             | `setsToWin`            |
+| Match-Konfiguration     | `matchConfig`          |
+| Match-Start             | `matchStart`           |
+| Match-Zustand           | `matchState`           |
+| Matchball               | `matchPoint`           |
+| Momentum                | `momentum`             |
+| Münzwurf                | `coinToss`             |
+| Punkt (Spielstand)      | `point`                |
+| Punktergebnis           | `pointResult`          |
+| Punktsimulation         | `pointSimulation`      |
+| Rückschläger            | `receiver`             |
+| Satz                    | `set`                  |
+| Satzball                | `setPoint`             |
+| Satzergebnis            | `setResult`            |
+| Satzpause               | `setBreak`             |
+| Schlag                  | `shot`                 |
+| Schlagauflösung         | `shotResolution`       |
+| Schlagmix               | `shotMix`              |
+| Schlagwahl              | `shotChoice`           |
+| Schritt-Funktion        | `step`                 |
+| Seed                    | `seed`                 |
+| Situationsfilter        | `situationFilter`      |
+| Spielball               | `gamePoint`            |
+| Spieler                 | `player`               |
+| Spielerposition         | `playerPosition`       |
+| Spielstand              | `score`                |
+| Spielstandverlauf       | `scoreLog`             |
+| Spielzustand (ADR 0003) | `gameState`            |
+| Teilstrom               | `rngStream`            |
+| Test-Punktquelle        | `pointSource`          |
+| Tendenz                 | `tendency`             |
+| Tiebreak                | `tiebreak`             |
+| Tiebreak-Punkte         | `tiebreakPoints`       |
+| Übergabe                | `handover`             |
+| Unerzwungener Fehler    | `unforcedError`        |
+| Vorteil                 | `advantage`            |
+| Wichtigkeit             | `importance`           |
+| Winner                  | `winner`               |
+| Zählformat              | `scoringFormat`        |
+| Zielzone                | `targetZone`           |
+| Zufallsgenerator        | `rng`                  |
 
 Ergänzung für Werte, die im Glossar als Aufzählung stehen (z. B. Schlagtypen, Zielzonen, Beläge): String-Literale in `camelCase`, englisch, z. B. `"topspin"`, `"slice"`, `"clay"`, `"grass"`, `"hardCourt"`. Neue Werte werden im Glossar oder im betroffenen Design-Dokument ergänzt, bevor sie im Code stehen.
 
