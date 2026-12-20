@@ -4,4 +4,3 @@ coverage/
 *.tsbuildinfo
 .vite/
 .DS_Store
-.claude-kontext/
