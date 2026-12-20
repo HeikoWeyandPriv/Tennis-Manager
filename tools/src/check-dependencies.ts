@@ -1,7 +1,8 @@
 // Checks the runtime dependencies of engine and app against an approved list
 // (ADR 0019; Issue #129): no dependency that accesses the network at runtime.
 // Runs as part of `pnpm lint`: `pnpm tool check-dependencies`.
-// How a new dependency is checked and added: code conventions, "Abhängigkeiten".
+// How a new dependency is checked and added: docs/architecture/code-conventions.md §6.
+// Only `dependencies` are checked, not `optionalDependencies` or `peerDependencies`.
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
@@ -10,9 +11,9 @@ export type ApprovedDependency = { readonly name: string; readonly reason: strin
 
 /**
  * Approved runtime dependencies (`dependencies`, not `devDependencies`) per package.
- * Every entry was checked as described in the code conventions.
+ * Every entry was checked as described in the code conventions (§6).
  */
-export const APPROVED_DEPENDENCIES: {
+const APPROVED_DEPENDENCIES: {
   readonly [packageDir: string]: readonly ApprovedDependency[];
 } = {
   "packages/engine": [],
@@ -30,7 +31,7 @@ export const APPROVED_DEPENDENCIES: {
  * Compares the declared dependencies of one package with its approved list.
  * Returns one message per unapproved or no longer used entry.
  */
-export function compareDependencies(
+export function findDependencyProblems(
   packageDir: string,
   declared: readonly string[],
   approved: readonly ApprovedDependency[],
@@ -46,7 +47,7 @@ export function compareDependencies(
 }
 
 /** Repository root, resolved from this file's location (`tools/src/`). */
-export const REPOSITORY_ROOT = resolve(import.meta.dirname, "..", "..");
+const REPOSITORY_ROOT = resolve(import.meta.dirname, "..", "..");
 
 /** Reads the names in `dependencies` of a package's `package.json`. */
 export function readDeclaredDependencies(root: string, packageDir: string): string[] {
@@ -73,7 +74,7 @@ export function main(args: string[]): void {
     return;
   }
   const problems = Object.entries(APPROVED_DEPENDENCIES).flatMap(([packageDir, approved]) =>
-    compareDependencies(
+    findDependencyProblems(
       packageDir,
       readDeclaredDependencies(REPOSITORY_ROOT, packageDir),
       approved,
@@ -84,9 +85,7 @@ export function main(args: string[]): void {
     for (const problem of problems) {
       console.error(`  ${problem}`);
     }
-    console.error(
-      "Verfahren für neue Abhängigkeiten: Code-Konventionen, Abschnitt Abhängigkeiten.",
-    );
+    console.error("Verfahren für neue Abhängigkeiten: docs/architecture/code-conventions.md §6.");
     process.exitCode = 1;
     return;
   }
