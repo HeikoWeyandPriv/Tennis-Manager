@@ -7,7 +7,7 @@ import { defineConfig, type Plugin } from "vite";
  * from the bundle itself and no connection may be opened. Checked after the build by
  * `pnpm tool check-build-offline`.
  */
-export const CONTENT_SECURITY_POLICY = "default-src 'self'; connect-src 'none'";
+const CONTENT_SECURITY_POLICY = "default-src 'self'; connect-src 'none'";
 
 /**
  * Adds the policy only to the build. The dev server needs a WebSocket connection for
