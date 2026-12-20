@@ -223,7 +223,7 @@ describe("game counting", () => {
     const advantageServer = play(backToDeuce.state, [A]);
     expect(advantageServer.score.points).toEqual(points(4, 3));
     const won = step(advantageServer, { kind: "pointResult", winningPlayer: A });
-    expect(won.events.map((event) => event.kind)).toEqual(["point", "game"]);
+    expect(won.events.map((event) => event.kind)).toEqual(["point", "game", "changeover"]);
     expect(won.state.score).toEqual(scoreOf([1, 0]));
   });
 
@@ -241,8 +241,9 @@ describe("game counting", () => {
     expect(result.state.score.games).toEqual(points(0, 1));
     expect(result.state.server).toBe(B);
     expect(result.events).toEqual([
-      { kind: "point", winningPlayer: B, score: result.state.score },
+      { kind: "point", winningPlayer: B, score: result.state.score, importance: 3 },
       { kind: "game", winningPlayer: B, score: result.state.score },
+      { kind: "changeover", score: result.state.score },
     ]);
   });
 
@@ -269,6 +270,7 @@ describe("events", () => {
         kind: "point",
         winningPlayer: B,
         score: { ...scoreOf([0, 0]), points: points(0, 1) },
+        importance: 0,
       },
     ]);
   });
@@ -278,8 +280,9 @@ describe("events", () => {
     const { events } = step(state, { kind: "pointResult", winningPlayer: A });
     const scoreAfterGame = scoreOf([1, 0]);
     expect(events).toEqual([
-      { kind: "point", winningPlayer: A, score: scoreAfterGame },
+      { kind: "point", winningPlayer: A, score: scoreAfterGame, importance: 2 },
       { kind: "game", winningPlayer: A, score: scoreAfterGame },
+      { kind: "changeover", score: scoreAfterGame },
     ]);
   });
 });
@@ -338,15 +341,16 @@ describe("set counting", () => {
     expect(final.score.games).toEqual(ends ? points(0, 0) : points(a, b));
   });
 
-  it("emits point, game, set; all carry the score after the set, the set event its result", () => {
+  it("emits point, game, set, set break; all carry the score after the set, the set event its result", () => {
     const before = playGames(newMatch(A), alternatingWinners(5, 4));
     const result = step(play(before, [A, A, A]), { kind: "pointResult", winningPlayer: A });
     const scoreAfterSet = scoreOf([0, 0], [1, 0], [setResult(A, [6, 4])]);
     expect(result.state.score).toEqual(scoreAfterSet);
     expect(result.events).toEqual([
-      { kind: "point", winningPlayer: A, score: scoreAfterSet },
+      { kind: "point", winningPlayer: A, score: scoreAfterSet, importance: 4 },
       { kind: "game", winningPlayer: A, score: scoreAfterSet },
       { kind: "set", winningPlayer: A, score: scoreAfterSet, setResult: setResult(A, [6, 4]) },
+      { kind: "setBreak", score: scoreAfterSet },
     ]);
   });
 
@@ -396,7 +400,7 @@ describe("tiebreak", () => {
     const result = step(before, { kind: "pointResult", winningPlayer: A });
     if (ends) {
       const result7to6 = setResult(A, [7, 6], [a, b]);
-      expect(eventKinds(result)).toEqual(["point", "game", "set"]);
+      expect(eventKinds(result)).toEqual(["point", "game", "set", "setBreak"]);
       expect(result.state.score).toEqual(scoreOf([0, 0], [1, 0], [result7to6]));
       expect(result.events[2]).toMatchObject({ kind: "set", setResult: result7to6 });
     } else {
