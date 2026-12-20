@@ -1,6 +1,6 @@
 # 0010 – Automatische Issue-Umsetzung per GitHub Action
 
-- **Status:** angenommen
+- **Status:** ersetzt durch [0018](0018-interaktive-arbeit-mit-skills-im-repository.md)
 - **Datum:** 2026-11-15
 - **Issue:** #23
 

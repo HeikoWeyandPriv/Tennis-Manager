@@ -14,22 +14,23 @@ Jede Architekturentscheidung wird als eigene, nummerierte Datei festgehalten.
 
 ## Übersicht
 
-| Nr.                                                                 | Titel                                                                     | Status     |
-| ------------------------------------------------------------------- | ------------------------------------------------------------------------- | ---------- |
-| [0001](0001-architekturentscheidungen-als-adrs.md)                  | Architekturentscheidungen als ADRs festhalten                             | angenommen |
-| [0002](0002-web-technik-mit-typescript.md)                          | Web-Technik mit TypeScript                                                | angenommen |
-| [0003](0003-trennung-engine-oberflaeche-darstellung.md)             | Trennung von Engine, Oberfläche und Darstellung                           | angenommen |
-| [0004](0004-projektstruktur-pnpm-workspace.md)                      | Projektstruktur als pnpm-Workspace                                        | angenommen |
-| [0005](0005-react-fuer-die-oberflaeche.md)                          | React für die Oberfläche                                                  | angenommen |
-| [0006](0006-pixijs-fuer-die-match-darstellung.md)                   | PixiJS für die Match-Darstellung                                          | angenommen |
-| [0007](0007-persistenz-indexeddb-export-versionierung.md)           | Persistenz mit IndexedDB, Export/Import und versionierten Spielständen    | angenommen |
-| [0008](0008-teststrategie.md)                                       | Teststrategie                                                             | angenommen |
-| [0009](0009-statische-anwendung-ohne-backend.md)                    | Statische Anwendung ohne Backend, Auslieferung zurückgestellt             | angenommen |
-| [0010](0010-automatische-issue-umsetzung.md)                        | Automatische Issue-Umsetzung per GitHub Action                            | angenommen |
-| [0011](0011-entscheidungs-issues-per-label.md)                      | Entscheidungs-Issues per Label klären und in die Dokumentation übernehmen | angenommen |
-| [0012](0012-ereignisliste-schnittstelle-engine-darstellung.md)      | Ereignisliste als Schnittstelle zwischen Engine und Darstellung           | angenommen |
-| [0013](0013-konfiguration-balancing-werte-als-typisierte-module.md) | Konfiguration der Balancing-Werte als typisierte TypeScript-Module        | angenommen |
-| [0014](0014-code-konventionen-verbindlich-und-geprueft.md)          | Code-Konventionen als verbindliche, technisch geprüfte Regeln             | angenommen |
-| [0015](0015-engine-schnittstelle-und-spielzustand.md)               | Engine-Schnittstelle und Spielzustand                                     | angenommen |
-| [0016](0016-zufallsgenerator-seed-und-teilstroeme.md)               | Zufallsgenerator, Seed und Teilströme                                     | angenommen |
-| [0017](0017-tsx-fuer-die-ausfuehrung-von-skripten.md)               | `tsx` für die Ausführung der Skripte in `tools/`                          | angenommen |
+| Nr.                                                                 | Titel                                                                     | Status             |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------- | ------------------ |
+| [0001](0001-architekturentscheidungen-als-adrs.md)                  | Architekturentscheidungen als ADRs festhalten                             | angenommen         |
+| [0002](0002-web-technik-mit-typescript.md)                          | Web-Technik mit TypeScript                                                | angenommen         |
+| [0003](0003-trennung-engine-oberflaeche-darstellung.md)             | Trennung von Engine, Oberfläche und Darstellung                           | angenommen         |
+| [0004](0004-projektstruktur-pnpm-workspace.md)                      | Projektstruktur als pnpm-Workspace                                        | angenommen         |
+| [0005](0005-react-fuer-die-oberflaeche.md)                          | React für die Oberfläche                                                  | angenommen         |
+| [0006](0006-pixijs-fuer-die-match-darstellung.md)                   | PixiJS für die Match-Darstellung                                          | angenommen         |
+| [0007](0007-persistenz-indexeddb-export-versionierung.md)           | Persistenz mit IndexedDB, Export/Import und versionierten Spielständen    | angenommen         |
+| [0008](0008-teststrategie.md)                                       | Teststrategie                                                             | angenommen         |
+| [0009](0009-statische-anwendung-ohne-backend.md)                    | Statische Anwendung ohne Backend, Auslieferung zurückgestellt             | angenommen         |
+| [0010](0010-automatische-issue-umsetzung.md)                        | Automatische Issue-Umsetzung per GitHub Action                            | ersetzt durch 0018 |
+| [0011](0011-entscheidungs-issues-per-label.md)                      | Entscheidungs-Issues per Label klären und in die Dokumentation übernehmen | ersetzt durch 0018 |
+| [0012](0012-ereignisliste-schnittstelle-engine-darstellung.md)      | Ereignisliste als Schnittstelle zwischen Engine und Darstellung           | angenommen         |
+| [0013](0013-konfiguration-balancing-werte-als-typisierte-module.md) | Konfiguration der Balancing-Werte als typisierte TypeScript-Module        | angenommen         |
+| [0014](0014-code-konventionen-verbindlich-und-geprueft.md)          | Code-Konventionen als verbindliche, technisch geprüfte Regeln             | angenommen         |
+| [0015](0015-engine-schnittstelle-und-spielzustand.md)               | Engine-Schnittstelle und Spielzustand                                     | angenommen         |
+| [0016](0016-zufallsgenerator-seed-und-teilstroeme.md)               | Zufallsgenerator, Seed und Teilströme                                     | angenommen         |
+| [0017](0017-tsx-fuer-die-ausfuehrung-von-skripten.md)               | `tsx` für die Ausführung der Skripte in `tools/`                          | angenommen         |
+| [0018](0018-interaktive-arbeit-mit-skills-im-repository.md)         | Interaktive Arbeit mit Skills im Repository                               | angenommen         |
