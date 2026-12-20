@@ -43,3 +43,6 @@ jobs:
 
       - name: Build
         run: pnpm build
+
+      - name: Build ohne Netzwerkzugriffe prüfen
+        run: pnpm tool check-build-offline
