@@ -58,4 +58,9 @@ export type SetBreakEvent = {
  * point -> game -> set -> changeover or setBreak, or match (ADR 0015).
  */
 export type MatchEvent =
-  PointEvent | GameEvent | SetEvent | ChangeoverEvent | SetBreakEvent | MatchEndEvent;
+  | PointEvent
+  | GameEvent
+  | SetEvent
+  | ChangeoverEvent
+  | SetBreakEvent
+  | MatchEndEvent;

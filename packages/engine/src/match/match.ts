@@ -2,19 +2,17 @@
  * Match start and step function.
  * See docs/design/01-match-loop.md (counting, serve), ADR 0015 and ADR 0016.
  */
+import { createRngStreams, nextInt } from "../rng/rng";
 import {
-  GAMES_PER_CHANGEOVER,
   hasWon,
   increment,
   pointsAfterPoint,
   SET_LEAD,
   TIEBREAK_LEAD,
-  TIEBREAK_POINTS_PER_CHANGEOVER,
   TIEBREAK_POINTS_PER_SERVE,
+  total,
 } from "./counting";
-import type { Importance } from "./importance";
-import { computeImportance } from "./importance";
-import { createRngStreams, nextInt } from "../rng/rng";
+import { computeImportance, IMPORTANCE } from "./importance";
 import type { MatchConfig } from "./match-config";
 import type { MatchEvent } from "./match-event";
 import type { MatchInput } from "./match-input";
@@ -31,6 +29,17 @@ import { assertValidScoringFormat } from "./scoring-format";
 
 /** Result of one step: the new state and the events in order (ADR 0015). */
 export type StepResult = { readonly state: MatchState; readonly events: readonly MatchEvent[] };
+
+// Changeover rhythm, fixed tennis rule (docs/design/01-match-loop.md, "Changeover-Rhythmus"):
+// after the 1st game of a set, then every two games; in a tiebreak every 6 points.
+const GAMES_PER_CHANGEOVER = 2;
+const TIEBREAK_POINTS_PER_CHANGEOVER = 6;
+
+/**
+ * A resolved point without its point event: the new state (importance not yet set)
+ * and the events that follow the point event. `step` adds the point event.
+ */
+type Resolution = { readonly state: MatchState; readonly laterEvents: readonly MatchEvent[] };
 
 /**
  * Starts a match. Throws on an invalid configuration, then no state exists.
@@ -66,7 +75,7 @@ export function startMatch(config: MatchConfig): MatchState {
       setResults: [],
     },
     server,
-    importance: null,
+    importance: IMPORTANCE.normal,
     rngStreams: { ...rngStreams, matchStart },
   };
 }
@@ -101,25 +110,14 @@ function nextTiebreakServer(tiebreak: TiebreakScore): PlayerId {
   return turn % PLAYER_IDS.length === 0 ? tiebreak.firstServer : otherPlayer(tiebreak.firstServer);
 }
 
-/**
- * A point that did not end the game: one point event with the new score, followed
- * by a changeover event in a tiebreak every 6 points.
- */
-function pointOnly(
-  state: MatchState,
-  winningPlayer: PlayerId,
-  importance: Importance,
-  score: MatchScore,
-  server: PlayerId,
-): StepResult {
-  const events: MatchEvent[] = [{ kind: "point", winningPlayer, score, importance }];
-  if (score.tiebreak !== null) {
-    const { playerA, playerB } = score.tiebreak.points;
-    if ((playerA + playerB) % TIEBREAK_POINTS_PER_CHANGEOVER === 0) {
-      events.push({ kind: "changeover", score });
-    }
-  }
-  return { state: { ...state, score, server }, events };
+/** A point that did not end the game; in a tiebreak a changeover follows every 6 points. */
+function pointOnly(state: MatchState, score: MatchScore, server: PlayerId): Resolution {
+  const changeover =
+    score.tiebreak !== null && total(score.tiebreak.points) % TIEBREAK_POINTS_PER_CHANGEOVER === 0;
+  return {
+    state: { ...state, score, server },
+    laterEvents: changeover ? [{ kind: "changeover", score }] : [],
+  };
 }
 
 /**
@@ -127,15 +125,14 @@ function pointOnly(
  * when the games are level at the games per set, and ends the set and the match when
  * the scoring format says so. `tiebreakPoints` are the final tiebreak points if the game
  * was a tiebreak, which always ends the set. All events carry the score of the new state.
- * Events follow point, game, set, then changeover or set break, or match (ADR 0015).
+ * Events after the point follow game, set, then changeover or set break, or match (ADR 0015).
  */
 function finishGame(
   state: MatchState,
   winningPlayer: PlayerId,
-  importance: Importance,
   nextServer: PlayerId,
   tiebreakPoints: PerPlayer | null,
-): StepResult {
+): Resolution {
   const { gamesPerSet, setsToWin } = state.scoringFormat;
   const games = increment(state.score.games, winningPlayer);
   const setWon = tiebreakPoints !== null || hasWon(games, winningPlayer, gamesPerSet, SET_LEAD);
@@ -148,15 +145,12 @@ function finishGame(
       games,
       tiebreak: startsTiebreak ? { points: zeroPerPlayer(), firstServer: nextServer } : null,
     };
-    const events: MatchEvent[] = [
-      { kind: "point", winningPlayer, score, importance },
-      { kind: "game", winningPlayer, score },
-    ];
-    // After the 1st game of a set, then every two games.
-    if ((games.playerA + games.playerB - 1) % GAMES_PER_CHANGEOVER === 0) {
-      events.push({ kind: "changeover", score });
+    // After the 1st game of a set, then every two games (the tiebreak start is game 12: none).
+    const laterEvents: MatchEvent[] = [{ kind: "game", winningPlayer, score }];
+    if ((total(games) - 1) % GAMES_PER_CHANGEOVER === 0) {
+      laterEvents.push({ kind: "changeover", score });
     }
-    return { state: { ...state, score, server: nextServer }, events };
+    return { state: { ...state, score, server: nextServer }, laterEvents };
   }
 
   const setResult: SetResult = { winningPlayer, games, tiebreak: tiebreakPoints };
@@ -168,50 +162,46 @@ function finishGame(
     tiebreak: null,
     setResults: [...state.score.setResults, setResult],
   };
-  const events: MatchEvent[] = [
-    { kind: "point", winningPlayer, score, importance },
-    { kind: "game", winningPlayer, score },
-    { kind: "set", winningPlayer, score, setResult },
-  ];
   // The set break replaces the changeover at the set end; after the last set only the match ends.
-  events.push(
-    sets[winningPlayer] >= setsToWin
-      ? { kind: "match", winningPlayer, score }
-      : { kind: "setBreak", score },
-  );
-  return { state: { ...state, score, server: nextServer }, events };
+  const matchOver = sets[winningPlayer] >= setsToWin;
+  return {
+    state: { ...state, score, server: nextServer },
+    laterEvents: [
+      { kind: "game", winningPlayer, score },
+      { kind: "set", winningPlayer, score, setResult },
+      matchOver ? { kind: "match", winningPlayer, score } : { kind: "setBreak", score },
+    ],
+  };
 }
 
 /** Counts a point in a normal game. */
-function stepGame(state: MatchState, winningPlayer: PlayerId, importance: Importance): StepResult {
+function resolveGamePoint(state: MatchState, winningPlayer: PlayerId): Resolution {
   const points = pointsAfterPoint(state.score.points, winningPlayer);
   if (points !== null) {
-    return pointOnly(state, winningPlayer, importance, { ...state.score, points }, state.server);
+    return pointOnly(state, { ...state.score, points }, state.server);
   }
-  return finishGame(state, winningPlayer, importance, otherPlayer(state.server), null);
+  return finishGame(state, winningPlayer, otherPlayer(state.server), null);
 }
 
 /** Counts a point in the running tiebreak (ADR 0015, supplement from #98). */
-function stepTiebreak(
+function resolveTiebreakPoint(
   state: MatchState,
   tiebreak: TiebreakScore,
   winningPlayer: PlayerId,
-  importance: Importance,
-): StepResult {
+): Resolution {
   const points = increment(tiebreak.points, winningPlayer);
   if (!hasWon(points, winningPlayer, state.scoringFormat.tiebreakPoints, TIEBREAK_LEAD)) {
     const running: TiebreakScore = { ...tiebreak, points };
-    const score: MatchScore = { ...state.score, tiebreak: running };
-    return pointOnly(state, winningPlayer, importance, score, nextTiebreakServer(running));
+    return pointOnly(state, { ...state.score, tiebreak: running }, nextTiebreakServer(running));
   }
   // The player who received first in the tiebreak serves first in the next set.
-  return finishGame(state, winningPlayer, importance, otherPlayer(tiebreak.firstServer), points);
+  return finishGame(state, winningPlayer, otherPlayer(tiebreak.firstServer), points);
 }
 
 /**
- * Applies one input. Returns the new state and the events in the order
- * point, game, set, changeover or set break, or match; the old state stays unchanged. Throws on an invalid
- * input, also any input after the match end: it is a programming error of the
+ * Applies one input. Returns the new state and the events in the order point, game,
+ * set, changeover or set break, or match; the old state stays unchanged. Throws on an
+ * invalid input, also any input after the match end: it is a programming error of the
  * caller (ADR 0015, code-conventions.md §3).
  */
 export function step(state: MatchState, input: MatchInput): StepResult {
@@ -226,9 +216,16 @@ export function step(state: MatchState, input: MatchInput): StepResult {
   // The importance belongs to the point just played, so it is taken from the score before it.
   const importance = computeImportance(state);
   const { tiebreak } = state.score;
-  const result =
+  const resolution =
     tiebreak === null
-      ? stepGame(state, winningPlayer, importance)
-      : stepTiebreak(state, tiebreak, winningPlayer, importance);
-  return { ...result, state: { ...result.state, importance } };
+      ? resolveGamePoint(state, winningPlayer)
+      : resolveTiebreakPoint(state, tiebreak, winningPlayer);
+  const next: MatchState = { ...resolution.state, importance };
+  return {
+    state: next,
+    events: [
+      { kind: "point", winningPlayer, score: next.score, importance },
+      ...resolution.laterEvents,
+    ],
+  };
 }

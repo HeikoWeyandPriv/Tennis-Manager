@@ -55,8 +55,8 @@ export type MatchState = {
   readonly scoringFormat: ScoringFormat;
   readonly score: MatchScore;
   readonly server: PlayerId;
-  /** Importance of the last played point (ADR 0015); `null` before the first point. */
-  readonly importance: Importance | null;
+  /** Importance of the last played point (ADR 0015); 0 (normal) before the first point. */
+  readonly importance: Importance;
   readonly rngStreams: RngStreams;
 };
 

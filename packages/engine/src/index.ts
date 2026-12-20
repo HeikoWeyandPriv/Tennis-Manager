@@ -23,7 +23,6 @@ export type {
   SetBreakEvent,
   SetEvent,
 } from "./match/match-event";
-export { computeImportance } from "./match/importance";
 export type { Importance } from "./match/importance";
 export type { MatchInput, PointResultInput } from "./match/match-input";
 export type {

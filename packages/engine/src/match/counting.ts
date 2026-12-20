@@ -49,7 +49,12 @@ export function pointsAfterPoint(points: PerPlayer, winningPlayer: PlayerId): Pe
   return counted;
 }
 
-// Changeover rhythm (docs/design/01-match-loop.md, "Changeover-Rhythmus"): after the
-// 1st game of a set, then every two games; in a tiebreak every 6 points.
-export const GAMES_PER_CHANGEOVER = 2;
-export const TIEBREAK_POINTS_PER_CHANGEOVER = 6;
+/** Sum of both players' counts, e.g. games played in the set. */
+export function total(counts: PerPlayer): number {
+  return counts.playerA + counts.playerB;
+}
+
+/** True if both players have the same count and it is at least `min`. */
+export function isLevelFrom(counts: PerPlayer, min: number): boolean {
+  return counts.playerA === counts.playerB && counts.playerA >= min;
+}

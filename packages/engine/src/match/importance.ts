@@ -1,11 +1,13 @@
 /**
  * Importance of a point (Wichtigkeit), a pure function of the score.
  * See docs/design/01-match-loop.md ("Wichtigkeit von Punkten") and ADR 0015.
+ * Engine-internal: the pressure calculation (#38) uses it; it is not part of the
+ * public interface, because the next point's importance is not provided in advance.
  */
 import {
-  DEUCE_POINTS,
   hasWon,
   increment,
+  isLevelFrom,
   pointsAfterPoint,
   SET_LEAD,
   TIEBREAK_LEAD,
@@ -13,14 +15,39 @@ import {
 import type { MatchState, PlayerId } from "./match-state";
 import { PLAYER_IDS } from "./match-state";
 
-/** Importance level 0 to 5: 5 match point, 4 set point, 3 break point, 2 game point, 1 level, 0 other. */
-export type Importance = 0 | 1 | 2 | 3 | 4 | 5;
+/**
+ * Importance stages (docs/design/01-match-loop.md), named after the glossary terms:
+ * the highest applicable stage counts, without surcharges.
+ */
+export const IMPORTANCE = {
+  /** Any other point. */
+  normal: 0,
+  /** 30:30 or deuce (Einstand). */
+  deuce: 1,
+  /** Game point (Spielball) of the server; in a tiebreak every point below stage 3. */
+  gamePoint: 2,
+  /** Break point (Breakball); in a tiebreak level from tiebreak points minus 2. */
+  breakPoint: 3,
+  /** Set point (Satzball), for either player. */
+  setPoint: 4,
+  /** Match point (Matchball), for either player. */
+  matchPoint: 5,
+} as const;
+
+/** Importance stage 0 to 5, see `IMPORTANCE`. */
+export type Importance = (typeof IMPORTANCE)[keyof typeof IMPORTANCE];
+
+// 30:30 in game points (0, 15, 30, 40 are 0, 1, 2, 3).
+const THIRTY_POINTS = 2;
+// Tiebreak stage 3 applies at level points from "tiebreak points minus 2" (design rule,
+// independent of the two-point lead).
+const TIEBREAK_LEVEL_OFFSET = 2;
 
 /** What a point won by one player would end. */
-type Ending = "none" | "game" | "set" | "match";
+type PointOutcome = "nothing" | "game" | "set" | "match";
 
-/** The ending a point won by `winningPlayer` causes in the score of `state`. */
-function endingOf(state: MatchState, winningPlayer: PlayerId): Ending {
+/** What a point won by `winningPlayer` would end, given the score of `state`. */
+function pointOutcome(state: MatchState, winningPlayer: PlayerId): PointOutcome {
   const { score, scoringFormat } = state;
   const { tiebreak } = score;
   const gameWon =
@@ -33,7 +60,7 @@ function endingOf(state: MatchState, winningPlayer: PlayerId): Ending {
           TIEBREAK_LEAD,
         );
   if (!gameWon) {
-    return "none";
+    return "nothing";
   }
   // A tiebreak always ends the set; otherwise the set needs the games and a lead.
   const setWon =
@@ -51,29 +78,33 @@ function endingOf(state: MatchState, winningPlayer: PlayerId): Ending {
 }
 
 /**
- * Importance of the next point in `state`: the highest applicable level, no surcharges.
+ * Importance of the next point in `state`: the highest applicable stage.
  * Depends only on the score, the server and the scoring format (tiebreak threshold).
+ * The step function calls it with the state before a point, so the result is the
+ * importance of the point just played.
  */
 export function computeImportance(state: MatchState): Importance {
   const { score, scoringFormat, server } = state;
-  const endings = PLAYER_IDS.map((player) => ({ player, ending: endingOf(state, player) }));
-  if (endings.some(({ ending }) => ending === "match")) {
-    return 5;
+  const outcomes = PLAYER_IDS.map((player) => ({ player, outcome: pointOutcome(state, player) }));
+  const anyOutcome = (outcome: PointOutcome): boolean =>
+    outcomes.some((entry) => entry.outcome === outcome);
+  if (anyOutcome("match")) {
+    return IMPORTANCE.matchPoint;
   }
-  if (endings.some(({ ending }) => ending === "set")) {
-    return 4;
+  if (anyOutcome("set")) {
+    return IMPORTANCE.setPoint;
   }
   const { tiebreak } = score;
   if (tiebreak !== null) {
-    // A tiebreak is one game: no break point and no game point (levels 2 and 3 apply directly).
-    const { playerA, playerB } = tiebreak.points;
-    return playerA === playerB && playerA >= scoringFormat.tiebreakPoints - TIEBREAK_LEAD ? 3 : 2;
+    // A tiebreak is one game: no break point or game point in the usual sense.
+    const threshold = scoringFormat.tiebreakPoints - TIEBREAK_LEVEL_OFFSET;
+    return isLevelFrom(tiebreak.points, threshold) ? IMPORTANCE.breakPoint : IMPORTANCE.gamePoint;
   }
-  const gameEnding = endings.find(({ ending }) => ending === "game");
-  if (gameEnding !== undefined) {
-    // A game point of the server, or a break point if the receiver can win the game.
-    return endings.some(({ player, ending }) => ending === "game" && player !== server) ? 3 : 2;
+  if (outcomes.some(({ player, outcome }) => outcome === "game" && player !== server)) {
+    return IMPORTANCE.breakPoint;
   }
-  const { playerA, playerB } = score.points;
-  return playerA === playerB && playerA >= DEUCE_POINTS - 1 ? 1 : 0;
+  if (anyOutcome("game")) {
+    return IMPORTANCE.gamePoint;
+  }
+  return isLevelFrom(score.points, THIRTY_POINTS) ? IMPORTANCE.deuce : IMPORTANCE.normal;
 }
