@@ -36,10 +36,14 @@ const NETWORK_SYNTAX = {
 // Package boundaries (ADR 0003, ADR 0004; Issue #120). no-restricted-imports only sees
 // the import text, not where the importing file lies. So one block per package and
 // directory depth forbids relative imports with more `../` than the file lies below
-// its package folder. Limit: detours such as `./a/../../..` are not reliably caught.
-const WORKSPACE_PACKAGES = ["packages/engine", "packages/app", "tools", "config"];
-// Deepest directory level below a package folder that is checked (today: 2).
+// its package folder; below MAX_PACKAGE_DEPTH a catch-all block forbids every `..`.
+// Limits (code conventions §2): detours such as `./a/../../..` are not reliably
+// caught, and dynamic `import()` and `require()` are not checked at all.
+
+// Files deeper than this get the stricter catch-all block. The deepest file today is
+// at level 2, so 8 leaves plenty of room before the catch-all applies.
 const MAX_PACKAGE_DEPTH = 8;
+const SOURCE_EXTENSIONS = "{ts,tsx,mts,cts,js,mjs,cjs}";
 
 const DEEP_PACKAGE_IMPORT = {
   group: ["@tennis-manager/*/**"],
@@ -48,6 +52,7 @@ const DEEP_PACKAGE_IMPORT = {
 };
 
 // Engine: no other workspace packages (ADR 0004), no UI or persistence libraries (ADR 0003).
+// `@tennis-manager/*` also covers deeper paths, so the engine does not need DEEP_PACKAGE_IMPORT.
 const ENGINE_IMPORT_PATTERNS = [
   {
     group: ["@tennis-manager/*"],
@@ -60,31 +65,42 @@ const ENGINE_IMPORT_PATTERNS = [
   },
 ];
 
+// Workspace packages with the import patterns that apply to all of their files.
+const WORKSPACE_PACKAGES = [
+  { dir: "packages/engine", patterns: ENGINE_IMPORT_PATTERNS },
+  { dir: "packages/app", patterns: [DEEP_PACKAGE_IMPORT] },
+  { dir: "tools", patterns: [DEEP_PACKAGE_IMPORT] },
+  { dir: "config", patterns: [DEEP_PACKAGE_IMPORT] },
+];
+
+const LEAVE_PACKAGE_MESSAGE =
+  "Relative imports must not leave their own package (ADR 0004, code conventions §2).";
+
 /** Relative import that climbs `levels` directories, e.g. `../../x` or `../..` for 2. */
 function climbingImport(levels) {
   return {
     regex: `^(?:\\./)?(?:\\.\\./){${String(levels - 1)}}\\.\\.(?:/|$)`,
-    message: "Relative imports must not leave their own package (ADR 0004, code conventions §2).",
+    message: LEAVE_PACKAGE_MESSAGE,
   };
 }
 
-const PACKAGE_BOUNDARY_BLOCKS = WORKSPACE_PACKAGES.flatMap((packageDir) =>
-  Array.from({ length: MAX_PACKAGE_DEPTH + 1 }, (_, depth) => ({
-    files: [`${packageDir}/${"*/".repeat(depth)}*.{ts,tsx,js}`],
-    rules: {
-      "no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            climbingImport(depth + 1),
-            DEEP_PACKAGE_IMPORT,
-            ...(packageDir === "packages/engine" ? ENGINE_IMPORT_PATTERNS : []),
-          ],
-        },
-      ],
-    },
+/** Any relative import containing a `..` segment (used below MAX_PACKAGE_DEPTH). */
+const ANY_CLIMBING_IMPORT = { regex: "(?:^|/)\\.\\.(?:/|$)", message: LEAVE_PACKAGE_MESSAGE };
+
+function importRule(patterns) {
+  return { "no-restricted-imports": ["error", { patterns }] };
+}
+
+const PACKAGE_BOUNDARY_BLOCKS = WORKSPACE_PACKAGES.flatMap(({ dir, patterns }) => [
+  ...Array.from({ length: MAX_PACKAGE_DEPTH + 1 }, (_, depth) => ({
+    files: [`${dir}/${"*/".repeat(depth)}*.${SOURCE_EXTENSIONS}`],
+    rules: importRule([climbingImport(depth + 1), ...patterns]),
   })),
-);
+  {
+    files: [`${dir}/${"*/".repeat(MAX_PACKAGE_DEPTH + 1)}**/*.${SOURCE_EXTENSIONS}`],
+    rules: importRule([ANY_CLIMBING_IMPORT, ...patterns]),
+  },
+]);
 
 export default tseslint.config(
   { ignores: ["**/dist/**", "**/coverage/**", "**/node_modules/**"] },
