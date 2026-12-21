@@ -70,9 +70,21 @@ function pointsText(score: MatchScore): string {
     : `Tiebreak ${pair(score.tiebreak.points)}`;
 }
 
+/**
+ * Shows a set result the usual tennis way, always from the view A:B: 6:4, or 7:6 (5) after
+ * a tiebreak, where the number in brackets is the tiebreak points of the set's loser
+ * (Issue #100; "Satzergebnis" in docs/design/glossar.md).
+ */
 function setResultText(setResult: SetResult): string {
-  const tiebreak = setResult.tiebreak === null ? "" : ` (Tiebreak ${pair(setResult.tiebreak)})`;
-  return `${pair(setResult.games)}${tiebreak}`;
+  if (setResult.tiebreak === null) {
+    return pair(setResult.games);
+  }
+  const loser: PlayerId = setResult.winningPlayer === "playerA" ? "playerB" : "playerA";
+  return `${pair(setResult.games)} (${String(setResult.tiebreak[loser])})`;
+}
+
+function setResultsText(setResults: readonly SetResult[]): string {
+  return setResults.map(setResultText).join(", ");
 }
 
 /** The marker line of an event, or `null` for the point event (it has its own line). */
@@ -99,15 +111,37 @@ function markerText(event: MatchEvent, endsSet: boolean): string | null {
     case "setBreak":
       return "--- SATZPAUSE ---";
     case "match": {
-      const sets = event.score.setResults.map(setResultText).join(", ");
       return (
         `*** MATCHENDE: ${PLAYER_LABEL[event.winningPlayer]} gewinnt ` +
-        `${pair(event.score.sets)} (${sets}) ***`
+        `${pair(event.score.sets)} (${setResultsText(event.score.setResults)}) ***`
       );
     }
   }
 }
 
+/**
+ * The score within the game or tiebreak after the point. The events show the score after
+ * the whole step (ADR 0015), so after a game-ending point it already shows the next game;
+ * the line says "Game" instead and the end of a tiebreak shows its final points.
+ */
+function pointScoreText(played: PlayedPoint, score: MatchScore): string {
+  const events = played.result.events;
+  if (!events.some((event) => event.kind === "game")) {
+    return pointsText(score);
+  }
+  if (played.inTiebreak) {
+    const setEvent = events.find((event) => event.kind === "set");
+    if (setEvent?.kind === "set" && setEvent.setResult.tiebreak !== null) {
+      return `Tiebreak ${pair(setEvent.setResult.tiebreak)}`;
+    }
+  }
+  return "Game";
+}
+
+/**
+ * One line per point: point, server, importance, winner and the score within the game or
+ * tiebreak. Games and sets only appear in the marker lines when they change (Issue #100).
+ */
 function pointLine(played: PlayedPoint): string | null {
   const pointEvent = played.result.events.find((event) => event.kind === "point");
   if (pointEvent?.kind !== "point") {
@@ -120,11 +154,9 @@ function pointLine(played: PlayedPoint): string | null {
   return [
     `Punkt ${String(played.number).padStart(3)}`,
     `Aufschläger ${PLAYER_LABEL[played.server]}`,
-    `Punkt für ${PLAYER_LABEL[pointEvent.winningPlayer]}`,
     `Wichtigkeit ${String(importance)} (${importanceLabel})`,
-    `Sätze ${pair(score.sets)}`,
-    `Games ${pair(score.games)}`,
-    `Punkte ${pointsText(score)}`,
+    `Punkt für ${PLAYER_LABEL[pointEvent.winningPlayer]}`,
+    pointScoreText(played, score),
   ].join(" | ");
 }
 
@@ -165,9 +197,9 @@ export function formatMatch(
     point.result.events.some((event) => event.kind === "match"),
   );
   const setResults =
-    score.setResults.length === 0 ? "" : ` (${score.setResults.map(setResultText).join(", ")})`;
+    score.setResults.length === 0 ? "noch kein Satz beendet" : setResultsText(score.setResults);
   lines.push(
-    `Endstand nach ${String(played.points.length)} Punkten: Sätze ${pair(score.sets)}${setResults}` +
+    `Endstand nach ${String(played.points.length)} Punkten: ${setResults}` +
       (ended
         ? ""
         : ` – Match läuft noch, nächster Aufschläger ${PLAYER_LABEL[played.finalState.server]}`),

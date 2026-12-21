@@ -10,11 +10,19 @@ Die Skripte laufen mit `tsx`, damit sie die Engine laden können (ADR 0017). Vor
 
 ## `score-log` – Spielstandverlauf für die Abnahme von M1
 
-Gibt ein Match als lesbaren deutschen Text aus. Pro Punkt stehen Aufschläger, Gewinner des Punkts, Wichtigkeit (Stufe und Bezeichnung, z. B. „Breakball“) und der Spielstand nach dem Punkt (Sätze, Games, Punkte). Game, Satz, Tiebreak-Beginn, Changeover, Satzpause und Matchende stehen als eigene, eingerückte Markierungszeilen dazwischen.
+Gibt ein Match als lesbaren deutschen Text aus. Pro Punkt steht eine Zeile in der Reihenfolge Punkt | Aufschläger | Wichtigkeit (Stufe und Bezeichnung, z. B. „Breakball“) | Gewinner des Punkts | Spielstand im Aufschlagspiel oder Tiebreak nach dem Punkt:
+
+```
+Punkt  15 | Aufschläger B | Wichtigkeit 1 (Einstand oder 30:30) | Punkt für A | Vorteil A
+Punkt  16 | Aufschläger B | Wichtigkeit 3 (Breakball) | Punkt für A | Game
+    >>> GAME für A: Games 2:0
+```
+
+Beendet der Punkt ein Game, steht dort „Game“; im Tiebreak steht „Tiebreak 3:2“, am Ende des Tiebreaks dessen Endstand. Games im Satz und Sätze im Match stehen nur in den eingerückten Markierungszeilen, also wenn sie sich ändern. Game, Satz, Tiebreak-Beginn, Changeover, Satzpause und Matchende stehen als eigene Markierungszeilen dazwischen.
 
 Die Wichtigkeit gilt für den gespielten Punkt, also für den Stand vor ihm. Ein Tiebreak ist ein Game und hat daher keinen Spielball und keinen Breakball (`docs/design/01-match-loop.md`, „Wichtigkeit“). Dort heißt Stufe 2 „Tiebreak-Punkt“ und Stufe 3 „Tiebreak-Gleichstand“.
 
-Die Schlusszeile nennt den Satzstand mit allen Satzergebnissen. Läuft das Match noch, nennt sie auch den Aufschläger des nächsten Punkts.
+Satzergebnisse stehen immer aus Sicht A:B, nach einem Tiebreak mit den Tiebreak-Punkten des Satzverlierers in Klammern, z. B. `6:4, 7:6 (5)` oder `6:7 (5)`. Die Schlusszeile nennt so alle Satzergebnisse (`Endstand nach 154 Punkten: 5:7, 6:7 (4)`). Läuft das Match noch, nennt sie auch den Aufschläger des nächsten Punkts.
 
 ### Zufälliges Beispielmatch
 
