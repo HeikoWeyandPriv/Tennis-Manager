@@ -71,10 +71,26 @@ describe("random example match", () => {
 describe("score log text", () => {
   const text = formatRandomMatch(1, 1, SERVER_RATE);
 
-  it("shows a line per point with score, server and importance", () => {
+  it("shows a line per point: point, server, importance, winner, score in the game", () => {
     expect(text).toMatch(
-      /^Punkt {3}1 \| Aufschläger [AB] \| Punkt für [AB] \| Wichtigkeit 0 \(normaler Punkt\) \| Sätze 0:0 \| Games 0:0 \| Punkte (15:0|0:15)$/m,
+      /^Punkt {3}1 \| Aufschläger [AB] \| Wichtigkeit 0 \(normaler Punkt\) \| Punkt für [AB] \| (15:0|0:15)$/m,
     );
+  });
+
+  it("shows games and sets only in the marker lines, when they change", () => {
+    const lines = text.split("\n");
+    for (const line of lines.filter((candidate) => candidate.startsWith("Punkt "))) {
+      expect(line).not.toMatch(/Games|Sätze/);
+    }
+    for (const line of lines.filter((candidate) => candidate.includes("Sätze"))) {
+      expect(line).toMatch(/^ {4}(=== SATZ|\*\*\* MATCHENDE)/);
+    }
+  });
+
+  it("writes a set won by the second player as 6:7 with the loser's tiebreak points", () => {
+    expect(text).toMatch(/=== SATZ für B: 6:7 \(4\), Sätze 0:2 ===/);
+    expect(text).toMatch(/\*\*\* MATCHENDE: B gewinnt 0:2 \(5:7, 6:7 \(4\)\) \*\*\*/);
+    expect(text).toMatch(/^Endstand nach 154 Punkten: 5:7, 6:7 \(4\)$/m);
   });
 
   it("marks game, set and match end", () => {
@@ -100,34 +116,39 @@ describe("scenario output", () => {
 
   it("shows deuce, advantage and break point in the game and set scenario", () => {
     const text = output("game-und-satz");
-    expect(text).toMatch(/Wichtigkeit 3 \(Breakball\) .* Punkte Einstand/);
-    expect(text).toMatch(/Punkte Vorteil A/);
+    expect(text).toMatch(/Wichtigkeit 3 \(Breakball\) \| Punkt für B \| Einstand$/m);
+    expect(text).toMatch(/\| Punkt für A \| Vorteil A$/m);
     expect(text).toMatch(/=== SATZ für A: 7:5, Sätze 1:0 ===/);
     expect(text).toMatch(/--- SATZPAUSE ---/);
   });
 
   it("shows game points as 0, 15, 30 and 40", () => {
     const text = output("game-und-satz");
-    expect(text).toMatch(/Games 0:0 \| Punkte 15:0$/m);
-    expect(text).toMatch(/Games 0:0 \| Punkte 30:0$/m);
-    expect(text).toMatch(/Games 0:0 \| Punkte 40:0$/m);
+    expect(text).toMatch(/^Punkt {3}1 .* \| 15:0$/m);
+    expect(text).toMatch(/^Punkt {3}2 .* \| 30:0$/m);
+    expect(text).toMatch(/^Punkt {3}3 .* \| 40:0$/m);
+  });
+
+  it("shows Game at the end of a game, followed by the games in the marker line", () => {
+    expect(output("game-und-satz")).toMatch(
+      /^Punkt {2}16 \| Aufschläger B \| Wichtigkeit 3 \(Breakball\) \| Punkt für A \| Game\n {4}>>> GAME für A: Games 2:0$/m,
+    );
   });
 
   it("shows the tiebreak with its changeovers", () => {
     const text = output("tiebreak");
     expect(text).toMatch(/ein Tiebreak beginnt/);
-    expect(text).toMatch(/Punkte Tiebreak 7:7/);
-    expect(text).toMatch(/=== SATZ für A: 7:6 \(Tiebreak 11:9\)/);
+    expect(text).toMatch(/\| Tiebreak 7:7$/m);
+    expect(text).toMatch(/^Punkt {2}68 .* \| Punkt für A \| Tiebreak 11:9$/m);
+    expect(text).toMatch(/=== SATZ für A: 7:6 \(9\), Sätze 1:0 ===/);
   });
 
   it("names the importance in the tiebreak without game point and break point", () => {
     const text = output("tiebreak");
-    expect(text).toMatch(/Wichtigkeit 2 \(Tiebreak-Punkt\) .* Punkte Tiebreak 1:0$/m);
-    expect(text).toMatch(/Wichtigkeit 3 \(Tiebreak-Gleichstand\) .* Punkte Tiebreak 7:6$/m);
-    // The line of the game to 6:6 already shows "Tiebreak 0:0", but its point was a normal game.
-    const tiebreakLines = text
-      .split("\n")
-      .filter((line) => line.includes("Punkte Tiebreak") && !line.endsWith("Tiebreak 0:0"));
+    expect(text).toMatch(/Wichtigkeit 2 \(Tiebreak-Punkt\) \| Punkt für A \| Tiebreak 1:0$/m);
+    expect(text).toMatch(/Wichtigkeit 3 \(Tiebreak-Gleichstand\) .* \| Tiebreak 7:6$/m);
+    // The point of the game to 6:6 ends with "Game"; only tiebreak points show "Tiebreak".
+    const tiebreakLines = text.split("\n").filter((line) => line.includes("| Tiebreak "));
     expect(tiebreakLines.length).toBeGreaterThan(0);
     for (const line of tiebreakLines) {
       expect(line).not.toMatch(/Spielball|Breakball/);
@@ -136,7 +157,7 @@ describe("scenario output", () => {
 
   it("shows the server of the next set after the tiebreak", () => {
     expect(output("tiebreak")).toMatch(
-      /^Endstand nach 68 Punkten: Sätze 1:0 \(7:6 \(Tiebreak 11:9\)\) – Match läuft noch, nächster Aufschläger B$/m,
+      /^Endstand nach 68 Punkten: 7:6 \(9\) – Match läuft noch, nächster Aufschläger B$/m,
     );
   });
 
