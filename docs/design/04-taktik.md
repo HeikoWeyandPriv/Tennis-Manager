@@ -43,7 +43,7 @@ Bestimmt, wie oft der Spieler nach einem guten Ball ans Netz vorrückt.
 
 **sicher ← → aggressiv**
 
-Bestimmt, **wie nah an die Linien und wie hart** innerhalb des gewählten Schlagtyps gespielt wird. Ein riskanter Topspin landet tiefer und linienäher, ein sicherer mittiger.
+Bestimmt, **wie nah an die Linien und wie hart** innerhalb des gewählten Schlagtyps gespielt wird. Ein riskanter Topspin landet tiefer und linienäher, ein sicherer mittiger. Zielseite, Schlagtyp und Risiko bestimmen zusammen den **Zielpunkt** (Koordinate, siehe [02 Punktsimulation](02-punktsimulation.md#zielpunkt-aufsetzpunkt-und-optimaler-schlagort)); Risiko heißt, wie nah der Zielpunkt an der Linie liegt.
 
 ## Aufschlag
 

@@ -63,6 +63,9 @@ Koordinaten in ganzen Dezimetern (1 dm = 10 cm), Nullpunkt in der Netzmitte, `y`
 | Grundlinien           | `y = ±119`                  | entschieden; echt 11,89 m                                               |
 | Aufschlaglinien       | `y = ±64`                   | entschieden                                                             |
 | Auslauf               | `\|x\| ≤ 78`, `\|y\| ≤ 183` | entschieden (ITF-Maß ab Einzel-Seitenlinie); bei Doppel neu zu bewerten |
+| Aus knapp             | 1 bis 5 dm hinter der Linie | entschieden; darüber Aus weit (Issue #51)                               |
+| Aufschlagposition     | offen                       | fester Startwert (Issue #51); taktische Varianten später                |
+| Returnposition        | offen                       | fester Startwert (Issue #51); taktische Varianten später                |
 
 ## Belag
 

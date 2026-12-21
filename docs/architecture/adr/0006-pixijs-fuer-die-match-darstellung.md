@@ -27,4 +27,4 @@ PixiJS liefert genau die benötigten Werkzeuge, ohne die Anwendung steuern zu wo
 
 - Die Darstellung ist ein eigener Bereich innerhalb von `app` und animiert ausschließlich die Ereignisse der Engine (ADR 0003).
 - Die Darstellung kennt Ansichtsmodus und Geschwindigkeit, verändert aber nie den Spielzustand.
-- Die Darstellung enthält keine Spiellogik; sie darf aus Zielzonen und Positionen nur Bildschirmkoordinaten und Animationspfade ableiten.
+- Die Darstellung enthält keine Spiellogik; sie darf aus den Koordinaten der Engine (seit Issue #51 statt Zielzonen) nur Bildschirmkoordinaten und Animationspfade ableiten.
