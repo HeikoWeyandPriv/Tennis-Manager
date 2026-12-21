@@ -40,22 +40,22 @@ Der kombinierte Wert ist der **einfache Mittelwert** aus Seite und Schlagtyp, so
 
 ## Körperliche Attribute
 
-| Attribut          | Wirkung                                        |
-| ----------------- | ---------------------------------------------- |
-| **Ausdauer**      | Größe des Energievorrats zu Matchbeginn        |
-| **Schnelligkeit** | Laufradius bei der Ankunft                     |
-| **Regeneration**  | Energierückgewinn bei Changeover und Satzpause |
+| Attribut          | Wirkung                                            |
+| ----------------- | -------------------------------------------------- |
+| **Ausdauer**      | Größe des Energievorrats zu Matchbeginn            |
+| **Schnelligkeit** | Laufgeschwindigkeit im Wettlauf zum Ball (Ankunft) |
+| **Regeneration**  | Energierückgewinn bei Changeover und Satzpause     |
 
 Siehe [03 Energie & Momentum](03-energie-momentum.md).
 
 ## Angeborene / feste Eigenschaften
 
-| Eigenschaft                              | Wirkung                                                                                                                            |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| **Händigkeit** (links / rechts)          | Bestimmt, wo Vorhand und Rückhand liegen; Zielseiten-Tendenzen wirken gegen Linkshänder anders                                     |
-| **Körpergröße** (in cm)                  | Bonus auf Aufschlag und Netzreichweite, kleiner Malus auf Schnelligkeit; die Wirkung ist stetig, nicht in Klassen abgestuft        |
-| **Rückhandtyp** (einhändig / beidhändig) | Modifiziert die Rückhandkombinationen (siehe unten)                                                                                |
-| **Spielintelligenz**                     | Bessere Startposition bei der Ankunft, da Bälle früher gelesen werden. Bei KI-Gegnern zusätzlich: wie schnell sie Muster erkennen. |
+| Eigenschaft                              | Wirkung                                                                                                                                                                                  |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Händigkeit** (links / rechts)          | Bestimmt, wo Vorhand und Rückhand liegen; Zielseiten-Tendenzen wirken gegen Linkshänder anders                                                                                           |
+| **Körpergröße** (in cm)                  | Bonus auf Aufschlag und Netzreichweite, kleiner Malus auf Schnelligkeit; bestimmt die optimale Entfernung zum Kontaktpunkt (Ankunft); die Wirkung ist stetig, nicht in Klassen abgestuft |
+| **Rückhandtyp** (einhändig / beidhändig) | Modifiziert die Rückhandkombinationen und die optimale Entfernung auf der Rückhand (siehe unten)                                                                                         |
+| **Spielintelligenz**                     | Kürzere Reaktionszeit vor dem Loslaufen bei der Ankunft, da Bälle früher gelesen werden. Bei KI-Gegnern zusätzlich: wie schnell sie Muster erkennen.                                     |
 
 ### Rückhandtyp
 
@@ -64,7 +64,7 @@ Siehe [03 Energie & Momentum](03-energie-momentum.md).
 | **Einhändig**  | Bonus auf Rückhand-Slice und Rückhand-Stop    | Malus gegen hohe Topspin-Bälle auf die Rückhand |
 | **Beidhändig** | Bonus auf Rückhand-Power und Rückhand-Topspin | –                                               |
 
-Der Bonus des Rückhandtyps wirkt auf die **Ausführung** (er modifiziert den kombinierten Wert der Rückhandschläge). Der Malus der einhändigen Rückhand gegen hohe Topspin-Bälle wirkt auf die **Ankunft**, weil er vom eingehenden Schlagtyp abhängt (siehe [02 Punktsimulation](02-punktsimulation.md)).
+Der Bonus des Rückhandtyps wirkt auf die **Ausführung** (er modifiziert den kombinierten Wert der Rückhandschläge). Außerdem bestimmt der Rückhandtyp die **optimale Entfernung** auf der Rückhand: Sie ist geringer als auf der Vorhand, bei beidhändiger Rückhand noch etwas geringer als bei einhändiger (siehe [02 Punktsimulation](02-punktsimulation.md#1-ankunft)). Der Malus der einhändigen Rückhand gegen hohe Topspin-Bälle ist eine Konter-Wirkung und wird in Issue #144 geklärt; im Rechenmodell wirkt er vorerst nicht.
 
 ## Mentale Attribute
 
@@ -119,8 +119,8 @@ Die drei Typen sind im MVP die auswählbaren **Archetypen** (siehe oben).
 | Ausdauer                         |                               |                     | ✓ (Vorrat) |               |
 | Schnelligkeit                    | ✓                             |                     |            |               |
 | Regeneration                     |                               |                     | ✓ (Pausen) |               |
-| Körpergröße                      | ✓ (Netz)                      | ✓ (Aufschlag)       |            |               |
-| Rückhandtyp                      | ✓ (Malus gegen hohen Topspin) | ✓                   |            |               |
+| Körpergröße                      | ✓ (Netz, optimale Entfernung) | ✓ (Aufschlag)       |            |               |
+| Rückhandtyp                      | ✓ (optimale Entfernung)       | ✓                   |            |               |
 | Spielintelligenz                 | ✓                             |                     |            |               |
 | Mentale Stärke                   |                               | ✓ (wichtige Punkte) |            | ✓ (Dämpfung)  |
 | Selbstvertrauen                  |                               |                     |            | ✓ (Startwert) |

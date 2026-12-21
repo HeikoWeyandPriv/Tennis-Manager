@@ -3,7 +3,7 @@
 ## Match-Loop
 
 - **Gegnerische KI:** Wie erkennt sie Muster des Spielers? Wie und wie stark passt sie ihre Tendenzen beim Changeover an? Welche Rolle spielt die Spielintelligenz dabei?
-- **Druck-Mechanik:** Wie wirkt die Wichtigkeit eines Punktes auf die Ausführung (Dämpfung durch die Lage, Bezug auf den einzelnen Spieler, Wirkung je mentaler Stärke)? Wird in Issue #38 geklärt.
+- **Druck, Wichtigkeit, mentale Stärke und Momentum:** Wie wirken sie auf die Ergebnisse des Rechenmodells, und wie hängen sie zusammen (Dämpfung durch die Lage, Bezug auf den einzelnen Spieler, Wirkung je mentaler Stärke)? Wird in Issue #38 geklärt.
 - **Weitere Zählformate:** Die Variante „Standard“ ist festgelegt (zwei Gewinnsätze, Tiebreak in allen Sätzen, Einstand mit Vorteil). M1 bleibt bewusst bei den drei Parametern Gewinnsätze, Games pro Satz und Tiebreak-Punkte (Issue #94). Damit lassen sich ein Entscheidungssatz ohne Tiebreak, ein Tiebreak erst bei 12:12 und ein Match-Tiebreak statt eines dritten Satzes nicht abbilden; das wird nach dem MVP eigens entschieden. Offen: Welche realen Turnierformate kommen dazu (andere Gewinnsätze, Games pro Satz, Tiebreak-Punkte), und wie wird einem Match sein Zählformat zugeordnet, z. B. über das Turnier?
 - **Herkunft der Attribute im fertigen Spiel:** Im MVP gibt es drei Archetypen und eine Einstiegsmaske (siehe [05 Attribute](05-attribute.md)). Im fertigen Spiel kommen die Attribute aus dem Spielkontext; offen ist, woher sie dort konkret kommen (Karriere, Turnier, vorbereitete Profile) und ob die Maske bleibt. Der Match-Start wird in Issue #35 geklärt.
 
@@ -14,8 +14,11 @@
 ## Simulation
 
 - **Wirkung der Beläge:** Sand, Rasen und Hartplatz beeinflussen die Ausführung der Schlagtypen (siehe [02 Punktsimulation](02-punktsimulation.md)). Offen: Wie stark wirkt jeder Belag je Typ? Beeinflusst der Belag zusätzlich Ankunft, Laufwege oder Energieverbrauch? Wie wird einem Match sein Belag zugeordnet, z. B. über das Turnier?
-- **Situationsfilter aus Koordinaten:** Wie der Situationsfilter aus Koordinaten seine Stufen bildet (z. B. „weit hinter der Grundlinie“, „Netz“). Issue #140.
-- **Streuung und Flugprofile:** Wie stark der Aufsetzpunkt um den Zielpunkt streut und welche Werte die Flugprofile je Schlagtyp haben. Rechenmodell, Issue #42.
+- **Situationsfilter:** Wie der Filter aus Ankunftsqualität und relativer Fähigkeit die möglichen Schläge berechnet und welche Stufen er aus den Positionen bildet (z. B. „weit hinter der Grundlinie“, „Netz“). Issue #140.
+- **Konter-Dynamik:** Ob und wie Konter-Beziehungen zwischen Schlagtypen (und der Rückhandtyp gegen hohen Topspin) wirken. Issue #144.
+- **Return:** Was mit dem Attribut Return und dem Return-Risiko passiert, nachdem es keinen Schlagtyp Return gibt. Issue #145.
+- **Kontaktpunkt beim Volley:** Wo ein Ball vor dem Aufsetzen getroffen wird. Issue #106.
+- **Gewichte und Flugprofile:** Gewichte der Einflüsse je Ergebnis und Werte der Flugprofile (Abstand Aufsetzpunkt → Schlagort, Slice-Ablenkung). Massentest, Issue #43.
 - **Umfang von Energie und Momentum im MVP:** Das Konzept ist vollständig beschrieben. Welche Teile (Abklingen, abnehmender Zuwachs, Comeback-Ausschläge, abgestufte Ausschläge, schwächere Regeneration bei langen Matches) im MVP aktiv sind, wird später entschieden.
 
 ## Darstellung

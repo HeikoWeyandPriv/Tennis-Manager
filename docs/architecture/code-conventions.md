@@ -21,6 +21,7 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Glossarbegriff          | Bezeichner             |
 | ----------------------- | ---------------------- |
 | Ankunft                 | `arrival`              |
+| Ankunftsqualität        | `arrivalQuality`       |
 | Ansichtsmodus           | `viewMode`             |
 | Archetyp                | `archetype`            |
 | Aufschläger             | `server`               |
@@ -40,14 +41,17 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Entwicklermodus         | `developerMode`        |
 | Ereignis (ADR 0012)     | `event`                |
 | Ergebnisbildschirm      | `resultScreen`         |
+| Erholungsposition       | `recoveryPosition`     |
 | Erster Aufschläger      | `firstServer`          |
 | Erzwungener Fehler      | `forcedError`          |
 | Flugprofil              | `flightProfile`        |
 | Game                    | `game`                 |
 | Games pro Satz          | `gamesPerSet`          |
+| Geschwindigkeit         | `ballSpeed`            |
 | Geschwindigkeitsregler  | `speedControl`         |
 | Gewinner                | `winningPlayer`        |
 | Gewinnsätze             | `setsToWin`            |
+| Laufgeschwindigkeit     | `runningSpeed`         |
 | Linienball              | `lineBall`             |
 | Match-Konfiguration     | `matchConfig`          |
 | Match-Start             | `matchStart`           |
@@ -55,10 +59,12 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Matchball               | `matchPoint`           |
 | Momentum                | `momentum`             |
 | Münzwurf                | `coinToss`             |
+| Optimale Entfernung     | `optimalDistance`      |
 | Optimaler Schlagort     | `optimalHitPoint`      |
 | Punkt (Spielstand)      | `point`                |
 | Punktergebnis           | `pointResult`          |
 | Punktsimulation         | `pointSimulation`      |
+| Reaktionszeit           | `reactionTime`         |
 | Rückschläger            | `receiver`             |
 | Satz                    | `set`                  |
 | Satzball                | `setPoint`             |
@@ -77,6 +83,7 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Spielstand              | `score`                |
 | Spielstandverlauf       | `scoreLog`             |
 | Spielzustand (ADR 0003) | `gameState`            |
+| Streuung                | `scatter`              |
 | Teilstrom               | `rngStream`            |
 | Test-Punktquelle        | `pointSource`          |
 | Tendenz                 | `tendency`             |
