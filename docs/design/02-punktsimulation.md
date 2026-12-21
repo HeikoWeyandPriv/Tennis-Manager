@@ -6,76 +6,11 @@ Dieses Dokument beschreibt, **wie ein einzelner Punkt entsteht**. Es ist das Her
 
 Ein Punkt ist eine **Abfolge von Schlägen**. Jeder Schlag wird mit derselben Regelkette aufgelöst. Druck baut sich über mehrere Schläge auf: Ein starker Ball führt zu einer schwierigen Ankunft, daraus folgt ein schwacher Ball, daraus eine Angriffschance.
 
-Es gibt **keine echte Ballphysik**. Die Simulation arbeitet mit Zonen und Zuständen; die Darstellung animiert das Ergebnis (siehe [06 Darstellung](06-darstellung.md)).
+Es gibt **keine echte Ballphysik**. Die Simulation arbeitet mit Koordinaten und Zuständen; die Darstellung animiert das Ergebnis (siehe [06 Darstellung](06-darstellung.md)).
 
-## Zonenmodell
+## Koordinatenmodell
 
-### Zielzonen
-
-Jede Platzhälfte ist in **3 × 3 Zielzonen** eingeteilt:
-
-|                            | Links | Mitte | Rechts |
-| -------------------------- | ----- | ----- | ------ |
-| **Tief** (nahe Grundlinie) |       |       |        |
-| **Mittel**                 |       |       |        |
-| **Kurz** (vor der T-Linie) |       |       |        |
-
-### Spielerposition
-
-Die Position eines Spielers wird getrennt von den Zielzonen geführt:
-
-- **Tiefe:** weit hinter der Grundlinie · Grundlinie · Mittelfeld · Netz
-- **Seitlich:** links · Mitte · rechts
-
-## Schlagauflösung
-
-Jeder Schlag durchläuft vier Schritte.
-
-### 1. Ankunft
-
-Wie gut erreicht der Spieler den Ball?
-
-**Einflüsse:** Laufweg (Position → Zielzone), Qualität des eingehenden Balls, Schlagtyp des eingehenden Balls (bei hohen Topspin-Bällen auf die Rückhand zusätzlich der Rückhandtyp), Schnelligkeit, Spielintelligenz (Startposition), Energie, Momentum.
-
-**Ergebnis:**
-
-- **bequem** – volle Auswahl an Schlägen
-- **unter Druck** – eingeschränkte Auswahl
-- **knapp** – stark eingeschränkte Auswahl, vor allem defensive Schläge
-- **nicht erreicht** – Winner für den Gegner
-
-### 2. Schlagwahl
-
-Welcher Schlag wird gespielt, und wohin?
-
-1. Die **Situation** (Ankunft, eigene Position, Position des Gegners) bestimmt, welche Schlagtypen überhaupt sinnvoll sind (**Situationsfilter**).
-2. Der **Schlagmix** aus der Taktik gewichtet die verbleibenden Typen; die Anteile werden auf 100 % hochgerechnet.
-3. **Zielseite**, **Grundlinie ↔ Netz** und **Risiko** bestimmen Zielzone und ob ein Netzangriff erfolgt.
-
-Siehe [04 Taktik](04-taktik.md) für die Regler.
-
-### 3. Ausführung
-
-Gelingt der Schlag?
-
-**Einflüsse:** kombinierter Wert aus Seite und Schlagtyp (siehe [05 Attribute](05-attribute.md); bei Rückhandschlägen modifiziert ihn der Rückhandtyp), Belag, Schwierigkeit der Ankunft, Risiko, Energie, Momentum, bei wichtigen Punkten die mentale Stärke.
-
-**Ergebnis:**
-
-- **Fehler** – Netz oder Aus
-- **schwach**
-- **solide**
-- **stark**
-
-Die Qualität bestimmt, wie präzise die Zielzone getroffen wird und wie schwer der Ball für den Gegner ist.
-
-### 4. Übergabe
-
-Der Ball landet in der Zielzone. Der Gegner beginnt wieder bei Schritt 1.
-
-### Ereignisse für die Darstellung
-
-Die Engine liefert pro Punkt eine Ereignisliste, Schlag für Schlag, und zu jedem Schlag unter anderem den **Aufsetzpunkt** des Balls als Koordinate (auch außerhalb des Feldes, deterministisch aus dem Zufallsgenerator). Schnittstelle: [ADR 0012](../architecture/adr/0012-ereignisliste-schnittstelle-engine-darstellung.md); Darstellung: [06 Darstellung](06-darstellung.md). Ob die 3 × 3 Zielzonen bleiben oder durch Koordinaten ersetzt werden, klärt Issue #51; bis dahin gilt dieses Dokument unverändert.
+Alle Orte auf dem Platz sind **Koordinaten**: Spielerpositionen, Zielpunkte, Aufsetzpunkte und Schlagorte, auch außerhalb des Feldes. Die Engine rechnet ausschließlich mit Koordinaten; Zonen gibt es nur als Benennung im Protokoll. Die Werte entstehen deterministisch aus dem Zufallsgenerator mit Seed (ADR 0003). Das ist Geometrie, keine Ballphysik. Entschieden in Issue #51.
 
 ### Koordinatensystem
 
@@ -90,6 +25,89 @@ Alle Koordinaten (Positionen, Aufsetzpunkte) beziehen sich auf ein gemeinsames K
 
 Grund: Rohe Koordinaten lesen nur Entwickler und Tests; mit der Netzmitte sind die Linien symmetrisch und sofort erkennbar, und die Platzhälfte folgt aus dem Vorzeichen von `y`. Die Koordinaten der Linien und des Auslaufs stehen in [Balancing](balancing.md#platz-und-koordinaten).
 
+### Einheit, Platz und Auslauf
+
+- **Einheit:** ganze Dezimeter (1 dm = 10 cm); alle Koordinaten sind Ganzzahlen. Erzeugt die Engine einen Punkt, wird er sofort auf ganze Dezimeter gerundet.
+- **Maße:** Die Platzmaße sind auf ganze Dezimeter gerundet (Abweichung höchstens 3 cm, weniger als eine Linienbreite). Die Koordinaten der Linien stehen in [Balancing](balancing.md#platz-und-koordinaten).
+- **Auslauf** nach ITF-Maß: 64 dm hinter der Grundlinie und 37 dm neben der Seitenlinie. Die Grenze gilt für Spieler **und** Aufsetzpunkte; außerhalb gibt es keine Werte.
+
+### In, Aus und Linienball
+
+- **In:** Der Aufsetzpunkt liegt im gegnerischen Feld; die Linie zählt dazu.
+- **Linienball:** Der Ball landet genau auf der Linie. Er zählt als In und wird im Protokoll eigens vermerkt; für die Berechnung ist er ein normales In.
+- **Aus knapp:** 1 bis 5 dm hinter der Linie. **Aus weit:** mehr als 5 dm.
+- **Netz** ist ein eigenes Ergebnis: Es zählt nur, ob der Ball das Netz trifft oder nicht. Es gibt keine Netzhöhe und keinen Flugbahn-Spielraum.
+
+### Spielerposition
+
+Die Position eines Spielers ist eine Koordinate. Wie der Situationsfilter daraus seine Stufen bildet (z. B. „weit hinter der Grundlinie“, „Netz“), wird in Issue #140 entschieden.
+
+### Zielpunkt, Aufsetzpunkt und optimaler Schlagort
+
+- **Zielpunkt:** Die Schlagwahl bestimmt einen Zielpunkt (statt einer Zielzone). Risiko heißt, wie nah der Zielpunkt an der Linie liegt.
+- **Aufsetzpunkt:** Die Ausführung bestimmt, wo der Ball tatsächlich aufsetzt. Wie stark er um den Zielpunkt streut, legt das Rechenmodell fest (Issue #42).
+- **Flugprofil:** Jeder Schlagtyp hat ein festes Flugprofil, ohne Ballphysik (z. B. springt Topspin weit nach hinten ab, ein Stop kurz). Aus dem Schlag folgt der Aufsetzpunkt und daraus der **optimale Schlagort** für den Gegner. Die Werte der Flugprofile legt das Rechenmodell fest (Issue #42).
+- **Volley und Schmetterball:** Der Ball wird vor dem Aufsetzen geschlagen. Der Aufsetzpunkt bleibt als geplanter Punkt bestehen; ein Merkmal „aufgesetzt ja/nein“ zeigt, ob der Ball wirklich aufgesetzt hat.
+
+### Benannte Bereiche
+
+Für Protokoll, Statistik und Kommentare werden Koordinaten in **benannte Bereiche** übersetzt: **3 × 3** je Platzhälfte (links, Mitte, rechts × kurz, mittel, tief), dazu **Aus knapp**, **Aus weit** und **Netz**. Benannt wird aus Sicht des jeweiligen Spielers (siehe [Koordinatensystem](#koordinatensystem)). Die Bereiche gibt es nur dort, wo ein Protokoll entsteht; für die Berechnungen der Engine spielen sie keine Rolle.
+
+## Schlagauflösung
+
+Jeder Schlag durchläuft vier Schritte.
+
+### 1. Ankunft
+
+Wie gut erreicht der Spieler den Ball?
+
+**Einflüsse:** Laufweg (Abstand zwischen Spielerposition und optimalem Schlagort), Qualität des eingehenden Balls, Schlagtyp des eingehenden Balls (bei hohen Topspin-Bällen auf die Rückhand zusätzlich der Rückhandtyp), Schnelligkeit, Spielintelligenz (Startposition), Energie, Momentum.
+
+**Ergebnis:**
+
+- **bequem** – volle Auswahl an Schlägen
+- **unter Druck** – eingeschränkte Auswahl
+- **knapp** – stark eingeschränkte Auswahl, vor allem defensive Schläge
+- **nicht erreicht** – Winner für den Gegner
+
+### 2. Schlagwahl
+
+Welcher Schlag wird gespielt, und wohin?
+
+1. Die **Situation** (Ankunft, eigene Position, Position des Gegners) bestimmt, welche Schlagtypen überhaupt sinnvoll sind (**Situationsfilter**).
+2. Der **Schlagmix** aus der Taktik gewichtet die verbleibenden Typen; die Anteile werden auf 100 % hochgerechnet.
+3. **Zielseite**, **Grundlinie ↔ Netz** und **Risiko** bestimmen den **Zielpunkt** und ob ein Netzangriff erfolgt.
+
+Siehe [04 Taktik](04-taktik.md) für die Regler.
+
+### 3. Ausführung
+
+Gelingt der Schlag?
+
+**Einflüsse:** kombinierter Wert aus Seite und Schlagtyp (siehe [05 Attribute](05-attribute.md); bei Rückhandschlägen modifiziert ihn der Rückhandtyp), Belag, Schwierigkeit der Ankunft, Risiko, Energie, Momentum, bei wichtigen Punkten die mentale Stärke.
+
+**Ergebnis:**
+
+1. **Netz ja/nein:** Zuerst entscheidet die Engine, ob der Ball im Netz landet.
+2. Sonst bestimmt sie die **Qualität**: **schwach**, **solide** oder **stark**. Die Qualität bestimmt, wie stark der Aufsetzpunkt um den Zielpunkt streut und wie schwer der Ball für den Gegner ist.
+3. **Aus** ist kein eigenes Würfelergebnis: Es folgt daraus, dass der Aufsetzpunkt außerhalb der Linien liegt (siehe [In, Aus und Linienball](#in-aus-und-linienball)).
+
+### 4. Übergabe
+
+Der Ball setzt am Aufsetzpunkt auf oder wird vorher aus der Luft gespielt. Liegt der Aufsetzpunkt im Feld, beginnt der Gegner wieder bei Schritt 1; seine Ankunft ergibt sich aus dem Weg zum optimalen Schlagort.
+
+### Ereignisse für die Darstellung
+
+Die Engine liefert pro Punkt eine Ereignisliste, Schlag für Schlag. Schnittstelle: [ADR 0012](../architecture/adr/0012-ereignisliste-schnittstelle-engine-darstellung.md); Darstellung: [06 Darstellung](06-darstellung.md). Jedes Schlag-Ereignis enthält vier Punkte als Koordinaten:
+
+1. **Position des Schlägers** beim Schlag
+2. **Aufsetzpunkt** mit dem Merkmal „aufgesetzt ja/nein“
+3. **optimaler Schlagort** für den Gegner
+4. **Endposition des Gegners**: bei Ankunft „knapp“ oder „nicht erreicht“ der Punkt am Ende seiner Laufbewegung
+
+- **Ausball:** Es gibt einen Aufsetzpunkt, aber keinen optimalen Schlagort. Die Endposition des Gegners ist seine aktuelle Position.
+- **Netzball:** Die Engine liefert den Punkt auf der Netzlinie, an dem der Ball hängen bleibt.
+
 ### Punktende
 
 Ein Punkt endet durch:
@@ -101,7 +119,7 @@ Ein Punkt endet durch:
 
 ## Situationsfilter
 
-Die Situation schlägt die Tendenz. Beispiele:
+Die Situation schlägt die Tendenz. Wie der Filter seine Stufen aus Koordinaten bildet, wird in Issue #140 entschieden. Beispiele:
 
 | Situation                                         | Wirkung auf die Schlagwahl                                                |
 | ------------------------------------------------- | ------------------------------------------------------------------------- |
@@ -140,14 +158,16 @@ Die Situation schlägt die Tendenz. Beispiele:
 
 Der Aufschlag wird wie ein Schlag aufgelöst (Ausführung, dann Ankunft des Rückschlägers), mit diesem Ablauf:
 
-1. **1. Aufschlag:** Gelingt er (Ergebnis schwach, solide oder stark), geht der Ball ins Spiel. Ist er ein **Aufschlagfehler**, folgt der 2. Aufschlag.
+1. **1. Aufschlag:** Landet er im Aufschlagfeld, geht der Ball ins Spiel. Ist er ein **Aufschlagfehler**, folgt der 2. Aufschlag.
 2. **2. Aufschlag:** Ist auch er ein Aufschlagfehler, endet der Punkt als **Doppelfehler** zugunsten des Rückschlägers.
 3. **Fehlerarten:** nur **Netz** und **Aus**. „Aus“ heißt: Der Aufsetzpunkt liegt außerhalb des diagonalen Aufschlagfelds (zu kurz, zu lang oder seitlich daneben). Einen Fußfehler gibt es nicht. Jede Netzberührung ist ein Fehler.
 4. **Let und Netzroller** (Netzberührung mit Aufschlag im Feld) gibt es im MVP nicht. Dafür werden bei Bedarf eigene Issues angelegt.
 5. **Ass:** Ein Ass liegt nur vor, wenn der Rückschläger den Aufschlag nicht erreicht (Ankunft „nicht erreicht“). Erreicht er den Ball und patzt beim Return, ist es kein Ass, sondern ein normaler Return-Fehler (erzwungen oder unerzwungen, je nach Ankunft).
 6. **Statistik:** Aufschlagfehler werden wie im echten Tennis erfasst (Quote 1. Aufschlag, Quote 2. Aufschlag, Doppelfehler als eigene Kategorie, siehe [01 Match-Loop](01-match-loop.md#statistiken-wie-bei-tv-übertragungen)). Ein Doppelfehler zählt **nicht** als Unerzwungener Fehler.
 
-**Abgrenzung der Modelle:** Positionen bei Aufschlag und Return, Ballpositionen und das Aufschlagfeld gehören ins Koordinatenmodell (Issue #51). Alles, was vom konkreten Ziel des Balls und von den konkreten Spielerpositionen abhängt, gehört ins Rechenmodell (Issue #42).
+**Aufschlagfeld und Positionen (Koordinatenmodell):** Das Aufschlagfeld ist ein Koordinatenbereich, diagonal zur Position des Aufschlägers, begrenzt durch Netz, Aufschlaglinie, Mittellinie und Seitenlinie; Mittellinie und Aufschlaglinie gelten als Linien (Linienball zählt als In). Aufschlag- und Returnposition sind feste Startwerte im [Balancing](balancing.md#platz-und-koordinaten); taktische Varianten kommen später.
+
+**Abgrenzung der Modelle:** Positionen, Ballpositionen und das Aufschlagfeld gehören ins Koordinatenmodell (oben). Alles, was vom konkreten Ziel des Balls und von den konkreten Spielerpositionen abhängt, gehört ins Rechenmodell (Issue #42).
 
 ### Zielseite beim Aufschlag
 

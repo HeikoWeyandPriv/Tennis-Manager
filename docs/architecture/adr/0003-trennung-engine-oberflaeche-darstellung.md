@@ -6,7 +6,7 @@
 
 ## Kontext
 
-Das Design verlangt, dass die Punktsimulation Ergebnisse in Zonen und Zuständen berechnet und die Darstellung sie nur animiert (`docs/design/06-darstellung.md`). Jeder Punkt wird vollständig berechnet, unabhängig vom Ansichtsmodus (`docs/design/01-match-loop.md`). Für die Karriere müssen zudem viele Matches anderer Spieler im Hintergrund simuliert werden, und das Balancing soll über Massensimulationen geprüft werden.
+Das Design verlangt, dass die Punktsimulation Ergebnisse in Zonen und Zuständen berechnet (seit Issue #51: Koordinaten und Zustände) und die Darstellung sie nur animiert (`docs/design/06-darstellung.md`). Jeder Punkt wird vollständig berechnet, unabhängig vom Ansichtsmodus (`docs/design/01-match-loop.md`). Für die Karriere müssen zudem viele Matches anderer Spieler im Hintergrund simuliert werden, und das Balancing soll über Massensimulationen geprüft werden.
 
 ## Betrachtete Optionen
 
@@ -22,7 +22,7 @@ Die gesamte Spiellogik liegt in einer **eigenständigen Engine**:
 - **Schnittstelle:** Die Engine erhält einen Zustand und Eingaben und liefert einen neuen Zustand und Ereignisse. Sie hält keinen versteckten Zustand.
 - **Spielzustand als reine Daten:** vollständig als JSON serialisierbar (keine Klasseninstanzen mit Verhalten, keine Funktionen, keine zyklischen Referenzen).
 - **Deterministisch:** Zufall nur über einen eigenen Zufallsgenerator mit Seed, dessen Zustand Teil des Spielzustands ist. Gleicher Zustand und gleiche Eingaben ergeben immer dasselbe Ergebnis. `Math.random`, Systemzeit und ähnliche Quellen sind in der Engine verboten.
-- **Ereignisse für die Darstellung:** Die Engine liefert pro Punkt eine Abfolge von Ereignissen (Schläge mit Typ, Zielzone, Qualität, Positionen). Die Darstellung animiert ausschließlich diese Ereignisse und erfindet nichts hinzu.
+- **Ereignisse für die Darstellung:** Die Engine liefert pro Punkt eine Abfolge von Ereignissen (Schläge mit Typ, Qualität und Koordinaten; seit Issue #51 Koordinaten statt Zielzonen, Felder siehe ADR 0012). Die Darstellung animiert ausschließlich diese Ereignisse und erfindet nichts hinzu.
 - **Balancing-Werte** werden der Engine als Konfiguration übergeben und nicht im Code festgelegt.
 
 ## Begründung

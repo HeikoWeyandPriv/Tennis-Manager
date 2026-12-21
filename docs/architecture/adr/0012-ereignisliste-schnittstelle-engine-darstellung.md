@@ -3,7 +3,7 @@
 - **Status:** angenommen
 - **Datum:** 2026-11-15
 - **Issue:** #34
-- **Offene Klärung:** #51 (Zonenmodell); Engine-Schnittstelle und M1-Ereignisse: siehe ADR 0015 (#74)
+- **Ergänzt durch:** #51 (Koordinatenmodell), #139 (Koordinatensystem); Engine-Schnittstelle und M1-Ereignisse: siehe ADR 0015 (#74)
 
 ## Kontext
 
@@ -28,7 +28,7 @@ Die genaue Form der Koordinaten und ein möglicher **optimaler Schlagort** sind 
 ## Geltungsbereich
 
 - **Gilt bereits:** Ereignisliste je Punkt, Pflichtfelder je Schlag, Aufsetzpunkt als Koordinate (auch außerhalb des Feldes), Darstellung nutzt nur diese Werte.
-- **Folgt nach #51:** genaue Form der Koordinaten und optimaler Schlagort; der ADR wird dann ergänzt.
+- **Ergänzt durch #51:** Koordinaten in ganzen Dezimetern. Jedes Schlag-Ereignis enthält vier Punkte: Position des Schlägers beim Schlag (die „Startposition“), Aufsetzpunkt mit dem Merkmal „aufgesetzt ja/nein“ (bei Volley und Schmetterball der geplante Punkt), optimaler Schlagort für den Gegner und Endposition des Gegners. Beim Ausball gibt es keinen optimalen Schlagort, die Endposition des Gegners ist seine aktuelle Position; beim Netzball liefert die Engine den Punkt auf der Netzlinie. Die Ausführungsqualität ist schwach, solide oder stark; Netz ist ein eigenes Ergebnis, Aus folgt aus dem Aufsetzpunkt (siehe `docs/design/02-punktsimulation.md`).
 - **Ergänzt durch #139:** Alle Koordinaten der Ereignisliste beziehen sich auf ein Koordinatensystem mit Nullpunkt in der Netzmitte, `y` nach oben und `x` nach rechts aus Sicht des Bildes. Sie sind absolut zum Platz, nicht relativ zum schlagenden Spieler (siehe `docs/design/02-punktsimulation.md`, Abschnitt „Koordinatensystem“).
 
 ## Konsequenzen
@@ -36,4 +36,4 @@ Die genaue Form der Koordinaten und ein möglicher **optimaler Schlagort** sind 
 - Die Punktsimulation muss pro Schlag einen Aufsetzpunkt bestimmen (siehe `docs/design/02-punktsimulation.md`).
 - Die Ereignisliste wird zum öffentlichen, zu testenden Vertrag der Engine.
 - Die Schlag-Ereignisse dieses ADR kommen ab M2 zu den Zählungs-Ereignissen aus ADR 0015 (Punkt, Game, Satz, Match, Changeover, Satzpause) hinzu.
-- Änderungen am Zonenmodell (Issue #51) können die Koordinaten und Felder der Ereignisse berühren.
+- Das Koordinatenmodell (Issue #51) legt die Felder der Schlag-Ereignisse fest (siehe Geltungsbereich).

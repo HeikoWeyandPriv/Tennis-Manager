@@ -28,6 +28,7 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Aufschlagmix            | `serveMix`             |
 | Aufsetzpunkt            | `bouncePoint`          |
 | Ausführung              | `execution`            |
+| Benannter Bereich       | `namedArea`            |
 | Belag                   | `surface`              |
 | Breakball               | `breakPoint`           |
 | Changeover              | `changeover`           |
@@ -41,17 +42,20 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Ergebnisbildschirm      | `resultScreen`         |
 | Erster Aufschläger      | `firstServer`          |
 | Erzwungener Fehler      | `forcedError`          |
+| Flugprofil              | `flightProfile`        |
 | Game                    | `game`                 |
 | Games pro Satz          | `gamesPerSet`          |
 | Geschwindigkeitsregler  | `speedControl`         |
 | Gewinner                | `winningPlayer`        |
 | Gewinnsätze             | `setsToWin`            |
+| Linienball              | `lineBall`             |
 | Match-Konfiguration     | `matchConfig`          |
 | Match-Start             | `matchStart`           |
 | Match-Zustand           | `matchState`           |
 | Matchball               | `matchPoint`           |
 | Momentum                | `momentum`             |
 | Münzwurf                | `coinToss`             |
+| Optimaler Schlagort     | `optimalHitPoint`      |
 | Punkt (Spielstand)      | `point`                |
 | Punktergebnis           | `pointResult`          |
 | Punktsimulation         | `pointSimulation`      |
@@ -84,10 +88,10 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Wichtigkeit             | `importance`           |
 | Winner                  | `winner`               |
 | Zählformat              | `scoringFormat`        |
-| Zielzone                | `targetZone`           |
+| Zielpunkt               | `targetPoint`          |
 | Zufallsgenerator        | `rng`                  |
 
-Ergänzung für Werte, die im Glossar als Aufzählung stehen (z. B. Schlagtypen, Zielzonen, Beläge): String-Literale in `camelCase`, englisch, z. B. `"topspin"`, `"slice"`, `"clay"`, `"grass"`, `"hardCourt"`. Neue Werte werden im Glossar oder im betroffenen Design-Dokument ergänzt, bevor sie im Code stehen.
+Ergänzung für Werte, die im Glossar als Aufzählung stehen (z. B. Schlagtypen, benannte Bereiche, Beläge): String-Literale in `camelCase`, englisch, z. B. `"topspin"`, `"slice"`, `"clay"`, `"grass"`, `"hardCourt"`. Neue Werte werden im Glossar oder im betroffenen Design-Dokument ergänzt, bevor sie im Code stehen.
 
 Mehrdeutige Fälle (kein passender Eintrag in der Tabelle): anhalten, im Issue nachfragen und die Tabelle im selben Pull Request ergänzen (Regel 2 und 7 aus `CLAUDE.md`).
 

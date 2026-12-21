@@ -14,12 +14,12 @@
 ## Simulation
 
 - **Wirkung der Beläge:** Sand, Rasen und Hartplatz beeinflussen die Ausführung der Schlagtypen (siehe [02 Punktsimulation](02-punktsimulation.md)). Offen: Wie stark wirkt jeder Belag je Typ? Beeinflusst der Belag zusätzlich Ankunft, Laufwege oder Energieverbrauch? Wie wird einem Match sein Belag zugeordnet, z. B. über das Turnier?
+- **Situationsfilter aus Koordinaten:** Wie der Situationsfilter aus Koordinaten seine Stufen bildet (z. B. „weit hinter der Grundlinie“, „Netz“). Issue #140.
+- **Streuung und Flugprofile:** Wie stark der Aufsetzpunkt um den Zielpunkt streut und welche Werte die Flugprofile je Schlagtyp haben. Rechenmodell, Issue #42.
 - **Umfang von Energie und Momentum im MVP:** Das Konzept ist vollständig beschrieben. Welche Teile (Abklingen, abnehmender Zuwachs, Comeback-Ausschläge, abgestufte Ausschläge, schwächere Regeneration bei langen Matches) im MVP aktiv sind, wird später entschieden.
 
 ## Darstellung
 
-- **Optimaler Schlagort:** Ob die Darstellung einen „optimalen Schlagort“ (Koordinate, zu der der Spieler läuft) kennt und wie sich daraus die Ankunft ergibt, ist offen. Wird in Issue #51 entschieden.
-- **Zonenmodell:** Bleiben die 3 × 3 Zielzonen, oder werden sie durch Koordinaten ersetzt? Issue #51. Der Aufsetzpunkt als Koordinate gilt unabhängig davon.
 - **Ansicht beim Seitenwechsel:** Das Koordinatensystem (Issue #139) nimmt einen **festen Platz** an: Die Spieler wechseln beim Seitenwechsel sichtbar die Hälfte, die Ansicht dreht sich nicht. Das ist noch nicht entschieden und wird mit der Match-Darstellung (M4) bestätigt.
 - **Globale Einstellung für das Animationstempo:** Im MVP gilt die Stufe nur pro Match. Offen ist, ob sie später als globale Spieleinstellung gespeichert wird (würde die Persistenz berühren, ADR 0007).
 - **Richtwert für die Matchdauer:** Bewusst kein Zeitziel im MVP; ob und welcher Richtwert später gilt, wird nach dem ersten spielbaren Prototyp aus gemessener Spielzeit abgeleitet.

@@ -5,7 +5,7 @@ Zusammenfassung des aktuellen Stands. Die Begründungen stehen in den [ADRs](adr
 ## Leitlinien aus dem Design
 
 - **Browserbasiert.** Das Spiel läuft im Browser.
-- **Trennung von Logik und Darstellung.** Die Punktsimulation berechnet Ergebnisse in Zonen und Zuständen; die Darstellung animiert sie nur (siehe [Darstellung](../design/06-darstellung.md)).
+- **Trennung von Logik und Darstellung.** Die Punktsimulation berechnet Ergebnisse mit Koordinaten und Zuständen; die Darstellung animiert sie nur (siehe [Darstellung](../design/06-darstellung.md)).
 - **Jeder Punkt wird vollständig berechnet**, unabhängig vom Ansichtsmodus (siehe [Match-Loop](../design/01-match-loop.md)).
 - **Balancing-Werte getrennt vom Code** (siehe [Balancing](../design/balancing.md)).
 - **Gute Testbarkeit der Simulation**, damit agentische Entwicklung abgesichert ist.
