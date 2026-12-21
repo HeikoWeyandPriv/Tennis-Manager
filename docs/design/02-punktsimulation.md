@@ -45,8 +45,8 @@ Die Position eines Spielers ist eine Koordinate. Wie der Situationsfilter daraus
 ### Zielpunkt, Aufsetzpunkt und optimaler Schlagort
 
 - **Zielpunkt:** Die Schlagwahl bestimmt einen Zielpunkt (statt einer Zielzone). Risiko heißt, wie nah der Zielpunkt an der Linie liegt.
-- **Aufsetzpunkt:** Die Ausführung bestimmt, wo der Ball tatsächlich aufsetzt. Wie stark er um den Zielpunkt streut, legt das Rechenmodell fest (Issue #42).
-- **Flugprofil:** Jeder Schlagtyp hat ein festes Flugprofil, ohne Ballphysik (z. B. springt Topspin weit nach hinten ab, ein Stop kurz). Aus dem Schlag folgt der Aufsetzpunkt und daraus der **optimale Schlagort** für den Gegner. Die Werte der Flugprofile legt das Rechenmodell fest (Issue #42).
+- **Aufsetzpunkt:** Die Ausführung bestimmt, wo der Ball tatsächlich aufsetzt. Wie stark er um den Zielpunkt streut, steht im [Rechenmodell](#rechenmodell).
+- **Flugprofil:** Jeder Schlagtyp hat ein festes Flugprofil, ohne Ballphysik (z. B. springt Topspin weit nach hinten ab, ein Stop kurz). Aus dem Schlag folgt der Aufsetzpunkt und daraus der **optimale Schlagort** für den Gegner: der **Kontaktpunkt des Balls**, an dem der Gegner ihn am besten trifft. Beim Slice enthält das Flugprofil zusätzlich eine **Ablenkung nach dem Aufsetzen**; sie steckt im optimalen Schlagort und ist größer, je stärker der Slice des Spielers und je höher das Risiko ist. Werte: [Balancing](balancing.md#rechenmodell).
 - **Volley und Schmetterball:** Der Ball wird vor dem Aufsetzen geschlagen. Der Aufsetzpunkt bleibt als geplanter Punkt bestehen; ein Merkmal „aufgesetzt ja/nein“ zeigt, ob der Ball wirklich aufgesetzt hat.
 
 ### Benannte Bereiche
@@ -59,22 +59,27 @@ Jeder Schlag durchläuft vier Schritte.
 
 ### 1. Ankunft
 
-Wie gut erreicht der Spieler den Ball?
+Wie gut erreicht der Spieler den Ball? Die Ankunft ist ein **Wettlauf über Zeit** (Issue #42):
 
-**Einflüsse:** Laufweg (Abstand zwischen Spielerposition und optimalem Schlagort), Qualität des eingehenden Balls, Schlagtyp des eingehenden Balls (bei hohen Topspin-Bällen auf die Rückhand zusätzlich der Rückhandtyp), Schnelligkeit, Spielintelligenz (Startposition), Energie, Momentum.
+- **Ball:** Die Flugzeit ergibt sich aus der **Geschwindigkeit** des Schlags und der Strecke bis zum optimalen Schlagort.
+- **Spieler:** Der optimale Schlagort ist ihm bekannt. Er startet nach einer **Reaktionszeit** (Spielintelligenz) und läuft mit seiner **Laufgeschwindigkeit** (Schnelligkeit, Energie) dorthin.
+- **Optimale Entfernung:** Der Spieler will nicht auf dem Kontaktpunkt stehen, sondern in einer **optimalen Entfernung** seitlich davon. Sie hängt von Körpergröße und Händigkeit ab (der Ball liegt auf der Vorhand- oder Rückhandseite) und ist auf der Vorhand am größten, auf der Rückhand geringer, bei beidhändiger Rückhand noch etwas geringer als bei einhändiger.
+- **Ankunftsqualität:** Die Abweichung von der optimalen Entfernung, die beim Eintreffen des Balls noch bleibt, ergibt die **Ankunftsqualität** als Zahl. Sie ist die Grundlage für alle weiteren Schritte.
 
-**Ergebnis:**
+**Bänder** (nur für Statistik, Protokoll und Ereignis abgeleitet, nicht zum Rechnen):
 
-- **bequem** – volle Auswahl an Schlägen
-- **unter Druck** – eingeschränkte Auswahl
-- **knapp** – stark eingeschränkte Auswahl, vor allem defensive Schläge
+- **bequem**
+- **unter Druck**
+- **knapp**
 - **nicht erreicht** – Winner für den Gegner
+
+Welche Schläge bei welcher Ankunftsqualität möglich sind, berechnet der [Situationsfilter](#situationsfilter).
 
 ### 2. Schlagwahl
 
 Welcher Schlag wird gespielt, und wohin?
 
-1. Die **Situation** (Ankunft, eigene Position, Position des Gegners) bestimmt, welche Schlagtypen überhaupt sinnvoll sind (**Situationsfilter**).
+1. Die **Situation** (Ankunftsqualität, eigene Position, Position des Gegners) bestimmt, welche Schlagtypen möglich sind (**Situationsfilter**).
 2. Der **Schlagmix** aus der Taktik gewichtet die verbleibenden Typen; die Anteile werden auf 100 % hochgerechnet.
 3. **Zielseite**, **Grundlinie ↔ Netz** und **Risiko** bestimmen den **Zielpunkt** und ob ein Netzangriff erfolgt.
 
@@ -84,21 +89,46 @@ Siehe [04 Taktik](04-taktik.md) für die Regler.
 
 Gelingt der Schlag?
 
-**Einflüsse:** kombinierter Wert aus Seite und Schlagtyp (siehe [05 Attribute](05-attribute.md); bei Rückhandschlägen modifiziert ihn der Rückhandtyp), Belag, Schwierigkeit der Ankunft, Risiko, Energie, Momentum, bei wichtigen Punkten die mentale Stärke.
+**Fähigkeit des gewählten Schlags** ist der kombinierte Wert aus Seite und Schlagtyp (siehe [05 Attribute](05-attribute.md); bei Rückhandschlägen modifiziert ihn der Rückhandtyp, der Belag wirkt als Ausgleichswert).
 
 **Ergebnis:**
 
 1. **Netz ja/nein:** Zuerst entscheidet die Engine, ob der Ball im Netz landet.
-2. Sonst bestimmt sie die **Qualität**: **schwach**, **solide** oder **stark**. Die Qualität bestimmt, wie stark der Aufsetzpunkt um den Zielpunkt streut und wie schwer der Ball für den Gegner ist.
-3. **Aus** ist kein eigenes Würfelergebnis: Es folgt daraus, dass der Aufsetzpunkt außerhalb der Linien liegt (siehe [In, Aus und Linienball](#in-aus-und-linienball)).
+2. Sonst bestimmt sie die **Streuung**: wie weit der Aufsetzpunkt vom Zielpunkt abweicht. Ein abweichender Ball kann im Aus landen oder für den Gegner leichter zu erreichen sein.
+3. Dazu bestimmt sie die **Geschwindigkeit** des Balls (beim Slice auch die Ablenkung, siehe Flugprofil). Ein schneller Ball ist für den Gegner schwerer zu erreichen.
+4. **Aus** ist kein eigenes Würfelergebnis: Es folgt daraus, dass der Aufsetzpunkt außerhalb der Linien liegt (siehe [In, Aus und Linienball](#in-aus-und-linienball)).
+
+Die Einflüsse je Ergebnis stehen im [Rechenmodell](#rechenmodell).
 
 ### 4. Übergabe
 
-Der Ball setzt am Aufsetzpunkt auf oder wird vorher aus der Luft gespielt. Liegt der Aufsetzpunkt im Feld, beginnt der Gegner wieder bei Schritt 1; seine Ankunft ergibt sich aus dem Weg zum optimalen Schlagort.
+Der Ball setzt am Aufsetzpunkt auf oder wird vorher aus der Luft gespielt. Liegt der Aufsetzpunkt im Feld, beginnt der Gegner wieder bei Schritt 1; seine Ankunft ergibt sich aus dem Wettlauf zum optimalen Schlagort.
+
+**Erholung:** Nach dem Schlag läuft der Spieler mit seiner Laufgeschwindigkeit Richtung **Erholungsposition** (Mitte der Grundlinie), aber nur so lange, bis der Gegner schlägt. Wo er dann steht, beginnt sein nächster Wettlauf. Wer weit herauslaufen musste, kommt also nicht ganz zurück; so baut sich Druck über mehrere Schläge auf.
+
+### Rechenmodell
+
+Festgelegt in Issue #42.
+
+**Rechenform:** Jedes Ergebnis hat eine **eigene Liste von Einflüssen**. Die Rechenform ist überall gleich: Die Einflüsse werden gewichtet summiert, und eine **glatte Kurve** übersetzt die Summe in das Ergebnis (Wahrscheinlichkeit oder Größe). Jedes Ergebnis liefert seine Zwischenwerte mit (Issue #108).
+
+| Ergebnis                                    | Einflüsse                                                  |
+| ------------------------------------------- | ---------------------------------------------------------- |
+| Streuung des Aufsetzpunkts um den Zielpunkt | Ankunftsqualität, Fähigkeit des gewählten Schlags, Energie |
+| Netz ja/nein                                | Fähigkeit des gewählten Schlags, Risiko, Energie           |
+| Geschwindigkeit, beim Slice auch Ablenkung  | Risiko, Fähigkeit des gewählten Schlags                    |
+| Laufgeschwindigkeit                         | Schnelligkeit, Energie                                     |
+
+- **Relativ und absolut:** Welche Schläge möglich sind, zählt relativ zum Spieler ([Situationsfilter](#situationsfilter)). Die Ergebnisse rechnen absolut: Ein schwacher Spieler wählt seinen relativ besten Schlag, trifft aber trotzdem schlechter als ein starker.
+- **Risiko** legt den Zielpunkt näher an die Linie (seitlich und an der Grundlinie), macht den Ball schneller und Netzfehler wahrscheinlicher. Auf die Streuung wirkt es nicht direkt.
+- **Energie** ist in den Listen vorgesehen, wirkt in M2 aber neutral (Issue #105).
+- **Nicht im Rechenmodell:** mentale Stärke, Druck und Momentum (Issue #38) sowie Konter-Dynamik (Issue #144).
+
+Gewichte, Kurven und Startwerte stehen im [Balancing](balancing.md#rechenmodell).
 
 ### Ereignisse für die Darstellung
 
-Die Engine liefert pro Punkt eine Ereignisliste, Schlag für Schlag. Schnittstelle: [ADR 0012](../architecture/adr/0012-ereignisliste-schnittstelle-engine-darstellung.md); Darstellung: [06 Darstellung](06-darstellung.md). Jedes Schlag-Ereignis enthält vier Punkte als Koordinaten:
+Die Engine liefert pro Punkt eine Ereignisliste, Schlag für Schlag. Schnittstelle: [ADR 0012](../architecture/adr/0012-ereignisliste-schnittstelle-engine-darstellung.md); Darstellung: [06 Darstellung](06-darstellung.md). Jedes Schlag-Ereignis enthält die **Geschwindigkeit** des Balls (damit die Darstellung das Tempo nicht erfindet, Issue #42) und vier Punkte als Koordinaten:
 
 1. **Position des Schlägers** beim Schlag
 2. **Aufsetzpunkt** mit dem Merkmal „aufgesetzt ja/nein“
@@ -119,7 +149,7 @@ Ein Punkt endet durch:
 
 ## Situationsfilter
 
-Die Situation schlägt die Tendenz. Wie der Filter seine Stufen aus Koordinaten bildet, wird in Issue #140 entschieden. Beispiele:
+Die Situation schlägt die Tendenz. Wie der Filter aus **Ankunftsqualität** und **relativer Fähigkeit** die möglichen Schläge berechnet und welche Stufen er aus den Positionen bildet, wird in Issue #140 entschieden. Beispiele (bisherige Beschreibung, wird mit #140 überarbeitet):
 
 | Situation                                         | Wirkung auf die Schlagwahl                                                |
 | ------------------------------------------------- | ------------------------------------------------------------------------- |
@@ -141,6 +171,8 @@ Die Situation schlägt die Tendenz. Wie der Filter seine Stufen aus Koordinaten 
 
 ### Konter-Beziehungen
 
+Konter-Beziehungen haben im Rechenmodell vorerst **keine eigene Wirkung**; sie werden in Issue #144 geklärt. Stop und Lob wirken bis dahin nur über die Erreichbarkeit (Wettlauf). Bisher beschriebene Beziehungen, die #144 aufgreift:
+
 - Stop gegen Gegner, die tief stehen
 - Lob gegen Netzangriffe
 - Slice als Anlaufball, Power als Abschluss
@@ -156,7 +188,7 @@ Die Situation schlägt die Tendenz. Wie der Filter seine Stufen aus Koordinaten 
 
 ### Aufschlagablauf
 
-Der Aufschlag wird wie ein Schlag aufgelöst (Ausführung, dann Ankunft des Rückschlägers), mit diesem Ablauf:
+Der Aufschlag wird wie ein Schlag aufgelöst, mit **derselben Mechanik** wie ein Rallyeschlag: Netz ja/nein, Streuung um den Zielpunkt im Aufschlagfeld, Geschwindigkeit. Die Ankunftsqualität des Aufschlägers ist immer optimal. Danach folgt die Ankunft des Rückschlägers. Ablauf:
 
 1. **1. Aufschlag:** Landet er im Aufschlagfeld, geht der Ball ins Spiel. Ist er ein **Aufschlagfehler**, folgt der 2. Aufschlag.
 2. **2. Aufschlag:** Ist auch er ein Aufschlagfehler, endet der Punkt als **Doppelfehler** zugunsten des Rückschlägers.
@@ -167,7 +199,7 @@ Der Aufschlag wird wie ein Schlag aufgelöst (Ausführung, dann Ankunft des Rüc
 
 **Aufschlagfeld und Positionen (Koordinatenmodell):** Das Aufschlagfeld ist ein Koordinatenbereich, diagonal zur Position des Aufschlägers, begrenzt durch Netz, Aufschlaglinie, Mittellinie und Seitenlinie; Mittellinie und Aufschlaglinie gelten als Linien (Linienball zählt als In). Aufschlag- und Returnposition sind feste Startwerte im [Balancing](balancing.md#platz-und-koordinaten); taktische Varianten kommen später.
 
-**Abgrenzung der Modelle:** Positionen, Ballpositionen und das Aufschlagfeld gehören ins Koordinatenmodell (oben). Alles, was vom konkreten Ziel des Balls und von den konkreten Spielerpositionen abhängt, gehört ins Rechenmodell (Issue #42).
+**Abgrenzung der Modelle:** Positionen, Ballpositionen und das Aufschlagfeld gehören ins Koordinatenmodell (oben). Alles, was vom konkreten Ziel des Balls und von den konkreten Spielerpositionen abhängt, gehört ins [Rechenmodell](#rechenmodell).
 
 ### Zielseite beim Aufschlag
 
@@ -177,7 +209,7 @@ Die Seite hat **keine eigene Wirkung**, sondern wirkt implizit über die Erreich
 
 ## Return
 
-Der Return wird wie ein Rallyeschlag aufgelöst, mit dem Attribut **Return** in der Ausführung. Das **Return-Risiko** steuert die Abwägung:
+Es gibt **keinen Schlagtyp „Return“** (Issue #42). Der erste Rückschlag nach dem Aufschlag wird wie jeder Rallyeschlag gewählt und aufgelöst; „Return“ heißt nur, dass es der erste Rückschlag ist. Was mit dem Attribut **Return** und dem **Return-Risiko** passiert, klärt Issue #145. Bisherige Beschreibung des Return-Risikos:
 
 - **sicher:** tief in die Mitte, Ballwechsel neutralisieren
 - **aggressiv:** Angriff mit dem Return, höhere Fehlerquote
@@ -194,4 +226,4 @@ Der Belag ändert die Regelkette der Schlagauflösung nicht, sondern nur die Wer
 
 ## Einfluss von Energie und Momentum
 
-Energie und Momentum wirken in den Schritten **Ankunft** und **Ausführung**. Details: [03 Energie & Momentum](03-energie-momentum.md).
+**Energie** wirkt im Rechenmodell auf Streuung, Netz und Laufgeschwindigkeit; in M2 ist sie neutral (Issue #105). Wie **Momentum**, Druck und mentale Stärke wirken, klärt Issue #38. Details: [03 Energie & Momentum](03-energie-momentum.md).

@@ -67,6 +67,28 @@ Koordinaten in ganzen Dezimetern (1 dm = 10 cm), Nullpunkt in der Netzmitte, `y`
 | Aufschlagposition     | offen                       | fester Startwert (Issue #51); taktische Varianten später                |
 | Returnposition        | offen                       | fester Startwert (Issue #51); taktische Varianten später                |
 
+## Rechenmodell
+
+Startwerte für das Rechenmodell (siehe [02 Punktsimulation](02-punktsimulation.md#rechenmodell), Issue #42). Vorschlag von Claude, vom Projektinhaber zur Übernahme freigegeben; alles Platzhalter, die über den Massentest (Issue #43) justiert werden.
+
+| Parameter                                                       | Platzhalter                                                            | Anmerkung                                     |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------- | --------------------------------------------- |
+| Ballgeschwindigkeit (sicher → aggressiv)                        | Power 30→38 m/s · Topspin 22→30 · Slice 18→24 · Lob 12→16 · Stop 10→12 | Risiko verschiebt innerhalb der Spanne        |
+| Aufschlaggeschwindigkeit                                        | Power 45→55 m/s · Slice 38→46 · Kick 35→42                             | sicher → aggressiv                            |
+| Laufgeschwindigkeit                                             | 4,0 m/s (Schnelligkeit 1) bis 6,0 m/s (100)                            | Energie in M2 neutral                         |
+| Reaktionszeit                                                   | 0,35 s (Spielintelligenz 1) bis 0,15 s (100)                           |                                               |
+| Optimale Entfernung Vorhand                                     | 0,55 × Körpergröße                                                     | 185 cm ≈ 10 dm                                |
+| Optimale Entfernung einhändige Rückhand                         | 0,50 × Körpergröße                                                     | 185 cm ≈ 9 dm                                 |
+| Optimale Entfernung beidhändige Rückhand                        | 0,45 × Körpergröße                                                     | 185 cm ≈ 8 dm                                 |
+| Ankunftsqualität                                                | 100 bei optimaler Entfernung, −5 je dm Abweichung, 0 = nicht erreicht  |                                               |
+| Bänder der Ankunft                                              | bequem ≥ 75 · unter Druck 50–74 · knapp 1–49 · nicht erreicht 0        | nur für Statistik, Protokoll und Ereignis     |
+| Streuung                                                        | 2 dm (beste Lage) bis 15 dm (schlechteste Lage)                        |                                               |
+| Netzwahrscheinlichkeit                                          | 2 % bis 25 %                                                           |                                               |
+| Erholungsposition                                               | `x = 0`, auf der Grundlinie                                            |                                               |
+| Kurve                                                           | logistische Funktion                                                   | gleiche Form für alle Ergebnisse              |
+| Gewichte der Einflüsse je Ergebnis                              | offen                                                                  | über den Massentest (Issue #43)               |
+| Flugprofile (Abstand Aufsetzpunkt → Schlagort, Slice-Ablenkung) | offen                                                                  | je Schlagtyp; über den Massentest (Issue #43) |
+
 ## Belag
 
 | Parameter                                        | Platzhalter | Anmerkung                                              |
@@ -75,10 +97,10 @@ Koordinaten in ganzen Dezimetern (1 dm = 10 cm), Nullpunkt in der Netzmitte, `y`
 
 ## Attribute
 
-| Parameter                        | Platzhalter | Anmerkung                                                   |
-| -------------------------------- | ----------- | ----------------------------------------------------------- |
-| Kombination Seite + Schlagtyp    | Mittelwert  | z. B. Vorhand 80 + Slice 40 → 60                            |
-| Anteil Seite an der Kombination  | 50 %        | Schlagtyp = Rest; bei 50 % genau der Mittelwert             |
-| Bonus/Malus Rückhandtyp          | offen       | Bonus auf Ausführung, Malus gegen hohen Topspin auf Ankunft |
-| Wirkung Körpergröße              | offen       | stetige Kurve über die Körpergröße in cm                    |
-| Zuwachs mentale Stärke pro Match | offen       | langsam, mit Obergrenze                                     |
+| Parameter                        | Platzhalter | Anmerkung                                                        |
+| -------------------------------- | ----------- | ---------------------------------------------------------------- |
+| Kombination Seite + Schlagtyp    | Mittelwert  | z. B. Vorhand 80 + Slice 40 → 60                                 |
+| Anteil Seite an der Kombination  | 50 %        | Schlagtyp = Rest; bei 50 % genau der Mittelwert                  |
+| Bonus/Malus Rückhandtyp          | offen       | Bonus auf Ausführung; Malus gegen hohen Topspin siehe Issue #144 |
+| Wirkung Körpergröße              | offen       | stetige Kurve über die Körpergröße in cm                         |
+| Zuwachs mentale Stärke pro Match | offen       | langsam, mit Obergrenze                                          |
