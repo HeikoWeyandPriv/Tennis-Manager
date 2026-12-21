@@ -54,7 +54,7 @@ tools/         Hilfsskripte, z. B. Balancing-Simulation
 Beide sind Workspace-Pakete (ADR 0004) und werden von `pnpm typecheck`, `pnpm lint`, `pnpm format:check` und der CI miterfasst.
 
 - **`tools/`** (`@tennis-manager/tools`): Hilfsskripte, z. B. Spielstandverlauf, Massentest, Textprotokoll (ADR 0008). Jedes Skript liegt als `tools/src/<name>.ts` und exportiert `main(args)`. Ausführung über den festen Befehl `pnpm tool <name> [Argumente]`, z. B. `pnpm tool example`. `example` enthält keine Spiellogik und belegt nur die Ausführung. Aufrufe der Abnahmewerkzeuge für M1 (`score-log`): `tools/README.md`.
-- **`config/`** (`@tennis-manager/config`): Ablage der Balancing-Werte. Aktuell nur ein Platzhalter; das Format regelt Issue #49.
+- **`config/`** (`@tennis-manager/config`): Ablage der Balancing-Werte. Das Format ist festgelegt (typisierte TypeScript-Module, [ADR 0013](adr/0013-konfiguration-balancing-werte-als-typisierte-module.md), Issue #49). M1 hat noch keine Balancing-Werte: Das Zählformat ist ein Parameter der Match-Konfiguration, feste Tennisregeln stehen als benannte Konstanten im Code (Issue #97).
 - **Ausführungswerkzeug:** `tsx` (Entwicklungsabhängigkeit, [ADR 0017](adr/0017-tsx-fuer-die-ausfuehrung-von-skripten.md)). Node allein kann die Engine nicht laden, weil deren relative Importe ohne Dateiendung geschrieben sind. Folge: `pnpm tool` startet `tsx tools/run.ts`; `tools` hängt per Workspace von `engine` ab. `engines.node` bleibt `>=22.18`, Skripte nutzen weiter nur löschbare TypeScript-Syntax (`erasableSyntaxOnly`) und Importe mit Endung `.ts` innerhalb von `tools/`.
 - **Abhängigkeitsregeln:** `tools` und `app` dürfen `engine` und `config` nutzen; `engine` importiert nichts daraus (ESLint-Regel für `@tennis-manager/*`).
 
