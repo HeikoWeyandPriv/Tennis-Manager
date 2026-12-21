@@ -29,6 +29,7 @@ Die genaue Form der Koordinaten und ein möglicher **optimaler Schlagort** sind 
 
 - **Gilt bereits:** Ereignisliste je Punkt, Pflichtfelder je Schlag, Aufsetzpunkt als Koordinate (auch außerhalb des Feldes), Darstellung nutzt nur diese Werte.
 - **Folgt nach #51:** genaue Form der Koordinaten und optimaler Schlagort; der ADR wird dann ergänzt.
+- **Ergänzt durch #139:** Alle Koordinaten der Ereignisliste beziehen sich auf ein Koordinatensystem mit Nullpunkt in der Netzmitte, `y` nach oben und `x` nach rechts aus Sicht des Bildes. Sie sind absolut zum Platz, nicht relativ zum schlagenden Spieler (siehe `docs/design/02-punktsimulation.md`, Abschnitt „Koordinatensystem“).
 
 ## Konsequenzen
 

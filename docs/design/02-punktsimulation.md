@@ -77,6 +77,19 @@ Der Ball landet in der Zielzone. Der Gegner beginnt wieder bei Schritt 1.
 
 Die Engine liefert pro Punkt eine Ereignisliste, Schlag für Schlag, und zu jedem Schlag unter anderem den **Aufsetzpunkt** des Balls als Koordinate (auch außerhalb des Feldes, deterministisch aus dem Zufallsgenerator). Schnittstelle: [ADR 0012](../architecture/adr/0012-ereignisliste-schnittstelle-engine-darstellung.md); Darstellung: [06 Darstellung](06-darstellung.md). Ob die 3 × 3 Zielzonen bleiben oder durch Koordinaten ersetzt werden, klärt Issue #51; bis dahin gilt dieses Dokument unverändert.
 
+### Koordinatensystem
+
+Alle Koordinaten (Positionen, Aufsetzpunkte) beziehen sich auf ein gemeinsames Koordinatensystem für den ganzen Platz (Issue #139):
+
+- **Nullpunkt** ist die **Netzmitte**. Das Netz liegt auf `y = 0`, die Mittellinie auf `x = 0`.
+- **Achsen:** `y` wächst nach oben, `x` nach rechts, beides aus Sicht des Bildes (Draufsicht, fester Platz). „Unten links“ ist negativ in `x` und `y`.
+- **Untere Platzhälfte** heißt `y < 0`. Das ist eine feste Platzhälfte. Welcher Spieler dort beginnt, legt der Match-Start fest; das Koordinatensystem kennt keine Spieler.
+- **Absoluter Bezug:** Spielzustand und Ereignisse sind absolut zum Platz. Ob die Engine intern in der Sicht des schlagenden Spielers rechnet und dafür spiegelt, ist ein Detail der Umsetzung (Rechenmodell, Issue #42).
+- **Benennung aus Sicht des Spielers:** Bereiche im Protokoll („tief links“) meinen für jeden Spieler dasselbe, egal auf welcher Platzhälfte er steht.
+- **Doppeltauglich:** Der Nullpunkt bleibt gültig, wenn sich der Auslauf ändert oder später ein Doppelfeld hinzukommt. Doppel selbst ist nicht Teil des Designs.
+
+Grund: Rohe Koordinaten lesen nur Entwickler und Tests; mit der Netzmitte sind die Linien symmetrisch und sofort erkennbar, und die Platzhälfte folgt aus dem Vorzeichen von `y`. Die Koordinaten der Linien und des Auslaufs stehen in [Balancing](balancing.md#platz-und-koordinaten).
+
 ### Punktende
 
 Ein Punkt endet durch:

@@ -51,6 +51,19 @@ Dieses Dokument sammelt **konkrete Zahlenwerte**. Alle Werte sind **Platzhalter*
 | Regeneration Satzpause             | offen                | größer als Changeover                              |
 | Abnahme der Regeneration           | offen                | je länger das Match dauert                         |
 
+## Platz und Koordinaten
+
+Koordinaten in ganzen Dezimetern (1 dm = 10 cm), Nullpunkt in der Netzmitte, `y` nach oben, `x` nach rechts (siehe [02 Punktsimulation](02-punktsimulation.md#koordinatensystem)). Die gerundeten Maße stammen aus Issue #51, der Nullpunkt aus Issue #139.
+
+| Element               | Koordinate                  | Anmerkung                                                               |
+| --------------------- | --------------------------- | ----------------------------------------------------------------------- |
+| Netz                  | `y = 0`                     | entschieden                                                             |
+| Mittellinie           | `x = 0`                     | entschieden                                                             |
+| Seitenlinien (Einzel) | `x = ±41`                   | entschieden; echt ±4,115 m                                              |
+| Grundlinien           | `y = ±119`                  | entschieden; echt 11,89 m                                               |
+| Aufschlaglinien       | `y = ±64`                   | entschieden                                                             |
+| Auslauf               | `\|x\| ≤ 78`, `\|y\| ≤ 183` | entschieden (ITF-Maß ab Einzel-Seitenlinie); bei Doppel neu zu bewerten |
+
 ## Belag
 
 | Parameter                                        | Platzhalter | Anmerkung                                              |
