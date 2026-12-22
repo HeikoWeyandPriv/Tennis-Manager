@@ -3,7 +3,7 @@
  * docs/design/02-punktsimulation.md ("Ausführung").
  */
 import type { Balancing, ServeType, ShotType } from "../balancing/balancing";
-import type { BackhandType, Player } from "../player/player";
+import { centimetersAbove, type BackhandType, type Player } from "../player/player";
 import type { ShotSide } from "./arrival";
 
 /**
@@ -45,6 +45,6 @@ export function serveSkill(
   balancing: Pick<Balancing, "tallPlayer">,
 ): number {
   const { fromHeightCm, serveSkillBonusPerCm } = balancing.tallPlayer;
-  const extraHeight = Math.max(0, player.innate.height - fromHeightCm);
+  const extraHeight = centimetersAbove(player, fromHeightCm);
   return player.technical[SERVE_ATTRIBUTES[serveType]] + extraHeight * serveSkillBonusPerCm;
 }

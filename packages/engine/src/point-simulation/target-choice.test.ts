@@ -1,18 +1,16 @@
 import { describe, expect, it } from "vitest";
+import { TEST_BALANCING } from "../balancing/test-balancing";
 import { rallyTarget, serveTarget, targetSideProbabilities } from "./target-choice";
 
-// Own test values, independent of `config/` (ADR 0008).
+// Margins and depths differ from the start values, so that no two cases share a result.
 const BALANCING = {
   targetChoice: {
+    ...TEST_BALANCING.targetChoice,
     lineMargin: {
       rally: { safe: 21, medium: 11, aggressive: 5 },
       serve: { safe: 10, medium: 4 },
     },
-    dropShotTacticalDepth: 25,
     safeTargetDepth: { power: 90, topspin: 91, slice: 92, dropShot: 50, lob: 93 },
-    depthTransition: { from: 0, to: 50 },
-    sideTransition: { from: 40, to: 90 },
-    openCourtMaxProbability: 0.8,
   },
 };
 
@@ -24,6 +22,7 @@ describe("targetSideProbabilities", () => {
     ["upper", "right", 0, 0.5],
     ["upper", "right", -41, 0.2],
     ["upper", "right", 41, 0.8],
+    ["upper", "right", -1, 1 / (1 + 4 ** (1 / 41))],
     ["upper", "right", -20.5, 1 / 3],
     ["upper", "right", 20.5, 2 / 3],
     // Behind the sideline the influence does not grow any more.
@@ -54,7 +53,7 @@ describe("targetSideProbabilities", () => {
     [70, 0, 0.7],
     [100, -41, 1],
     [0, 41, 0],
-  ])("tactics with %s %% forehand, opponent at x = %s: forehand %s", (mix, x, forehand) => {
+  ])("tactics with %s percent forehand, opponent at x = %s: forehand %s", (mix, x, forehand) => {
     const sides = targetSideProbabilities(
       {
         targetSideMix: { forehand: mix, backhand: 100 - mix },

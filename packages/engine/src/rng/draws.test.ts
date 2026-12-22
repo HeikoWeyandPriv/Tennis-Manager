@@ -48,7 +48,17 @@ describe("pickWeighted", () => {
 
   it("throws if no option has a weight", () => {
     expect(() => pickWeighted(START, [["only", 0]])).toThrow(
-      "Cannot pick from weights with sum 0: need one above 0.",
+      "Cannot pick an option: expected at least one weight above 0.",
+    );
+  });
+
+  it.each([Number.NaN, Number.POSITIVE_INFINITY, -2])("throws for the weight %s", (weight) => {
+    const options: readonly WeightedOption<string>[] = [
+      ["good", 3],
+      ["bad", weight],
+    ];
+    expect(() => pickWeighted(START, options)).toThrow(
+      `Invalid weight ${String(weight)} of bad: expected a finite number >= 0.`,
     );
   });
 });
@@ -73,6 +83,15 @@ describe("nextNormalPair", () => {
     }
     const products = first.map((value, i) => value * (second[i] ?? 0));
     expect(Math.abs(mean(products))).toBeLessThan(0.03);
+  });
+
+  it("copes with a draw of exactly 0", () => {
+    const rngStream: RngStream = { state: 2463401483 };
+    expect(nextFloat(rngStream).value).toBe(0);
+    // The logarithm of 1 is 0, so both values are 0 and not infinite.
+    const { values } = nextNormalPair(rngStream);
+    expect(Math.abs(values[0])).toBe(0);
+    expect(Math.abs(values[1])).toBe(0);
   });
 
   it("gives the same values for the same stream and advances it by two draws", () => {

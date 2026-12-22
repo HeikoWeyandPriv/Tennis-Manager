@@ -20,7 +20,7 @@ export type FilterSituation = {
 };
 
 /** Intermediate values of the shot choice for one shot type (issue #108). */
-export type ShotTypeChance = {
+export type ShotTypeValues = {
   /** Whole percentage from the tactics. */
   readonly shotMixPercentage: number;
   readonly personalShotDemand: number;
@@ -31,7 +31,7 @@ export type ShotTypeChance = {
 };
 
 /** Values of all shot types. */
-export type ShotTypeChances = { readonly [T in ShotType]: ShotTypeChance };
+export type ValuesPerShotType = { readonly [T in ShotType]: ShotTypeValues };
 
 function forEachShotType<V>(value: (shotType: ShotType) => V): { readonly [T in ShotType]: V } {
   return {
@@ -69,10 +69,10 @@ export function suitability(
 }
 
 /** Probabilities of all shot types: shot mix × feasibility × suitability, scaled to 1. */
-export function shotTypeChances(
+export function filterShotTypes(
   situation: FilterSituation,
   balancing: Pick<Balancing, "situationFilter" | "skill">,
-): ShotTypeChances {
+): ValuesPerShotType {
   const { player, shotSide, arrivalQuality, opponentDistanceFromNet, shotMix } = situation;
   const { shotDemand, feasibilityCurveWidth } = balancing.situationFilter;
 

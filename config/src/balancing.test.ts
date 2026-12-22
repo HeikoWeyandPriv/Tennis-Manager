@@ -206,7 +206,8 @@ describe("balancing values", () => {
       expect(to).toBeGreaterThan(from);
     }
     expect(depthTransition.to).toBeLessThan(sideTransition.to);
-    expectBetween(openCourtMaxProbability, 0.5, 1);
+    expect(openCourtMaxProbability).toBeGreaterThanOrEqual(0.5);
+    expect(openCourtMaxProbability).toBeLessThan(1);
   });
 
   it("flight profiles and the shot limit are positive", () => {

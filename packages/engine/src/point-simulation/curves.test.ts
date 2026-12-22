@@ -35,7 +35,7 @@ describe("smoothTransition", () => {
     [77.5, 0.84375],
     [90, 1],
     [100, 1],
-  ])("from 40 to 90 is %s at %s", (input, expected) => {
+  ])("from 40 to 90 is at %s: %s", (input, expected) => {
     expect(smoothTransition(input, { from: 40, to: 90 })).toBeCloseTo(expected, 10);
   });
 });

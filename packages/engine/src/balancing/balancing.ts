@@ -183,7 +183,10 @@ export type Balancing = {
     readonly safeTargetDepth: { readonly [T in ShotType]: number };
     readonly depthTransition: Transition;
     readonly sideTransition: Transition;
-    /** Highest probability of the free side when the opponent stands at a sideline. */
+    /**
+     * Highest probability of the free side when the opponent stands at a sideline. Below 1:
+     * at 1 the free side would be certain as soon as he leaves the center.
+     */
     readonly openCourtMaxProbability: number;
   };
 

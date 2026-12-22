@@ -4,7 +4,13 @@
  * serves use the same model. Energy follows with issue #105.
  */
 import type { Balancing, Risk, Span } from "../balancing/balancing";
-import { toCourtPoint, toPlayerView, type Coordinate, type CourtHalf } from "../court/court";
+import {
+  crossedNet,
+  toCourtPoint,
+  toPlayerView,
+  type Coordinate,
+  type CourtHalf,
+} from "../court/court";
 import { nextNormalPair } from "../rng/draws";
 import { nextFloat, type RngStreams } from "../rng/rng";
 import { logistic, valueAtShare } from "./curves";
@@ -47,8 +53,8 @@ export type ExecutionModel = {
 
 /** Where the ball goes: it gets stuck in the net or comes down somewhere. */
 export type BallEnd =
-  | { readonly type: "net"; readonly netPoint: Coordinate }
-  | { readonly type: "bounce"; readonly bouncePoint: Coordinate };
+  | { readonly kind: "net"; readonly netSpot: Coordinate }
+  | { readonly kind: "bounce"; readonly bouncePoint: Coordinate };
 
 /** A chosen shot, ready to be hit. */
 export type ShotToExecute = ExecutionInput & {
@@ -126,7 +132,7 @@ export function executionModel(
 }
 
 /** Where the straight line from the start to the target crosses the net (issue #165). */
-function netPoint(start: Coordinate, targetPoint: Coordinate): Coordinate {
+function netSpot(start: Coordinate, targetPoint: Coordinate): Coordinate {
   const share = start.y / (start.y - targetPoint.y);
   return toCourtPoint({ x: start.x + (targetPoint.x - start.x) * share, y: 0 });
 }
@@ -142,7 +148,7 @@ export function executeShot(
 ): Execution {
   const { hitterHalf, start, targetPoint } = shot;
   const model = executionModel(shot, balancing);
-  const stuckInNet: BallEnd = { type: "net", netPoint: netPoint(start, targetPoint) };
+  const stuckInNet: BallEnd = { kind: "net", netSpot: netSpot(start, targetPoint) };
 
   const netDraw = nextFloat(rngStreams.pointSimulation);
   const afterNet = { ...rngStreams, pointSimulation: netDraw.rngStream };
@@ -154,15 +160,18 @@ export function executeShot(
   const [sideways, lengthwise] = scatterDraw.values;
   // Added in the view of the hitter, so that both halves behave the same.
   const target = toPlayerView(targetPoint, hitterHalf);
-  const bounce = toCourtPoint({
-    x: target.x + sideways * model.scatter.result,
-    y: target.y + lengthwise * model.scatter.result,
-  });
-  // On the own half or on the net line the ball did not get over the net (issue #161).
-  const ballEnd: BallEnd =
-    bounce.y <= 0
-      ? stuckInNet
-      : { type: "bounce", bouncePoint: toCourtPoint(toPlayerView(bounce, hitterHalf)) };
+  const bouncePoint = toCourtPoint(
+    toPlayerView(
+      {
+        x: target.x + sideways * model.scatter.result,
+        y: target.y + lengthwise * model.scatter.result,
+      },
+      hitterHalf,
+    ),
+  );
+  const ballEnd: BallEnd = crossedNet(bouncePoint, hitterHalf)
+    ? { kind: "bounce", bouncePoint }
+    : stuckInNet;
   return {
     model,
     ballEnd,

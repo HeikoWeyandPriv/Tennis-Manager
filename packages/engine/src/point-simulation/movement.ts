@@ -11,7 +11,7 @@ import {
   type Coordinate,
   type CourtHalf,
 } from "../court/court";
-import { MAX_ATTRIBUTE, MIN_ATTRIBUTE, type Player } from "../player/player";
+import { centimetersAbove, MAX_ATTRIBUTE, MIN_ATTRIBUTE, type Player } from "../player/player";
 import { valueAtShare } from "./curves";
 
 /** Changes linearly from the lowest to the highest attribute value (issue #161). */
@@ -31,7 +31,7 @@ export function runningSpeed(
   balancing: Pick<Balancing, "movement" | "tallPlayer">,
 ): number {
   const { fromHeightCm, runningSpeedLossPerCm } = balancing.tallPlayer;
-  const extraHeight = Math.max(0, player.innate.height - fromHeightCm);
+  const extraHeight = centimetersAbove(player, fromHeightCm);
   const speed = valueAtAttribute(balancing.movement.runningSpeed, player.physical.quickness);
   return speed * (1 - extraHeight * runningSpeedLossPerCm);
 }

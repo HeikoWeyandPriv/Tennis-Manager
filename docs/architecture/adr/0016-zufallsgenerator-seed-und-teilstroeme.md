@@ -2,7 +2,7 @@
 
 - **Status:** angenommen
 - **Datum:** 2026-12-19
-- **Issue:** #75, ergänzt durch #110
+- **Issue:** #75, ergänzt durch #110 und #165
 - **Offene Klärung:** – (Neustart mit gleichem oder neuem Seed: #35)
 
 ## Kontext

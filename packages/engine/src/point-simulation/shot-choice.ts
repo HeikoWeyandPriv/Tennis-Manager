@@ -3,20 +3,13 @@
  * See docs/design/02-punktsimulation.md ("Schlagwahl"). Both draws come from the stream
  * `pointSimulation`, first the type, then the side (ADR 0016).
  */
-import type {
-  Balancing,
-  ServeTactics,
-  ServeType,
-  ShotType,
-  Tactics,
-  TargetSideMix,
-} from "../balancing/balancing";
+import type { Balancing, ServeTactics, ServeType, ShotType, Tactics } from "../balancing/balancing";
 import type { Coordinate, CourtHalf, ServiceSide } from "../court/court";
 import type { Handedness, Player } from "../player/player";
 import { pickWeighted } from "../rng/draws";
 import type { RngStream } from "../rng/rng";
 import type { ShotSide } from "./arrival";
-import { shotTypeChances, type ShotTypeChances } from "./situation-filter";
+import { filterShotTypes, type ValuesPerShotType } from "./situation-filter";
 import {
   rallyTarget,
   serveTarget,
@@ -55,7 +48,7 @@ type ChosenTarget = Target & {
 /** Chosen rally shot with its intermediate values and the advanced stream. */
 export type RallyShotChoice = ChosenTarget & {
   readonly shotType: ShotType;
-  readonly shotTypeChances: ShotTypeChances;
+  readonly valuesPerShotType: ValuesPerShotType;
   readonly rngStream: RngStream;
 };
 
@@ -65,7 +58,10 @@ export type ServeChoice = ChosenTarget & {
   readonly rngStream: RngStream;
 };
 
-function pickSide(rngStream: RngStream, sides: TargetSideMix) {
+/** Weights of both sides; only their ratio counts, so percentages work as well. */
+type SideWeights = { readonly [S in TargetSide]: number };
+
+function pickSide(rngStream: RngStream, sides: SideWeights) {
   return pickWeighted<TargetSide>(rngStream, [
     ["forehand", sides.forehand],
     ["backhand", sides.backhand],
@@ -81,7 +77,7 @@ export function chooseRallyShot(
   const { player, courtHalf, shotSide, arrivalQuality, tactics } = situation;
   const { opponentHandedness, opponentPosition } = situation;
 
-  const chances = shotTypeChances(
+  const values = filterShotTypes(
     {
       player,
       shotSide,
@@ -92,11 +88,11 @@ export function chooseRallyShot(
     balancing,
   );
   const type = pickWeighted<ShotType>(rngStream, [
-    ["power", chances.power.probability],
-    ["topspin", chances.topspin.probability],
-    ["slice", chances.slice.probability],
-    ["dropShot", chances.dropShot.probability],
-    ["lob", chances.lob.probability],
+    ["power", values.power.probability],
+    ["topspin", values.topspin.probability],
+    ["slice", values.slice.probability],
+    ["dropShot", values.dropShot.probability],
+    ["lob", values.lob.probability],
   ]);
 
   const probabilities = targetSideProbabilities(
@@ -123,7 +119,7 @@ export function chooseRallyShot(
   return {
     ...target,
     shotType: type.option,
-    shotTypeChances: chances,
+    valuesPerShotType: values,
     targetSide: side.option,
     targetSideProbabilities: probabilities,
     rngStream: side.rngStream,

@@ -1,61 +1,12 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { TEST_BALANCING } from "../balancing/test-balancing";
 import { bounceResult, OPPONENT_FIELD } from "../court/court";
 import { createRngStreams, nextFloat, type RngStreams } from "../rng/rng";
 import { executeShot, executionModel, type ShotToExecute } from "./execution";
 import { rallyTarget } from "./target-choice";
 
-// Start values of docs/design/balancing.md, because the estimate "Fehler pro Schlag" there
-// is tested below. Written out here, independent of `config/` (ADR 0008).
-const BALANCING = {
-  riskValue: { safe: 10, medium: 50, aggressive: 90 },
-  ballSpeed: {
-    rally: {
-      power: { atLowest: 30, atHighest: 38 },
-      topspin: { atLowest: 22, atHighest: 30 },
-      slice: { atLowest: 18, atHighest: 24 },
-      dropShot: { atLowest: 10, atHighest: 12 },
-      lob: { atLowest: 12, atHighest: 16 },
-    },
-    serve: {
-      power: { atLowest: 45, atHighest: 55 },
-      kick: { atLowest: 35, atHighest: 42 },
-      slice: { atLowest: 38, atHighest: 46 },
-    },
-    riskWeight: 0.5,
-    skillWeight: 0.5,
-    serveFlightTimeFactor: 0.8,
-  },
-  scatter: {
-    deviation: { atLowest: 15, atHighest: 2 },
-    arrivalQualityWeight: 0.6,
-    skillWeight: 0.4,
-    curve: { center: 50, width: 14 },
-  },
-  net: {
-    probability: { atLowest: 0.25, atHighest: 0.02 },
-    skillWeight: 0.7,
-    safetyWeight: 0.3,
-    curve: { center: 35, width: 10 },
-  },
-  poorArrival: {
-    belowArrivalQuality: 50,
-    maxScatterFactor: 3,
-    maxNetProbabilityIncrease: 0.45,
-  },
-  targetChoice: {
-    lineMargin: {
-      rally: { safe: 20, medium: 12, aggressive: 5 },
-      serve: { safe: 10, medium: 4 },
-    },
-    dropShotTacticalDepth: 25,
-    safeTargetDepth: { power: 91, topspin: 91, slice: 91, dropShot: 50, lob: 91 },
-    depthTransition: { from: 0, to: 50 },
-    sideTransition: { from: 40, to: 90 },
-    openCourtMaxProbability: 0.8,
-  },
-};
-const POWER = BALANCING.ballSpeed.rally.power;
+const POWER = TEST_BALANCING.ballSpeed.rally.power;
 
 const SHOT: ShotToExecute = {
   skill: 60,
@@ -69,18 +20,18 @@ const SHOT: ShotToExecute = {
 
 /** Never hits the net by the first draw, so that only the scatter decides. */
 const WITHOUT_NET = {
-  ...BALANCING,
-  net: { ...BALANCING.net, probability: { atLowest: 0, atHighest: 0 } },
+  ...TEST_BALANCING,
+  net: { ...TEST_BALANCING.net, probability: { atLowest: 0, atHighest: 0 } },
 };
 const ALWAYS_NET = {
-  ...BALANCING,
-  net: { ...BALANCING.net, probability: { atLowest: 1, atHighest: 1 } },
+  ...TEST_BALANCING,
+  net: { ...TEST_BALANCING.net, probability: { atLowest: 1, atHighest: 1 } },
 };
 
 /** Fails the test if the ball ended in the net. */
-function bouncePointOf(shot: ShotToExecute, rngStreams: RngStreams, balancing = WITHOUT_NET) {
-  const { ballEnd } = executeShot(shot, rngStreams, balancing);
-  if (ballEnd.type === "net") {
+function bouncePointOf(shot: ShotToExecute, rngStreams: RngStreams) {
+  const { ballEnd } = executeShot(shot, rngStreams, WITHOUT_NET);
+  if (ballEnd.kind === "net") {
     throw new Error("Unexpected net ball.");
   }
   return ballEnd.bouncePoint;
@@ -88,7 +39,7 @@ function bouncePointOf(shot: ShotToExecute, rngStreams: RngStreams, balancing = 
 
 describe("executionModel", () => {
   it("returns all intermediate values after a good arrival, without surcharge", () => {
-    const { net, scatter, ballSpeed } = executionModel(SHOT, BALANCING);
+    const { net, scatter, ballSpeed } = executionModel(SHOT, TEST_BALANCING);
 
     expect(net.contributions.skill).toBeCloseTo(42, 10);
     expect(net.contributions.safety).toBeCloseTo(15, 10);
@@ -108,13 +59,13 @@ describe("executionModel", () => {
   });
 
   it("adds the surcharges after a poor arrival, but not to the ball speed", () => {
-    const poor = executionModel({ ...SHOT, arrivalQuality: 20 }, BALANCING);
+    const poor = executionModel({ ...SHOT, arrivalQuality: 20 }, TEST_BALANCING);
     // Shortfall (50 - 20) / 50 = 0.6, squared 0.36.
     expect(poor.net.surcharge).toBeCloseTo(0.162, 10);
     expect(poor.net.result).toBeCloseTo(0.204943, 5);
     expect(poor.scatter.surcharge).toBeCloseTo(1.72, 10);
     expect(poor.scatter.result).toBeCloseTo(19.78647, 4);
-    expect(poor.ballSpeed).toEqual(executionModel(SHOT, BALANCING).ballSpeed);
+    expect(poor.ballSpeed).toEqual(executionModel(SHOT, TEST_BALANCING).ballSpeed);
   });
 
   it.each([
@@ -124,7 +75,7 @@ describe("executionModel", () => {
     [50, 0, 1],
     [80, 0, 1],
   ])("arrival quality %s has the surcharges +%s and ×%s", (arrivalQuality, net, scatter) => {
-    const model = executionModel({ ...SHOT, arrivalQuality }, BALANCING);
+    const model = executionModel({ ...SHOT, arrivalQuality }, TEST_BALANCING);
     expect(model.net.surcharge).toBeCloseTo(net, 6);
     expect(model.scatter.surcharge).toBeCloseTo(scatter, 6);
   });
@@ -134,20 +85,26 @@ describe("executionModel", () => {
     ["medium", 34.4],
     ["aggressive", 36],
   ] as const)("%s risk gives %s m/s", (risk, expected) => {
-    expect(executionModel({ ...SHOT, risk }, BALANCING).ballSpeed.result).toBeCloseTo(expected, 10);
+    expect(executionModel({ ...SHOT, risk }, TEST_BALANCING).ballSpeed.result).toBeCloseTo(
+      expected,
+      10,
+    );
   });
 
   it("more risk means more net balls, but the same scatter", () => {
-    const safe = executionModel({ ...SHOT, risk: "safe" }, BALANCING);
-    const aggressive = executionModel({ ...SHOT, risk: "aggressive" }, BALANCING);
+    const safe = executionModel({ ...SHOT, risk: "safe" }, TEST_BALANCING);
+    const aggressive = executionModel({ ...SHOT, risk: "aggressive" }, TEST_BALANCING);
     expect(aggressive.net.result).toBeGreaterThan(safe.net.result);
     expect(aggressive.scatter).toEqual(safe.scatter);
   });
 
   it("accepts a serve skill above 100 and stays within the speeds up to medium risk", () => {
-    const model = executionModel({ ...SHOT, skill: 112.5 }, BALANCING);
+    const model = executionModel({ ...SHOT, skill: 112.5 }, TEST_BALANCING);
     expect(model.ballSpeed.weightedSum).toBeCloseTo(81.25, 10);
     expect(model.ballSpeed.result).toBeLessThan(POWER.atHighest);
+    // 0.7 × 112.5 + 0.3 × 50 and 0.6 × 100 + 0.4 × 112.5
+    expect(model.net.weightedSum).toBeCloseTo(93.75, 10);
+    expect(model.scatter.weightedSum).toBeCloseTo(105, 10);
   });
 });
 
@@ -178,8 +135,8 @@ describe("executeShot", () => {
   it("gets stuck where the line from start to target crosses the net", () => {
     // From (10, -120) to (-20, 60): two thirds of the way are at (-10, 0).
     expect(executeShot(SHOT, createRngStreams(1), ALWAYS_NET).ballEnd).toEqual({
-      type: "net",
-      netPoint: { x: -10, y: 0 },
+      kind: "net",
+      netSpot: { x: -10, y: 0 },
     });
     const fromAbove: ShotToExecute = {
       ...SHOT,
@@ -188,8 +145,8 @@ describe("executeShot", () => {
       targetPoint: { x: 20, y: -60 },
     };
     expect(executeShot(fromAbove, createRngStreams(1), ALWAYS_NET).ballEnd).toEqual({
-      type: "net",
-      netPoint: { x: 10, y: 0 },
+      kind: "net",
+      netSpot: { x: 10, y: 0 },
     });
   });
 
@@ -197,13 +154,39 @@ describe("executeShot", () => {
     // Without scatter the ball lands exactly on its target.
     const exact = {
       ...WITHOUT_NET,
-      scatter: { ...BALANCING.scatter, deviation: { atLowest: 0, atHighest: 0 } },
+      scatter: { ...TEST_BALANCING.scatter, deviation: { atLowest: 0, atHighest: 0 } },
     };
     const endAt = (y: number) =>
-      executeShot({ ...SHOT, targetPoint: { x: 0, y } }, createRngStreams(1), exact).ballEnd.type;
+      executeShot({ ...SHOT, targetPoint: { x: 0, y } }, createRngStreams(1), exact).ballEnd.kind;
     expect(endAt(1)).toBe("bounce");
     expect(endAt(0)).toBe("net");
     expect(endAt(-1)).toBe("net");
+  });
+
+  it("puts a ball that scatters back onto the own half at the same spot in the net", () => {
+    // Arrival quality 0 scatters by more than 30 dm around a target 24 dm behind the net.
+    const lower: ShotToExecute = { ...SHOT, arrivalQuality: 0, targetPoint: { x: -8, y: 24 } };
+    const upper: ShotToExecute = {
+      ...lower,
+      hitterHalf: "upper",
+      start: { x: -10, y: 120 },
+      targetPoint: { x: 8, y: -24 },
+    };
+    // The line from (10, -120) to (-8, 24) crosses the net at (-5, 0).
+    for (const [shot, x] of [
+      [lower, -5],
+      [upper, 5],
+    ] as const) {
+      const ends = Array.from({ length: 50 }, (_, seed) => {
+        return executeShot(shot, createRngStreams(seed), WITHOUT_NET).ballEnd;
+      });
+      const netBalls = ends.filter(({ kind }) => kind === "net");
+      expect(netBalls.length).toBeGreaterThan(0);
+      expect(netBalls.length).toBeLessThan(ends.length);
+      for (const end of netBalls) {
+        expect(end).toEqual({ kind: "net", netSpot: { x, y: 0 } });
+      }
+    }
   });
 
   it("draws the net from pointSimulation and the scatter from bouncePoint", () => {
@@ -230,7 +213,7 @@ describe("executeShot", () => {
             y: -point.y + 0,
           });
           const shot = { ...SHOT, arrivalQuality, targetPoint: { x, y } };
-          const lower = executeShot(shot, createRngStreams(seed), BALANCING);
+          const lower = executeShot(shot, createRngStreams(seed), TEST_BALANCING);
           const upper = executeShot(
             {
               ...shot,
@@ -239,20 +222,20 @@ describe("executeShot", () => {
               targetPoint: turn(shot.targetPoint),
             },
             createRngStreams(seed),
-            BALANCING,
+            TEST_BALANCING,
           );
-          expect(executeShot(shot, createRngStreams(seed), BALANCING)).toEqual(lower);
+          expect(executeShot(shot, createRngStreams(seed), TEST_BALANCING)).toEqual(lower);
 
           const { ballEnd } = lower;
-          const point = ballEnd.type === "net" ? ballEnd.netPoint : ballEnd.bouncePoint;
+          const point = ballEnd.kind === "net" ? ballEnd.netSpot : ballEnd.bouncePoint;
           expect(Number.isInteger(point.x) && Number.isInteger(point.y)).toBe(true);
           expect(Math.abs(point.x)).toBeLessThanOrEqual(78);
           expect(point.y).toBeLessThanOrEqual(183);
-          expect(ballEnd.type === "net" ? point.y === 0 : point.y > 0).toBe(true);
+          expect(ballEnd.kind === "net" ? point.y === 0 : point.y > 0).toBe(true);
           expect(upper.ballEnd).toEqual(
-            ballEnd.type === "net"
-              ? { type: "net", netPoint: turn(point) }
-              : { type: "bounce", bouncePoint: turn(point) },
+            ballEnd.kind === "net"
+              ? { kind: "net", netSpot: turn(point) }
+              : { kind: "bounce", bouncePoint: turn(point) },
           );
         },
       ),
@@ -266,30 +249,33 @@ describe("executeShot", () => {
     [50, 14],
     [75, 7],
     [100, 6],
-  ])("with arrival quality %s about %s %% of the shots are errors", (arrivalQuality, percent) => {
-    const draws = 20000;
-    const { targetPoint } = rallyTarget(
-      {
-        shotType: "topspin",
-        risk: "medium",
-        arrivalQuality,
-        targetSide: "backhand",
-        hitterHalf: "lower",
-        opponentHandedness: "right",
-      },
-      BALANCING,
-    );
-    const shot: ShotToExecute = { ...SHOT, skill: 50, arrivalQuality, targetPoint };
-    let errors = 0;
-    let rngStreams = createRngStreams(2026);
-    for (let i = 0; i < draws; i++) {
-      const { ballEnd, rngStreams: next } = executeShot(shot, rngStreams, BALANCING);
-      const isIn =
-        ballEnd.type === "bounce" &&
-        ["in", "lineBall"].includes(bounceResult(ballEnd.bouncePoint, "lower", OPPONENT_FIELD));
-      errors += isIn ? 0 : 1;
-      rngStreams = next;
-    }
-    expect(Math.abs((100 * errors) / draws - percent)).toBeLessThan(3);
-  });
+  ])(
+    "with arrival quality %s about %s percent of the shots are errors",
+    (arrivalQuality, percent) => {
+      const draws = 20000;
+      const { targetPoint } = rallyTarget(
+        {
+          shotType: "topspin",
+          risk: "medium",
+          arrivalQuality,
+          targetSide: "backhand",
+          hitterHalf: "lower",
+          opponentHandedness: "right",
+        },
+        TEST_BALANCING,
+      );
+      const shot: ShotToExecute = { ...SHOT, skill: 50, arrivalQuality, targetPoint };
+      let errors = 0;
+      let rngStreams = createRngStreams(2026);
+      for (let i = 0; i < draws; i++) {
+        const { ballEnd, rngStreams: next } = executeShot(shot, rngStreams, TEST_BALANCING);
+        const isIn =
+          ballEnd.kind === "bounce" &&
+          ["in", "lineBall"].includes(bounceResult(ballEnd.bouncePoint, "lower", OPPONENT_FIELD));
+        errors += isIn ? 0 : 1;
+        rngStreams = next;
+      }
+      expect(Math.abs((100 * errors) / draws - percent)).toBeLessThan(3);
+    },
+  );
 });

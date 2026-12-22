@@ -1,30 +1,12 @@
 import { describe, expect, it } from "vitest";
+import { TEST_BALANCING } from "../balancing/test-balancing";
 import { createTestPlayer } from "../player/test-player";
 import { createRngStreams, nextFloat, type RngStream } from "../rng/rng";
 import { chooseRallyShot, chooseServe } from "./shot-choice";
-import { shotTypeChances } from "./situation-filter";
+import { filterShotTypes } from "./situation-filter";
 
-// Own test values, independent of `config/` (ADR 0008).
-const BALANCING = {
-  skill: { sideWeight: 0.5, backhandTypeBonus: 5 },
-  situationFilter: {
-    shotDemand: { power: 65, topspin: 40, slice: 15, dropShot: 70, lob: 10 },
-    feasibilityCurveWidth: 8,
-    suitability: { dropShotDistanceScale: 30, lobAndPowerAtNet: 5 },
-  },
-  targetChoice: {
-    lineMargin: {
-      rally: { safe: 21, medium: 11, aggressive: 5 },
-      serve: { safe: 10, medium: 4 },
-    },
-    dropShotTacticalDepth: 25,
-    safeTargetDepth: { power: 91, topspin: 91, slice: 91, dropShot: 50, lob: 91 },
-    depthTransition: { from: 0, to: 50 },
-    sideTransition: { from: 40, to: 90 },
-    openCourtMaxProbability: 0.8,
-  },
-};
 const DRAWS = 20000;
+const NO_SHOTS = { power: 0, topspin: 0, slice: 0, dropShot: 0, lob: 0 };
 const START = createRngStreams(4711).pointSimulation;
 
 function shares<T extends { readonly rngStream: RngStream }>(
@@ -42,6 +24,15 @@ function shares<T extends { readonly rngStream: RngStream }>(
   return counts;
 }
 
+/** The streams after 0, 1, 2 … draws, for checks draw by draw. */
+function successiveStreams(count: number): readonly RngStream[] {
+  const streams: RngStream[] = [START];
+  for (let i = 1; i < count; i++) {
+    streams.push(nextFloat(streams.at(-1) ?? START).rngStream);
+  }
+  return streams;
+}
+
 describe("chooseRallyShot", () => {
   const SITUATION = {
     player: createTestPlayer(),
@@ -56,12 +47,12 @@ describe("chooseRallyShot", () => {
       risk: "medium",
     },
   } as const;
-  const choose = (rngStream: RngStream) => chooseRallyShot(SITUATION, rngStream, BALANCING);
+  const choose = (rngStream: RngStream) => chooseRallyShot(SITUATION, rngStream, TEST_BALANCING);
 
   it("draws shot types and sides as often as their probabilities say", () => {
-    const { shotTypeChances: chances } = choose(START);
+    const { valuesPerShotType } = choose(START);
     const types = shares(choose, (choice) => choice.shotType);
-    for (const [type, { probability }] of Object.entries(chances)) {
+    for (const [type, { probability }] of Object.entries(valuesPerShotType)) {
       expect(Math.abs((types[type] ?? 0) - probability)).toBeLessThan(0.015);
     }
     const sides = shares(choose, (choice) => choice.targetSide);
@@ -70,8 +61,8 @@ describe("chooseRallyShot", () => {
 
   it("returns the intermediate values of shot and target choice", () => {
     const choice = choose(START);
-    expect(choice.shotTypeChances).toEqual(
-      shotTypeChances(
+    expect(choice.valuesPerShotType).toEqual(
+      filterShotTypes(
         {
           player: SITUATION.player,
           shotSide: "forehand",
@@ -79,11 +70,11 @@ describe("chooseRallyShot", () => {
           opponentDistanceFromNet: 100,
           shotMix: SITUATION.tactics.shotMix,
         },
-        BALANCING,
+        TEST_BALANCING,
       ),
     );
     expect(choice.targetSideProbabilities.forehand).toBeCloseTo(0.8, 10);
-    expect(choice.lineMargin).toBe(11);
+    expect(choice.lineMargin).toBe(12);
   });
 
   it("aims at the drawn side with the drawn shot type and the risk of the tactics", () => {
@@ -93,7 +84,7 @@ describe("chooseRallyShot", () => {
       risk: "aggressive",
     } as const;
     const situation = { ...SITUATION, arrivalQuality: 100, tactics };
-    const choice = chooseRallyShot(situation, START, BALANCING);
+    const choice = chooseRallyShot(situation, START, TEST_BALANCING);
     expect(choice).toMatchObject({
       shotType: "dropShot",
       targetSide: "backhand",
@@ -105,6 +96,48 @@ describe("chooseRallyShot", () => {
   it("uses exactly two draws and gives the same result for the same stream", () => {
     expect(choose(START)).toEqual(choose(START));
     expect(choose(START).rngStream).toEqual(nextFloat(nextFloat(START).rngStream).rngStream);
+  });
+
+  it("draws first the shot type, then the side (ADR 0016)", () => {
+    const { valuesPerShotType: values, targetSideProbabilities: sides } = choose(START);
+    const upToTopspin = values.power.probability + values.topspin.probability;
+    for (const rngStream of successiveStreams(200)) {
+      const first = nextFloat(rngStream);
+      const second = nextFloat(first.rngStream);
+      const choice = choose(rngStream);
+      expect(["power", "topspin"].includes(choice.shotType)).toBe(first.value < upToTopspin);
+      expect(choice.targetSide === "forehand").toBe(second.value < sides.forehand);
+    }
+  });
+
+  it("passes on half, shot side, arrival and the handedness of the opponent", () => {
+    // Everything is the other way round than above: upper half, backhand, left-handed
+    // opponent, who stands on his forehand side near the net.
+    const situation = {
+      ...SITUATION,
+      courtHalf: "upper",
+      shotSide: "backhand",
+      arrivalQuality: 65,
+      opponentHandedness: "left",
+      opponentPosition: { x: -41, y: -60 },
+      tactics: { ...SITUATION.tactics, shotMix: { ...NO_SHOTS, topspin: 100 } },
+    } as const;
+    const choice = chooseRallyShot(situation, START, TEST_BALANCING);
+    expect(choice.targetSideProbabilities.forehand).toBeCloseTo(0.2, 10);
+    // Two-handed backhand of an average player: power is 3 above his own average.
+    expect(choice.valuesPerShotType.power.personalShotDemand).toBeCloseTo(62, 10);
+    expect(choice.valuesPerShotType.lob.suitability).toBeCloseTo(1 + 4 * (59 / 119), 10);
+
+    // Arrival quality 65 is half of the way to the side: 14.5 of 29 dm, 107 dm deep.
+    const targets = (["forehand", "backhand"] as const).map((side) => {
+      const targetSide = { forehand: 0, backhand: 0, [side]: 100 };
+      const tactics = { ...situation.tactics, targetSide };
+      return chooseRallyShot({ ...situation, tactics }, START, TEST_BALANCING).targetPoint;
+    });
+    expect(targets).toEqual([
+      { x: -15, y: -107 },
+      { x: 15, y: -107 },
+    ]);
   });
 });
 
@@ -119,7 +152,7 @@ describe("chooseServe", () => {
       risk: "medium",
     },
   } as const;
-  const choose = (rngStream: RngStream) => chooseServe(SITUATION, rngStream, BALANCING);
+  const choose = (rngStream: RngStream) => chooseServe(SITUATION, rngStream, TEST_BALANCING);
 
   it("draws serve types and sides directly from the tactics", () => {
     const types = shares(choose, (choice) => choice.serveType);
@@ -141,5 +174,35 @@ describe("chooseServe", () => {
   it("uses exactly two draws and gives the same result for the same stream", () => {
     expect(choose(START)).toEqual(choose(START));
     expect(choose(START).rngStream).toEqual(nextFloat(nextFloat(START).rngStream).rngStream);
+  });
+
+  it("draws first the serve type, then the side (ADR 0016)", () => {
+    for (const rngStream of successiveStreams(200)) {
+      const first = nextFloat(rngStream);
+      const second = nextFloat(first.rngStream);
+      const choice = choose(rngStream);
+      expect(choice.serveType === "power").toBe(first.value < 0.5);
+      expect(choice.targetSide === "forehand").toBe(second.value < 0.25);
+    }
+  });
+
+  it("passes on half, service side, risk and the handedness of the receiver", () => {
+    // Everything is the other way round than above: the forehand of a left-handed receiver
+    // on the advantage side is wide on the right of the server.
+    const choice = chooseServe(
+      {
+        courtHalf: "lower",
+        serviceSide: "advantage",
+        receiverHandedness: "left",
+        tactics: {
+          ...SITUATION.tactics,
+          targetSide: { forehand: 100, backhand: 0 },
+          risk: "safe",
+        },
+      },
+      START,
+      TEST_BALANCING,
+    );
+    expect(choice).toMatchObject({ lineMargin: 10, targetPoint: { x: 31, y: 54 } });
   });
 });

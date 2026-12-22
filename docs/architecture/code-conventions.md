@@ -82,8 +82,8 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Mentale Stärke          | `mentalStrength`       |
 | Momentum                | `momentum`             |
 | Münzwurf                | `coinToss`             |
-| Netzpunkt               | `netPoint`             |
 | Netzspiel               | `netPlay`              |
+| Netzstelle              | `netSpot`              |
 | Neutraler Testspieler   | `neutral`              |
 | Offenes Feld            | `openCourt`            |
 | Optimale Entfernung     | `optimalDistance`      |

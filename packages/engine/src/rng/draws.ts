@@ -16,12 +16,19 @@ export function pickWeighted<T>(
   rngStream: RngStream,
   options: readonly WeightedOption<T>[],
 ): { readonly option: T; readonly rngStream: RngStream } {
+  for (const [option, weight] of options) {
+    if (!Number.isFinite(weight) || weight < 0) {
+      throw new Error(
+        `Invalid weight ${String(weight)} of ${String(option)}: expected a finite number >= 0.`,
+      );
+    }
+  }
   const total = options.reduce((sum, [, weight]) => sum + weight, 0);
   const draw = nextFloat(rngStream);
   let rest = draw.value * total;
   let picked: { readonly option: T } | undefined;
   for (const [option, weight] of options) {
-    if (weight <= 0) {
+    if (weight === 0) {
       continue;
     }
     // Kept as the result if rounding leaves a tiny rest after the last option.
@@ -32,7 +39,7 @@ export function pickWeighted<T>(
     rest -= weight;
   }
   if (picked === undefined) {
-    throw new Error(`Cannot pick from weights with sum ${String(total)}: need one above 0.`);
+    throw new Error("Cannot pick an option: expected at least one weight above 0.");
   }
   return { option: picked.option, rngStream: draw.rngStream };
 }
