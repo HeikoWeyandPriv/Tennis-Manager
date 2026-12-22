@@ -54,6 +54,7 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Geschwindigkeitsregler  | `speedControl`         |
 | Gewinner                | `winningPlayer`        |
 | Gewinnsätze             | `setsToWin`            |
+| Grundgewicht            | `baseWeight`           |
 | Laufgeschwindigkeit     | `runningSpeed`         |
 | Linienabstand           | `lineMargin`           |
 | Linienball              | `lineBall`             |

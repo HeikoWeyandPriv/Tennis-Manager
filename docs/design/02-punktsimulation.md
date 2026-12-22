@@ -162,7 +162,7 @@ Die Situation schlägt die Tendenz. Festgelegt in Issue #140.
 
 > Gewicht eines Schlagtyps = Schlagmix × Machbarkeit × Eignung
 
-Die Gewichte werden auf 100 % hochgerechnet. Der Filter ist **weich**: Schlagtypen werden allmählich seltener, aber nie ganz unmöglich; es bleibt immer einer übrig. Er gilt für alle Rallyeschläge einschließlich des Returns, nicht für den Aufschlag. In M2 stehen anstelle des Schlagmix neutrale Grundgewichte (Issue #104).
+Die Gewichte werden auf 100 % hochgerechnet. Der Filter ist **weich**: Schlagtypen werden allmählich seltener, aber nie ganz unmöglich; es bleibt immer einer übrig. Er gilt für alle Rallyeschläge einschließlich des Returns, nicht für den Aufschlag. In M2 stehen anstelle des Schlagmix feste, neutrale **Grundgewichte**, für alle Spieler gleich (Issue #104). Auch der Aufschlagtyp wird in M2 nach Grundgewichten gewürfelt, statt nach dem Aufschlagmix. Ab M3 stehen an dieser Stelle die Tendenzen (Issue #45). Werte: [Balancing](balancing.md#grundgewichte-in-m2).
 
 ### Machbarkeit
 

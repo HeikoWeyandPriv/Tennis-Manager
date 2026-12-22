@@ -4,6 +4,8 @@ Die Taktik wird über **globale Tendenzen** gesteuert. Sie legen nicht fest, wel
 
 Tendenzen werden vor dem Match eingestellt und können bei jedem Changeover angepasst werden.
 
+**In M2 gibt es noch keine Tendenzen** (Issue #104): Statt Schlagmix und Aufschlagmix gelten feste [Grundgewichte](balancing.md#grundgewichte-in-m2), die Zielseite ist ausgewogen, das Risiko mittel (beim 2. Aufschlag sicher), und Netzangriffe entfallen. Die Regler kommen mit M3 (Issue #45).
+
 ## Übersicht
 
 | Bereich          | Regler                                          |
