@@ -31,7 +31,7 @@ Die Schlagtypen sind in [02 Punktsimulation](02-punktsimulation.md) definiert.
 
 **Vorhand ← ausgewogen → Rückhand** des Gegners
 
-Bestimmt, auf welche Seite des Gegners bevorzugt gespielt wird. Berücksichtigt die Händigkeit des Gegners.
+Bestimmt, auf welche Seite des Gegners bevorzugt gespielt wird. Berücksichtigt die Händigkeit des Gegners. Gemeint ist die Platzhälfte, nicht die Körperseite; „ausgewogen“ heißt 50:50 zwischen beiden Seiten. Steht der Gegner weit außen, geht der Ball öfter ins offene Feld (siehe [Zielwahl](02-punktsimulation.md#zielwahl)).
 
 ### Grundlinie ↔ Netz
 
@@ -43,7 +43,7 @@ Bestimmt, wie oft der Spieler nach einem guten Ball ans Netz vorrückt.
 
 **sicher ← → aggressiv**
 
-Bestimmt, **wie nah an die Linien und wie hart** innerhalb des gewählten Schlagtyps gespielt wird. Ein riskanter Topspin landet tiefer und linienäher, ein sicherer mittiger. Zielseite, Schlagtyp und Risiko bestimmen zusammen den **Zielpunkt** (Koordinate, siehe [02 Punktsimulation](02-punktsimulation.md#zielpunkt-aufsetzpunkt-und-optimaler-schlagort)); Risiko heißt, wie nah der Zielpunkt an der Linie liegt.
+Bestimmt, **wie nah an die Linien und wie hart** innerhalb des gewählten Schlagtyps gespielt wird. Ein riskanter Topspin landet tiefer und linienäher, ein sicherer mittiger. Zielseite, Schlagtyp und Risiko bestimmen zusammen den **Zielpunkt** (Koordinate, siehe [Zielwahl](02-punktsimulation.md#zielwahl)); Risiko heißt, wie nah der Zielpunkt an der Linie liegt. Je schlechter die Ankunft, desto weniger bestimmt die Taktik das Ziel.
 
 ## Aufschlag
 
@@ -75,7 +75,7 @@ Der Return ist der **erste Rückschlag** nach dem Aufschlag, kein eigener Schlag
 
 **sicher ← → aggressiv**
 
-- **sicher:** tief in die Mitte, Ballwechsel neutralisieren
+- **sicher:** mit großem Linienabstand, Ballwechsel neutralisieren
 - **aggressiv:** mit dem Return angreifen, höhere Fehlerquote
 
 ## Preis der Tendenzen

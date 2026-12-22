@@ -44,7 +44,7 @@ Die Position eines Spielers ist eine Koordinate. Der [Situationsfilter](#situati
 
 ### Zielpunkt, Aufsetzpunkt und optimaler Schlagort
 
-- **Zielpunkt:** Die Schlagwahl bestimmt einen Zielpunkt (statt einer Zielzone). Risiko heißt, wie nah der Zielpunkt an der Linie liegt.
+- **Zielpunkt:** Die Schlagwahl bestimmt einen Zielpunkt (statt einer Zielzone), siehe [Zielwahl](#zielwahl).
 - **Aufsetzpunkt:** Die Ausführung bestimmt, wo der Ball tatsächlich aufsetzt. Wie stark er um den Zielpunkt streut, steht im [Rechenmodell](#rechenmodell).
 - **Flugprofil:** Jeder Schlagtyp hat ein festes Flugprofil, ohne Ballphysik (z. B. springt Topspin weit nach hinten ab, ein Stop kurz). Aus dem Schlag folgt der Aufsetzpunkt und daraus der **optimale Schlagort** für den Gegner: der **Kontaktpunkt des Balls**, an dem der Gegner ihn am besten trifft. Beim Slice enthält das Flugprofil zusätzlich eine **Ablenkung nach dem Aufsetzen**; sie steckt im optimalen Schlagort und ist größer, je stärker der Slice des Spielers und je höher das Risiko ist. Werte: [Balancing](balancing.md#rechenmodell).
 - **Volley und Schmetterball:** Der Ball wird vor dem Aufsetzen geschlagen. Der Aufsetzpunkt bleibt als geplanter Punkt bestehen; ein Merkmal „aufgesetzt ja/nein“ zeigt, ob der Ball wirklich aufgesetzt hat.
@@ -81,7 +81,7 @@ Welcher Schlag wird gespielt, und wohin?
 
 1. Der **Situationsfilter** bestimmt je Schlagtyp, wie gut er zur Situation passt: aus Ankunftsqualität, Fähigkeit und Position des Gegners (siehe [Situationsfilter](#situationsfilter)).
 2. Der **Schlagmix** aus der Taktik wird damit gewichtet; die Anteile werden auf 100 % hochgerechnet. Daraus würfelt die Engine den Schlagtyp.
-3. **Zielseite**, **Grundlinie ↔ Netz** und **Risiko** bestimmen den **Zielpunkt** und ob ein Netzangriff erfolgt.
+3. Die **Zielwahl** bestimmt aus Zielseite, Schlagtyp, Risiko, Ankunftsqualität und Position des Gegners den **Zielpunkt** (siehe [Zielwahl](#zielwahl)). **Grundlinie ↔ Netz** bestimmt, ob ein Netzangriff erfolgt.
 
 Siehe [04 Taktik](04-taktik.md) für die Regler.
 
@@ -112,14 +112,15 @@ Festgelegt in Issue #42.
 
 **Rechenform:** Jedes Ergebnis hat eine **eigene Liste von Einflüssen**. Die Rechenform ist überall gleich: Die Einflüsse werden gewichtet summiert, und eine **glatte Kurve** übersetzt die Summe in das Ergebnis (Wahrscheinlichkeit oder Größe). Jedes Ergebnis liefert seine Zwischenwerte mit (Issue #108).
 
-| Ergebnis                                    | Einflüsse                                                  |
-| ------------------------------------------- | ---------------------------------------------------------- |
-| Streuung des Aufsetzpunkts um den Zielpunkt | Ankunftsqualität, Fähigkeit des gewählten Schlags, Energie |
-| Netz ja/nein                                | Fähigkeit des gewählten Schlags, Risiko, Energie           |
-| Geschwindigkeit, beim Slice auch Ablenkung  | Risiko, Fähigkeit des gewählten Schlags                    |
-| Laufgeschwindigkeit                         | Schnelligkeit, Körpergröße (Malus ab 190 cm), Energie      |
+| Ergebnis                                    | Einflüsse                                                                                    |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Streuung des Aufsetzpunkts um den Zielpunkt | Ankunftsqualität, Fähigkeit des gewählten Schlags, Energie                                   |
+| Netz ja/nein                                | Fähigkeit des gewählten Schlags, Risiko, Energie, Ankunftsqualität (nur unter dem Grenzwert) |
+| Geschwindigkeit, beim Slice auch Ablenkung  | Risiko, Fähigkeit des gewählten Schlags                                                      |
+| Laufgeschwindigkeit                         | Schnelligkeit, Körpergröße (Malus ab 190 cm), Energie                                        |
 
 - **Relativ und absolut:** Welchen Schlag ein Spieler wählt, zählt relativ zum Spieler ([Situationsfilter](#situationsfilter)). Die Ergebnisse rechnen absolut: Ein schwacher Spieler wählt seinen relativ besten Schlag, trifft aber trotzdem schlechter als ein starker.
+- **Zuschläge bei schlechter Ankunft:** Unter einem Grenzwert der Ankunftsqualität (siehe [Balancing](balancing.md#zielwahl), Issue #147) steigen Netzwahrscheinlichkeit und Streuung zusätzlich an, zuerst langsam, dann immer schneller. Am Grenzwert ist der Zuschlag null. Auf die Geschwindigkeit wirkt die Ankunftsqualität nicht.
 - **Risiko** legt den Zielpunkt näher an die Linie (seitlich und an der Grundlinie), macht den Ball schneller und Netzfehler wahrscheinlicher. Auf die Streuung wirkt es nicht direkt.
 - **Energie** ist in den Listen vorgesehen, wirkt in M2 aber neutral (Issue #105).
 - **Körpergröße** wirkt ab 190 cm: als Malus auf die Laufgeschwindigkeit und als Bonus auf den Aufschlag (Issue #110, siehe [05 Attribute](05-attribute.md#körpergröße)).
@@ -181,6 +182,26 @@ Die Eignung steuert nur die Wahl. Ob der Gegner den Ball erreicht, ergibt sich a
 - **Eigener Spieler am Netz** (Volley, Schmetterball): Issue #106
 - **Netzangriff** bei bequemer Ankunft im Mittelfeld: in M2 neutral (Issue #104), danach über die Tendenz Grundlinie ↔ Netz
 
+## Zielwahl
+
+Die Zielwahl bestimmt den Zielpunkt eines Schlags. Festgelegt in Issue #147. Sie gilt für alle Rallyeschläge einschließlich des Returns; für den Aufschlag siehe [Zielwahl beim Aufschlag](#zielwahl-beim-aufschlag). Alle Werte stehen im [Balancing](balancing.md#zielwahl).
+
+### Seite
+
+- **Zielseite** ist die **Platzhälfte**, in der die Vorhand oder Rückhand des Gegners bei mittiger Stellung liegt, nicht seine Körperseite. Steht er weit außen, trifft er den Ball dort eventuell mit der anderen Seite.
+- Die Seite wird **gewürfelt**. Die Taktik verschiebt die Wahrscheinlichkeiten; „ausgewogen“ heißt 50:50, nicht Platzmitte. In M2 gilt immer „ausgewogen“ (Issue #104).
+- **Offenes Feld:** Je weiter der Gegner außen steht, desto öfter geht der Ball auf die freie Seite. Der Einfluss wächst stufenlos.
+
+### Vom Sicherheitsziel zum taktischen Ziel
+
+- **Sicherheitsziel:** Bei schlechter Ankunft zielt der Spieler in die Platzmitte, um den Ball irgendwie im Feld zu halten. Jeder Schlagtyp hat eine eigene Sicherheitstiefe: Power, Topspin und Slice gehen zwischen Aufschlaglinie und Grundlinie, der Lob wird kürzer als sonst, der Stop länger.
+- **Taktisches Ziel:** Bei guter Ankunft zielt er auf die gewürfelte Seite, in der typischen Tiefe des Schlagtyps. Das **Risiko** bestimmt den **Linienabstand**, also wie nah das Ziel an Seiten- und Grundlinie liegt. Beim Stop wirkt er nur seitlich.
+- **Übergang:** Das Ziel wandert stufenlos vom Sicherheitsziel zum taktischen Ziel. Mit besserer Ankunft wächst **erst die Tiefe, dann die Seite**. Bei mittlerer Ankunft entsteht so der lange Verteidigungsball in die Mitte.
+
+### Kein Zufall im Zielpunkt
+
+Gleiche Situation, gleicher Schlagtyp, gleiches Risiko und gleiche Seite ergeben immer denselben Zielpunkt. Verschieden werden die Bälle nur durch die Streuung. Im Protokoll bleibt damit klar, was gewollt war und was misslungen ist.
+
 ## Schlagtypen (Rallye)
 
 | Schlagtyp   | Stärke                                                                                | Schwäche                                               | Energie                       | Flugkurve                    |
@@ -223,9 +244,11 @@ Der Aufschlag wird wie ein Schlag aufgelöst, mit **derselben Mechanik** wie ein
 
 **Abgrenzung der Modelle:** Positionen, Ballpositionen und das Aufschlagfeld gehören ins Koordinatenmodell (oben). Alles, was vom konkreten Ziel des Balls und von den konkreten Spielerpositionen abhängt, gehört ins [Rechenmodell](#rechenmodell).
 
-### Zielseite beim Aufschlag
+### Zielwahl beim Aufschlag
 
-Die Taktik legt die Zielseite als **Vorhand oder Rückhand des Gegners** fest. Die Engine rechnet das abhängig von Spielfeldseite (Einstand/Vorteil) und Händigkeit des Gegners intern in _außen_, _Körper_ oder _durch die Mitte_ um.
+Die Taktik legt die Zielseite als **Vorhand oder Rückhand des Gegners** fest. Die Engine rechnet das abhängig von Spielfeldseite (Einstand/Vorteil) und Händigkeit des Gegners intern in _außen_ oder _durch die Mitte_ um. Bei ausgewogener Zielseite wird 50:50 gewürfelt. Einen Körperaufschlag gibt es vorerst nicht; er wird mit den Tendenzen geklärt (Issue #45).
+
+Das Risiko bestimmt wie in der Rallye den Linienabstand, der Aufschlag hat dafür aber **eigene Werte** (siehe [Balancing](balancing.md#zielwahl)). In M2 hat der 1. Aufschlag mittleres und der 2. Aufschlag sicheres Risiko (Issue #147). Weil die Ankunftsqualität des Aufschlägers immer optimal ist, gibt es beim Aufschlag weder Sicherheitsziel noch Zuschläge.
 
 Die Seite hat **keine eigene Wirkung**, sondern wirkt implizit über die Erreichbarkeit: Zielpunkt und Position des Rückschlägers bestimmen den Laufweg und damit die Ankunft. Ein Aufschlag auf die Rückhandseite kann also einen weiten Weg bedeuten, sodass der Rückschläger den Ball nicht erreicht.
 
@@ -235,7 +258,7 @@ Es gibt **keinen Schlagtyp „Return“** (Issue #42). Der erste Rückschlag nac
 
 Das **Return-Risiko** bleibt ein eigener Regler der [Taktik](04-taktik.md#return). Es gilt für den ersten Rückschlag:
 
-- **sicher:** tief in die Mitte, Ballwechsel neutralisieren
+- **sicher:** mit großem Linienabstand, Ballwechsel neutralisieren
 - **aggressiv:** Angriff mit dem Return, höhere Fehlerquote
 
 ## Belag
