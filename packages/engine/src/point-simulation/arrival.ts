@@ -18,7 +18,10 @@ const CENTIMETERS_PER_DECIMETER = 10;
  * Best arrival quality: the ball is hit in the middle of the racket; 0 means it is missed.
  * A fixed scale, not balanced (docs/design/02-punktsimulation.md, "Ankunft").
  */
-const MAX_ARRIVAL_QUALITY = 100;
+export const MAX_ARRIVAL_QUALITY = 100;
+
+/** Arrival quality in words, for logs, statistics and events only (docs/design/02-punktsimulation.md). */
+export type ArrivalBand = "comfortable" | "underPressure" | "barely" | "missed";
 
 /** Side on which a player hits the ball. */
 export type ShotSide = "forehand" | "backhand";
@@ -108,6 +111,18 @@ function arrivalQuality(
   }
   const share = Math.min(1, timeReserve / fullQualityTimeReserve);
   return justInTimeQuality + (MAX_ARRIVAL_QUALITY - justInTimeQuality) * share;
+}
+
+/** Translates an arrival quality into its band. */
+export function arrivalBand(quality: number, balancing: Pick<Balancing, "arrival">): ArrivalBand {
+  const { comfortable, underPressure } = balancing.arrival.bands;
+  if (quality >= comfortable) {
+    return "comfortable";
+  }
+  if (quality >= underPressure) {
+    return "underPressure";
+  }
+  return quality > 0 ? "barely" : "missed";
 }
 
 /** Resolves the race to the ball: the player reacts, then runs straight to his position. */

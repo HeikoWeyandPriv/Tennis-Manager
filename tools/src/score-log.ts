@@ -17,7 +17,8 @@ import { createPointSource, DEFAULT_SERVER_WIN_PROBABILITY } from "./point-sourc
 import { SCENARIOS } from "./scenarios.ts";
 import type { Scenario } from "./scenarios.ts";
 
-const PLAYER_LABEL: { readonly [P in PlayerId]: string } = { playerA: "A", playerB: "B" };
+/** Short names of the players in all logs. */
+export const PLAYER_LABEL: { readonly [P in PlayerId]: string } = { playerA: "A", playerB: "B" };
 
 /**
  * Names of the importance stages in a normal game, as in the table of
@@ -268,6 +269,13 @@ type Options = {
   readonly list: boolean;
 };
 
+export const INVALID_SEED = "Ein Seed muss eine ganze Zahl von 0 bis 4294967295 sein.";
+
+/** Whether a number is a 32-bit seed (ADR 0016). */
+export function isValidSeed(seed: number): boolean {
+  return Number.isInteger(seed) && seed >= 0 && seed <= 0xffffffff;
+}
+
 /** Reads the arguments; returns an error text in German if they are invalid. */
 function parseArgs(args: readonly string[]): Options | string {
   const values = new Map<string, string>();
@@ -295,10 +303,8 @@ function parseArgs(args: readonly string[]): Options | string {
   const matchSeed = number("--match-seed", 1);
   const pointSourceSeed = number("--punktquelle-seed", 1);
   const serverWinPercent = number("--aufschlaeger-quote", DEFAULT_SERVER_WIN_PROBABILITY * 100);
-  for (const seed of [matchSeed, pointSourceSeed]) {
-    if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) {
-      return "Ein Seed muss eine ganze Zahl von 0 bis 4294967295 sein.";
-    }
+  if (!isValidSeed(matchSeed) || !isValidSeed(pointSourceSeed)) {
+    return INVALID_SEED;
   }
   if (!(serverWinPercent > 0 && serverWinPercent < 100)) {
     return "Die Aufschlägerquote muss größer als 0 und kleiner als 100 (Prozent) sein.";

@@ -96,6 +96,9 @@ importers:
 
   tools:
     devDependencies:
+      '@tennis-manager/config':
+        specifier: workspace:*
+        version: link:../config
       '@tennis-manager/engine':
         specifier: workspace:*
         version: link:../packages/engine

@@ -1,0 +1,423 @@
+/**
+ * Plays one point from the serve to its end, shot by shot.
+ * See docs/design/02-punktsimulation.md ("Schlagauflösung", "Aufschlagablauf", "Punktende").
+ */
+import type { Balancing, ServeTactics } from "../balancing/balancing";
+import {
+  bounceResult,
+  namedArea,
+  OPPONENT_FIELD,
+  serviceBox,
+  toCourtPoint,
+  toPlayerView,
+  type Coordinate,
+  type CourtHalf,
+  type ServiceSide,
+  type TargetField,
+} from "../court/court";
+import { isPlayerId, otherPlayer, type PlayerId } from "../match/match-state";
+import { assertValidPlayer, type Player } from "../player/player";
+import type { RngStreams } from "../rng/rng";
+import { arrivalBand, MAX_ARRIVAL_QUALITY, resolveArrival, type Arrival } from "./arrival";
+import { flightTime, optimalHitPoint } from "./ball-flight";
+import { executeShot, type BallEnd, type ExecutionInput } from "./execution";
+import { positionAfterRecovery } from "./movement";
+import {
+  chooseRallyShot,
+  chooseServe,
+  type RallyShotChoice,
+  type ServeChoice,
+} from "./shot-choice";
+import {
+  SECOND_SERVE,
+  type HitShot,
+  type PointEnding,
+  type ServeNumber,
+  type ShotEvent,
+  type ShotIntermediateValues,
+} from "./shot-event";
+import { rallySkill, serveSkill } from "./shot-skill";
+
+/** Everything a point starts with. */
+export type PointSituation = {
+  readonly players: { readonly [P in PlayerId]: Player };
+  readonly server: PlayerId;
+  /** Half on which the server stands. */
+  readonly serverHalf: CourtHalf;
+  readonly serviceSide: ServiceSide;
+  readonly rngStreams: RngStreams;
+  /** Adds the intermediate values to every event; the course of the point stays the same. */
+  readonly withIntermediateValues?: boolean;
+};
+
+/** A played point: who won it and how, all shots in order, and the advanced streams. */
+export type SimulatedPoint = {
+  readonly winningPlayer: PlayerId;
+  readonly pointEnding: PointEnding;
+  readonly shotEvents: readonly ShotEvent[];
+  readonly rngStreams: RngStreams;
+};
+
+type Positions = { readonly [P in PlayerId]: Coordinate };
+
+/** What stays the same during the whole point. */
+type PointContext = Omit<PointSituation, "rngStreams"> & { readonly balancing: Balancing };
+
+/** A chosen shot with everything needed to hit it. */
+type PreparedShot = {
+  readonly hittingPlayer: PlayerId;
+  readonly shot: HitShot;
+  readonly choice: RallyShotChoice | ServeChoice;
+  readonly executionInput: ExecutionInput;
+  readonly contactPoint: Coordinate;
+  readonly field: TargetField;
+};
+
+/** The opponent's race to a ball that landed in the field, and where he would hit it. */
+type Approach = { readonly arrival: Arrival; readonly optimalHitPoint: Coordinate };
+
+/** The situation after a shot. `approach` is `null` if the ball did not land in the field. */
+type ShotOutcome = {
+  readonly event: ShotEvent;
+  readonly approach: Approach | null;
+  readonly positions: Positions;
+  readonly rngStreams: RngStreams;
+};
+
+/** A shot after which the point goes on, unless the opponent misses the ball. */
+type LandedShot = ShotOutcome & { readonly approach: Approach };
+
+/** The part of a shot event that depends on where the ball ended up. */
+type BallPath = Pick<
+  ShotEvent,
+  | "bouncePoint"
+  | "flightTime"
+  | "namedArea"
+  | "netSpot"
+  | "opponentArrival"
+  | "opponentEndPosition"
+  | "result"
+>;
+
+function halfOf(player: PlayerId, { server, serverHalf }: PointContext): CourtHalf {
+  if (player === server) {
+    return serverHalf;
+  }
+  return serverHalf === "lower" ? "upper" : "lower";
+}
+
+/** Server and receiver stand diagonally: each on the same side in his own view. */
+function startingPositions(context: PointContext): Positions {
+  const { server, serviceSide, balancing } = context;
+  const positionOf = (player: PlayerId): Coordinate => {
+    const { distanceFromCenter, distanceFromNet } =
+      balancing.positions[player === server ? "server" : "receiver"];
+    const x = serviceSide === "deuce" ? distanceFromCenter : -distanceFromCenter;
+    return toCourtPoint(toPlayerView({ x, y: -distanceFromNet }, halfOf(player, context)));
+  };
+  return { playerA: positionOf("playerA"), playerB: positionOf("playerB") };
+}
+
+/** The opponent races for a ball in the field while the hitting player recovers. */
+function approachBall(
+  prepared: PreparedShot,
+  optimalHitPoint: Coordinate,
+  time: number,
+  positions: Positions,
+  context: PointContext,
+): { readonly approach: Approach; readonly positions: Positions } {
+  const { hittingPlayer, shot } = prepared;
+  const { players, balancing } = context;
+  const opponent = otherPlayer(hittingPlayer);
+  const arrival = resolveArrival(
+    {
+      player: players[opponent],
+      courtHalf: halfOf(opponent, context),
+      position: positions[opponent],
+      optimalHitPoint,
+      flightTime: time,
+    },
+    balancing,
+  );
+  const recovered = positionAfterRecovery(
+    {
+      player: players[hittingPlayer],
+      courtHalf: halfOf(hittingPlayer, context),
+      position: positions[hittingPlayer],
+      ownShot: shot.kind,
+      timeUntilOpponentHits: time,
+    },
+    balancing,
+  );
+  return {
+    approach: { arrival, optimalHitPoint },
+    positions:
+      hittingPlayer === "playerA"
+        ? { playerA: recovered, playerB: arrival.endPosition }
+        : { playerA: arrival.endPosition, playerB: recovered },
+  };
+}
+
+/** Follows the ball into the net, out, or to the opponent. */
+function followBall(
+  prepared: PreparedShot,
+  ballEnd: BallEnd,
+  ballSpeed: number,
+  positions: Positions,
+  context: PointContext,
+): Pick<ShotOutcome, "approach" | "positions"> & { readonly path: BallPath } {
+  const { hittingPlayer, shot, contactPoint, field } = prepared;
+  const { balancing } = context;
+  const flightKind = shot.kind === "serve" ? "serve" : shot.shotType;
+  const timeTo = (end: Coordinate): number =>
+    flightTime(contactPoint, end, ballSpeed, flightKind, balancing);
+  // The opponent stays where he is if there is nothing to reach.
+  const unplayed = {
+    opponentArrival: null,
+    opponentEndPosition: positions[otherPlayer(hittingPlayer)],
+  };
+
+  if (ballEnd.kind === "net") {
+    const { netSpot } = ballEnd;
+    return {
+      path: {
+        ...unplayed,
+        result: "net",
+        namedArea: "net",
+        bouncePoint: null,
+        netSpot,
+        flightTime: timeTo(netSpot),
+      },
+      approach: null,
+      positions,
+    };
+  }
+
+  const { bouncePoint } = ballEnd;
+  const hitterHalf = halfOf(hittingPlayer, context);
+  const landing = {
+    result: bounceResult(bouncePoint, hitterHalf, field),
+    namedArea: namedArea(bouncePoint, hitterHalf, field),
+    bouncePoint,
+    netSpot: null,
+  };
+  if (landing.result !== "in" && landing.result !== "lineBall") {
+    const path = { ...landing, ...unplayed, flightTime: timeTo(bouncePoint) };
+    return { path, approach: null, positions };
+  }
+
+  const hitPoint = optimalHitPoint(contactPoint, bouncePoint, flightKind, balancing);
+  const time = timeTo(hitPoint);
+  const approached = approachBall(prepared, hitPoint, time, positions, context);
+  const { arrivalQuality, endPosition } = approached.approach.arrival;
+  return {
+    ...approached,
+    path: {
+      ...landing,
+      flightTime: time,
+      opponentArrival: {
+        optimalHitPoint: hitPoint,
+        arrivalBand: arrivalBand(arrivalQuality, balancing),
+      },
+      opponentEndPosition: endPosition,
+    },
+  };
+}
+
+/** Hits a prepared shot and turns everything that follows into its event. */
+function resolveShot(
+  prepared: PreparedShot,
+  positions: Positions,
+  rngStreams: RngStreams,
+  context: PointContext,
+): ShotOutcome {
+  const { hittingPlayer, shot, choice, executionInput, contactPoint } = prepared;
+  const execution = executeShot(
+    {
+      ...executionInput,
+      hitterHalf: halfOf(hittingPlayer, context),
+      start: contactPoint,
+      targetPoint: choice.targetPoint,
+    },
+    { ...rngStreams, pointSimulation: choice.rngStream },
+    context.balancing,
+  );
+  const { ballEnd, model } = execution;
+  const ballSpeed = model.ballSpeed.result;
+  const followed = followBall(prepared, ballEnd, ballSpeed, positions, context);
+  const intermediateValues: ShotIntermediateValues = {
+    shotChoice: "valuesPerShotType" in choice ? choice.valuesPerShotType : null,
+    targetChoice: {
+      lineMargin: choice.lineMargin,
+      targetPoint: choice.targetPoint,
+      targetSide: choice.targetSide,
+      targetSideProbabilities: choice.targetSideProbabilities,
+    },
+    execution: model,
+    opponentArrival: followed.approach?.arrival ?? null,
+  };
+  return {
+    event: {
+      kind: "shot",
+      hittingPlayer,
+      shot,
+      contactPoint,
+      ballSpeed,
+      ...followed.path,
+      hasBounced: followed.path.bouncePoint !== null,
+      intermediateValues: context.withIntermediateValues === true ? intermediateValues : null,
+    },
+    approach: followed.approach,
+    positions: followed.positions,
+    rngStreams: execution.rngStreams,
+  };
+}
+
+function hasLanded(outcome: ShotOutcome): outcome is LandedShot {
+  return outcome.approach !== null;
+}
+
+function prepareServe(
+  serveNumber: ServeNumber,
+  tactics: ServeTactics,
+  position: Coordinate,
+  rngStreams: RngStreams,
+  context: PointContext,
+): PreparedShot {
+  const { players, server, serverHalf, serviceSide, balancing } = context;
+  const choice = chooseServe(
+    {
+      courtHalf: serverHalf,
+      serviceSide,
+      receiverHandedness: players[otherPlayer(server)].innate.handedness,
+      tactics,
+    },
+    rngStreams.pointSimulation,
+    balancing,
+  );
+  return {
+    hittingPlayer: server,
+    shot: { kind: "serve", serveType: choice.serveType, serveNumber },
+    choice,
+    executionInput: {
+      skill: serveSkill(players[server], choice.serveType, balancing),
+      risk: tactics.risk,
+      arrivalQuality: MAX_ARRIVAL_QUALITY,
+      ballSpeedSpan: balancing.ballSpeed.serve[choice.serveType],
+    },
+    contactPoint: position,
+    field: serviceBox(serviceSide),
+  };
+}
+
+/** The opponent of the previous shot has reached the ball and plays it back. */
+function prepareRallyShot(
+  previous: LandedShot,
+  isReturn: boolean,
+  context: PointContext,
+): PreparedShot {
+  const { players, balancing } = context;
+  const opponent = previous.event.hittingPlayer;
+  const hittingPlayer = otherPlayer(opponent);
+  const player = players[hittingPlayer];
+  const { arrival, optimalHitPoint: contactPoint } = previous.approach;
+  const { shotSide, arrivalQuality } = arrival;
+  const { rally, return: returnTactics } = balancing.defaultTactics;
+  const risk = isReturn ? returnTactics.risk : rally.risk;
+  const choice = chooseRallyShot(
+    {
+      player,
+      courtHalf: halfOf(hittingPlayer, context),
+      shotSide,
+      arrivalQuality,
+      opponentHandedness: players[opponent].innate.handedness,
+      opponentPosition: previous.positions[opponent],
+      tactics: { ...rally, risk },
+    },
+    previous.rngStreams.pointSimulation,
+    balancing,
+  );
+  return {
+    hittingPlayer,
+    shot: { kind: "rally", shotType: choice.shotType, shotSide },
+    choice,
+    executionInput: {
+      skill: rallySkill(player, shotSide, choice.shotType, balancing),
+      risk,
+      arrivalQuality,
+      ballSpeedSpan: balancing.ballSpeed.rally[choice.shotType],
+    },
+    contactPoint,
+    field: OPPONENT_FIELD,
+  };
+}
+
+/**
+ * Plays one point. Throws on an invalid player or server, and if the rally reaches the
+ * highest number of shots without an end: then the balancing values are wrong (ADR 0015).
+ */
+export function simulatePoint(situation: PointSituation, balancing: Balancing): SimulatedPoint {
+  const { players, server, rngStreams } = situation;
+  if (!isPlayerId(server)) {
+    throw new Error(`Invalid server ${String(server)}: expected a known player.`);
+  }
+  assertValidPlayer(players.playerA);
+  assertValidPlayer(players.playerB);
+  const context: PointContext = { ...situation, balancing };
+  const start = startingPositions(context);
+  const { firstServe, secondServe } = balancing.defaultTactics;
+  const serve = (
+    serveNumber: ServeNumber,
+    tactics: ServeTactics,
+    streams: RngStreams,
+  ): ShotOutcome =>
+    resolveShot(
+      prepareServe(serveNumber, tactics, start[server], streams, context),
+      start,
+      streams,
+      context,
+    );
+
+  let last = serve(1, firstServe, rngStreams);
+  const shotEvents: ShotEvent[] = [last.event];
+  const endWith = (winningPlayer: PlayerId, pointEnding: PointEnding): SimulatedPoint => ({
+    winningPlayer,
+    pointEnding,
+    shotEvents,
+    rngStreams: last.rngStreams,
+  });
+  if (!hasLanded(last)) {
+    last = serve(SECOND_SERVE, secondServe, last.rngStreams);
+    shotEvents.push(last.event);
+  }
+  if (!hasLanded(last)) {
+    return endWith(otherPlayer(server), "doubleFault");
+  }
+
+  // The serve in the box is shot 1; a fault before it does not count (issue #149).
+  let landed: LandedShot = last;
+  for (let shotCount = 1; shotCount <= balancing.maxShotsPerPoint; shotCount += 1) {
+    const isServe = shotCount === 1;
+    const { hittingPlayer } = landed.event;
+    const { arrivalQuality } = landed.approach.arrival;
+    if (arrivalQuality === 0) {
+      return endWith(hittingPlayer, isServe ? "ace" : "winner");
+    }
+    if (shotCount === balancing.maxShotsPerPoint) {
+      break;
+    }
+    const prepared = prepareRallyShot(landed, isServe, context);
+    last = resolveShot(prepared, landed.positions, landed.rngStreams, context);
+    shotEvents.push(last.event);
+    if (!hasLanded(last)) {
+      // The kind of error depends on how the player had reached the ball he then missed.
+      const isUnforced = arrivalBand(arrivalQuality, balancing) === "comfortable";
+      return endWith(hittingPlayer, isUnforced ? "unforcedError" : "forcedError");
+    }
+    landed = last;
+  }
+  throw new Error(
+    `The rally did not end within ${String(balancing.maxShotsPerPoint)} shots; ` +
+      "expected an earlier end, so the balancing values must be wrong.",
+  );
+}
