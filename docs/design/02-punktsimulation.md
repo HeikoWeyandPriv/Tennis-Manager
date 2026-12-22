@@ -130,6 +130,7 @@ Festgelegt in Issue #42.
 - **Zuschläge bei schlechter Ankunft:** Unter einem Grenzwert der Ankunftsqualität (siehe [Balancing](balancing.md#zielwahl), Issue #147) steigen Netzwahrscheinlichkeit und Streuung zusätzlich an, zuerst langsam, dann immer schneller. Am Grenzwert ist der Zuschlag null. Auf die Geschwindigkeit wirkt die Ankunftsqualität nicht.
 - **Risiko** legt den Zielpunkt näher an die Linie (seitlich und an der Grundlinie), macht den Ball schneller und Netzfehler wahrscheinlicher. Auf die Streuung wirkt es nicht direkt.
 - **Energie** ist in den Listen vorgesehen, wirkt in M2 aber neutral (Issue #105).
+- **Länge des Ballwechsels** ist kein eigener Einfluss (Issue #107). Sie wirkt nur indirekt über die Energie: Sinkt sie im Ballwechsel, werden Fehler wahrscheinlicher und Bälle schwerer erreichbar.
 - **Körpergröße** wirkt ab 190 cm: als Malus auf die Laufgeschwindigkeit und als Bonus auf den Aufschlag (Issue #110, siehe [05 Attribute](05-attribute.md#körpergröße)).
 - **Nicht im Rechenmodell:** mentale Stärke, Druck und Momentum (Issue #38) sowie Konter-Dynamik (Issue #144).
 
@@ -167,6 +168,8 @@ Ein Punkt endet durch:
 - **Unerzwungener Fehler** – Fehler bei bequemer Ankunft
 - **Erzwungener Fehler** – Fehler bei Ankunft unter Druck oder knapp
 - beim Aufschlag zusätzlich **Ass** und **Doppelfehler** (siehe [Aufschlagablauf](#aufschlagablauf))
+
+**Technische Obergrenze:** Die Zahl der Schläge pro Punkt ist begrenzt (Wert im [Balancing](balancing.md#rechenmodell), Issue #107). Das ist keine Spielregel, sondern eine Absicherung: Wird die Grenze erreicht, meldet die Engine einen Fehler und erfindet kein Punktende, damit die Ursache im Modell sichtbar wird. Im normalen Spiel darf das nicht vorkommen; geprüft wird es mit den Textprotokollen (M2.1) und dem Massentest (M2.2).
 
 ## Situationsfilter
 

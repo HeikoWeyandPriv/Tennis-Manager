@@ -115,6 +115,7 @@ Startwerte für das Rechenmodell (siehe [02 Punktsimulation](02-punktsimulation.
 | Gewichte der Einflüsse je Ergebnis            | offen                                                                  | über den Massentest (Issue #43)                                       |
 | Flugprofile: Abstand Aufsetzpunkt → Schlagort | Power 35 dm · Topspin 30 · Slice 20 · Lob 30 · Stop 10 · Aufschlag 66  | in Flugrichtung (Issue #155)                                          |
 | Slice-Ablenkung                               | offen                                                                  | über den Massentest (Issue #43)                                       |
+| Obergrenze Schläge pro Punkt                  | 100                                                                    | keine Spielregel; ab M3 erneut prüfen (Issue #107)                    |
 
 ### Zielbild des Ballwechsels
 
