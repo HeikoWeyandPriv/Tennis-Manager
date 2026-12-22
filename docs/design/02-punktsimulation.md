@@ -20,7 +20,7 @@ Alle Koordinaten (Positionen, Aufsetzpunkte) beziehen sich auf ein gemeinsames K
 - **Achsen:** `y` wächst nach oben, `x` nach rechts, beides aus Sicht des Bildes (Draufsicht, fester Platz). „Unten links“ ist negativ in `x` und `y`.
 - **Untere Platzhälfte** heißt `y < 0`. Das ist eine feste Platzhälfte. Welcher Spieler dort beginnt, legt der Match-Start fest; das Koordinatensystem kennt keine Spieler.
 - **Absoluter Bezug:** Spielzustand und Ereignisse sind absolut zum Platz. Ob die Engine intern in der Sicht des schlagenden Spielers rechnet und dafür spiegelt, ist ein Detail der Umsetzung (Rechenmodell, Issue #42).
-- **Benennung aus Sicht des Spielers:** Bereiche im Protokoll („tief links“) meinen für jeden Spieler dasselbe, egal auf welcher Platzhälfte er steht.
+- **Benennung aus Sicht des Schlagenden:** Bereiche im Protokoll sind so benannt, wie der schlagende Spieler sie sieht. „Tief links“ heißt: Er hat tief nach links gespielt, egal auf welcher Platzhälfte er steht (Issue #163).
 - **Doppeltauglich:** Der Nullpunkt bleibt gültig, wenn sich der Auslauf ändert oder später ein Doppelfeld hinzukommt. Doppel selbst ist nicht Teil des Designs.
 
 Grund: Rohe Koordinaten lesen nur Entwickler und Tests; mit der Netzmitte sind die Linien symmetrisch und sofort erkennbar, und die Platzhälfte folgt aus dem Vorzeichen von `y`. Die Koordinaten der Linien und des Auslaufs stehen in [Balancing](balancing.md#platz-und-koordinaten).
@@ -35,8 +35,8 @@ Grund: Rohe Koordinaten lesen nur Entwickler und Tests; mit der Netzmitte sind d
 
 - **In:** Der Aufsetzpunkt liegt im gegnerischen Feld; die Linie zählt dazu.
 - **Linienball:** Der Ball landet genau auf der Linie. Er zählt als In und wird im Protokoll eigens vermerkt; für die Berechnung ist er ein normales In.
-- **Aus knapp:** 1 bis 5 dm hinter der Linie. **Aus weit:** mehr als 5 dm.
-- **Netz** ist ein eigenes Ergebnis: Es zählt nur, ob der Ball das Netz trifft oder nicht. Es gibt keine Netzhöhe und keinen Flugbahn-Spielraum. Läge der Aufsetzpunkt durch die Streuung auf der eigenen Seite oder auf der Netzlinie, ist der Ball nicht übers Netz gekommen und zählt ebenfalls als Netz (Issue #161).
+- **Aus knapp:** 1 bis 5 dm hinter der Linie. **Aus weit:** mehr als 5 dm. Liegt der Ball an einer Ecke hinter zwei Linien, zählt der größere der beiden Abstände (Issue #163).
+- **Netz** ist ein eigenes Ergebnis: Es zählt nur, ob der Ball das Netz trifft oder nicht. Es gibt keine Netzhöhe und keinen Flugbahn-Spielraum. Läge der Aufsetzpunkt durch die Streuung auf der eigenen Platzhälfte oder auf der Netzlinie, ist der Ball nicht übers Netz gekommen und zählt ebenfalls als Netz (Issue #161).
 
 ### Spielerposition
 
@@ -51,7 +51,7 @@ Die Position eines Spielers ist eine Koordinate. Der [Situationsfilter](#situati
 
 ### Benannte Bereiche
 
-Für Protokoll, Statistik und Kommentare werden Koordinaten in **benannte Bereiche** übersetzt: **3 × 3** je Platzhälfte (links, Mitte, rechts × kurz, mittel, tief), dazu **Aus knapp**, **Aus weit** und **Netz**. Benannt wird aus Sicht des jeweiligen Spielers (siehe [Koordinatensystem](#koordinatensystem)); die Grenzen stehen im [Balancing](balancing.md#platz-und-koordinaten). Die Bereiche gibt es nur dort, wo ein Protokoll entsteht; für die Berechnungen der Engine spielen sie keine Rolle.
+Für Protokoll, Statistik und Kommentare werden Koordinaten in **benannte Bereiche** übersetzt: **3 × 3** je Platzhälfte (links, Mitte, rechts × kurz, mittel, tief), dazu **Aus knapp**, **Aus weit** und **Netz**. Benannt wird aus Sicht des schlagenden Spielers (siehe [Koordinatensystem](#koordinatensystem)); die Grenzen stehen im [Balancing](balancing.md#platz-und-koordinaten). Die Bereiche gibt es nur dort, wo ein Protokoll entsteht; für die Berechnungen der Engine spielen sie keine Rolle.
 
 ## Schlagauflösung
 
@@ -97,7 +97,7 @@ Siehe [04 Taktik](04-taktik.md) für die Regler.
 
 Gelingt der Schlag?
 
-**Fähigkeit des gewählten Schlags** ist der kombinierte Wert aus Seite und Schlagtyp (siehe [05 Attribute](05-attribute.md); bei Rückhandschlägen modifiziert ihn der Rückhandtyp, der Belag wirkt als Ausgleichswert). Sie ist auch mit Bonus auf 100 begrenzt.
+**Fähigkeit des gewählten Schlags** ist der kombinierte Wert aus Seite und Schlagtyp (siehe [05 Attribute](05-attribute.md); bei Rückhandschlägen modifiziert ihn der Rückhandtyp, der Belag wirkt als Ausgleichswert). Sie ist auch mit diesem Bonus auf 100 begrenzt. Beim Aufschlag ist die Fähigkeit das Attribut des Aufschlagtyps; ab 190 cm kommt der Größen-Bonus dazu, für ihn gilt die Obergrenze nicht (Issue #163).
 
 **Startpunkt des Balls** ist der Kontaktpunkt, an dem er beim Spieler ankam, beim Aufschlag die Aufschlagposition (Issue #161).
 
@@ -215,7 +215,7 @@ Die Zielwahl bestimmt den Zielpunkt eines Schlags. Festgelegt in Issue #147. Sie
 
 ### Seite
 
-- **Zielseite** ist die **Platzhälfte**, in der die Vorhand oder Rückhand des Gegners bei mittiger Stellung liegt, nicht seine Körperseite. Steht er weit außen, trifft er den Ball dort eventuell mit der anderen Seite.
+- **Zielseite** ist die **linke oder rechte Seite des gegnerischen Felds**, auf der die Vorhand oder Rückhand des Gegners bei mittiger Stellung liegt, nicht seine Körperseite. Steht er weit außen, trifft er den Ball dort eventuell mit der anderen Seite.
 - Die Seite wird **gewürfelt**. Die Taktik verschiebt die Wahrscheinlichkeiten; „ausgewogen“ heißt 50:50, nicht Platzmitte. In M2 gilt immer „ausgewogen“ (Issue #104).
 - **Offenes Feld:** Je weiter der Gegner außen steht, desto öfter geht der Ball auf die freie Seite. Der Einfluss wächst stufenlos, bis der Gegner an der Seitenlinie steht, und bleibt dahinter gleich.
 
@@ -267,13 +267,13 @@ Der Aufschlag wird wie ein Schlag aufgelöst, mit **derselben Mechanik** wie ein
 5. **Ass:** Ein Ass liegt nur vor, wenn der Rückschläger den Aufschlag nicht erreicht (Ankunft „nicht erreicht“). Erreicht er den Ball und patzt beim Return, ist es kein Ass, sondern ein normaler Return-Fehler (erzwungen oder unerzwungen, je nach Ankunft).
 6. **Statistik:** Aufschlagfehler werden wie im echten Tennis erfasst (Quote 1. Aufschlag, Quote 2. Aufschlag, Doppelfehler als eigene Kategorie, siehe [01 Match-Loop](01-match-loop.md#statistiken-wie-bei-tv-übertragungen)). Ein Doppelfehler zählt **nicht** als Unerzwungener Fehler.
 
-**Aufschlagfeld und Positionen (Koordinatenmodell):** Das Aufschlagfeld ist ein Koordinatenbereich, diagonal zur Position des Aufschlägers, begrenzt durch Netz, Aufschlaglinie, Mittellinie und Seitenlinie; Mittellinie und Aufschlaglinie gelten als Linien (Linienball zählt als In). Aufschlag- und Returnposition sind feste Startwerte im [Balancing](balancing.md#platz-und-koordinaten); taktische Varianten kommen später.
+**Aufschlagfeld und Positionen (Koordinatenmodell):** Aus Sicht des Aufschlägers liegt die **Einstandseite rechts** und die **Vorteilseite links** von der Mittellinie. Das Aufschlagfeld ist ein Koordinatenbereich, diagonal zur Position des Aufschlägers, begrenzt durch Netz, Aufschlaglinie, Mittellinie und Seitenlinie; Mittellinie und Aufschlaglinie gelten als Linien (Linienball zählt als In). Aufschlag- und Returnposition sind feste Startwerte im [Balancing](balancing.md#platz-und-koordinaten); taktische Varianten kommen später.
 
 **Abgrenzung der Modelle:** Positionen, Ballpositionen und das Aufschlagfeld gehören ins Koordinatenmodell (oben). Alles, was vom konkreten Ziel des Balls und von den konkreten Spielerpositionen abhängt, gehört ins [Rechenmodell](#rechenmodell).
 
 ### Zielwahl beim Aufschlag
 
-Die Taktik legt die Zielseite als **Vorhand oder Rückhand des Gegners** fest. Die Engine rechnet das abhängig von Spielfeldseite (Einstand/Vorteil) und Händigkeit des Gegners intern in _außen_ oder _durch die Mitte_ um. Bei ausgewogener Zielseite wird 50:50 gewürfelt. Einen Körperaufschlag gibt es vorerst nicht; er wird mit den Tendenzen geklärt (Issue #45).
+Die Taktik legt die Zielseite als **Vorhand oder Rückhand des Gegners** fest. Die Engine rechnet das abhängig von der Aufschlagseite (Einstand/Vorteil) und Händigkeit des Gegners intern in _außen_ oder _durch die Mitte_ um. Bei ausgewogener Zielseite wird 50:50 gewürfelt. Einen Körperaufschlag gibt es vorerst nicht; er wird mit den Tendenzen geklärt (Issue #45).
 
 Das Risiko bestimmt wie in der Rallye den Linienabstand, der Aufschlag hat dafür aber **eigene Werte** (siehe [Balancing](balancing.md#zielwahl)). In M2 hat der 1. Aufschlag mittleres und der 2. Aufschlag sicheres Risiko (Issue #147). Weil die Ankunftsqualität des Aufschlägers immer optimal ist, gibt es beim Aufschlag weder Sicherheitsziel noch Zuschläge.
 

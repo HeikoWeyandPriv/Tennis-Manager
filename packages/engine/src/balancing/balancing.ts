@@ -1,0 +1,195 @@
+/**
+ * Type of the balancing values the engine calculates with. The values themselves live in
+ * `config/` and are passed in as data (ADR 0013). A missing value is a compiler error there.
+ * Meaning and source of every value: docs/design/balancing.md.
+ *
+ * Units: decimeters, seconds, meters per second. Fields in centimeters say so in their name.
+ * Probabilities and weights run from 0 to 1, mixes are whole percentages that add up to 100.
+ */
+
+/** Shot type of the rally (Schlagtyp). */
+export type ShotType = "power" | "topspin" | "slice" | "dropShot" | "lob";
+
+/** Serve type (Aufschlagtyp). */
+export type ServeType = "power" | "kick" | "slice";
+
+/** Risk setting of the tactics. */
+export type Risk = "safe" | "medium" | "aggressive";
+
+/** Risk of a serve; the line margin of an aggressive serve is still open (issue #45). */
+export type ServeRisk = Exclude<Risk, "aggressive">;
+
+/** Results at the lowest and at the highest input; between them the result changes steadily. */
+export type Span = { readonly atLowest: number; readonly atHighest: number };
+
+/** Logistic curve: input with the middle result, and how gradual the change around it is. */
+export type Curve = { readonly center: number; readonly width: number };
+
+/** Range of the arrival quality in which a target moves from the safe to the tactical one. */
+export type Transition = { readonly from: number; readonly to: number };
+
+/** Position of a player, as distances so that it holds for both halves and both sides. */
+export type CourtPosition = {
+  readonly distanceFromCenter: number;
+  readonly distanceFromNet: number;
+};
+
+/**
+ * Preferred side of the opponent's field: where his forehand or backhand lies. For a serve
+ * this translates to wide or down the middle of the service box.
+ */
+export type TargetSideMix = { readonly forehand: number; readonly backhand: number };
+
+/** Tactics for one of the two serves. */
+export type ServeTactics = {
+  readonly serveMix: { readonly [T in ServeType]: number };
+  readonly targetSide: TargetSideMix;
+  readonly risk: ServeRisk;
+};
+
+/** Tactics settings (docs/design/04-taktik.md). Net attacks follow with issue #106. */
+export type Tactics = {
+  readonly rally: {
+    readonly shotMix: { readonly [T in ShotType]: number };
+    readonly targetSide: TargetSideMix;
+    readonly risk: Risk;
+  };
+  readonly firstServe: ServeTactics;
+  readonly secondServe: ServeTactics;
+  readonly return: { readonly risk: Risk };
+};
+
+/** All balancing values of the point simulation in M2.1. */
+export type Balancing = {
+  readonly positions: {
+    readonly server: CourtPosition;
+    readonly receiver: CourtPosition;
+    readonly recovery: CourtPosition;
+  };
+
+  /** Skill of a shot, combined from side and shot type. */
+  readonly skill: {
+    /** Weight of forehand or backhand; the shot type gets the rest. */
+    readonly sideWeight: number;
+    /**
+     * Added only to the backhand shots the backhand type favors: slice and drop shot if
+     * one-handed, power and topspin if two-handed (docs/design/05-attribute.md).
+     */
+    readonly backhandTypeBonus: number;
+  };
+
+  /** Effects of body height that start at a threshold and grow with every centimeter. */
+  readonly tallPlayer: {
+    readonly fromHeightCm: number;
+    /** Share of the running speed lost per centimeter. */
+    readonly runningSpeedLossPerCm: number;
+    /** May raise the serve skill above 100 (issue #163). */
+    readonly serveSkillBonusPerCm: number;
+  };
+
+  /** Risk settings as numbers from 0 to 100. */
+  readonly riskValue: { readonly [R in Risk]: number };
+
+  readonly ballSpeed: {
+    readonly rally: { readonly [T in ShotType]: Span };
+    /** Initial speed of the serve. */
+    readonly serve: { readonly [T in ServeType]: Span };
+    readonly riskWeight: number;
+    readonly skillWeight: number;
+    /** The serve slows down on its way; its flight time uses this share of the speed. */
+    readonly serveFlightTimeFactor: number;
+  };
+
+  /** Distance from the bounce point to the optimal hit point, in flight direction. */
+  readonly flightProfile: {
+    readonly rally: { readonly [T in ShotType]: number };
+    readonly serve: number;
+  };
+
+  readonly movement: {
+    /** By quickness. */
+    readonly runningSpeed: Span;
+    /** By game intelligence. */
+    readonly reactionTime: Span;
+    readonly followThrough: { readonly rally: number; readonly serve: number };
+  };
+
+  readonly arrival: {
+    /** Optimal distance to the contact point as a share of the body height. */
+    readonly optimalDistancePerHeight: {
+      readonly forehand: number;
+      readonly oneHandedBackhand: number;
+      readonly twoHandedBackhand: number;
+    };
+    /** Time reserve from which the arrival quality is 100. */
+    readonly fullQualityTimeReserve: number;
+    /** Arrival quality without any time reserve and without remaining deviation. */
+    readonly justInTimeQuality: number;
+    /** Remaining deviation from which the ball is missed. */
+    readonly missedDeviationCm: number;
+    /** Lowest arrival quality of a band; below both the ball is barely reached. Logs only. */
+    readonly bands: { readonly comfortable: number; readonly underPressure: number };
+  };
+
+  readonly scatter: {
+    /** Standard deviation from the worst to the best situation. */
+    readonly deviation: Span;
+    readonly arrivalQualityWeight: number;
+    readonly skillWeight: number;
+    readonly curve: Curve;
+  };
+
+  readonly net: {
+    /** Probability of hitting the net from the worst to the best situation. */
+    readonly probability: Span;
+    readonly skillWeight: number;
+    /** Weight of the safety, which is 100 minus the risk value. */
+    readonly safetyWeight: number;
+    readonly curve: Curve;
+  };
+
+  /**
+   * Surcharges for a poor arrival: zero at the threshold, growing with the square of the
+   * shortfall to their maximum at arrival quality 0.
+   */
+  readonly poorArrival: {
+    readonly belowArrivalQuality: number;
+    readonly maxScatterFactor: number;
+    readonly maxNetProbabilityIncrease: number;
+  };
+
+  readonly situationFilter: {
+    /** Arrival quality at which the feasibility is 50 %. */
+    readonly shotDemand: { readonly [T in ShotType]: number };
+    readonly feasibilityCurveWidth: number;
+    readonly suitability: {
+      /**
+       * Suitability of the drop shot: 1 against an opponent at the baseline, changing by
+       * the factor e over this distance, higher the deeper he stands.
+       */
+      readonly dropShotDistanceScale: number;
+      /** Suitability of lob and power against an opponent at the net; 1 at the baseline. */
+      readonly lobAndPowerAtNet: number;
+    };
+  };
+
+  readonly targetChoice: {
+    readonly lineMargin: {
+      readonly rally: { readonly [R in Risk]: number };
+      readonly serve: { readonly [R in ServeRisk]: number };
+    };
+    /** Only the drop shot has its own depth; for the others the line margin decides. */
+    readonly dropShotTacticalDepth: number;
+    readonly safeTargetDepth: { readonly [T in ShotType]: number };
+    readonly depthTransition: Transition;
+    readonly sideTransition: Transition;
+    /** Highest probability of the free side when the opponent stands at a sideline. */
+    readonly openCourtMaxProbability: number;
+  };
+
+  /** Safeguard against endless rallies, not a rule of the game (issue #107). */
+  readonly maxShotsPerPoint: number;
+
+  /** Applies to all players in M2; becomes part of the players in M3 (issue #45). */
+  readonly defaultTactics: Tactics;
+};

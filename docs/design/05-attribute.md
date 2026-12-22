@@ -64,7 +64,7 @@ Siehe [03 Energie & Momentum](03-energie-momentum.md).
 
 Festgelegt in Issue #110.
 
-- **Ab 190 cm** wachsen ein **Bonus auf den Aufschlag** und ein **Malus auf die Laufgeschwindigkeit**. Beide beginnen bei 190 cm bei null und nehmen gleichmäßig mit jedem Zentimeter zu, ohne Klassen. Werte: [Balancing](balancing.md#attribute).
+- **Ab 190 cm** wachsen ein **Bonus auf den Aufschlag** und ein **Malus auf die Laufgeschwindigkeit**. Beide beginnen bei 190 cm bei null und nehmen gleichmäßig mit jedem Zentimeter zu, ohne Klassen. Der Bonus auf den Aufschlag darf die Fähigkeit über 100 heben (Issue #163). Werte: [Balancing](balancing.md#attribute).
 - **Unter 190 cm** wirkt die Größe nur auf die optimale Entfernung. Kleine Spieler bekommen keinen Bonus.
 - Einen **eigenen Bonus auf die Netzreichweite gibt es nicht**: Größere Spieler haben schon über die optimale Entfernung mehr Abstand zum Kontaktpunkt.
 
@@ -75,7 +75,7 @@ Festgelegt in Issue #110.
 | **Einhändig**  | Bonus auf Rückhand-Slice und Rückhand-Stop    | Malus gegen hohe Topspin-Bälle auf die Rückhand |
 | **Beidhändig** | Bonus auf Rückhand-Power und Rückhand-Topspin | –                                               |
 
-Der Bonus des Rückhandtyps wirkt auf die **Ausführung** (er modifiziert den kombinierten Wert der Rückhandschläge). Er ist ein fester Aufschlag auf die Fähigkeit (Wert im [Balancing](balancing.md#attribute), Issue #161); die Fähigkeit bleibt dabei auf 100 begrenzt. Außerdem bestimmt der Rückhandtyp die **optimale Entfernung** auf der Rückhand: Sie ist geringer als auf der Vorhand, bei beidhändiger Rückhand noch etwas geringer als bei einhändiger (siehe [02 Punktsimulation](02-punktsimulation.md#1-ankunft)). Der Malus der einhändigen Rückhand gegen hohe Topspin-Bälle ist eine Konter-Wirkung und wird in Issue #144 geklärt; im Rechenmodell wirkt er vorerst nicht.
+Der Bonus des Rückhandtyps wirkt auf die **Ausführung** (er modifiziert den kombinierten Wert der Rückhandschläge). Er ist ein fester Zuschlag auf die Fähigkeit (Wert im [Balancing](balancing.md#attribute), Issue #161); die Fähigkeit bleibt dabei auf 100 begrenzt. Außerdem bestimmt der Rückhandtyp die **optimale Entfernung** auf der Rückhand: Sie ist geringer als auf der Vorhand, bei beidhändiger Rückhand noch etwas geringer als bei einhändiger (siehe [02 Punktsimulation](02-punktsimulation.md#1-ankunft)). Der Malus der einhändigen Rückhand gegen hohe Topspin-Bälle ist eine Konter-Wirkung und wird in Issue #144 geklärt; im Rechenmodell wirkt er vorerst nicht.
 
 ## Mentale Attribute
 
@@ -106,7 +106,7 @@ So übergibt der Aufrufer (Oberfläche oder Werkzeug) einen Spieler an die Engin
 - **Umfang:** alle Attribute dieses Dokuments, gruppiert nach den Kategorien technisch, körperlich, angeboren und mental. In M2 noch ohne Wirkung sind Ausdauer, Regeneration und die mentalen Attribute, bis Issue #106 auch Netzspiel.
 - **Nur Werte:** Die Engine kennt weder Archetyp noch Namen. Den Namen ordnet der Aufrufer zu.
 - **Tendenzen** gehören vorerst nicht dazu; sie kommen mit M3 (Issue #45).
-- **Prüfung:** Der Match-Start lehnt fehlende und ungültige Werte mit einem Fehler ab. Gültig sind bei den Attributen ganze Zahlen von 1 bis 100, bei der Körpergröße 160 bis 215 cm. Nichts wird still korrigiert.
+- **Prüfung:** Der Match-Start lehnt fehlende und ungültige Werte mit einem Fehler ab. Gültig sind bei den Attributen ganze Zahlen von 1 bis 100, bei der Körpergröße ganze Zentimeter von 160 bis 215. Nichts wird still korrigiert.
 - **Händigkeit** ist eine Pflichtangabe: Die Engine würfelt sie nicht.
 
 ### Archetypen und Standardprofile im MVP

@@ -1,6 +1,8 @@
 # Balancing
 
-Dieses Dokument sammelt **konkrete Zahlenwerte**. Alle Werte sind **Platzhalter** und werden beim Testen der Simulation angepasst. Später werden sie in typisierte TypeScript-Module in `config/` überführt (zur Laufzeit nicht änderbar, Wertebereiche per Vitest-Tests geprüft; siehe [ADR 0013](../architecture/adr/0013-konfiguration-balancing-werte-als-typisierte-module.md)).
+Dieses Dokument sammelt **konkrete Zahlenwerte**. Alle Werte sind **Platzhalter** und werden beim Testen der Simulation angepasst. Die Werte für den Ballwechsel in M2.1 und die Spielervorlagen liegen als typisierte TypeScript-Module in `config/` (zur Laufzeit nicht änderbar, Wertebereiche per Vitest-Tests geprüft; siehe [ADR 0013](../architecture/adr/0013-konfiguration-balancing-werte-als-typisierte-module.md)). Weitere Werte folgen mit ihrer Umsetzung. Dieses Dokument und `config/` werden immer zusammen geändert.
+
+Fest entschiedene Maße und Grenzen werden nicht balanciert und stehen als benannte Konstanten in der Engine: Linien, Auslauf, „Aus knapp“, die Grenzen der benannten Bereiche, die Skala der Attribute, die Obergrenze der Fähigkeit und die gültige Körpergröße (Issue #163).
 
 ## Wichtigkeit von Punkten
 
@@ -217,14 +219,14 @@ Startwerte für die Zielwahl und die Zuschläge bei schlechter Ankunft (siehe [0
 
 ## Attribute
 
-| Parameter                                   | Platzhalter                      | Anmerkung                                                   |
-| ------------------------------------------- | -------------------------------- | ----------------------------------------------------------- |
-| Kombination Seite + Schlagtyp               | Mittelwert                       | z. B. Vorhand 80 + Slice 40 → 60                            |
-| Anteil Seite an der Kombination             | 50 %                             | Schlagtyp = Rest; bei 50 % genau der Mittelwert             |
-| Bonus Rückhandtyp                           | +5 auf die Fähigkeit             | Issue #161; Malus gegen hohen Topspin siehe Issue #144      |
-| Obergrenze der Fähigkeit                    | 100                              | auch mit Bonus (Issue #161)                                 |
-| Gültige Körpergröße                         | 160 bis 215 cm                   | entschieden (Issue #110)                                    |
-| Beginn von Größen-Malus und Aufschlag-Bonus | 190 cm                           | entschieden (Issue #110); dort null, danach stetig wachsend |
-| Größen-Malus (Laufgeschwindigkeit)          | 0,4 % je cm über 190 cm          | Issue #161; über den Massentest (Issue #43)                 |
-| Größen-Bonus (Aufschlag)                    | +0,5 Fähigkeit je cm über 190 cm | Issue #161; über den Massentest (Issue #43)                 |
-| Zuwachs mentale Stärke pro Match            | offen                            | langsam, mit Obergrenze                                     |
+| Parameter                                   | Platzhalter                      | Anmerkung                                                                                                                                    |
+| ------------------------------------------- | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Kombination Seite + Schlagtyp               | Mittelwert                       | z. B. Vorhand 80 + Slice 40 → 60                                                                                                             |
+| Anteil Seite an der Kombination             | 50 %                             | Schlagtyp = Rest; bei 50 % genau der Mittelwert                                                                                              |
+| Bonus Rückhandtyp                           | +5 auf die Fähigkeit             | Issue #161; Malus gegen hohen Topspin siehe Issue #144                                                                                       |
+| Obergrenze der Fähigkeit                    | 100                              | feste Grenze, auch mit Rückhandtyp-Bonus (Issue #161); gilt nicht für den Größen-Bonus beim Aufschlag (Issue #163); Konstante folgt mit #165 |
+| Gültige Körpergröße                         | 160 bis 215 cm                   | entschieden (Issue #110)                                                                                                                     |
+| Beginn von Größen-Malus und Aufschlag-Bonus | 190 cm                           | entschieden (Issue #110); dort null, danach stetig wachsend                                                                                  |
+| Größen-Malus (Laufgeschwindigkeit)          | 0,4 % je cm über 190 cm          | Issue #161; über den Massentest (Issue #43)                                                                                                  |
+| Größen-Bonus (Aufschlag)                    | +0,5 Fähigkeit je cm über 190 cm | Issue #161; über den Massentest (Issue #43)                                                                                                  |
+| Zuwachs mentale Stärke pro Match            | offen                            | langsam, mit Obergrenze                                                                                                                      |
