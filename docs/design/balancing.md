@@ -121,7 +121,7 @@ Startwerte für das Rechenmodell (siehe [02 Punktsimulation](02-punktsimulation.
 
 Entschieden in Issue #155: **möglichst real**. Bei zwei Durchschnittsprofis etwa 4 Schläge im Schnitt und rund zwei Drittel der Punkte nach höchstens 4 Schlägen. Auch die Art der Punktenden gehört zum Zielbild; Vergleichszahlen und Feinabstimmung folgen mit dem Massentest (Issue #43).
 
-**Überschlagssimulation** mit den Startwerten: zwei Durchschnittsprofis, mittleres Risiko. Die Schlagwahl nutzt die [Grundgewichte](#grundgewichte-in-m2). Die Gewichte und Kurven des Rechenmodells sowie die Eignung sind angenommen, weil sie noch offen sind.
+**Überschlagssimulation** mit den Startwerten: zwei Durchschnittsprofis, mittleres Risiko. Beide spielen die [Standardtaktik](#standardtaktik). Die Gewichte und Kurven des Rechenmodells sowie die Eignung sind angenommen, weil sie noch offen sind.
 
 | Kennzahl                                              | Wert                |
 | ----------------------------------------------------- | ------------------- |
@@ -134,20 +134,20 @@ Entschieden in Issue #155: **möglichst real**. Bei zwei Durchschnittsprofis etw
 
 Gezählt sind alle Schläge einschließlich Aufschlag und des letzten Fehlers.
 
-## Grundgewichte in M2
+## Standardtaktik
 
-Neutrale Startwerte für die Wahl von Schlag- und Aufschlagtyp, solange es keine Tendenzen gibt (Issue #104). Sie gelten für alle Spieler. Alles Platzhalter, die über den Massentest (Issue #43) justiert werden.
+Neutrale Voreinstellung der Taktik-Regler (siehe [04 Taktik](04-taktik.md#standardtaktik), Issue #104). In M2 gilt sie für alle Spieler. Alles Platzhalter, die über den Massentest (Issue #43) justiert werden.
 
-| Rallye       | Topspin | Power | Slice | Lob | Stop |
-| ------------ | ------- | ----- | ----- | --- | ---- |
-| Grundgewicht | 55 %    | 20 %  | 17 %  | 5 % | 3 %  |
+| Regler                    | Standardwert                                                |
+| ------------------------- | ----------------------------------------------------------- |
+| Schlagmix                 | Topspin 55 % · Power 20 % · Slice 17 % · Lob 5 % · Stop 3 % |
+| Aufschlagmix 1. Aufschlag | Power 50 % · Kick 25 % · Slice 25 %                         |
+| Aufschlagmix 2. Aufschlag | Power 0 % · Kick 60 % · Slice 40 %                          |
+| Zielseite                 | ausgewogen (50:50)                                          |
+| Risiko                    | mittel; beim 2. Aufschlag sicher                            |
+| Grundlinie ↔ Netz         | keine Netzangriffe                                          |
 
-| Aufschlag    | Power | Kick | Slice |
-| ------------ | ----- | ---- | ----- |
-| 1. Aufschlag | 50 %  | 25 % | 25 %  |
-| 2. Aufschlag | 0 %   | 60 % | 40 %  |
-
-In der Rallye verschiebt der [Situationsfilter](#situationsfilter) die Anteile. In der Überschlagssimulation spielen zwei Durchschnittsprofis danach rund 56 % Topspin, 23 % Slice, 13 % Power, 7 % Lob und 2 % Stop.
+In der Rallye verschiebt der [Situationsfilter](#situationsfilter) den Schlagmix. In der Überschlagssimulation spielen zwei Durchschnittsprofis danach rund 56 % Topspin, 23 % Slice, 13 % Power, 7 % Lob und 2 % Stop.
 
 ## Situationsfilter
 
@@ -163,15 +163,15 @@ Startwerte für den Situationsfilter (siehe [02 Punktsimulation](02-punktsimulat
 | Breite der Kurve     | 8           | kleiner: fast eine harte Grenze; größer: der Filter greift schwächer |
 | Eignung je Schlagtyp | offen       | Kurve über den Abstand des Gegners zum Netz (Stop, Lob, Power)       |
 
-**Rechenbeispiel:** Aufschlagriese, Vorhand, Ankunftsqualität 20, Eignung neutral. Sein eigener Durchschnitt ist 56,5.
+**Rechenbeispiel:** Aufschlagriese, Vorhand, Ankunftsqualität 20, Eignung neutral, Standardtaktik. Sein eigener Durchschnitt ist 56,5.
 
-| Schlagtyp | Fähigkeit | Persönlicher Anspruch   | Machbarkeit | Grundgewicht | Anteil |
-| --------- | --------- | ----------------------- | ----------- | ------------ | ------ |
-| Power     | 70        | 65 − (70 − 56,5) = 51,5 | 1,9 %       | 20           | 2 %    |
-| Topspin   | 57,5      | 39                      | 8,5 %       | 55           | 25 %   |
-| Slice     | 55        | 16,5                    | 61 %        | 17           | 56 %   |
-| Stop      | 50        | 76,5                    | 0,1 %       | 3            | 0 %    |
-| Lob       | 50        | 16,5                    | 61 %        | 5            | 16 %   |
+| Schlagtyp | Fähigkeit | Persönlicher Anspruch   | Machbarkeit | Schlagmix | Anteil |
+| --------- | --------- | ----------------------- | ----------- | --------- | ------ |
+| Power     | 70        | 65 − (70 − 56,5) = 51,5 | 1,9 %       | 20        | 2 %    |
+| Topspin   | 57,5      | 39                      | 8,5 %       | 55        | 25 %   |
+| Slice     | 55        | 16,5                    | 61 %        | 17        | 56 %   |
+| Stop      | 50        | 76,5                    | 0,1 %       | 3         | 0 %    |
+| Lob       | 50        | 16,5                    | 61 %        | 5         | 16 %   |
 
 Die Anteile sind gerundet.
 
