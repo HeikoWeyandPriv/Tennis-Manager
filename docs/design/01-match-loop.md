@@ -29,13 +29,13 @@ Die **Match-Konfiguration** ist die vollständige Eingabe, mit der die Engine ei
 
 - Zählformat (siehe unten)
 - Belag
-- beide Spieler mit Attributen, Start-Tendenzen und Händigkeit
+- beide Spieler mit allen Attributen einschließlich Körpergröße, Händigkeit und Rückhandtyp (Aufbau und Prüfung siehe [05 Attribute](05-attribute.md#spieler-in-der-match-konfiguration)); ab M3 auch mit Start-Tendenzen
 - Seed
 - optional: erster Aufschläger (nur für Tests und Massentests, sonst Münzwurf aus dem Seed)
 
-**Hinweis zu M1:** Die M1-Engine nimmt nur **Zählformat, Seed und optional den ersten Aufschläger** an. Belag sowie Spieler mit Attributen, Start-Tendenzen und Händigkeit kommen mit M2 und M3 dazu, sobald ihre Struktur entschieden ist (Issues #42, #45).
+**Hinweis zu M1:** Die M1-Engine nimmt nur **Zählformat, Seed und optional den ersten Aufschläger** an. Die Spieler kommen mit M2 dazu (Struktur entschieden in Issue #110), ihre Start-Tendenzen mit M3 (Issue #45). Auch der Belag folgt später.
 
-Gleiche Match-Konfiguration und gleicher Seed ergeben exakt dasselbe Match, auch denselben Münzwurf.
+Gleiche Match-Konfiguration und gleicher Seed ergeben exakt dasselbe Match, auch denselben Münzwurf. Zur Match-Konfiguration gehört die Händigkeit: Sie folgt nicht aus dem Seed.
 
 ### Zählformat
 

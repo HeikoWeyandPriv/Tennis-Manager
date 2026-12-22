@@ -2,7 +2,7 @@
 
 - **Status:** angenommen
 - **Datum:** 2026-12-19
-- **Issue:** #74, ergänzt durch #94, #97, #98 und #99
+- **Issue:** #74, ergänzt durch #94, #97, #98, #99 und #110
 - **Offene Klärung:** –
 
 ## Kontext
@@ -20,11 +20,12 @@ Option 1.
 
 - **Eine Schritt-Funktion** nimmt den Zustand und eine Eingabe und liefert den neuen Zustand und die Ereignisse.
 - **Eingaben** sind Daten und werden über das Feld `kind` unterschieden (englisch nach den Code-Konventionen; bis #97 hieß das Feld `art`). Ereignisse werden ebenso über `kind` unterschieden. Die Liste ist erweiterbar. In M1 gibt es nur die Eingabe „Punktergebnis“ (Gewinner des Punktes) aus der Test-Punktquelle. „Nächsten Punkt spielen“ kommt mit der Punktsimulation (M2), „Taktik ändern“ mit dem Changeover.
-- **Match-Zustand:** eigener Teil eines späteren, größeren Spielzustands. Er enthält Zählung, Aufschläger, Zufallszustand und die **Wichtigkeit des zuletzt gespielten Punktes** (vor dem ersten Punkt 0, „normal“; Ergänzung aus #99); später Energie und Momentum.
+- **Match-Zustand:** eigener Teil eines späteren, größeren Spielzustands. Er enthält Zählung, Aufschläger, Zufallszustand, ab M2 beide Spieler und die **Wichtigkeit des zuletzt gespielten Punktes** (vor dem ersten Punkt 0, „normal“; Ergänzung aus #99); später Energie und Momentum.
 - **Wichtigkeit im Zustand:** Sie ist aus dem Spielstand ableitbar und steht dennoch im Zustand. Die Engine berechnet sie nach jedem Punkt neu; ein Test stellt sicher, dass der Wert zum Spielstand passt. Schwellen und Zielwerte kommen aus dem Zählformat und der Konfiguration (ADR 0013), nicht fest aus dem Code. Der Zustand liefert die Wichtigkeit des **nächsten** Punktes nicht vorab; die Oberfläche entscheidet im Modus „Nur entscheidende Punkte“ anhand des Punkt-Ereignisses.
 - **Ereignisse in M1:** Punkt (mit der Wichtigkeit des gespielten Punktes), Game, Satz, Match, Changeover, Satzpause. Die Schlag-Ereignisse nach ADR 0012 kommen ab M2 je Punkt dazu (abhängig von #51).
 - **Reihenfolge und Mindestinhalt (Ergänzung aus #94):** Löst ein Schritt mehrere Ereignisse aus, kommen sie in fester Reihenfolge: **Punkt → Game → Satz → Changeover oder Satzpause bzw. Match**. Am Satzende folgt auf ein weiterlaufendes Match nur die Satzpause, kein zusätzlicher Changeover; nach dem letzten Satz folgt das Match-Ereignis. Jedes Ereignis enthält mindestens den **Gewinner** (wo zutreffend) und den **Spielstand danach**; das Punkt-Ereignis enthält zusätzlich die Wichtigkeit des gespielten Punktes.
 - **Match-Konfiguration in M1 (Ergänzung aus #94):** Die Engine nimmt nur Zählformat, Seed und optional den ersten Aufschläger an. Ungültige Zählformate (Gewinnsätze oder Games pro Satz unter 1, Tiebreak-Punkte unter 3) werden beim Match-Start als Fehler abgelehnt.
+- **Spieler ab M2 (Ergänzung aus #110):** Die Match-Konfiguration enthält beide Spieler mit allen Attributen, gruppiert nach Kategorie (`docs/design/05-attribute.md`), ohne Archetyp und Namen; Start-Tendenzen folgen mit M3 (#45). Der Match-Start lehnt fehlende oder ungültige Spielerwerte als Fehler ab und legt die Spieler als **Kopie im Match-Zustand** ab, damit der Zustand alles zum Weiterspielen enthält. Änderungen mitten im Match (Entwicklermodus, M6) werden später eine eigene Eingabe.
 - **Test-Punktquelle (Ergänzung aus #94):** Sie ist ein Hilfsprogramm in `tools/` und kein Teil der Engine. Sie füttert die Engine von außen mit der Eingabe „Punktergebnis“; ihr Zufall ist ein eigener Seed und ändert ADR 0016 nicht.
 - **Ungültige Eingaben** (z. B. nach Matchende oder an falscher Stelle) werden **als Fehler abgelehnt**; der Zustand bleibt unverändert. Die Fehlerarten im Code regelt `docs/architecture/code-conventions.md` (#22).
 - **Ungültige Eingaben werfen (Ergänzung aus #97):** Sie gelten als Programmierfehler des Aufrufers und werden mit einem `Error` abgelehnt, nicht als Daten im Ergebnis zurückgegeben. Die Oberfläche lässt solche Eingaben gar nicht erst zu (Klarstellung in `docs/architecture/code-conventions.md`, Fehlerbehandlung).

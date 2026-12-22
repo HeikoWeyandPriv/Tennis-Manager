@@ -62,7 +62,7 @@ Jeder Schlag durchläuft vier Schritte.
 Wie gut erreicht der Spieler den Ball? Die Ankunft ist ein **Wettlauf über Zeit** (Issue #42):
 
 - **Ball:** Die Flugzeit ergibt sich aus der **Geschwindigkeit** des Schlags und der Strecke bis zum optimalen Schlagort.
-- **Spieler:** Der optimale Schlagort ist ihm bekannt. Er startet nach einer **Reaktionszeit** (Spielintelligenz) und läuft mit seiner **Laufgeschwindigkeit** (Schnelligkeit, Energie) dorthin.
+- **Spieler:** Der optimale Schlagort ist ihm bekannt. Er startet nach einer **Reaktionszeit** (Spielintelligenz) und läuft mit seiner **Laufgeschwindigkeit** (Schnelligkeit, Körpergröße, Energie) dorthin.
 - **Optimale Entfernung:** Der Spieler will nicht auf dem Kontaktpunkt stehen, sondern in einer **optimalen Entfernung** seitlich davon. Sie hängt von Körpergröße und Händigkeit ab (der Ball liegt auf der Vorhand- oder Rückhandseite) und ist auf der Vorhand am größten, auf der Rückhand geringer, bei beidhändiger Rückhand noch etwas geringer als bei einhändiger.
 - **Ankunftsqualität:** Die Abweichung von der optimalen Entfernung, die beim Eintreffen des Balls noch bleibt, ergibt die **Ankunftsqualität** als Zahl. Sie ist die Grundlage für alle weiteren Schritte.
 
@@ -117,11 +117,12 @@ Festgelegt in Issue #42.
 | Streuung des Aufsetzpunkts um den Zielpunkt | Ankunftsqualität, Fähigkeit des gewählten Schlags, Energie |
 | Netz ja/nein                                | Fähigkeit des gewählten Schlags, Risiko, Energie           |
 | Geschwindigkeit, beim Slice auch Ablenkung  | Risiko, Fähigkeit des gewählten Schlags                    |
-| Laufgeschwindigkeit                         | Schnelligkeit, Energie                                     |
+| Laufgeschwindigkeit                         | Schnelligkeit, Körpergröße (Malus ab 190 cm), Energie      |
 
 - **Relativ und absolut:** Welche Schläge möglich sind, zählt relativ zum Spieler ([Situationsfilter](#situationsfilter)). Die Ergebnisse rechnen absolut: Ein schwacher Spieler wählt seinen relativ besten Schlag, trifft aber trotzdem schlechter als ein starker.
 - **Risiko** legt den Zielpunkt näher an die Linie (seitlich und an der Grundlinie), macht den Ball schneller und Netzfehler wahrscheinlicher. Auf die Streuung wirkt es nicht direkt.
 - **Energie** ist in den Listen vorgesehen, wirkt in M2 aber neutral (Issue #105).
+- **Körpergröße** wirkt ab 190 cm: als Malus auf die Laufgeschwindigkeit und als Bonus auf den Aufschlag (Issue #110, siehe [05 Attribute](05-attribute.md#körpergröße)).
 - **Nicht im Rechenmodell:** mentale Stärke, Druck und Momentum (Issue #38) sowie Konter-Dynamik (Issue #144).
 
 Gewichte, Kurven und Startwerte stehen im [Balancing](balancing.md#rechenmodell).
@@ -188,7 +189,7 @@ Konter-Beziehungen haben im Rechenmodell vorerst **keine eigene Wirkung**; sie w
 
 ### Aufschlagablauf
 
-Der Aufschlag wird wie ein Schlag aufgelöst, mit **derselben Mechanik** wie ein Rallyeschlag: Netz ja/nein, Streuung um den Zielpunkt im Aufschlagfeld, Geschwindigkeit. Die Ankunftsqualität des Aufschlägers ist immer optimal. Danach folgt die Ankunft des Rückschlägers. Ablauf:
+Der Aufschlag wird wie ein Schlag aufgelöst, mit **derselben Mechanik** wie ein Rallyeschlag: Netz ja/nein, Streuung um den Zielpunkt im Aufschlagfeld, Geschwindigkeit. Die Ankunftsqualität des Aufschlägers ist immer optimal. Spieler ab 190 cm bekommen einen Bonus auf den Aufschlag (siehe [05 Attribute](05-attribute.md#körpergröße)). Danach folgt die Ankunft des Rückschlägers. Ablauf:
 
 1. **1. Aufschlag:** Landet er im Aufschlagfeld, geht der Ball ins Spiel. Ist er ein **Aufschlagfehler**, folgt der 2. Aufschlag.
 2. **2. Aufschlag:** Ist auch er ein Aufschlagfehler, endet der Punkt als **Doppelfehler** zugunsten des Rückschlägers.

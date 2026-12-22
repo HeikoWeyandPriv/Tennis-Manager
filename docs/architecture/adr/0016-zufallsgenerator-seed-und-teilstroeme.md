@@ -2,12 +2,12 @@
 
 - **Status:** angenommen
 - **Datum:** 2026-12-19
-- **Issue:** #75
+- **Issue:** #75, ergänzt durch #110
 - **Offene Klärung:** – (Neustart mit gleichem oder neuem Seed: #35)
 
 ## Kontext
 
-ADR 0003 verlangt: Zufall nur über einen eigenen Zufallsgenerator mit Seed, dessen Zustand Teil des serialisierbaren Spielzustands ist; `Math.random` und Systemzeit sind in der Engine verboten. ADR 0008 verlangt Determinismus-Tests und Massentests mit Seed. Offen war, welcher Algorithmus, welches Seed-Format und welche Ströme gelten und woher der Start-Seed kommt. Die Händigkeit im MVP ist standardmäßig zufällig und kommt aus dem Seed (`docs/design/05-attribute.md`).
+ADR 0003 verlangt: Zufall nur über einen eigenen Zufallsgenerator mit Seed, dessen Zustand Teil des serialisierbaren Spielzustands ist; `Math.random` und Systemzeit sind in der Engine verboten. ADR 0008 verlangt Determinismus-Tests und Massentests mit Seed. Offen war, welcher Algorithmus, welches Seed-Format und welche Ströme gelten und woher der Start-Seed kommt. Die Händigkeit im MVP ist standardmäßig zufällig und kam nach damaligem Stand aus dem Seed (geändert durch #110, siehe Entscheidung).
 
 ## Betrachtete Optionen
 
@@ -24,6 +24,7 @@ Option B.
 - **Teilströme:** je Zweck ein eigener Strom (Punktsimulation, Aufsetzpunkte, Match-Start), jeweils aus dem Start-Seed abgeleitet. Der Zustand jedes Stroms ist Teil des Spielzustands.
 - **Herkunft des Start-Seeds:** Die Oberfläche erzeugt ihn (Zufall oder Systemzeit sind nur dort erlaubt) und übergibt ihn der Engine. Die Engine bekommt immer nur einen Start-Seed und kann damit sowohl denselben als auch einen neuen Seed verwenden.
 - **Reproduzierbarkeit:** Gleicher Seed, gleiche Eingaben **und gleiche Balancing-Werte** ergeben einen identischen Ablauf. Ändern sich Balancing-Werte, ändert sich das Ergebnis; das ist gewollt. Determinismus-Tests nutzen eigene Test-Konfigurationen (ADR 0008).
+- **Händigkeit nicht aus dem Seed (Ergänzung aus #110):** Die Engine würfelt die Händigkeit nicht, sie ist eine Pflichtangabe der Match-Konfiguration. Die Oberfläche würfelt die Standardvorgabe unabhängig vom Seed; Werkzeuge nehmen ohne Angabe einen Rechtshänder. Es gibt dafür keinen Teilstrom. Um ein Match zu wiederholen, braucht es neben dem Seed deshalb auch dieselbe Händigkeit (Teil der „gleichen Eingaben“).
 - **Seed-Eingabe und -Anzeige:** Die Seed-Eingabe gibt es **nur im Entwicklermodus** (`docs/design/07-entwickler-werkzeuge.md`). Ohne Entwicklermodus erzeugt die Oberfläche den Seed selbst, und der Spieler ändert ihn nicht.
 
 ## Begründung
