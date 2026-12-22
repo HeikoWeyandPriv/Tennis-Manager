@@ -219,14 +219,14 @@ Startwerte für die Zielwahl und die Zuschläge bei schlechter Ankunft (siehe [0
 
 ## Attribute
 
-| Parameter                                   | Platzhalter                      | Anmerkung                                                           |
-| ------------------------------------------- | -------------------------------- | ------------------------------------------------------------------- |
-| Kombination Seite + Schlagtyp               | Mittelwert                       | z. B. Vorhand 80 + Slice 40 → 60                                    |
-| Anteil Seite an der Kombination             | 50 %                             | Schlagtyp = Rest; bei 50 % genau der Mittelwert                     |
-| Bonus Rückhandtyp                           | +5 auf die Fähigkeit             | Issue #161; Malus gegen hohen Topspin siehe Issue #144              |
-| Obergrenze der Fähigkeit                    | 100                              | feste Grenze, auch mit Bonus (Issue #161); Konstante folgt mit #165 |
-| Gültige Körpergröße                         | 160 bis 215 cm                   | entschieden (Issue #110)                                            |
-| Beginn von Größen-Malus und Aufschlag-Bonus | 190 cm                           | entschieden (Issue #110); dort null, danach stetig wachsend         |
-| Größen-Malus (Laufgeschwindigkeit)          | 0,4 % je cm über 190 cm          | Issue #161; über den Massentest (Issue #43)                         |
-| Größen-Bonus (Aufschlag)                    | +0,5 Fähigkeit je cm über 190 cm | Issue #161; über den Massentest (Issue #43)                         |
-| Zuwachs mentale Stärke pro Match            | offen                            | langsam, mit Obergrenze                                             |
+| Parameter                                   | Platzhalter                      | Anmerkung                                                                                                                                    |
+| ------------------------------------------- | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Kombination Seite + Schlagtyp               | Mittelwert                       | z. B. Vorhand 80 + Slice 40 → 60                                                                                                             |
+| Anteil Seite an der Kombination             | 50 %                             | Schlagtyp = Rest; bei 50 % genau der Mittelwert                                                                                              |
+| Bonus Rückhandtyp                           | +5 auf die Fähigkeit             | Issue #161; Malus gegen hohen Topspin siehe Issue #144                                                                                       |
+| Obergrenze der Fähigkeit                    | 100                              | feste Grenze, auch mit Rückhandtyp-Bonus (Issue #161); gilt nicht für den Größen-Bonus beim Aufschlag (Issue #163); Konstante folgt mit #165 |
+| Gültige Körpergröße                         | 160 bis 215 cm                   | entschieden (Issue #110)                                                                                                                     |
+| Beginn von Größen-Malus und Aufschlag-Bonus | 190 cm                           | entschieden (Issue #110); dort null, danach stetig wachsend                                                                                  |
+| Größen-Malus (Laufgeschwindigkeit)          | 0,4 % je cm über 190 cm          | Issue #161; über den Massentest (Issue #43)                                                                                                  |
+| Größen-Bonus (Aufschlag)                    | +0,5 Fähigkeit je cm über 190 cm | Issue #161; über den Massentest (Issue #43)                                                                                                  |
+| Zuwachs mentale Stärke pro Match            | offen                            | langsam, mit Obergrenze                                                                                                                      |

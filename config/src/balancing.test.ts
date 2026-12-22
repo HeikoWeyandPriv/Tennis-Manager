@@ -33,6 +33,9 @@ const RUN_OFF_Y = 183;
 const sum = (values: object): number =>
   Object.values(values).reduce((total: number, value: number) => total + value, 0);
 
+const fastest = (speeds: Readonly<Record<string, { readonly atHighest: number }>>): number =>
+  Math.max(...Object.values(speeds).map((span) => span.atHighest));
+
 function expectBetween(value: number, min: number, max: number): void {
   expect(value).toBeGreaterThanOrEqual(min);
   expect(value).toBeLessThanOrEqual(max);
@@ -132,8 +135,8 @@ describe("balancing values", () => {
     ["follow-through in s", movement.followThrough.serve, 2],
     ["time reserve in s", arrival.fullQualityTimeReserve, 2],
     ["missed deviation in cm", arrival.missedDeviationCm, 100],
-    ["rally ball speed in m/s", ballSpeed.rally.power.atHighest, 60],
-    ["serve speed in m/s", ballSpeed.serve.power.atHighest, 80],
+    ["fastest rally shot in m/s", fastest(ballSpeed.rally), 60],
+    ["fastest serve in m/s", fastest(ballSpeed.serve), 80],
     ["scatter in dm", scatter.deviation.atLowest, SIDELINE],
     ["center of the scatter curve", scatter.curve.center, 100],
     ["center of the net curve", net.curve.center, 100],

@@ -34,7 +34,10 @@ export type CourtPosition = {
   readonly distanceFromNet: number;
 };
 
-/** Preferred side of the opponent's field: where his forehand or backhand lies. */
+/**
+ * Preferred side of the opponent's field: where his forehand or backhand lies. For a serve
+ * this translates to wide or down the middle of the service box.
+ */
 export type TargetSideMix = { readonly forehand: number; readonly backhand: number };
 
 /** Tactics for one of the two serves. */
@@ -80,6 +83,7 @@ export type Balancing = {
     readonly fromHeightCm: number;
     /** Share of the running speed lost per centimeter. */
     readonly runningSpeedLossPerCm: number;
+    /** May raise the serve skill above 100 (issue #163). */
     readonly serveSkillBonusPerCm: number;
   };
 

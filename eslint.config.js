@@ -257,10 +257,12 @@ export default tseslint.config(
   // Package boundaries and engine import rules (one rule, set once per file)
   ...PACKAGE_BOUNDARY_BLOCKS,
 
-  // Balancing values: only types from the engine (ADR 0013)
+  // Balancing values: only types from the engine (ADR 0013). `import { type X }` alone would
+  // still load the engine at runtime, so the second rule asks for `import type`.
   {
     files: [`config/**/*.${SOURCE_EXTENSIONS}`],
     rules: {
+      "@typescript-eslint/no-import-type-side-effects": "error",
       "@typescript-eslint/no-restricted-imports": [
         "error",
         {

@@ -51,7 +51,7 @@ const MAX_SHORT_DEPTH = 40;
 const MAX_MIDDLE_DEPTH = 85;
 const MAX_CENTER_X = 14;
 
-/** The whole singles court on the opponent's side: target of every rally shot. */
+/** The singles field on the opponent's half: target of every rally shot. */
 export const OPPONENT_FIELD: TargetField = {
   minX: -COURT.sidelineX,
   maxX: COURT.sidelineX,
@@ -72,7 +72,7 @@ function toHitterView(point: Coordinate, hitterHalf: CourtHalf): Coordinate {
 
 /**
  * Tells whether a ball hit from `hitterHalf` landed in `field`. A point on the hitter's
- * own side or on the net line did not cross the net (issue #161).
+ * own half or on the net line did not cross the net (issue #161).
  */
 export function bounceResult(
   bouncePoint: Coordinate,
