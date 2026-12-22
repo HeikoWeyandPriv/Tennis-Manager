@@ -1,0 +1,78 @@
+/**
+ * Movement of a player: reaction, running and recovery, without acceleration.
+ * See docs/design/02-punktsimulation.md ("Ankunft", "Übergabe").
+ */
+import type { Balancing, Span } from "../balancing/balancing";
+import {
+  DECIMETERS_PER_METER,
+  distanceBetween,
+  toCourtPoint,
+  toPlayerView,
+  type Coordinate,
+  type CourtHalf,
+} from "../court/court";
+import { MAX_ATTRIBUTE, MIN_ATTRIBUTE, type Player } from "../player/player";
+
+/** Changes linearly from the lowest to the highest attribute value (issue #161). */
+function valueAtAttribute(span: Span, attribute: number): number {
+  const share = (attribute - MIN_ATTRIBUTE) / (MAX_ATTRIBUTE - MIN_ATTRIBUTE);
+  return span.atLowest + (span.atHighest - span.atLowest) * share;
+}
+
+/** Seconds between the opponent's shot and the first step. */
+export function reactionTime(player: Player, balancing: Pick<Balancing, "movement">): number {
+  return valueAtAttribute(balancing.movement.reactionTime, player.innate.gameIntelligence);
+}
+
+/** Running speed in meters per second; very tall players are slower (issue #110). */
+export function runningSpeed(
+  player: Player,
+  balancing: Pick<Balancing, "movement" | "tallPlayer">,
+): number {
+  const { fromHeightCm, runningSpeedLossPerCm } = balancing.tallPlayer;
+  const extraHeight = Math.max(0, player.innate.height - fromHeightCm);
+  const speed = valueAtAttribute(balancing.movement.runningSpeed, player.physical.quickness);
+  return speed * (1 - extraHeight * runningSpeedLossPerCm);
+}
+
+/** Distance in decimeters a player covers in the given seconds. */
+export function runningDistance(speed: number, seconds: number): number {
+  return speed * Math.max(0, seconds) * DECIMETERS_PER_METER;
+}
+
+/** Point reached on the straight way from `from` to `to` after `distance`, not rounded. */
+export function moveTowards(from: Coordinate, to: Coordinate, distance: number): Coordinate {
+  const fullDistance = distanceBetween(from, to);
+  if (distance >= fullDistance) {
+    return to;
+  }
+  const share = distance / fullDistance;
+  return { x: from.x + (to.x - from.x) * share, y: from.y + (to.y - from.y) * share };
+}
+
+/** A player after his own shot, until the opponent hits the ball. */
+export type RecoverySituation = {
+  readonly player: Player;
+  readonly courtHalf: CourtHalf;
+  /** Where he stood when he hit the ball. */
+  readonly position: Coordinate;
+  readonly ownShot: "rally" | "serve";
+  /** Seconds between his shot and the shot of the opponent. */
+  readonly timeUntilOpponentHits: number;
+};
+
+/**
+ * Where a player stands when the opponent hits the ball: after the follow-through he runs
+ * towards the recovery position and stops there at the latest.
+ */
+export function positionAfterRecovery(
+  situation: RecoverySituation,
+  balancing: Pick<Balancing, "movement" | "positions" | "tallPlayer">,
+): Coordinate {
+  const { player, courtHalf, position, ownShot, timeUntilOpponentHits } = situation;
+  const { distanceFromCenter, distanceFromNet } = balancing.positions.recovery;
+  const recoveryPosition = toPlayerView({ x: distanceFromCenter, y: -distanceFromNet }, courtHalf);
+  const seconds = timeUntilOpponentHits - balancing.movement.followThrough[ownShot];
+  const distance = runningDistance(runningSpeed(player, balancing), seconds);
+  return toCourtPoint(moveTowards(position, recoveryPosition, distance));
+}

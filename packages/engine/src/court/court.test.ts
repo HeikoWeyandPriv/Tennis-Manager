@@ -6,6 +6,7 @@ import {
   namedArea,
   OPPONENT_FIELD,
   serviceBox,
+  toCourtPoint,
   type BounceResult,
   type NamedArea,
 } from "./court";
@@ -129,5 +130,19 @@ describe("namedArea", () => {
   it("names a serve outside the service box as out", () => {
     expect(namedArea({ x: -20, y: 68 }, "lower", serviceBox("deuce"))).toBe("outClose");
     expect(namedArea({ x: -20, y: 60 }, "lower", serviceBox("deuce"))).toBe("middleLeft");
+  });
+});
+
+describe("toCourtPoint", () => {
+  it.each([
+    [1.4, 1.6, 1, 2],
+    // Halves are rounded away from 0 on both sides, so that both court halves are equal.
+    [2.5, -2.5, 3, -3],
+    [-0.4, 0.4, 0, 0],
+    [78.4, 183.4, 78, 183],
+    [90, -200, 78, -183],
+    [-78.6, 200, -78, 183],
+  ])("(%s, %s) becomes (%i, %i)", (x, y, expectedX, expectedY) => {
+    expect(toCourtPoint({ x, y })).toEqual({ x: expectedX, y: expectedY });
   });
 });
