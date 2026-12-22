@@ -78,39 +78,60 @@ Die **Händigkeit** gibt bei allen vier der Aufrufer vor. Das Momentum startet b
 
 Koordinaten in ganzen Dezimetern (1 dm = 10 cm), Nullpunkt in der Netzmitte, `y` nach oben, `x` nach rechts (siehe [02 Punktsimulation](02-punktsimulation.md#koordinatensystem)). Die gerundeten Maße stammen aus Issue #51, der Nullpunkt aus Issue #139.
 
-| Element               | Koordinate                  | Anmerkung                                                               |
-| --------------------- | --------------------------- | ----------------------------------------------------------------------- |
-| Netz                  | `y = 0`                     | entschieden                                                             |
-| Mittellinie           | `x = 0`                     | entschieden                                                             |
-| Seitenlinien (Einzel) | `x = ±41`                   | entschieden; echt ±4,115 m                                              |
-| Grundlinien           | `y = ±119`                  | entschieden; echt 11,89 m                                               |
-| Aufschlaglinien       | `y = ±64`                   | entschieden                                                             |
-| Auslauf               | `\|x\| ≤ 78`, `\|y\| ≤ 183` | entschieden (ITF-Maß ab Einzel-Seitenlinie); bei Doppel neu zu bewerten |
-| Aus knapp             | 1 bis 5 dm hinter der Linie | entschieden; darüber Aus weit (Issue #51)                               |
-| Aufschlagposition     | offen                       | fester Startwert (Issue #51); taktische Varianten später                |
-| Returnposition        | offen                       | fester Startwert (Issue #51); taktische Varianten später                |
+| Element               | Koordinate                  | Anmerkung                                                                                                   |
+| --------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Netz                  | `y = 0`                     | entschieden                                                                                                 |
+| Mittellinie           | `x = 0`                     | entschieden                                                                                                 |
+| Seitenlinien (Einzel) | `x = ±41`                   | entschieden; echt ±4,115 m                                                                                  |
+| Grundlinien           | `y = ±119`                  | entschieden; echt 11,89 m                                                                                   |
+| Aufschlaglinien       | `y = ±64`                   | entschieden                                                                                                 |
+| Auslauf               | `\|x\| ≤ 78`, `\|y\| ≤ 183` | entschieden (ITF-Maß ab Einzel-Seitenlinie); bei Doppel neu zu bewerten                                     |
+| Aus knapp             | 1 bis 5 dm hinter der Linie | entschieden; darüber Aus weit (Issue #51)                                                                   |
+| Aufschlagposition     | `\|x\| = 5`, `\|y\| = 119`  | Platzhalter (Issue #155), auf der Seite von Einstand oder Vorteil; taktische Varianten später               |
+| Returnposition        | `\|x\| = 28`, `\|y\| = 130` | Platzhalter (Issue #155), diagonal zum Aufschläger, 11 dm hinter der Grundlinie; taktische Varianten später |
 
 ## Rechenmodell
 
 Startwerte für das Rechenmodell (siehe [02 Punktsimulation](02-punktsimulation.md#rechenmodell), Issue #42). Vorschlag von Claude, vom Projektinhaber zur Übernahme freigegeben; alles Platzhalter, die über den Massentest (Issue #43) justiert werden.
 
-| Parameter                                                       | Platzhalter                                                            | Anmerkung                                                             |
-| --------------------------------------------------------------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| Ballgeschwindigkeit (sicher → aggressiv)                        | Power 30→38 m/s · Topspin 22→30 · Slice 18→24 · Lob 12→16 · Stop 10→12 | Risiko verschiebt innerhalb der Spanne                                |
-| Aufschlaggeschwindigkeit                                        | Power 45→55 m/s · Slice 38→46 · Kick 35→42                             | sicher → aggressiv                                                    |
-| Laufgeschwindigkeit                                             | 4,0 m/s (Schnelligkeit 1) bis 6,0 m/s (100)                            | vor dem Größen-Malus; Energie in M2 neutral                           |
-| Reaktionszeit                                                   | 0,35 s (Spielintelligenz 1) bis 0,15 s (100)                           |                                                                       |
-| Optimale Entfernung Vorhand                                     | 0,55 × Körpergröße                                                     | 185 cm ≈ 10 dm                                                        |
-| Optimale Entfernung einhändige Rückhand                         | 0,50 × Körpergröße                                                     | 185 cm ≈ 9 dm                                                         |
-| Optimale Entfernung beidhändige Rückhand                        | 0,45 × Körpergröße                                                     | 185 cm ≈ 8 dm                                                         |
-| Ankunftsqualität                                                | 100 bei optimaler Entfernung, −5 je dm Abweichung, 0 = nicht erreicht  |                                                                       |
-| Bänder der Ankunft                                              | bequem ≥ 75 · unter Druck 50–74 · knapp 1–49 · nicht erreicht 0        | nur für Statistik, Protokoll und Ereignis                             |
-| Streuung                                                        | 2 dm (beste Lage) bis 15 dm (schlechteste Lage)                        | vor dem Zuschlag bei schlechter Ankunft (siehe [Zielwahl](#zielwahl)) |
-| Netzwahrscheinlichkeit                                          | 2 % bis 25 %                                                           | vor dem Zuschlag bei schlechter Ankunft (siehe [Zielwahl](#zielwahl)) |
-| Erholungsposition                                               | `x = 0`, auf der Grundlinie                                            |                                                                       |
-| Kurve                                                           | logistische Funktion                                                   | gleiche Form für alle Ergebnisse                                      |
-| Gewichte der Einflüsse je Ergebnis                              | offen                                                                  | über den Massentest (Issue #43)                                       |
-| Flugprofile (Abstand Aufsetzpunkt → Schlagort, Slice-Ablenkung) | offen                                                                  | je Schlagtyp; über den Massentest (Issue #43)                         |
+| Parameter                                     | Platzhalter                                                            | Anmerkung                                                             |
+| --------------------------------------------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Ballgeschwindigkeit (sicher → aggressiv)      | Power 30→38 m/s · Topspin 22→30 · Slice 18→24 · Lob 12→16 · Stop 10→12 | Risiko verschiebt innerhalb der Spanne                                |
+| Aufschlaggeschwindigkeit                      | Power 45→55 m/s · Slice 38→46 · Kick 35→42                             | sicher → aggressiv; Anfangstempo                                      |
+| Faktor Flugzeit Aufschlag                     | 0,8 auf die Aufschlaggeschwindigkeit                                   | der Ball wird unterwegs langsamer (Issue #155)                        |
+| Laufgeschwindigkeit                           | 3,4 m/s (Schnelligkeit 1) bis 4,6 m/s (100)                            | vor dem Größen-Malus; Energie in M2 neutral (Issue #155)              |
+| Reaktionszeit                                 | 0,35 s (Spielintelligenz 1) bis 0,15 s (100)                           |                                                                       |
+| Optimale Entfernung Vorhand                   | 0,55 × Körpergröße                                                     | 185 cm ≈ 10 dm                                                        |
+| Optimale Entfernung einhändige Rückhand       | 0,50 × Körpergröße                                                     | 185 cm ≈ 9 dm                                                         |
+| Optimale Entfernung beidhändige Rückhand      | 0,45 × Körpergröße                                                     | 185 cm ≈ 8 dm                                                         |
+| Ankunftsqualität mit Zeitreserve              | 100 ab 0,4 s Reserve, 40 bei punktgenauer Ankunft, dazwischen linear   | Issue #155                                                            |
+| Ankunftsqualität bei Abweichung               | von 40 linear auf 0 bei 30 cm verbleibender Abweichung                 | 0 = nicht erreicht (Issue #155)                                       |
+| Bänder der Ankunft                            | bequem ≥ 75 · unter Druck 50–74 · knapp 1–49 · nicht erreicht 0        | nur für Statistik, Protokoll und Ereignis                             |
+| Streuung                                      | 2 dm (beste Lage) bis 15 dm (schlechteste Lage)                        | vor dem Zuschlag bei schlechter Ankunft (siehe [Zielwahl](#zielwahl)) |
+| Netzwahrscheinlichkeit                        | 2 % bis 25 %                                                           | vor dem Zuschlag bei schlechter Ankunft (siehe [Zielwahl](#zielwahl)) |
+| Ausschwung                                    | Rallye 0,5 s · Aufschlag 0,8 s                                         | Zeit zwischen Schlag und Beginn der Erholung (Issue #155)             |
+| Erholungsposition                             | `x = 0`, auf der Grundlinie                                            |                                                                       |
+| Kurve                                         | logistische Funktion                                                   | gleiche Form für alle Ergebnisse                                      |
+| Gewichte der Einflüsse je Ergebnis            | offen                                                                  | über den Massentest (Issue #43)                                       |
+| Flugprofile: Abstand Aufsetzpunkt → Schlagort | Power 35 dm · Topspin 30 · Slice 20 · Lob 30 · Stop 10 · Aufschlag 66  | in Flugrichtung (Issue #155)                                          |
+| Slice-Ablenkung                               | offen                                                                  | über den Massentest (Issue #43)                                       |
+
+### Zielbild des Ballwechsels
+
+Entschieden in Issue #155: **möglichst real**. Bei zwei Durchschnittsprofis etwa 4 Schläge im Schnitt und rund zwei Drittel der Punkte nach höchstens 4 Schlägen. Auch die Art der Punktenden gehört zum Zielbild; Vergleichszahlen und Feinabstimmung folgen mit dem Massentest (Issue #43).
+
+**Überschlagssimulation** mit den Startwerten: zwei Durchschnittsprofis, mittleres Risiko. Gewichte, Kurven und Grundgewichte der Schlagwahl sind angenommen, weil sie noch offen sind.
+
+| Kennzahl                                              | Wert                |
+| ----------------------------------------------------- | ------------------- |
+| Schläge im Schnitt                                    | 4,2                 |
+| Punkte nach höchstens 4 Schlägen                      | 68 %                |
+| Asse                                                  | 7 %                 |
+| Winner ohne Asse                                      | 56 %                |
+| Erzwungene / unerzwungene Fehler                      | 26 % / 10 %         |
+| Ankunft bequem / unter Druck / knapp / nicht erreicht | 42 / 25 / 17 / 17 % |
+
+Gezählt sind alle Schläge einschließlich Aufschlag und des letzten Fehlers.
 
 ## Situationsfilter
 
