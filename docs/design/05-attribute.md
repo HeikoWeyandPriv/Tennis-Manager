@@ -64,7 +64,7 @@ Siehe [03 Energie & Momentum](03-energie-momentum.md).
 
 Festgelegt in Issue #110.
 
-- **Ab 190 cm** wachsen ein **Bonus auf den Aufschlag** und ein **Malus auf die Laufgeschwindigkeit**. Beide beginnen bei 190 cm bei null und nehmen stetig mit der Größe zu, ohne Klassen.
+- **Ab 190 cm** wachsen ein **Bonus auf den Aufschlag** und ein **Malus auf die Laufgeschwindigkeit**. Beide beginnen bei 190 cm bei null und nehmen gleichmäßig mit jedem Zentimeter zu, ohne Klassen. Werte: [Balancing](balancing.md#attribute).
 - **Unter 190 cm** wirkt die Größe nur auf die optimale Entfernung. Kleine Spieler bekommen keinen Bonus.
 - Einen **eigenen Bonus auf die Netzreichweite gibt es nicht**: Größere Spieler haben schon über die optimale Entfernung mehr Abstand zum Kontaktpunkt.
 
@@ -75,7 +75,7 @@ Festgelegt in Issue #110.
 | **Einhändig**  | Bonus auf Rückhand-Slice und Rückhand-Stop    | Malus gegen hohe Topspin-Bälle auf die Rückhand |
 | **Beidhändig** | Bonus auf Rückhand-Power und Rückhand-Topspin | –                                               |
 
-Der Bonus des Rückhandtyps wirkt auf die **Ausführung** (er modifiziert den kombinierten Wert der Rückhandschläge). Außerdem bestimmt der Rückhandtyp die **optimale Entfernung** auf der Rückhand: Sie ist geringer als auf der Vorhand, bei beidhändiger Rückhand noch etwas geringer als bei einhändiger (siehe [02 Punktsimulation](02-punktsimulation.md#1-ankunft)). Der Malus der einhändigen Rückhand gegen hohe Topspin-Bälle ist eine Konter-Wirkung und wird in Issue #144 geklärt; im Rechenmodell wirkt er vorerst nicht.
+Der Bonus des Rückhandtyps wirkt auf die **Ausführung** (er modifiziert den kombinierten Wert der Rückhandschläge). Er ist ein fester Aufschlag auf die Fähigkeit (Wert im [Balancing](balancing.md#attribute), Issue #161); die Fähigkeit bleibt dabei auf 100 begrenzt. Außerdem bestimmt der Rückhandtyp die **optimale Entfernung** auf der Rückhand: Sie ist geringer als auf der Vorhand, bei beidhändiger Rückhand noch etwas geringer als bei einhändiger (siehe [02 Punktsimulation](02-punktsimulation.md#1-ankunft)). Der Malus der einhändigen Rückhand gegen hohe Topspin-Bälle ist eine Konter-Wirkung und wird in Issue #144 geklärt; im Rechenmodell wirkt er vorerst nicht.
 
 ## Mentale Attribute
 
