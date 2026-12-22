@@ -2,15 +2,14 @@ import { describe, expect, it } from "vitest";
 import { TEST_BALANCING } from "../balancing/test-balancing";
 import { rallyTarget, serveTarget, targetSideProbabilities } from "./target-choice";
 
-// Margins and depths differ from the start values, so that no two cases share a result.
+// Changed where two start values would lead to the same target: the safe depths of most shot
+// types are equal. The medium margin is changed so that half of the side is a whole number.
+const { lineMargin, safeTargetDepth } = TEST_BALANCING.targetChoice;
 const BALANCING = {
   targetChoice: {
     ...TEST_BALANCING.targetChoice,
-    lineMargin: {
-      rally: { safe: 21, medium: 11, aggressive: 5 },
-      serve: { safe: 10, medium: 4 },
-    },
-    safeTargetDepth: { power: 90, topspin: 91, slice: 92, dropShot: 50, lob: 93 },
+    lineMargin: { ...lineMargin, rally: { ...lineMargin.rally, medium: 11 } },
+    safeTargetDepth: { ...safeTargetDepth, power: 90, slice: 92, lob: 93 },
   },
 };
 
@@ -91,7 +90,7 @@ describe("rallyTarget", () => {
   });
 
   it.each([
-    ["safe", 21, 20, 98],
+    ["safe", 20, 21, 99],
     ["medium", 11, 30, 108],
     ["aggressive", 5, 36, 114],
   ] as const)("with %s risk keeps %i dm from the lines", (risk, lineMargin, x, y) => {

@@ -48,12 +48,12 @@ describe("filterShotTypes", () => {
   ] as const)(
     "%s in the example of the big server",
     (shotType, percentage, demand, feasibility, probability) => {
-      const chance = filterShotTypes(SITUATION, TEST_BALANCING)[shotType];
-      expect(chance.shotMixPercentage).toBe(percentage);
-      expect(chance.personalShotDemand).toBeCloseTo(demand, 10);
-      expect(chance.feasibility).toBeCloseTo(feasibility, 4);
-      expect(chance.suitability).toBeCloseTo(1, 10);
-      expect(chance.probability).toBeCloseTo(probability, 4);
+      const values = filterShotTypes(SITUATION, TEST_BALANCING)[shotType];
+      expect(values.shotMixPercentage).toBe(percentage);
+      expect(values.personalShotDemand).toBeCloseTo(demand, 10);
+      expect(values.feasibility).toBeCloseTo(feasibility, 4);
+      expect(values.suitability).toBeCloseTo(1, 10);
+      expect(values.probability).toBeCloseTo(probability, 4);
     },
   );
 
@@ -76,8 +76,8 @@ describe("filterShotTypes", () => {
   it("uses the skills of the side the ball is played on", () => {
     // Two-handed bonus of 5 on power and topspin: they are 3 above the own average.
     const player = createTestPlayer();
-    const chances = filterShotTypes({ ...SITUATION, player, shotSide: "backhand" }, TEST_BALANCING);
-    expect(chances.power.personalShotDemand).toBeCloseTo(62, 10);
-    expect(chances.slice.personalShotDemand).toBeCloseTo(17, 10);
+    const values = filterShotTypes({ ...SITUATION, player, shotSide: "backhand" }, TEST_BALANCING);
+    expect(values.power.personalShotDemand).toBeCloseTo(62, 10);
+    expect(values.slice.personalShotDemand).toBeCloseTo(17, 10);
   });
 });

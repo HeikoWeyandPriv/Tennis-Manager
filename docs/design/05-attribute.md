@@ -75,7 +75,7 @@ Festgelegt in Issue #110.
 | **Einhändig**  | Bonus auf Rückhand-Slice und Rückhand-Stop    | Malus gegen hohe Topspin-Bälle auf die Rückhand |
 | **Beidhändig** | Bonus auf Rückhand-Power und Rückhand-Topspin | –                                               |
 
-Der Bonus des Rückhandtyps wirkt auf die **Ausführung** (er modifiziert den kombinierten Wert der Rückhandschläge). Er ist ein fester Zuschlag auf die Fähigkeit (Wert im [Balancing](balancing.md#attribute), Issue #161); die Fähigkeit bleibt dabei auf 100 begrenzt. Außerdem bestimmt der Rückhandtyp die **optimale Entfernung** auf der Rückhand: Sie ist geringer als auf der Vorhand, bei beidhändiger Rückhand noch etwas geringer als bei einhändiger (siehe [02 Punktsimulation](02-punktsimulation.md#1-ankunft)). Der Malus der einhändigen Rückhand gegen hohe Topspin-Bälle ist eine Konter-Wirkung und wird in Issue #144 geklärt; im Rechenmodell wirkt er vorerst nicht.
+Der Bonus des Rückhandtyps wirkt auf die **Ausführung** (er modifiziert den kombinierten Wert der Rückhandschläge). Er wird als fester Wert zur Fähigkeit addiert (Wert im [Balancing](balancing.md#attribute), Issue #161); die Fähigkeit bleibt dabei auf 100 begrenzt. Außerdem bestimmt der Rückhandtyp die **optimale Entfernung** auf der Rückhand: Sie ist geringer als auf der Vorhand, bei beidhändiger Rückhand noch etwas geringer als bei einhändiger (siehe [02 Punktsimulation](02-punktsimulation.md#1-ankunft)). Der Malus der einhändigen Rückhand gegen hohe Topspin-Bälle ist eine Konter-Wirkung und wird in Issue #144 geklärt; im Rechenmodell wirkt er vorerst nicht.
 
 ## Mentale Attribute
 
