@@ -143,7 +143,7 @@ Jedes Schlag-Ereignis kann ab M2 **optional** die Zwischenwerte seiner Berechnun
 | Schritt                  | Zwischenwerte                                                                                                                                    |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Ankunft                  | Reaktionszeit, Laufgeschwindigkeit, gelaufene Strecke, optimale Entfernung, Zeitreserve, verbleibende Abweichung, Ankunftsqualität               |
-| Schlagwahl, je Schlagtyp | Grundgewicht (ab M3 Anteil im Schlagmix), persönlicher Anspruch, Machbarkeit, Eignung, Anteil nach dem Hochrechnen                               |
+| Schlagwahl, je Schlagtyp | Anteil im Schlagmix, persönlicher Anspruch, Machbarkeit, Eignung, Anteil nach dem Hochrechnen                                                    |
 | Zielwahl                 | Wahrscheinlichkeit beider Seiten, gewählte Zielseite, Linienabstand, Zielpunkt                                                                   |
 | Ausführung, je Ergebnis  | gewichteter Beitrag jedes Einflusses, gewichtete Summe, Ergebnis der Kurve; bei Netz und Streuung zusätzlich der Zuschlag bei schlechter Ankunft |
 
@@ -177,7 +177,7 @@ Die Situation schlägt die Tendenz. Festgelegt in Issue #140.
 
 > Gewicht eines Schlagtyps = Schlagmix × Machbarkeit × Eignung
 
-Die Gewichte werden auf 100 % hochgerechnet. Der Filter ist **weich**: Schlagtypen werden allmählich seltener, aber nie ganz unmöglich; es bleibt immer einer übrig. Er gilt für alle Rallyeschläge einschließlich des Returns, nicht für den Aufschlag. In M2 stehen anstelle des Schlagmix neutrale Grundgewichte (Issue #104).
+Die Gewichte werden auf 100 % hochgerechnet. Der Filter ist **weich**: Schlagtypen werden allmählich seltener, aber nie ganz unmöglich; es bleibt immer einer übrig. Er gilt für alle Rallyeschläge einschließlich des Returns, nicht für den Aufschlag. Der Aufschlagtyp wird direkt nach dem Aufschlagmix gewürfelt. In M2 kommen beide aus der [Standardtaktik](04-taktik.md#standardtaktik) (Issue #104).
 
 ### Machbarkeit
 

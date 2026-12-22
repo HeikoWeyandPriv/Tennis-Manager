@@ -4,6 +4,12 @@ Die Taktik wird über **globale Tendenzen** gesteuert. Sie legen nicht fest, wel
 
 Tendenzen werden vor dem Match eingestellt und können bei jedem Changeover angepasst werden.
 
+## Standardtaktik
+
+Die Standardtaktik ist eine neutrale Voreinstellung aller Regler (Issue #104, Werte im [Balancing](balancing.md#standardtaktik)): ein realistischer Schlagmix und Aufschlagmix, ausgewogene Zielseite, mittleres Risiko (beim 2. Aufschlag sicher) und keine Netzangriffe.
+
+**In M2 gilt sie fest für alle Spieler.** Sie steht in der Konfiguration und gehört noch nicht zu den Spielern in der Match-Konfiguration. Einstellbar werden die Regler ab M3; wie Tendenzen dort aussehen, klärt Issue #45.
+
 ## Übersicht
 
 | Bereich          | Regler                                          |

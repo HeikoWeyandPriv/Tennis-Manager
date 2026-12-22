@@ -94,6 +94,7 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Streuung                | `scatter`              |
 | Teilstrom               | `rngStream`            |
 | Test-Punktquelle        | `pointSource`          |
+| Standardtaktik          | `defaultTactics`       |
 | Tendenz                 | `tendency`             |
 | Tiebreak                | `tiebreak`             |
 | Tiebreak-Punkte         | `tiebreakPoints`       |
