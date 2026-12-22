@@ -257,6 +257,25 @@ export default tseslint.config(
   // Package boundaries and engine import rules (one rule, set once per file)
   ...PACKAGE_BOUNDARY_BLOCKS,
 
+  // Balancing values: only types from the engine (ADR 0013)
+  {
+    files: [`config/**/*.${SOURCE_EXTENSIONS}`],
+    rules: {
+      "@typescript-eslint/no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["@tennis-manager/*"],
+              allowTypeImports: true,
+              message: "The config package may import only types from the engine (ADR 0013).",
+            },
+          ],
+        },
+      ],
+    },
+  },
+
   // App: browser environment and React hooks rules
   {
     files: ["packages/app/**/*.{ts,tsx}"],

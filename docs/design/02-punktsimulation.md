@@ -215,7 +215,7 @@ Die Zielwahl bestimmt den Zielpunkt eines Schlags. Festgelegt in Issue #147. Sie
 
 ### Seite
 
-- **Zielseite** ist die **Platzhälfte**, in der die Vorhand oder Rückhand des Gegners bei mittiger Stellung liegt, nicht seine Körperseite. Steht er weit außen, trifft er den Ball dort eventuell mit der anderen Seite.
+- **Zielseite** ist die **linke oder rechte Seite des gegnerischen Felds**, auf der die Vorhand oder Rückhand des Gegners bei mittiger Stellung liegt, nicht seine Körperseite. Steht er weit außen, trifft er den Ball dort eventuell mit der anderen Seite.
 - Die Seite wird **gewürfelt**. Die Taktik verschiebt die Wahrscheinlichkeiten; „ausgewogen“ heißt 50:50, nicht Platzmitte. In M2 gilt immer „ausgewogen“ (Issue #104).
 - **Offenes Feld:** Je weiter der Gegner außen steht, desto öfter geht der Ball auf die freie Seite. Der Einfluss wächst stufenlos, bis der Gegner an der Seitenlinie steht, und bleibt dahinter gleich.
 
@@ -267,13 +267,13 @@ Der Aufschlag wird wie ein Schlag aufgelöst, mit **derselben Mechanik** wie ein
 5. **Ass:** Ein Ass liegt nur vor, wenn der Rückschläger den Aufschlag nicht erreicht (Ankunft „nicht erreicht“). Erreicht er den Ball und patzt beim Return, ist es kein Ass, sondern ein normaler Return-Fehler (erzwungen oder unerzwungen, je nach Ankunft).
 6. **Statistik:** Aufschlagfehler werden wie im echten Tennis erfasst (Quote 1. Aufschlag, Quote 2. Aufschlag, Doppelfehler als eigene Kategorie, siehe [01 Match-Loop](01-match-loop.md#statistiken-wie-bei-tv-übertragungen)). Ein Doppelfehler zählt **nicht** als Unerzwungener Fehler.
 
-**Aufschlagfeld und Positionen (Koordinatenmodell):** Das Aufschlagfeld ist ein Koordinatenbereich, diagonal zur Position des Aufschlägers, begrenzt durch Netz, Aufschlaglinie, Mittellinie und Seitenlinie; Mittellinie und Aufschlaglinie gelten als Linien (Linienball zählt als In). Aufschlag- und Returnposition sind feste Startwerte im [Balancing](balancing.md#platz-und-koordinaten); taktische Varianten kommen später.
+**Aufschlagfeld und Positionen (Koordinatenmodell):** Aus Sicht des Aufschlägers liegt die **Einstandseite rechts** und die **Vorteilseite links** von der Mittellinie. Das Aufschlagfeld ist ein Koordinatenbereich, diagonal zur Position des Aufschlägers, begrenzt durch Netz, Aufschlaglinie, Mittellinie und Seitenlinie; Mittellinie und Aufschlaglinie gelten als Linien (Linienball zählt als In). Aufschlag- und Returnposition sind feste Startwerte im [Balancing](balancing.md#platz-und-koordinaten); taktische Varianten kommen später.
 
 **Abgrenzung der Modelle:** Positionen, Ballpositionen und das Aufschlagfeld gehören ins Koordinatenmodell (oben). Alles, was vom konkreten Ziel des Balls und von den konkreten Spielerpositionen abhängt, gehört ins [Rechenmodell](#rechenmodell).
 
 ### Zielwahl beim Aufschlag
 
-Die Taktik legt die Zielseite als **Vorhand oder Rückhand des Gegners** fest. Die Engine rechnet das abhängig von Spielfeldseite (Einstand/Vorteil) und Händigkeit des Gegners intern in _außen_ oder _durch die Mitte_ um. Bei ausgewogener Zielseite wird 50:50 gewürfelt. Einen Körperaufschlag gibt es vorerst nicht; er wird mit den Tendenzen geklärt (Issue #45).
+Die Taktik legt die Zielseite als **Vorhand oder Rückhand des Gegners** fest. Die Engine rechnet das abhängig von der Aufschlagseite (Einstand/Vorteil) und Händigkeit des Gegners intern in _außen_ oder _durch die Mitte_ um. Bei ausgewogener Zielseite wird 50:50 gewürfelt. Einen Körperaufschlag gibt es vorerst nicht; er wird mit den Tendenzen geklärt (Issue #45).
 
 Das Risiko bestimmt wie in der Rallye den Linienabstand, der Aufschlag hat dafür aber **eigene Werte** (siehe [Balancing](balancing.md#zielwahl)). In M2 hat der 1. Aufschlag mittleres und der 2. Aufschlag sicheres Risiko (Issue #147). Weil die Ankunftsqualität des Aufschlägers immer optimal ist, gibt es beim Aufschlag weder Sicherheitsziel noch Zuschläge.
 

@@ -65,8 +65,8 @@ export function serviceBox(side: ServiceSide): TargetField {
     : { minX: 0, maxX: COURT.sidelineX, maxDepth: COURT.serviceLineY };
 }
 
-/** Turns the court so that the hitting player stands at the bottom and hits upwards. */
-function fromHitterView(point: Coordinate, hitterHalf: CourtHalf): Coordinate {
+/** Converts a court coordinate to the view in which the hitting player stands at the bottom and hits upwards. */
+function toHitterView(point: Coordinate, hitterHalf: CourtHalf): Coordinate {
   return hitterHalf === "lower" ? point : { x: -point.x, y: -point.y };
 }
 
@@ -79,7 +79,7 @@ export function bounceResult(
   hitterHalf: CourtHalf,
   field: TargetField,
 ): BounceResult {
-  const { x, y } = fromHitterView(bouncePoint, hitterHalf);
+  const { x, y } = toHitterView(bouncePoint, hitterHalf);
   if (y <= 0) {
     return "net";
   }
@@ -104,7 +104,7 @@ export function namedArea(
   if (result !== "in" && result !== "lineBall") {
     return result;
   }
-  const { x, y } = fromHitterView(bouncePoint, hitterHalf);
+  const { x, y } = toHitterView(bouncePoint, hitterHalf);
   const depth = y <= MAX_SHORT_DEPTH ? "short" : y <= MAX_MIDDLE_DEPTH ? "middle" : "deep";
   const side = Math.abs(x) <= MAX_CENTER_X ? "Center" : x < 0 ? "Left" : "Right";
   return `${depth}${side}`;

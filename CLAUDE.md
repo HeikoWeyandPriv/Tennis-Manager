@@ -12,7 +12,7 @@ Browserbasierter Tennis-Manager. Hook: **simple Regeln, taktisch komplexe Matche
 | --------------------------- | -------------------------------------------------- |
 | Spieldesign (Was und Warum) | `docs/design/` – Einstieg: `docs/design/README.md` |
 | Begriffe                    | `docs/design/glossar.md`                           |
-| Zahlenwerte                 | `docs/design/balancing.md`, später `config/`       |
+| Zahlenwerte                 | `docs/design/balancing.md` und `config/`           |
 | Architektur                 | `docs/architecture/overview.md`                    |
 | Architekturentscheidungen   | `docs/architecture/adr/`                           |
 | Code-Konventionen           | `docs/architecture/code-conventions.md`            |

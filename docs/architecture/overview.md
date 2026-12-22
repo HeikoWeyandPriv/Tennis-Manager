@@ -38,7 +38,7 @@ Zusammenfassung des aktuellen Stands. Die Begründungen stehen in den [ADRs](adr
 packages/
   engine/      Spiellogik – reines TypeScript, ohne DOM
   app/         Oberfläche (React), Match-Darstellung (PixiJS), Persistenz (Dexie)
-config/        Balancing-Werte (typisierte TypeScript-Module, ADR 0013)
+config/        Balancing-Werte und Spielervorlagen (typisierte TypeScript-Module, ADR 0013)
 tools/         Hilfsskripte, z. B. Balancing-Simulation
 ```
 
@@ -54,9 +54,9 @@ tools/         Hilfsskripte, z. B. Balancing-Simulation
 Beide sind Workspace-Pakete (ADR 0004) und werden von `pnpm typecheck`, `pnpm lint`, `pnpm format:check` und der CI miterfasst.
 
 - **`tools/`** (`@tennis-manager/tools`): Hilfsskripte, z. B. Spielstandverlauf, Massentest, Textprotokoll (ADR 0008). Jedes Skript liegt als `tools/src/<name>.ts` und exportiert `main(args)`. Ausführung über den festen Befehl `pnpm tool <name> [Argumente]`, z. B. `pnpm tool example`. `example` enthält keine Spiellogik und belegt nur die Ausführung. Aufrufe der Abnahmewerkzeuge für M1 (`score-log`): `tools/README.md`.
-- **`config/`** (`@tennis-manager/config`): Ablage der Balancing-Werte. Das Format ist festgelegt (typisierte TypeScript-Module, [ADR 0013](adr/0013-konfiguration-balancing-werte-als-typisierte-module.md), Issue #49). Enthalten sind die Werte für den Ballwechsel in M2.1 (`BALANCING`) und die Spielervorlagen (`PLAYER_TEMPLATES`, Issue #163). Das Zählformat ist ein Parameter der Match-Konfiguration; feste Tennisregeln und fest entschiedene Maße stehen als benannte Konstanten im Code (Issue #97, #163).
+- **`config/`** (`@tennis-manager/config`): Ablage der Balancing-Werte und Spielervorlagen. Das Format ist festgelegt (typisierte TypeScript-Module, [ADR 0013](adr/0013-konfiguration-balancing-werte-als-typisierte-module.md), Issue #49). Enthalten sind die Werte für den Ballwechsel in M2.1 (`BALANCING`) und die Spielervorlagen (`PLAYER_TEMPLATES`, Issue #163). Das Zählformat ist ein Parameter der Match-Konfiguration; feste Tennisregeln und fest entschiedene Maße stehen als benannte Konstanten im Code (Issue #97, #163).
 - **Ausführungswerkzeug:** `tsx` (Entwicklungsabhängigkeit, [ADR 0017](adr/0017-tsx-fuer-die-ausfuehrung-von-skripten.md)). Node allein kann die Engine nicht laden, weil deren relative Importe ohne Dateiendung geschrieben sind. Folge: `pnpm tool` startet `tsx tools/run.ts`; `tools` hängt per Workspace von `engine` ab. `engines.node` bleibt `>=22.18`, Skripte nutzen weiter nur löschbare TypeScript-Syntax (`erasableSyntaxOnly`) und Importe mit Endung `.ts` innerhalb von `tools/`.
-- **Abhängigkeitsregeln:** `tools` und `app` dürfen `engine` und `config` nutzen; `engine` importiert nichts daraus (ESLint-Regel für `@tennis-manager/*`). `config` importiert aus `engine` nur Typen (ADR 0013).
+- **Abhängigkeitsregeln:** `tools` und `app` dürfen `engine` und `config` nutzen; `engine` importiert nichts daraus (ESLint-Regel für `@tennis-manager/*`). `config` importiert aus `engine` nur Typen (ADR 0013, ebenfalls per ESLint geprüft).
 
 ## Datenfluss
 

@@ -13,7 +13,8 @@ describe("player templates", () => {
     ]);
   });
 
-  // The engine rejects anything else (docs/design/05-attribute.md).
+  // The engine rejects anything else (docs/design/05-attribute.md). The limits are repeated
+  // from `packages/engine/src/player/player.ts`: this package imports only types (ADR 0013).
   it.each(TEMPLATES)("%s has valid values", (_name, template) => {
     const { height, gameIntelligence } = template.innate;
     const attributes = [

@@ -22,6 +22,8 @@ const {
 } = BALANCING;
 
 // Court dimensions in decimeters (docs/design/balancing.md, "Platz und Koordinaten").
+// Repeated from `packages/engine/src/court/court.ts`, because this package imports only
+// types from the engine (ADR 0013).
 const SIDELINE = 41;
 const SERVICE_LINE = 64;
 const BASELINE = 119;
@@ -56,6 +58,11 @@ describe("balancing values", () => {
     expectBetween(position.distanceFromNet, 1, RUN_OFF_Y);
   });
 
+  it("receiver and recovery position lie behind the service line", () => {
+    expect(positions.receiver.distanceFromNet).toBeGreaterThan(SERVICE_LINE);
+    expect(positions.recovery.distanceFromNet).toBeGreaterThan(SERVICE_LINE);
+  });
+
   it("server stands behind the baseline within the sidelines", () => {
     expect(positions.server.distanceFromNet).toBeGreaterThanOrEqual(BASELINE);
     expectBetween(positions.server.distanceFromCenter, 1, SIDELINE);
@@ -63,7 +70,6 @@ describe("balancing values", () => {
 
   it.each([
     ["side", skill.sideWeight],
-    ["serve flight time", ballSpeed.serveFlightTimeFactor],
     ["lowest net probability", net.probability.atHighest],
     ["highest net probability", net.probability.atLowest + poorArrival.maxNetProbabilityIncrease],
   ])("%s lies between 0 and 1", (_name, value) => {
@@ -95,6 +101,8 @@ describe("balancing values", () => {
     expect(rally.safe).toBeGreaterThan(rally.medium);
     expect(rally.medium).toBeGreaterThan(rally.aggressive);
     expect(serve.safe).toBeGreaterThan(serve.medium);
+    expect(rally.aggressive).toBeGreaterThan(0);
+    expect(serve.medium).toBeGreaterThan(0);
     expect(rally.safe).toBeLessThan(SIDELINE);
     // Both margins of the service box must leave room for a target.
     expect(serve.safe).toBeLessThan(SIDELINE / 2);
@@ -117,6 +125,30 @@ describe("balancing values", () => {
     expect(net.probability.atHighest).toBeLessThan(net.probability.atLowest);
   });
 
+  // Rough upper limits: they catch a wrong unit or a slipped decimal point.
+  it.each([
+    ["running speed in m/s", movement.runningSpeed.atHighest, 10],
+    ["reaction time in s", movement.reactionTime.atLowest, 1],
+    ["follow-through in s", movement.followThrough.serve, 2],
+    ["time reserve in s", arrival.fullQualityTimeReserve, 2],
+    ["missed deviation in cm", arrival.missedDeviationCm, 100],
+    ["rally ball speed in m/s", ballSpeed.rally.power.atHighest, 60],
+    ["serve speed in m/s", ballSpeed.serve.power.atHighest, 80],
+    ["scatter in dm", scatter.deviation.atLowest, SIDELINE],
+    ["center of the scatter curve", scatter.curve.center, 100],
+    ["center of the net curve", net.curve.center, 100],
+    ["longest bounce in dm", Math.max(...Object.values(flightProfile.rally)), 100],
+    ["bounce of the serve in dm", flightProfile.serve, 100],
+  ])("%s is plausible", (_name, value, max) => {
+    expectBetween(value, 0, max);
+  });
+
+  it("serve slows down but arrives", () => {
+    // The flight time is divided by the reduced speed, so 0 would never arrive.
+    expect(ballSpeed.serveFlightTimeFactor).toBeGreaterThan(0);
+    expect(ballSpeed.serveFlightTimeFactor).toBeLessThanOrEqual(1);
+  });
+
   it("follow-through takes longer after the serve", () => {
     expect(movement.followThrough.serve).toBeGreaterThan(movement.followThrough.rally);
   });
@@ -133,7 +165,8 @@ describe("balancing values", () => {
     expect(arrival.fullQualityTimeReserve).toBeGreaterThan(0);
     expect(arrival.missedDeviationCm).toBeGreaterThan(0);
     expectBetween(arrival.justInTimeQuality, 1, 100);
-    expectBetween(arrival.bands.underPressure, 1, arrival.bands.comfortable);
+    expect(arrival.bands.underPressure).toBeGreaterThan(1);
+    expect(arrival.bands.underPressure).toBeLessThan(arrival.bands.comfortable);
     expectBetween(arrival.bands.comfortable, 1, 100);
     expectBetween(poorArrival.belowArrivalQuality, 1, 100);
     expect(poorArrival.maxScatterFactor).toBeGreaterThanOrEqual(1);
@@ -178,7 +211,8 @@ describe("balancing values", () => {
       expect(distance).toBeGreaterThan(0);
     }
     expect(Number.isInteger(maxShotsPerPoint)).toBe(true);
-    expect(maxShotsPerPoint).toBeGreaterThan(0);
+    // Far above any normal rally, otherwise the safeguard would end regular points.
+    expect(maxShotsPerPoint).toBeGreaterThanOrEqual(50);
   });
 
   it.each([

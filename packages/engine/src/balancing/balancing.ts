@@ -28,13 +28,13 @@ export type Curve = { readonly center: number; readonly width: number };
 /** Range of the arrival quality in which a target moves from the safe to the tactical one. */
 export type Transition = { readonly from: number; readonly to: number };
 
-/** Starting position, as distances so that it holds for both halves and both sides. */
-export type StartingPosition = {
+/** Position of a player, as distances so that it holds for both halves and both sides. */
+export type CourtPosition = {
   readonly distanceFromCenter: number;
   readonly distanceFromNet: number;
 };
 
-/** Preferred half of the opponent's court: where his forehand or backhand lies. */
+/** Preferred side of the opponent's field: where his forehand or backhand lies. */
 export type TargetSideMix = { readonly forehand: number; readonly backhand: number };
 
 /** Tactics for one of the two serves. */
@@ -59,15 +59,19 @@ export type Tactics = {
 /** All balancing values of the point simulation in M2.1. */
 export type Balancing = {
   readonly positions: {
-    readonly server: StartingPosition;
-    readonly receiver: StartingPosition;
-    readonly recovery: StartingPosition;
+    readonly server: CourtPosition;
+    readonly receiver: CourtPosition;
+    readonly recovery: CourtPosition;
   };
 
   /** Skill of a shot, combined from side and shot type. */
   readonly skill: {
     /** Weight of forehand or backhand; the shot type gets the rest. */
     readonly sideWeight: number;
+    /**
+     * Added only to the backhand shots the backhand type favors: slice and drop shot if
+     * one-handed, power and topspin if two-handed (docs/design/05-attribute.md).
+     */
     readonly backhandTypeBonus: number;
   };
 
@@ -140,7 +144,10 @@ export type Balancing = {
     readonly curve: Curve;
   };
 
-  /** Surcharges for a poor arrival; they reach their maximum at arrival quality 0. */
+  /**
+   * Surcharges for a poor arrival: zero at the threshold, growing with the square of the
+   * shortfall to their maximum at arrival quality 0.
+   */
   readonly poorArrival: {
     readonly belowArrivalQuality: number;
     readonly maxScatterFactor: number;
@@ -152,7 +159,10 @@ export type Balancing = {
     readonly shotDemand: { readonly [T in ShotType]: number };
     readonly feasibilityCurveWidth: number;
     readonly suitability: {
-      /** Distance over which the suitability of the drop shot changes by the factor e. */
+      /**
+       * Suitability of the drop shot: 1 against an opponent at the baseline, changing by
+       * the factor e over this distance, higher the deeper he stands.
+       */
       readonly dropShotDistanceScale: number;
       /** Suitability of lob and power against an opponent at the net; 1 at the baseline. */
       readonly lobAndPowerAtNet: number;

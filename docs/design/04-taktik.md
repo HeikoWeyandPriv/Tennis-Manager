@@ -37,7 +37,7 @@ Die Schlagtypen sind in [02 Punktsimulation](02-punktsimulation.md) definiert.
 
 **Vorhand ← ausgewogen → Rückhand** des Gegners
 
-Bestimmt, auf welche Seite des Gegners bevorzugt gespielt wird. Berücksichtigt die Händigkeit des Gegners. Gemeint ist die Platzhälfte, nicht die Körperseite; „ausgewogen“ heißt 50:50 zwischen beiden Seiten. Steht der Gegner weit außen, geht der Ball öfter ins offene Feld (siehe [Zielwahl](02-punktsimulation.md#zielwahl)).
+Bestimmt, auf welche Seite des Gegners bevorzugt gespielt wird. Berücksichtigt die Händigkeit des Gegners. Gemeint ist die Seite des Felds, nicht die Körperseite; „ausgewogen“ heißt 50:50 zwischen beiden Seiten. Steht der Gegner weit außen, geht der Ball öfter ins offene Feld (siehe [Zielwahl](02-punktsimulation.md#zielwahl)).
 
 ### Grundlinie ↔ Netz
 
