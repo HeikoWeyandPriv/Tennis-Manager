@@ -10,7 +10,7 @@ import tseslint from "typescript-eslint";
 const ENUM_SYNTAX = {
   selector: "TSEnumDeclaration",
   message:
-    "Keine enum-Deklarationen: String-Union-Typen verwenden (Code-Konventionen, Typisierung).",
+    'No enum declarations: use string union types (code conventions, section "Typisierung").',
 };
 
 // No network access at runtime in engine and app (ADR 0019; Issue #129).
@@ -56,12 +56,11 @@ const DEEP_PACKAGE_IMPORT = {
 const ENGINE_IMPORT_PATTERNS = [
   {
     group: ["@tennis-manager/*"],
-    message: "Die Engine darf keine anderen Workspace-Pakete importieren (ADR 0004).",
+    message: "The engine must not import other workspace packages (ADR 0004).",
   },
   {
     group: ["react", "react-*", "pixi.js", "dexie", "zustand"],
-    message:
-      "Die Engine darf keine UI-, Darstellungs- oder Persistenz-Bibliotheken importieren (ADR 0003).",
+    message: "The engine must not import UI, rendering or persistence libraries (ADR 0003).",
   },
 ];
 
@@ -108,7 +107,7 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
 
-  // Code-Konventionen (docs/architecture/code-conventions.md), gelten für alle Pakete
+  // Code conventions (docs/architecture/code-conventions.md), apply to all packages
   {
     files: ["**/*.{ts,tsx}"],
     rules: {
@@ -124,7 +123,7 @@ export default tseslint.config(
           format: ["PascalCase"],
           custom: { regex: "^I[A-Z]", match: false },
         },
-        // Schlüssel, Importe und Enum-ähnliche Namen folgen oft externen Vorgaben.
+        // Keys, imports and enum-like names often follow external requirements.
         { selector: ["objectLiteralProperty", "typeProperty", "import"], format: null },
       ],
       "@typescript-eslint/consistent-type-imports": "error",
@@ -149,7 +148,7 @@ export default tseslint.config(
     },
   },
 
-  // Keine Default-Exporte im Quellcode; Konfigurationsdateien der Werkzeuge sind ausgenommen
+  // No default exports in source code; configuration files of the tooling are exempt
   {
     files: ["packages/*/src/**/*.{ts,tsx}", "tools/src/**/*.ts", "config/src/**/*.ts"],
     rules: {
@@ -168,13 +167,13 @@ export default tseslint.config(
     },
   },
 
-  // Tests dürfen Annahmen mit `!` ausdrücken
+  // Tests may express assumptions with `!`
   {
     files: ["**/*.test.{ts,tsx}"],
     rules: { "@typescript-eslint/no-non-null-assertion": "off" },
   },
 
-  // Keine Konsolenausgabe in Engine und App; `tools/` darf sie nutzen
+  // No console output in engine and app; `tools/` may use it
   {
     files: ["packages/*/src/**/*.{ts,tsx}"],
     rules: { "no-console": "error" },
@@ -212,7 +211,7 @@ export default tseslint.config(
     },
   },
 
-  // Engine: ADR 0003 – keine Browser-APIs, deterministisch
+  // Engine: ADR 0003 – no browser APIs, deterministic
   {
     files: ["packages/engine/**/*.ts"],
     rules: {
@@ -231,12 +230,12 @@ export default tseslint.config(
           "setInterval",
         ].map((name) => ({
           name,
-          message: "Die Engine darf keine Browser- oder Laufzeit-APIs verwenden (ADR 0003).",
+          message: "The engine must not use browser or runtime APIs (ADR 0003).",
         })),
         {
           name: "Date",
           message:
-            "Die Engine darf keine Systemzeit verwenden (ADR 0003). Zeit ist Teil des Spielzustands.",
+            "The engine must not use the system time (ADR 0003). Time is part of the game state.",
         },
         ...NETWORK_GLOBALS,
       ],
@@ -246,7 +245,7 @@ export default tseslint.config(
           object: "Math",
           property: "random",
           message:
-            "Die Engine muss deterministisch sein (ADR 0003). Nur den Zufallsgenerator mit Seed aus dem Spielzustand verwenden.",
+            "The engine must be deterministic (ADR 0003). Use only the seeded random number generator from the game state.",
         },
         ...NETWORK_PROPERTIES,
       ],
@@ -258,7 +257,7 @@ export default tseslint.config(
   // Package boundaries and engine import rules (one rule, set once per file)
   ...PACKAGE_BOUNDARY_BLOCKS,
 
-  // App: Browser-Umgebung und React-Hooks-Regeln
+  // App: browser environment and React hooks rules
   {
     files: ["packages/app/**/*.{ts,tsx}"],
     languageOptions: {
@@ -267,7 +266,7 @@ export default tseslint.config(
     ...reactHooks.configs.flat["recommended-latest"],
   },
 
-  // Konfigurationsdateien, tools/ und config/ laufen in Node
+  // Configuration files, tools/ and config/ run in Node
   {
     files: ["*.js", "packages/*/*.config.ts", "tools/**/*.ts", "config/**/*.ts"],
     languageOptions: {

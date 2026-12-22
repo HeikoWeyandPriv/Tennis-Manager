@@ -6,13 +6,13 @@ Konfiguration: [`eslint.config.js`](../../eslint.config.js), [`.prettierrc.json`
 
 ## 1. Sprache
 
-| Regel                                                                                                                                                              | Prüfung |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
-| Bezeichner und Code-Kommentare sind **englisch**.                                                                                                                  | manuell |
-| Dokumentation, Issues und Pull Requests bleiben **deutsch** (siehe `CLAUDE.md`).                                                                                   | manuell |
-| Texte, die Spielende sehen (Oberfläche), sind deutsch. Fehlermeldungen für Entwickelnde (`Error`-Meldungen, Logs) sind englisch.                                   | manuell |
-| Jeder Bezeichner, der einen Spielbegriff meint, verwendet den englischen Bezeichner aus der Tabelle unten. Neue Spielbegriffe kommen zuerst ins Glossar (Regel 7). | manuell |
-| Ein Glossarbegriff hat genau einen englischen Bezeichner; keine Synonyme (z. B. nicht `shot` für `Schlag` und `stroke` nebeneinander).                             | manuell |
+| Regel                                                                                                                                                                                                                                                                          | Prüfung |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
+| Bezeichner und Code-Kommentare sind **englisch**.                                                                                                                                                                                                                              | manuell |
+| Dokumentation, Issues und Pull Requests bleiben **deutsch** (siehe `CLAUDE.md`).                                                                                                                                                                                               | manuell |
+| Texte, die Spielende sehen (Oberfläche), sind deutsch. Fehlermeldungen für Entwickelnde (`Error`-Meldungen, Logs) sind englisch. Ausnahme: Konsolenausgaben der Test- und Hilfswerkzeuge in `tools/` dürfen deutsch sein. Geworfene `Error`-Meldungen sind auch dort englisch. | manuell |
+| Jeder Bezeichner, der einen Spielbegriff meint, verwendet den englischen Bezeichner aus der Tabelle unten. Neue Spielbegriffe kommen zuerst ins Glossar (Regel 7).                                                                                                             | manuell |
+| Ein Glossarbegriff hat genau einen englischen Bezeichner; keine Synonyme (z. B. nicht `shot` für `Schlag` und `stroke` nebeneinander).                                                                                                                                         | manuell |
 
 ### Zuordnung Glossarbegriff → Bezeichner
 
