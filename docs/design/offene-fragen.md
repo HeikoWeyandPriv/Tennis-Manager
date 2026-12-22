@@ -14,7 +14,7 @@
 ## Simulation
 
 - **Wirkung der Beläge:** Sand, Rasen und Hartplatz beeinflussen die Ausführung der Schlagtypen (siehe [02 Punktsimulation](02-punktsimulation.md)). Offen: Wie stark wirkt jeder Belag je Typ? Beeinflusst der Belag zusätzlich Ankunft, Laufwege oder Energieverbrauch? Wie wird einem Match sein Belag zugeordnet, z. B. über das Turnier?
-- **Situationsfilter:** Wie der Filter aus Ankunftsqualität und relativer Fähigkeit die möglichen Schläge berechnet und welche Stufen er aus den Positionen bildet (z. B. „weit hinter der Grundlinie“, „Netz“). Issue #140.
+- **Extremer Schlagmix:** Steht ein Schlagtyp auf 100 %, bleibt der Situationsfilter wirkungslos, weil auf 100 % hochgerechnet wird. Wie damit umgegangen wird, klärt Issue #45.
 - **Konter-Dynamik:** Ob und wie Konter-Beziehungen zwischen Schlagtypen (und der Rückhandtyp gegen hohen Topspin) wirken. Issue #144.
 - **Kontaktpunkt beim Volley:** Wo ein Ball vor dem Aufsetzen getroffen wird. Issue #106.
 - **Gewichte und Flugprofile:** Gewichte der Einflüsse je Ergebnis und Werte der Flugprofile (Abstand Aufsetzpunkt → Schlagort, Slice-Ablenkung). Massentest, Issue #43.

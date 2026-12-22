@@ -23,6 +23,7 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Ankunft                 | `arrival`              |
 | Ankunftsqualität        | `arrivalQuality`       |
 | Ansichtsmodus           | `viewMode`             |
+| Anspruch                | `shotDemand`           |
 | Archetyp                | `archetype`            |
 | Aufschläger             | `server`               |
 | Aufschlägerquote        | `serverWinProbability` |
@@ -34,6 +35,7 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Breakball               | `breakPoint`           |
 | Changeover              | `changeover`           |
 | Drehbuch                | `scenario`             |
+| Eignung                 | `suitability`          |
 | Eingabe                 | `input`                |
 | Einstand                | `deuce`                |
 | Energie                 | `energy`               |
@@ -53,6 +55,7 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Gewinnsätze             | `setsToWin`            |
 | Laufgeschwindigkeit     | `runningSpeed`         |
 | Linienball              | `lineBall`             |
+| Machbarkeit             | `feasibility`          |
 | Match-Konfiguration     | `matchConfig`          |
 | Match-Start             | `matchStart`           |
 | Match-Zustand           | `matchState`           |
@@ -61,6 +64,7 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Münzwurf                | `coinToss`             |
 | Optimale Entfernung     | `optimalDistance`      |
 | Optimaler Schlagort     | `optimalHitPoint`      |
+| Persönlicher Anspruch   | `personalShotDemand`   |
 | Punkt (Spielstand)      | `point`                |
 | Punktergebnis           | `pointResult`          |
 | Punktsimulation         | `pointSimulation`      |

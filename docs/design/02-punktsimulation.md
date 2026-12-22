@@ -40,7 +40,7 @@ Grund: Rohe Koordinaten lesen nur Entwickler und Tests; mit der Netzmitte sind d
 
 ### Spielerposition
 
-Die Position eines Spielers ist eine Koordinate. Wie der Situationsfilter daraus seine Stufen bildet (z. B. „weit hinter der Grundlinie“, „Netz“), wird in Issue #140 entschieden.
+Die Position eines Spielers ist eine Koordinate. Der [Situationsfilter](#situationsfilter) nutzt den Abstand des Gegners zum Netz stufenlos, ohne feste Bereiche.
 
 ### Zielpunkt, Aufsetzpunkt und optimaler Schlagort
 
@@ -73,14 +73,14 @@ Wie gut erreicht der Spieler den Ball? Die Ankunft ist ein **Wettlauf über Zeit
 - **knapp**
 - **nicht erreicht** – Winner für den Gegner
 
-Welche Schläge bei welcher Ankunftsqualität möglich sind, berechnet der [Situationsfilter](#situationsfilter).
+Wie sinnvoll ein Schlag bei welcher Ankunftsqualität ist, berechnet der [Situationsfilter](#situationsfilter).
 
 ### 2. Schlagwahl
 
 Welcher Schlag wird gespielt, und wohin?
 
-1. Die **Situation** (Ankunftsqualität, eigene Position, Position des Gegners) bestimmt, welche Schlagtypen möglich sind (**Situationsfilter**).
-2. Der **Schlagmix** aus der Taktik gewichtet die verbleibenden Typen; die Anteile werden auf 100 % hochgerechnet.
+1. Der **Situationsfilter** bestimmt je Schlagtyp, wie gut er zur Situation passt: aus Ankunftsqualität, Fähigkeit und Position des Gegners (siehe [Situationsfilter](#situationsfilter)).
+2. Der **Schlagmix** aus der Taktik wird damit gewichtet; die Anteile werden auf 100 % hochgerechnet. Daraus würfelt die Engine den Schlagtyp.
 3. **Zielseite**, **Grundlinie ↔ Netz** und **Risiko** bestimmen den **Zielpunkt** und ob ein Netzangriff erfolgt.
 
 Siehe [04 Taktik](04-taktik.md) für die Regler.
@@ -119,7 +119,7 @@ Festgelegt in Issue #42.
 | Geschwindigkeit, beim Slice auch Ablenkung  | Risiko, Fähigkeit des gewählten Schlags                    |
 | Laufgeschwindigkeit                         | Schnelligkeit, Körpergröße (Malus ab 190 cm), Energie      |
 
-- **Relativ und absolut:** Welche Schläge möglich sind, zählt relativ zum Spieler ([Situationsfilter](#situationsfilter)). Die Ergebnisse rechnen absolut: Ein schwacher Spieler wählt seinen relativ besten Schlag, trifft aber trotzdem schlechter als ein starker.
+- **Relativ und absolut:** Welchen Schlag ein Spieler wählt, zählt relativ zum Spieler ([Situationsfilter](#situationsfilter)). Die Ergebnisse rechnen absolut: Ein schwacher Spieler wählt seinen relativ besten Schlag, trifft aber trotzdem schlechter als ein starker.
 - **Risiko** legt den Zielpunkt näher an die Linie (seitlich und an der Grundlinie), macht den Ball schneller und Netzfehler wahrscheinlicher. Auf die Streuung wirkt es nicht direkt.
 - **Energie** ist in den Listen vorgesehen, wirkt in M2 aber neutral (Issue #105).
 - **Körpergröße** wirkt ab 190 cm: als Malus auf die Laufgeschwindigkeit und als Bonus auf den Aufschlag (Issue #110, siehe [05 Attribute](05-attribute.md#körpergröße)).
@@ -150,15 +150,36 @@ Ein Punkt endet durch:
 
 ## Situationsfilter
 
-Die Situation schlägt die Tendenz. Wie der Filter aus **Ankunftsqualität** und **relativer Fähigkeit** die möglichen Schläge berechnet und welche Stufen er aus den Positionen bildet, wird in Issue #140 entschieden. Beispiele (bisherige Beschreibung, wird mit #140 überarbeitet):
+Die Situation schlägt die Tendenz. Festgelegt in Issue #140.
 
-| Situation                                         | Wirkung auf die Schlagwahl                                                |
-| ------------------------------------------------- | ------------------------------------------------------------------------- |
-| Ankunft knapp                                     | Power und Stop kaum möglich, Lob und Slice werden wahrscheinlicher        |
-| Ankunft bequem, Gegner weit hinter der Grundlinie | alle Typen möglich, Stop bekommt einen Bonus                              |
-| Gegner am Netz                                    | Lob und Power (als Passierschlag) dominieren                              |
-| Eigener Spieler am Netz                           | Volley bzw. Schmetterball (Attribut Netzspiel)                            |
-| Ankunft bequem im Mittelfeld                      | Netzangriff wird wahrscheinlicher, wenn die Tendenz Netzangriffe vorsieht |
+> Gewicht eines Schlagtyps = Schlagmix × Machbarkeit × Eignung
+
+Die Gewichte werden auf 100 % hochgerechnet. Der Filter ist **weich**: Schlagtypen werden allmählich seltener, aber nie ganz unmöglich; es bleibt immer einer übrig. Er gilt für alle Rallyeschläge einschließlich des Returns, nicht für den Aufschlag. In M2 stehen anstelle des Schlagmix neutrale Grundgewichte (Issue #104).
+
+### Machbarkeit
+
+Die Machbarkeit sagt, wie gut ein Schlagtyp zur **Ankunftsqualität** passt:
+
+1. **Anspruch:** Jeder Schlagtyp hat einen festen Anspruch an die Ankunftsqualität. Er steht im [Balancing](balancing.md#situationsfilter) und gilt für alle Spieler gleich. Slice und Lob sind anspruchslos, Power und Stop anspruchsvoll.
+2. **Eigener Durchschnitt:** Mittelwert der Fähigkeiten des Spielers in allen fünf Schlagtypen auf der Seite, auf der er den Ball spielt. „Fähigkeit“ ist derselbe Wert wie in der [Ausführung](#3-ausführung).
+3. **Persönlicher Anspruch** = Anspruch − (Fähigkeit − eigener Durchschnitt). Was ein Spieler relativ gut beherrscht, spielt er auch bei schlechterer Ankunft.
+4. **Machbarkeit** = 1 / (1 + e^(−(Ankunftsqualität − persönlicher Anspruch) / Breite)). Das ist die logistische Kurve des [Rechenmodells](#rechenmodell). Liegt die Ankunftsqualität genau auf dem persönlichen Anspruch, ergibt sie 50 %.
+
+Die Machbarkeit ist **keine Erfolgschance**: Sie beeinflusst nur, wie oft ein Schlagtyp gewählt wird. Ob der Schlag gelingt, entscheidet danach die [Ausführung](#3-ausführung) mit absoluten Werten. Ein Rechenbeispiel steht im [Balancing](balancing.md#situationsfilter).
+
+### Eignung
+
+Die Eignung sagt, wie gut ein Schlagtyp zur **Position des Gegners** passt. Sie wirkt stufenlos über seinen Abstand zum Netz:
+
+- Je **tiefer** der Gegner steht, desto eher wird ein **Stop** gespielt.
+- Je **näher am Netz** er steht, desto eher werden **Lob** und **Power** (als Passierschlag) gespielt.
+
+Die Eignung steuert nur die Wahl. Ob der Gegner den Ball erreicht, ergibt sich aus dem Wettlauf bei der [Ankunft](#1-ankunft).
+
+### Nicht Teil des Filters
+
+- **Eigener Spieler am Netz** (Volley, Schmetterball): Issue #106
+- **Netzangriff** bei bequemer Ankunft im Mittelfeld: in M2 neutral (Issue #104), danach über die Tendenz Grundlinie ↔ Netz
 
 ## Schlagtypen (Rallye)
 
