@@ -1,6 +1,6 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import type { Player } from "../player/player";
+import { createTestPlayer } from "../player/test-player";
 import { positionAfterRecovery, reactionTime, runningSpeed } from "./movement";
 
 // Own test values, independent of `config/` (ADR 0008).
@@ -14,39 +14,11 @@ const BALANCING = {
   positions: {
     server: { distanceFromCenter: 5, distanceFromNet: 119 },
     receiver: { distanceFromCenter: 28, distanceFromNet: 130 },
-    recovery: { distanceFromCenter: 0, distanceFromNet: 119 },
+    recovery: { distanceFromCenter: 4, distanceFromNet: 110 },
   },
 };
 
-function playerWith(values: {
-  quickness?: number;
-  height?: number;
-  gameIntelligence?: number;
-}): Player {
-  return {
-    technical: {
-      forehand: 50,
-      backhand: 50,
-      power: 50,
-      topspin: 50,
-      slice: 50,
-      dropShot: 50,
-      lob: 50,
-      netPlay: 50,
-      powerServe: 50,
-      kickServe: 50,
-      sliceServe: 50,
-    },
-    physical: { stamina: 50, quickness: values.quickness ?? 100, regeneration: 50 },
-    innate: {
-      handedness: "right",
-      height: values.height ?? 180,
-      backhandType: "twoHanded",
-      gameIntelligence: values.gameIntelligence ?? 100,
-    },
-    mental: { mentalStrength: 50, confidence: 50 },
-  };
-}
+const FAST_PLAYER = createTestPlayer({ physical: { quickness: 100 } });
 
 describe("reactionTime", () => {
   it.each([
@@ -54,7 +26,8 @@ describe("reactionTime", () => {
     [50.5, 0.3],
     [100, 0.2],
   ])("with game intelligence %s is %s s", (gameIntelligence, expected) => {
-    expect(reactionTime(playerWith({ gameIntelligence }), BALANCING)).toBeCloseTo(expected, 10);
+    const player = createTestPlayer({ innate: { gameIntelligence } });
+    expect(reactionTime(player, BALANCING)).toBeCloseTo(expected, 10);
   });
 });
 
@@ -64,34 +37,38 @@ describe("runningSpeed", () => {
     [50.5, 4],
     [100, 5],
   ])("with quickness %s is %s m/s", (quickness, expected) => {
-    expect(runningSpeed(playerWith({ quickness }), BALANCING)).toBeCloseTo(expected, 10);
+    const player = createTestPlayer({ physical: { quickness } });
+    expect(runningSpeed(player, BALANCING)).toBeCloseTo(expected, 10);
   });
 
   it.each([
-    [160, 5],
-    [190, 5],
-    [191, 4.98],
-    [215, 4.5],
-  ])("with a height of %s cm is %s m/s", (height, expected) => {
-    expect(runningSpeed(playerWith({ height }), BALANCING)).toBeCloseTo(expected, 10);
+    [160, 100, 5],
+    [190, 100, 5],
+    [191, 100, 4.98],
+    [215, 100, 4.5],
+    // The penalty is a share of the own speed, not of the highest one.
+    [215, 1, 2.7],
+  ])("with a height of %s cm and quickness %s is %s m/s", (height, quickness, expected) => {
+    const player = createTestPlayer({ physical: { quickness }, innate: { height } });
+    expect(runningSpeed(player, BALANCING)).toBeCloseTo(expected, 10);
   });
 });
 
 describe("positionAfterRecovery", () => {
-  // 50 dm away from the recovery position (0, -119); the player runs 50 dm per second.
+  // 50 dm away from the recovery position (4, -110); the player runs 50 dm per second.
   const SITUATION = {
-    player: playerWith({}),
+    player: FAST_PLAYER,
     courtHalf: "lower",
-    position: { x: 30, y: -159 },
+    position: { x: 34, y: -150 },
     ownShot: "rally",
   } as const;
 
   it.each([
-    ["during the follow-through", 0.3, { x: 30, y: -159 }],
-    ["at the end of the follow-through", 0.5, { x: 30, y: -159 }],
-    ["halfway", 1, { x: 15, y: -139 }],
-    ["exactly on arrival", 1.5, { x: 0, y: -119 }],
-    ["long after arrival", 5, { x: 0, y: -119 }],
+    ["during the follow-through", 0.3, { x: 34, y: -150 }],
+    ["at the end of the follow-through", 0.5, { x: 34, y: -150 }],
+    ["halfway", 1, { x: 19, y: -130 }],
+    ["exactly on arrival", 1.5, { x: 4, y: -110 }],
+    ["long after arrival", 5, { x: 4, y: -110 }],
   ])("stops when the opponent hits %s", (_name, timeUntilOpponentHits, expected) => {
     expect(positionAfterRecovery({ ...SITUATION, timeUntilOpponentHits }, BALANCING)).toEqual(
       expected,
@@ -105,21 +82,22 @@ describe("positionAfterRecovery", () => {
         { ...SITUATION, ownShot: "serve", timeUntilOpponentHits: 1.3 },
         BALANCING,
       ),
-    ).toEqual({ x: 15, y: -139 });
+    ).toEqual({ x: 19, y: -130 });
   });
 
-  it("is slower for a very tall player", () => {
-    // 215 cm: 4.5 m/s, so 22.5 dm of 50 in half a second.
+  it.each([
+    // 0.6 s of running: 27 of 50 dm at 4.5 m/s, 18 of 50 dm at 3 m/s.
+    ["very tall", 215, 100, { x: 18, y: -128 }],
+    ["slow", 180, 1, { x: 23, y: -136 }],
+  ])("gets less far for a %s player", (_name, height, quickness, expected) => {
+    const player = createTestPlayer({ physical: { quickness }, innate: { height } });
     expect(
-      positionAfterRecovery(
-        { ...SITUATION, player: playerWith({ height: 215 }), timeUntilOpponentHits: 1 },
-        BALANCING,
-      ),
-    ).toEqual({ x: 17, y: -141 });
+      positionAfterRecovery({ ...SITUATION, player, timeUntilOpponentHits: 1.1 }, BALANCING),
+    ).toEqual(expected);
   });
 
-  it("gives whole decimeters within the run-off, mirrored on the other half", () => {
-    fc.assert(
+  it("gives whole decimeters within the run-off, mirrored on the other half", async () => {
+    await fc.assert(
       fc.property(
         fc.integer({ min: -78, max: 78 }),
         fc.integer({ min: -183, max: -1 }),
@@ -127,7 +105,7 @@ describe("positionAfterRecovery", () => {
         fc.integer({ min: 1, max: 100 }),
         (x, y, timeUntilOpponentHits, quickness) => {
           const shared = {
-            player: playerWith({ quickness }),
+            player: createTestPlayer({ physical: { quickness } }),
             ownShot: "rally",
             timeUntilOpponentHits,
           } as const;

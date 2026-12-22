@@ -1,3 +1,4 @@
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { flightTime, optimalHitPoint, type FlightKind } from "./ball-flight";
 
@@ -66,6 +67,29 @@ describe("optimalHitPoint", () => {
       x: 0,
       y: 183,
     });
+  });
+});
+
+describe("optimalHitPoint for random balls", () => {
+  it("is in whole decimeters within the run-off, mirrored on the other half", async () => {
+    const x = fc.integer({ min: -78, max: 78 });
+    await fc.assert(
+      fc.property(
+        fc.record({ x, y: fc.integer({ min: -183, max: -1 }) }),
+        fc.record({ x, y: fc.integer({ min: 1, max: 183 }) }),
+        fc.constantFrom<FlightKind>("power", "topspin", "slice", "dropShot", "lob", "serve"),
+        (start, bouncePoint, kind) => {
+          const turn = (point: { x: number; y: number }) => ({ x: -point.x + 0, y: -point.y });
+          const hitPoint = optimalHitPoint(start, bouncePoint, kind, BALANCING);
+          expect(Number.isInteger(hitPoint.x) && Number.isInteger(hitPoint.y)).toBe(true);
+          expect(Math.abs(hitPoint.x)).toBeLessThanOrEqual(78);
+          expect(Math.abs(hitPoint.y)).toBeLessThanOrEqual(183);
+          expect(optimalHitPoint(turn(start), turn(bouncePoint), kind, BALANCING)).toEqual(
+            turn(hitPoint),
+          );
+        },
+      ),
+    );
   });
 });
 

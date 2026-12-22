@@ -1,24 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { assertValidPlayer, type Player } from "./player";
+import { createTestPlayer } from "./test-player";
 
-const PLAYER: Player = {
-  technical: {
-    forehand: 50,
-    backhand: 50,
-    power: 50,
-    topspin: 50,
-    slice: 50,
-    dropShot: 50,
-    lob: 50,
-    netPlay: 50,
-    powerServe: 50,
-    kickServe: 50,
-    sliceServe: 50,
-  },
-  physical: { stamina: 50, quickness: 50, regeneration: 50 },
-  innate: { handedness: "right", height: 185, backhandType: "twoHanded", gameIntelligence: 50 },
-  mental: { mentalStrength: 50, confidence: 50 },
-};
+const PLAYER = createTestPlayer();
 
 /** The valid player with one field replaced; `undefined` removes the field. */
 function playerWith(group: keyof Player, name: string, value: unknown): unknown {

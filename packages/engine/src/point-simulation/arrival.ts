@@ -14,7 +14,10 @@ import type { Handedness, Player } from "../player/player";
 import { moveTowards, reactionTime, runningDistance, runningSpeed } from "./movement";
 
 const CENTIMETERS_PER_DECIMETER = 10;
-/** The ball is hit in the middle of the racket; 0 means it is missed. */
+/**
+ * Best arrival quality: the ball is hit in the middle of the racket; 0 means it is missed.
+ * A fixed scale, not balanced (docs/design/02-punktsimulation.md, "Ankunft").
+ */
 const MAX_ARRIVAL_QUALITY = 100;
 
 /** Side on which a player hits the ball. */

@@ -63,14 +63,14 @@ Wie gut erreicht der Spieler den Ball? Die Ankunft ist ein **Wettlauf über Zeit
 
 - **Ball:** Die Flugzeit ergibt sich aus der **Geschwindigkeit** des Schlags und der Strecke bis zum optimalen Schlagort. Beim Aufschlag ist die Geschwindigkeit das Anfangstempo; weil der Ball unterwegs deutlich langsamer wird, rechnet die Flugzeit dort mit einem Faktor (Issue #155). Rallye-Geschwindigkeiten gelten schon als Durchschnitt.
 - **Spieler:** Der optimale Schlagort ist ihm bekannt. Er startet nach einer **Reaktionszeit** (Spielintelligenz) und läuft mit seiner **Laufgeschwindigkeit** (Schnelligkeit, Körpergröße, Energie) dorthin, ohne Beschleunigungsphase.
-- **Vorhand oder Rückhand:** Entscheidend ist, auf welcher Seite des Spielers der optimale Schlagort liegt, wenn der Gegner schlägt. Auf der Vorhandseite oder genau auf seiner Höhe spielt er Vorhand, sonst Rückhand. Umlaufen gibt es nicht (Issue #161).
+- **Vorhand oder Rückhand (Schlagseite):** Entscheidend ist, auf welcher Seite des Spielers der optimale Schlagort liegt, wenn der Gegner schlägt. Auf der Vorhandseite oder genau auf seiner Höhe spielt er Vorhand, sonst Rückhand. Umlaufen gibt es nicht (Issue #161).
 - **Optimale Entfernung:** Der Spieler will nicht auf dem Kontaktpunkt stehen, sondern in einer **optimalen Entfernung** seitlich davon. Sie hängt von Körpergröße und Händigkeit ab (der Ball liegt auf der Vorhand- oder Rückhandseite) und ist auf der Vorhand am größten, auf der Rückhand geringer, bei beidhändiger Rückhand noch etwas geringer als bei einhändiger.
 - **Zielposition:** Er läuft auf geradem Weg zu dem Ort in optimaler Entfernung seitlich neben dem Kontaktpunkt, auf gleicher Höhe zum Netz (Issue #164). Die Reaktionszeit vergeht immer, auch wenn er schon richtig steht.
 - **Ankunftsqualität:** Eine Zahl dafür, wie gut der Spieler den Ball mit dem Schläger trifft (siehe unten). Sie ist die Grundlage für alle weiteren Schritte.
 
 **Ankunftsqualität als Treffpunkt am Schläger** (Issue #155): Der höchste Wert heißt mittig getroffen, ein sehr niedriger heißt Rahmentreffer, 0 heißt verpasst. Zwei Größen bestimmen sie nacheinander:
 
-1. **Zeitreserve:** Erreicht der Spieler die optimale Entfernung rechtzeitig, zählt die Zeit, die ihm bis zum Eintreffen des Balls bleibt. Mit genug Reserve trifft er mittig. Je knapper er ankommt, desto mehr schlägt er in Eile und desto schlechter trifft er.
+1. **Zeitreserve:** Erreicht der Spieler die Zielposition rechtzeitig, zählt die Zeit, die ihm bis zum Eintreffen des Balls bleibt. Mit genug Reserve trifft er mittig. Je knapper er ankommt, desto mehr schlägt er in Eile und desto schlechter trifft er.
 2. **Verbleibende Abweichung:** Kommt er zu spät, zählt der **Weg, der ihm bis zur Zielposition noch fehlt**, seitlich und in der Tiefe (Issue #164). Eine Zeitreserve hat er dann nicht. Die Qualität sinkt vom Wert der punktgenauen Ankunft weiter, bis der Ball außerhalb der Reichweite des Schlägers liegt und verpasst ist.
 
 Werte und Verlauf stehen im [Balancing](balancing.md#rechenmodell).
@@ -158,7 +158,7 @@ Die Engine liefert pro Punkt eine Ereignisliste, Schlag für Schlag. Schnittstel
 1. **Position des Schlägers** beim Schlag: der Kontaktpunkt, von dem der Ball startet
 2. **Aufsetzpunkt** mit dem Merkmal „aufgesetzt ja/nein“
 3. **optimaler Schlagort** für den Gegner
-4. **Endposition des Gegners**: seine Position beim Eintreffen des Balls, bei jeder Ankunft (Issue #161). Erreicht er den Ball rechtzeitig, steht er in der optimalen Entfernung daneben, sonst dort, wie weit er gekommen ist
+4. **Endposition des Gegners**: seine Position beim Eintreffen des Balls, bei jeder Ankunft (Issue #161). Erreicht er die Zielposition rechtzeitig, steht er dort, sonst dort, wie weit er gekommen ist
 
 - **Ausball:** Es gibt einen Aufsetzpunkt, aber keinen optimalen Schlagort. Die Endposition des Gegners ist seine aktuelle Position.
 - **Netzball:** Die Engine liefert den Punkt auf der Netzlinie, an dem der Ball hängen bleibt.

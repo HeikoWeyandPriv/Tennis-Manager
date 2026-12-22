@@ -1,6 +1,7 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import type { BackhandType, Handedness, Player } from "../player/player";
+import type { Handedness, Player } from "../player/player";
+import { createTestPlayer } from "../player/test-player";
 import { optimalDistance, resolveArrival, shotSide, type ArrivalSituation } from "./arrival";
 
 // Own test values, independent of `config/` (ADR 0008).
@@ -21,34 +22,11 @@ const BALANCING = {
 };
 
 /** Reacts in 0.2 s, runs 40 dm per second, stands 9 dm from a forehand at 180 cm. */
-function playerWith(values: {
-  handedness?: Handedness;
-  backhandType?: BackhandType;
-  height?: number;
-}): Player {
-  return {
-    technical: {
-      forehand: 50,
-      backhand: 50,
-      power: 50,
-      topspin: 50,
-      slice: 50,
-      dropShot: 50,
-      lob: 50,
-      netPlay: 50,
-      powerServe: 50,
-      kickServe: 50,
-      sliceServe: 50,
-    },
-    physical: { stamina: 50, quickness: 100, regeneration: 50 },
-    innate: {
-      handedness: values.handedness ?? "right",
-      height: values.height ?? 180,
-      backhandType: values.backhandType ?? "twoHanded",
-      gameIntelligence: 100,
-    },
-    mental: { mentalStrength: 50, confidence: 50 },
-  };
+function fastPlayer(innate: Partial<Player["innate"]> = {}): Player {
+  return createTestPlayer({
+    physical: { quickness: 100 },
+    innate: { gameIntelligence: 100, ...innate },
+  });
 }
 
 describe("shotSide", () => {
@@ -81,7 +59,7 @@ describe("optimalDistance", () => {
     ["backhand", "twoHanded", 180, 5.4],
     ["forehand", "twoHanded", 215, 10.75],
   ] as const)("%s, %s, %i cm: %s dm", (side, backhandType, height, expected) => {
-    expect(optimalDistance(playerWith({ backhandType, height }), side, BALANCING)).toBeCloseTo(
+    expect(optimalDistance(fastPlayer({ backhandType, height }), side, BALANCING)).toBeCloseTo(
       expected,
       10,
     );
@@ -92,7 +70,7 @@ describe("resolveArrival", () => {
   // Forehand target position is (12, -119): 12 dm to run, which takes 0.3 s after 0.2 s
   // of reaction. The player is just in time after 0.5 s.
   const SITUATION: ArrivalSituation = {
-    player: playerWith({}),
+    player: fastPlayer(),
     courtHalf: "lower",
     position: { x: 0, y: -119 },
     optimalHitPoint: { x: 21, y: -119 },
@@ -120,6 +98,7 @@ describe("resolveArrival", () => {
     [0.6, 55],
     [0.5, 40],
     // Late: each 0.025 s is 1 dm short, missed from 3 dm.
+    [0.4925, 36],
     [0.475, 26.666667],
     [0.45, 13.333333],
     [0.4251, 0.053333],
@@ -132,6 +111,47 @@ describe("resolveArrival", () => {
       expected,
       5,
     );
+  });
+
+  it("runs diagonally on the straight way", () => {
+    // Target position (24, -87): 24 dm sideways and 32 dm forward are 40 dm, 1 s.
+    const diagonal = { ...SITUATION, optimalHitPoint: { x: 33, y: -87 } };
+    const inTime = resolveArrival({ ...diagonal, flightTime: 1.4 }, BALANCING);
+    expect(inTime.distanceCovered).toBeCloseTo(40, 10);
+    expect(inTime.arrivalQuality).toBeCloseTo(70, 10);
+    expect(inTime.endPosition).toEqual({ x: 24, y: -87 });
+
+    // 38 of 40 dm: (22.8, -88.6), rounded.
+    const late = resolveArrival({ ...diagonal, flightTime: 1.15 }, BALANCING);
+    expect(late.remainingDeviation).toBeCloseTo(2, 10);
+    expect(late.endPosition).toEqual({ x: 23, y: -89 });
+  });
+
+  it("uses all attributes of the player", () => {
+    // Quickness 34 is a third, game intelligence 67 two thirds of the scale. 205 cm cost
+    // 6 % of the speed. The one-handed backhand is hit from 8.2 dm: target (-11.8, -110).
+    const player = createTestPlayer({
+      physical: { quickness: 34 },
+      innate: { gameIntelligence: 67, height: 205, backhandType: "oneHanded" },
+    });
+    const arrival = resolveArrival(
+      {
+        player,
+        courtHalf: "lower",
+        position: { x: 10, y: -130 },
+        optimalHitPoint: { x: -20, y: -110 },
+        flightTime: 1.6,
+      },
+      BALANCING,
+    );
+    expect(arrival.shotSide).toBe("backhand");
+    expect(arrival.reactionTime).toBeCloseTo(0.266667, 5);
+    expect(arrival.runningSpeed).toBeCloseTo(2.506667, 5);
+    expect(arrival.optimalDistance).toBeCloseTo(8.2, 10);
+    expect(arrival.distanceCovered).toBeCloseTo(29.584455, 5);
+    expect(arrival.timeReserve).toBeCloseTo(0.153102, 5);
+    expect(arrival.arrivalQuality).toBeCloseTo(62.96536, 4);
+    expect(arrival.endPosition).toEqual({ x: -12, y: -110 });
   });
 
   it("stops a late player on his way and has no time reserve", () => {
@@ -177,7 +197,7 @@ describe("resolveArrival", () => {
     const arrival = resolveArrival(
       {
         ...SITUATION,
-        player: playerWith({ handedness }),
+        player: fastPlayer({ handedness }),
         optimalHitPoint: { x, y: -119 },
         flightTime: 3,
       },
@@ -190,19 +210,19 @@ describe("resolveArrival", () => {
     });
   });
 
-  it("gives whole decimeters within the run-off and the same result on both halves", () => {
+  it("gives whole decimeters within the run-off and the same result on both halves", async () => {
     const coordinate = fc.record({
       x: fc.integer({ min: -78, max: 78 }),
       y: fc.integer({ min: -183, max: -1 }),
     });
-    fc.assert(
+    await fc.assert(
       fc.property(
         coordinate,
         coordinate,
         fc.double({ min: 0, max: 4, noNaN: true }),
         fc.constantFrom<Handedness>("left", "right"),
         (position, optimalHitPoint, flightTime, handedness) => {
-          const player = playerWith({ handedness });
+          const player = fastPlayer({ handedness });
           const turn = (point: { x: number; y: number }) => ({ x: -point.x + 0, y: -point.y });
           const lower = resolveArrival(
             { player, courtHalf: "lower", position, optimalHitPoint, flightTime },
