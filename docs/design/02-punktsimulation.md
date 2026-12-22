@@ -29,14 +29,14 @@ Grund: Rohe Koordinaten lesen nur Entwickler und Tests; mit der Netzmitte sind d
 
 - **Einheit:** ganze Dezimeter (1 dm = 10 cm); alle Koordinaten sind Ganzzahlen. Erzeugt die Engine einen Punkt, wird er sofort auf ganze Dezimeter gerundet. Zwischenrechnungen der [Ankunft](#1-ankunft) (Wege, Zeiten, verbleibende Abweichung) bleiben ungerundet (Issue #155).
 - **Maße:** Die Platzmaße sind auf ganze Dezimeter gerundet (Abweichung höchstens 3 cm, weniger als eine Linienbreite). Die Koordinaten der Linien stehen in [Balancing](balancing.md#platz-und-koordinaten).
-- **Auslauf** nach ITF-Maß: 64 dm hinter der Grundlinie und 37 dm neben der Seitenlinie. Die Grenze gilt für Spieler **und** Aufsetzpunkte; außerhalb gibt es keine Werte.
+- **Auslauf** nach ITF-Maß: 64 dm hinter der Grundlinie und 37 dm neben der Seitenlinie. Die Grenze gilt für Spieler **und** Aufsetzpunkte; außerhalb gibt es keine Werte. Ein Punkt, der rechnerisch weiter außen läge, wird an den Rand des Auslaufs gesetzt (Issue #161).
 
 ### In, Aus und Linienball
 
 - **In:** Der Aufsetzpunkt liegt im gegnerischen Feld; die Linie zählt dazu.
 - **Linienball:** Der Ball landet genau auf der Linie. Er zählt als In und wird im Protokoll eigens vermerkt; für die Berechnung ist er ein normales In.
 - **Aus knapp:** 1 bis 5 dm hinter der Linie. **Aus weit:** mehr als 5 dm.
-- **Netz** ist ein eigenes Ergebnis: Es zählt nur, ob der Ball das Netz trifft oder nicht. Es gibt keine Netzhöhe und keinen Flugbahn-Spielraum.
+- **Netz** ist ein eigenes Ergebnis: Es zählt nur, ob der Ball das Netz trifft oder nicht. Es gibt keine Netzhöhe und keinen Flugbahn-Spielraum. Läge der Aufsetzpunkt durch die Streuung auf der eigenen Seite oder auf der Netzlinie, ist der Ball nicht übers Netz gekommen und zählt ebenfalls als Netz (Issue #161).
 
 ### Spielerposition
 
@@ -46,12 +46,12 @@ Die Position eines Spielers ist eine Koordinate. Der [Situationsfilter](#situati
 
 - **Zielpunkt:** Die Schlagwahl bestimmt einen Zielpunkt (statt einer Zielzone), siehe [Zielwahl](#zielwahl).
 - **Aufsetzpunkt:** Die Ausführung bestimmt, wo der Ball tatsächlich aufsetzt. Wie stark er um den Zielpunkt streut, steht im [Rechenmodell](#rechenmodell).
-- **Flugprofil:** Jeder Schlagtyp hat ein festes Flugprofil, ohne Ballphysik (z. B. springt Topspin weit nach hinten ab, ein Stop kurz). Aus dem Schlag folgt der Aufsetzpunkt und daraus der **optimale Schlagort** für den Gegner: der **Kontaktpunkt des Balls**, an dem der Gegner ihn am besten trifft. Beim Slice enthält das Flugprofil zusätzlich eine **Ablenkung nach dem Aufsetzen**; sie steckt im optimalen Schlagort und ist größer, je stärker der Slice des Spielers und je höher das Risiko ist. Werte: [Balancing](balancing.md#rechenmodell).
+- **Flugprofil:** Jeder Schlagtyp hat ein festes Flugprofil, ohne Ballphysik (z. B. springt Topspin weit nach hinten ab, ein Stop kurz). Aus dem Schlag folgt der Aufsetzpunkt und daraus der **optimale Schlagort** für den Gegner: der **Kontaktpunkt des Balls**, an dem der Gegner ihn am besten trifft. Beim Slice enthält das Flugprofil zusätzlich eine **Ablenkung nach dem Aufsetzen**; sie steckt im optimalen Schlagort und ist größer, je stärker der Slice des Spielers und je höher das Risiko ist. Vorerst ist sie null, bis ihre Richtung geklärt ist (Issue #161). Werte: [Balancing](balancing.md#rechenmodell).
 - **Volley und Schmetterball:** Der Ball wird vor dem Aufsetzen geschlagen. Der Aufsetzpunkt bleibt als geplanter Punkt bestehen; ein Merkmal „aufgesetzt ja/nein“ zeigt, ob der Ball wirklich aufgesetzt hat.
 
 ### Benannte Bereiche
 
-Für Protokoll, Statistik und Kommentare werden Koordinaten in **benannte Bereiche** übersetzt: **3 × 3** je Platzhälfte (links, Mitte, rechts × kurz, mittel, tief), dazu **Aus knapp**, **Aus weit** und **Netz**. Benannt wird aus Sicht des jeweiligen Spielers (siehe [Koordinatensystem](#koordinatensystem)). Die Bereiche gibt es nur dort, wo ein Protokoll entsteht; für die Berechnungen der Engine spielen sie keine Rolle.
+Für Protokoll, Statistik und Kommentare werden Koordinaten in **benannte Bereiche** übersetzt: **3 × 3** je Platzhälfte (links, Mitte, rechts × kurz, mittel, tief), dazu **Aus knapp**, **Aus weit** und **Netz**. Benannt wird aus Sicht des jeweiligen Spielers (siehe [Koordinatensystem](#koordinatensystem)); die Grenzen stehen im [Balancing](balancing.md#platz-und-koordinaten). Die Bereiche gibt es nur dort, wo ein Protokoll entsteht; für die Berechnungen der Engine spielen sie keine Rolle.
 
 ## Schlagauflösung
 
@@ -63,6 +63,7 @@ Wie gut erreicht der Spieler den Ball? Die Ankunft ist ein **Wettlauf über Zeit
 
 - **Ball:** Die Flugzeit ergibt sich aus der **Geschwindigkeit** des Schlags und der Strecke bis zum optimalen Schlagort. Beim Aufschlag ist die Geschwindigkeit das Anfangstempo; weil der Ball unterwegs deutlich langsamer wird, rechnet die Flugzeit dort mit einem Faktor (Issue #155). Rallye-Geschwindigkeiten gelten schon als Durchschnitt.
 - **Spieler:** Der optimale Schlagort ist ihm bekannt. Er startet nach einer **Reaktionszeit** (Spielintelligenz) und läuft mit seiner **Laufgeschwindigkeit** (Schnelligkeit, Körpergröße, Energie) dorthin, ohne Beschleunigungsphase.
+- **Vorhand oder Rückhand:** Entscheidend ist, auf welcher Seite des Spielers der optimale Schlagort liegt, wenn der Gegner schlägt. Auf der Vorhandseite oder genau auf seiner Höhe spielt er Vorhand, sonst Rückhand. Umlaufen gibt es nicht (Issue #161).
 - **Optimale Entfernung:** Der Spieler will nicht auf dem Kontaktpunkt stehen, sondern in einer **optimalen Entfernung** seitlich davon. Sie hängt von Körpergröße und Händigkeit ab (der Ball liegt auf der Vorhand- oder Rückhandseite) und ist auf der Vorhand am größten, auf der Rückhand geringer, bei beidhändiger Rückhand noch etwas geringer als bei einhändiger.
 - **Ankunftsqualität:** Eine Zahl dafür, wie gut der Spieler den Ball mit dem Schläger trifft (siehe unten). Sie ist die Grundlage für alle weiteren Schritte.
 
@@ -96,7 +97,9 @@ Siehe [04 Taktik](04-taktik.md) für die Regler.
 
 Gelingt der Schlag?
 
-**Fähigkeit des gewählten Schlags** ist der kombinierte Wert aus Seite und Schlagtyp (siehe [05 Attribute](05-attribute.md); bei Rückhandschlägen modifiziert ihn der Rückhandtyp, der Belag wirkt als Ausgleichswert).
+**Fähigkeit des gewählten Schlags** ist der kombinierte Wert aus Seite und Schlagtyp (siehe [05 Attribute](05-attribute.md); bei Rückhandschlägen modifiziert ihn der Rückhandtyp, der Belag wirkt als Ausgleichswert). Sie ist auch mit Bonus auf 100 begrenzt.
+
+**Startpunkt des Balls** ist der Kontaktpunkt, an dem er beim Spieler ankam, beim Aufschlag die Aufschlagposition (Issue #161).
 
 **Ergebnis:**
 
@@ -115,9 +118,9 @@ Der Ball setzt am Aufsetzpunkt auf oder wird vorher aus der Luft gespielt. Liegt
 
 ### Rechenmodell
 
-Festgelegt in Issue #42.
+Festgelegt in Issue #42, ergänzt durch Issue #161.
 
-**Rechenform:** Jedes Ergebnis hat eine **eigene Liste von Einflüssen**. Die Rechenform ist überall gleich: Die Einflüsse werden gewichtet summiert, und eine **glatte Kurve** übersetzt die Summe in das Ergebnis (Wahrscheinlichkeit oder Größe). Jedes Ergebnis liefert seine Zwischenwerte mit (Issue #108).
+**Rechenform:** Jedes Ergebnis hat eine **eigene Liste von Einflüssen**, die gewichtet summiert werden. Bei **Netz und Streuung** übersetzt eine **glatte Kurve** die Summe in das Ergebnis (Wahrscheinlichkeit oder Größe). **Geschwindigkeit, Laufgeschwindigkeit und Reaktionszeit** steigen dagegen gleichmäßig (linear) in ihrer Spanne. Jedes Ergebnis liefert seine Zwischenwerte mit (Issue #108).
 
 | Ergebnis                                    | Einflüsse                                                                                    |
 | ------------------------------------------- | -------------------------------------------------------------------------------------------- |
@@ -140,21 +143,21 @@ Gewichte, Kurven und Startwerte stehen im [Balancing](balancing.md#rechenmodell)
 
 Jedes Schlag-Ereignis kann ab M2 **optional** die Zwischenwerte seiner Berechnung enthalten (Issue #108). Sie zeigen, warum ein Schlag so ausging, zuerst in den Textprotokollen von M2.1, später im Entwicklermodus (siehe [07 Entwickler-Werkzeuge](07-entwickler-werkzeuge.md)). Am Ergebnis ändern sie nichts.
 
-| Schritt                  | Zwischenwerte                                                                                                                                    |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Ankunft                  | Reaktionszeit, Laufgeschwindigkeit, gelaufene Strecke, optimale Entfernung, Zeitreserve, verbleibende Abweichung, Ankunftsqualität               |
-| Schlagwahl, je Schlagtyp | Anteil im Schlagmix, persönlicher Anspruch, Machbarkeit, Eignung, Anteil nach dem Hochrechnen                                                    |
-| Zielwahl                 | Wahrscheinlichkeit beider Seiten, gewählte Zielseite, Linienabstand, Zielpunkt                                                                   |
-| Ausführung, je Ergebnis  | gewichteter Beitrag jedes Einflusses, gewichtete Summe, Ergebnis der Kurve; bei Netz und Streuung zusätzlich der Zuschlag bei schlechter Ankunft |
+| Schritt                  | Zwischenwerte                                                                                                                          |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Ankunft                  | Reaktionszeit, Laufgeschwindigkeit, gelaufene Strecke, optimale Entfernung, Zeitreserve, verbleibende Abweichung, Ankunftsqualität     |
+| Schlagwahl, je Schlagtyp | Anteil im Schlagmix, persönlicher Anspruch, Machbarkeit, Eignung, Anteil nach dem Hochrechnen                                          |
+| Zielwahl                 | Wahrscheinlichkeit beider Seiten, gewählte Zielseite, Linienabstand, Zielpunkt                                                         |
+| Ausführung, je Ergebnis  | gewichteter Beitrag jedes Einflusses, gewichtete Summe, Ergebnis; bei Netz und Streuung zusätzlich der Zuschlag bei schlechter Ankunft |
 
 ### Ereignisse für die Darstellung
 
 Die Engine liefert pro Punkt eine Ereignisliste, Schlag für Schlag. Schnittstelle: [ADR 0012](../architecture/adr/0012-ereignisliste-schnittstelle-engine-darstellung.md); Darstellung: [06 Darstellung](06-darstellung.md). Jedes Schlag-Ereignis enthält die **Geschwindigkeit** des Balls für die Anzeige (Issue #42), seine **Flugzeit** für das Timing der Animation (Issue #108) und vier Punkte als Koordinaten. Beim Aufschlag ist die Geschwindigkeit das Anfangstempo, deshalb lässt sich die Flugzeit nicht aus ihr ableiten.
 
-1. **Position des Schlägers** beim Schlag
+1. **Position des Schlägers** beim Schlag: der Kontaktpunkt, von dem der Ball startet
 2. **Aufsetzpunkt** mit dem Merkmal „aufgesetzt ja/nein“
 3. **optimaler Schlagort** für den Gegner
-4. **Endposition des Gegners**: bei Ankunft „knapp“ oder „nicht erreicht“ der Punkt am Ende seiner Laufbewegung
+4. **Endposition des Gegners**: seine Position beim Eintreffen des Balls, bei jeder Ankunft (Issue #161). Erreicht er den Ball rechtzeitig, steht er in der optimalen Entfernung daneben, sonst dort, wie weit er gekommen ist
 
 - **Ausball:** Es gibt einen Aufsetzpunkt, aber keinen optimalen Schlagort. Die Endposition des Gegners ist seine aktuelle Position.
 - **Netzball:** Die Engine liefert den Punkt auf der Netzlinie, an dem der Ball hängen bleibt.
@@ -197,6 +200,8 @@ Die Eignung sagt, wie gut ein Schlagtyp zur **Position des Gegners** passt. Sie 
 - Je **tiefer** der Gegner steht, desto eher wird ein **Stop** gespielt.
 - Je **näher am Netz** er steht, desto eher werden **Lob** und **Power** (als Passierschlag) gespielt.
 
+Topspin und Slice hängen nicht von der Position des Gegners ab. Werte: [Balancing](balancing.md#situationsfilter).
+
 Die Eignung steuert nur die Wahl. Ob der Gegner den Ball erreicht, ergibt sich aus dem Wettlauf bei der [Ankunft](#1-ankunft).
 
 ### Nicht Teil des Filters
@@ -212,7 +217,7 @@ Die Zielwahl bestimmt den Zielpunkt eines Schlags. Festgelegt in Issue #147. Sie
 
 - **Zielseite** ist die **Platzhälfte**, in der die Vorhand oder Rückhand des Gegners bei mittiger Stellung liegt, nicht seine Körperseite. Steht er weit außen, trifft er den Ball dort eventuell mit der anderen Seite.
 - Die Seite wird **gewürfelt**. Die Taktik verschiebt die Wahrscheinlichkeiten; „ausgewogen“ heißt 50:50, nicht Platzmitte. In M2 gilt immer „ausgewogen“ (Issue #104).
-- **Offenes Feld:** Je weiter der Gegner außen steht, desto öfter geht der Ball auf die freie Seite. Der Einfluss wächst stufenlos.
+- **Offenes Feld:** Je weiter der Gegner außen steht, desto öfter geht der Ball auf die freie Seite. Der Einfluss wächst stufenlos, bis der Gegner an der Seitenlinie steht, und bleibt dahinter gleich.
 
 ### Vom Sicherheitsziel zum taktischen Ziel
 

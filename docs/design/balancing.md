@@ -78,17 +78,19 @@ Die **Händigkeit** gibt bei allen vier der Aufrufer vor. Das Momentum startet b
 
 Koordinaten in ganzen Dezimetern (1 dm = 10 cm), Nullpunkt in der Netzmitte, `y` nach oben, `x` nach rechts (siehe [02 Punktsimulation](02-punktsimulation.md#koordinatensystem)). Die gerundeten Maße stammen aus Issue #51, der Nullpunkt aus Issue #139.
 
-| Element               | Koordinate                  | Anmerkung                                                                                                   |
-| --------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Netz                  | `y = 0`                     | entschieden                                                                                                 |
-| Mittellinie           | `x = 0`                     | entschieden                                                                                                 |
-| Seitenlinien (Einzel) | `x = ±41`                   | entschieden; echt ±4,115 m                                                                                  |
-| Grundlinien           | `y = ±119`                  | entschieden; echt 11,89 m                                                                                   |
-| Aufschlaglinien       | `y = ±64`                   | entschieden                                                                                                 |
-| Auslauf               | `\|x\| ≤ 78`, `\|y\| ≤ 183` | entschieden (ITF-Maß ab Einzel-Seitenlinie); bei Doppel neu zu bewerten                                     |
-| Aus knapp             | 1 bis 5 dm hinter der Linie | entschieden; darüber Aus weit (Issue #51)                                                                   |
-| Aufschlagposition     | `\|x\| = 5`, `\|y\| = 119`  | Platzhalter (Issue #155), auf der Seite von Einstand oder Vorteil; taktische Varianten später               |
-| Returnposition        | `\|x\| = 28`, `\|y\| = 130` | Platzhalter (Issue #155), diagonal zum Aufschläger, 11 dm hinter der Grundlinie; taktische Varianten später |
+| Element                          | Koordinate                                        | Anmerkung                                                                                                   |
+| -------------------------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Netz                             | `y = 0`                                           | entschieden                                                                                                 |
+| Mittellinie                      | `x = 0`                                           | entschieden                                                                                                 |
+| Seitenlinien (Einzel)            | `x = ±41`                                         | entschieden; echt ±4,115 m                                                                                  |
+| Grundlinien                      | `y = ±119`                                        | entschieden; echt 11,89 m                                                                                   |
+| Aufschlaglinien                  | `y = ±64`                                         | entschieden                                                                                                 |
+| Auslauf                          | `\|x\| ≤ 78`, `\|y\| ≤ 183`                       | entschieden (ITF-Maß ab Einzel-Seitenlinie); bei Doppel neu zu bewerten                                     |
+| Aus knapp                        | 1 bis 5 dm hinter der Linie                       | entschieden; darüber Aus weit (Issue #51)                                                                   |
+| Benannte Bereiche, Tiefe ab Netz | kurz bis 40 dm · mittel bis 85 dm · tief ab 86 dm | entschieden (Issue #161), nur für Protokoll und Statistik                                                   |
+| Benannte Bereiche, Breite        | Mitte bis `\|x\| = 14`, sonst links oder rechts   | entschieden (Issue #161), nur für Protokoll und Statistik                                                   |
+| Aufschlagposition                | `\|x\| = 5`, `\|y\| = 119`                        | Platzhalter (Issue #155), auf der Seite von Einstand oder Vorteil; taktische Varianten später               |
+| Returnposition                   | `\|x\| = 28`, `\|y\| = 130`                       | Platzhalter (Issue #155), diagonal zum Aufschläger, 11 dm hinter der Grundlinie; taktische Varianten später |
 
 ## Rechenmodell
 
@@ -96,11 +98,12 @@ Startwerte für das Rechenmodell (siehe [02 Punktsimulation](02-punktsimulation.
 
 | Parameter                                     | Platzhalter                                                            | Anmerkung                                                             |
 | --------------------------------------------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| Ballgeschwindigkeit (sicher → aggressiv)      | Power 30→38 m/s · Topspin 22→30 · Slice 18→24 · Lob 12→16 · Stop 10→12 | Risiko verschiebt innerhalb der Spanne                                |
-| Aufschlaggeschwindigkeit                      | Power 45→55 m/s · Slice 38→46 · Kick 35→42                             | sicher → aggressiv; Anfangstempo                                      |
+| Risiko als Zahl                               | sicher 10 · mittel 50 · aggressiv 90                                   | Issue #161                                                            |
+| Ballgeschwindigkeit (sicher → aggressiv)      | Power 30→38 m/s · Topspin 22→30 · Slice 18→24 · Lob 12→16 · Stop 10→12 | linear in der Spanne: 50 % Risiko, 50 % Fähigkeit (Issue #161)        |
+| Aufschlaggeschwindigkeit                      | Power 45→55 m/s · Slice 38→46 · Kick 35→42                             | Anfangstempo; Verlauf wie Ballgeschwindigkeit                         |
 | Faktor Flugzeit Aufschlag                     | 0,8 auf die Aufschlaggeschwindigkeit                                   | der Ball wird unterwegs langsamer (Issue #155)                        |
-| Laufgeschwindigkeit                           | 3,4 m/s (Schnelligkeit 1) bis 4,6 m/s (100)                            | vor dem Größen-Malus; Energie in M2 neutral (Issue #155)              |
-| Reaktionszeit                                 | 0,35 s (Spielintelligenz 1) bis 0,15 s (100)                           |                                                                       |
+| Laufgeschwindigkeit                           | 3,4 m/s (Schnelligkeit 1) bis 4,6 m/s (100)                            | linear; vor dem Größen-Malus; Energie in M2 neutral (Issue #155)      |
+| Reaktionszeit                                 | 0,35 s (Spielintelligenz 1) bis 0,15 s (100)                           | linear                                                                |
 | Optimale Entfernung Vorhand                   | 0,55 × Körpergröße                                                     | 185 cm ≈ 10 dm                                                        |
 | Optimale Entfernung einhändige Rückhand       | 0,50 × Körpergröße                                                     | 185 cm ≈ 9 dm                                                         |
 | Optimale Entfernung beidhändige Rückhand      | 0,45 × Körpergröße                                                     | 185 cm ≈ 8 dm                                                         |
@@ -108,28 +111,30 @@ Startwerte für das Rechenmodell (siehe [02 Punktsimulation](02-punktsimulation.
 | Ankunftsqualität bei Abweichung               | von 40 linear auf 0 bei 30 cm verbleibender Abweichung                 | 0 = nicht erreicht (Issue #155)                                       |
 | Bänder der Ankunft                            | bequem ≥ 75 · unter Druck 50–74 · knapp 1–49 · nicht erreicht 0        | nur für Statistik, Protokoll und Ereignis                             |
 | Streuung                                      | 2 dm (beste Lage) bis 15 dm (schlechteste Lage)                        | vor dem Zuschlag bei schlechter Ankunft (siehe [Zielwahl](#zielwahl)) |
+| Streuung: Gewichte und Kurve                  | 60 % Ankunftsqualität, 40 % Fähigkeit · Mitte 50, Breite 14            | logistisch (Issue #161)                                               |
+| Streuung: Verteilung                          | normalverteilt, längs und quer getrennt gewürfelt                      | Streuung = Standardabweichung (Issue #161)                            |
 | Netzwahrscheinlichkeit                        | 2 % bis 25 %                                                           | vor dem Zuschlag bei schlechter Ankunft (siehe [Zielwahl](#zielwahl)) |
+| Netz: Gewichte und Kurve                      | 70 % Fähigkeit, 30 % Sicherheit (100 − Risiko) · Mitte 35, Breite 10   | logistisch (Issue #161)                                               |
 | Ausschwung                                    | Rallye 0,5 s · Aufschlag 0,8 s                                         | Zeit zwischen Schlag und Beginn der Erholung (Issue #155)             |
 | Erholungsposition                             | `x = 0`, auf der Grundlinie                                            |                                                                       |
-| Kurve                                         | logistische Funktion                                                   | gleiche Form für alle Ergebnisse                                      |
-| Gewichte der Einflüsse je Ergebnis            | offen                                                                  | über den Massentest (Issue #43)                                       |
+| Kurve                                         | logistische Funktion                                                   | nur für Netz und Streuung (Issue #161)                                |
 | Flugprofile: Abstand Aufsetzpunkt → Schlagort | Power 35 dm · Topspin 30 · Slice 20 · Lob 30 · Stop 10 · Aufschlag 66  | in Flugrichtung (Issue #155)                                          |
-| Slice-Ablenkung                               | offen                                                                  | über den Massentest (Issue #43)                                       |
+| Slice-Ablenkung                               | 0                                                                      | vorerst ohne Wirkung, Richtung noch zu klären (Issue #161)            |
 | Obergrenze Schläge pro Punkt                  | 100                                                                    | keine Spielregel; ab M3 erneut prüfen (Issue #107)                    |
 
 ### Zielbild des Ballwechsels
 
 Entschieden in Issue #155: **möglichst real**. Bei zwei Durchschnittsprofis etwa 4 Schläge im Schnitt und rund zwei Drittel der Punkte nach höchstens 4 Schlägen. Auch die Art der Punktenden gehört zum Zielbild; Vergleichszahlen und Feinabstimmung folgen mit dem Massentest (Issue #43).
 
-**Überschlagssimulation** mit den Startwerten: zwei Durchschnittsprofis, mittleres Risiko. Beide spielen die [Standardtaktik](#standardtaktik). Die Gewichte und Kurven des Rechenmodells sowie die Eignung sind angenommen, weil sie noch offen sind.
+**Überschlagssimulation** mit den Startwerten: zwei Durchschnittsprofis, mittleres Risiko. Beide spielen die [Standardtaktik](#standardtaktik).
 
 | Kennzahl                                              | Wert                |
 | ----------------------------------------------------- | ------------------- |
 | Schläge im Schnitt                                    | 4,3                 |
 | Punkte nach höchstens 4 Schlägen                      | 67 %                |
 | Asse                                                  | 7 %                 |
-| Winner ohne Asse                                      | 55 %                |
-| Erzwungene / unerzwungene Fehler                      | 27 % / 10 %         |
+| Winner ohne Asse                                      | 57 %                |
+| Erzwungene / unerzwungene Fehler                      | 26 % / 10 %         |
 | Ankunft bequem / unter Druck / knapp / nicht erreicht | 41 / 26 / 17 / 16 % |
 
 Gezählt sind alle Schläge einschließlich Aufschlag und des letzten Fehlers.
@@ -153,15 +158,17 @@ In der Rallye verschiebt der [Situationsfilter](#situationsfilter) den Schlagmix
 
 Startwerte für den Situationsfilter (siehe [02 Punktsimulation](02-punktsimulation.md#situationsfilter), Issue #140). Alles Platzhalter, die über den Massentest (Issue #43) justiert werden.
 
-| Parameter            | Platzhalter | Anmerkung                                                            |
-| -------------------- | ----------- | -------------------------------------------------------------------- |
-| Anspruch Stop        | 70          | Ankunftsqualität, bei der die Machbarkeit 50 % ist                   |
-| Anspruch Power       | 65          |                                                                      |
-| Anspruch Topspin     | 40          |                                                                      |
-| Anspruch Slice       | 15          | klassischer Defensivschlag                                           |
-| Anspruch Lob         | 10          | verschafft Zeit                                                      |
-| Breite der Kurve     | 8           | kleiner: fast eine harte Grenze; größer: der Filter greift schwächer |
-| Eignung je Schlagtyp | offen       | Kurve über den Abstand des Gegners zum Netz (Stop, Lob, Power)       |
+| Parameter                 | Platzhalter                               | Anmerkung                                                                       |
+| ------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------- |
+| Anspruch Stop             | 70                                        | Ankunftsqualität, bei der die Machbarkeit 50 % ist                              |
+| Anspruch Power            | 65                                        |                                                                                 |
+| Anspruch Topspin          | 40                                        |                                                                                 |
+| Anspruch Slice            | 15                                        | klassischer Defensivschlag                                                      |
+| Anspruch Lob              | 10                                        | verschafft Zeit                                                                 |
+| Breite der Kurve          | 8                                         | kleiner: fast eine harte Grenze; größer: der Filter greift schwächer            |
+| Eignung Stop              | e^((Abstand − 119 dm) / 30 dm)            | Abstand des Gegners zum Netz; 1 an der Grundlinie, dahinter größer (Issue #161) |
+| Eignung Lob und Power     | 1 an der Grundlinie, linear bis 5 am Netz | hinter der Grundlinie 1 (Issue #161)                                            |
+| Eignung Topspin und Slice | 1                                         | unabhängig von der Position (Issue #161)                                        |
 
 **Rechenbeispiel:** Aufschlagriese, Vorhand, Ankunftsqualität 20, Eignung neutral, Standardtaktik. Sein eigener Durchschnitt ist 56,5.
 
@@ -179,24 +186,24 @@ Die Anteile sind gerundet.
 
 Startwerte für die Zielwahl und die Zuschläge bei schlechter Ankunft (siehe [02 Punktsimulation](02-punktsimulation.md#zielwahl), Issue #147). Alles Platzhalter, die über den Massentest (Issue #43) justiert werden. Tiefen sind Abstände zum Netz.
 
-| Parameter                                   | Platzhalter                                  | Anmerkung                                                             |
-| ------------------------------------------- | -------------------------------------------- | --------------------------------------------------------------------- |
-| Linienabstand Rallye                        | sicher 20 dm · mittel 12 dm · aggressiv 5 dm | zu Seiten- und Grundlinie                                             |
-| Linienabstand Aufschlag                     | sicher 10 dm · mittel 4 dm · aggressiv offen | zu den Linien des Aufschlagfelds; aggressiv mit Issue #45             |
-| Taktische Tiefe Power, Topspin, Slice, Lob  | Grundlinie minus Linienabstand               | bei mittlerem Risiko 107 dm                                           |
-| Taktische Tiefe Stop                        | 25 dm                                        |                                                                       |
-| Sicherheitstiefe Power, Topspin, Slice, Lob | 91 dm                                        | halb zwischen Aufschlaglinie und Grundlinie                           |
-| Sicherheitstiefe Stop                       | 50 dm                                        |                                                                       |
-| Übergang der Tiefe                          | Ankunftsqualität 0 bis 50                    | ab 50 volle taktische Tiefe                                           |
-| Übergang der Seite                          | Ankunftsqualität 40 bis 90                   | darunter Platzmitte, ab 90 voll auf der Seite                         |
-| Offenes Feld                                | bis 80:20                                    | wenn der Gegner an der Seitenlinie steht; 50:50 bei mittiger Stellung |
-| Grenzwert der Zuschläge                     | Ankunftsqualität 50                          | darunter Zuschläge auf Netz und Streuung                              |
-| Zuschlag auf die Streuung                   | bis zum Dreifachen                           | bei Ankunftsqualität 0, progressiv                                    |
-| Zuschlag auf die Netzwahrscheinlichkeit     | bis +45 Prozentpunkte                        | bei Ankunftsqualität 0, progressiv                                    |
+| Parameter                                   | Platzhalter                                  | Anmerkung                                                                               |
+| ------------------------------------------- | -------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Linienabstand Rallye                        | sicher 20 dm · mittel 12 dm · aggressiv 5 dm | zu Seiten- und Grundlinie                                                               |
+| Linienabstand Aufschlag                     | sicher 10 dm · mittel 4 dm · aggressiv offen | zu den Linien des Aufschlagfelds; aggressiv mit Issue #45                               |
+| Taktische Tiefe Power, Topspin, Slice, Lob  | Grundlinie minus Linienabstand               | bei mittlerem Risiko 107 dm                                                             |
+| Taktische Tiefe Stop                        | 25 dm                                        |                                                                                         |
+| Sicherheitstiefe Power, Topspin, Slice, Lob | 91 dm                                        | halb zwischen Aufschlaglinie und Grundlinie                                             |
+| Sicherheitstiefe Stop                       | 50 dm                                        |                                                                                         |
+| Übergang der Tiefe                          | Ankunftsqualität 0 bis 50                    | ab 50 volle taktische Tiefe; S-Kurve 3t² − 2t³ (Issue #161)                             |
+| Übergang der Seite                          | Ankunftsqualität 40 bis 90                   | darunter Platzmitte, ab 90 voll auf der Seite; S-Kurve wie bei der Tiefe                |
+| Offenes Feld                                | bis 80:20                                    | wenn der Gegner an der Seitenlinie oder weiter außen steht; 50:50 bei mittiger Stellung |
+| Grenzwert der Zuschläge                     | Ankunftsqualität 50                          | darunter Zuschläge auf Netz und Streuung                                                |
+| Zuschlag auf die Streuung                   | bis zum Dreifachen                           | bei Ankunftsqualität 0, quadratisch ansteigend                                          |
+| Zuschlag auf die Netzwahrscheinlichkeit     | bis +45 Prozentpunkte                        | bei Ankunftsqualität 0, quadratisch ansteigend                                          |
 
 **Zielgröße** (entschieden, Issue #147): Ein gerade noch erreichter Ball endet bei einem Durchschnittsprofi in rund 75 % der Fälle im Fehler.
 
-**Überschlagsrechnung** für einen Durchschnittsprofi bei mittlerem Risiko. Normalverteilte Streuung sowie Gewichte und Kurven sind angenommen, weil sie noch offen sind:
+**Überschlagsrechnung** mit den Startwerten für einen Durchschnittsprofi bei mittlerem Risiko:
 
 | Ankunftsqualität  | fast 0    | 20        | 50   | 75  | 100 |
 | ----------------- | --------- | --------- | ---- | --- | --- |
@@ -210,13 +217,14 @@ Startwerte für die Zielwahl und die Zuschläge bei schlechter Ankunft (siehe [0
 
 ## Attribute
 
-| Parameter                                   | Platzhalter    | Anmerkung                                                        |
-| ------------------------------------------- | -------------- | ---------------------------------------------------------------- |
-| Kombination Seite + Schlagtyp               | Mittelwert     | z. B. Vorhand 80 + Slice 40 → 60                                 |
-| Anteil Seite an der Kombination             | 50 %           | Schlagtyp = Rest; bei 50 % genau der Mittelwert                  |
-| Bonus/Malus Rückhandtyp                     | offen          | Bonus auf Ausführung; Malus gegen hohen Topspin siehe Issue #144 |
-| Gültige Körpergröße                         | 160 bis 215 cm | entschieden (Issue #110)                                         |
-| Beginn von Größen-Malus und Aufschlag-Bonus | 190 cm         | entschieden (Issue #110); dort null, danach stetig wachsend      |
-| Stärke Größen-Malus (Laufgeschwindigkeit)   | offen          | über den Massentest (Issue #43)                                  |
-| Stärke Größen-Bonus (Aufschlag)             | offen          | über den Massentest (Issue #43)                                  |
-| Zuwachs mentale Stärke pro Match            | offen          | langsam, mit Obergrenze                                          |
+| Parameter                                   | Platzhalter                      | Anmerkung                                                   |
+| ------------------------------------------- | -------------------------------- | ----------------------------------------------------------- |
+| Kombination Seite + Schlagtyp               | Mittelwert                       | z. B. Vorhand 80 + Slice 40 → 60                            |
+| Anteil Seite an der Kombination             | 50 %                             | Schlagtyp = Rest; bei 50 % genau der Mittelwert             |
+| Bonus Rückhandtyp                           | +5 auf die Fähigkeit             | Issue #161; Malus gegen hohen Topspin siehe Issue #144      |
+| Obergrenze der Fähigkeit                    | 100                              | auch mit Bonus (Issue #161)                                 |
+| Gültige Körpergröße                         | 160 bis 215 cm                   | entschieden (Issue #110)                                    |
+| Beginn von Größen-Malus und Aufschlag-Bonus | 190 cm                           | entschieden (Issue #110); dort null, danach stetig wachsend |
+| Größen-Malus (Laufgeschwindigkeit)          | 0,4 % je cm über 190 cm          | Issue #161; über den Massentest (Issue #43)                 |
+| Größen-Bonus (Aufschlag)                    | +0,5 Fähigkeit je cm über 190 cm | Issue #161; über den Massentest (Issue #43)                 |
+| Zuwachs mentale Stärke pro Match            | offen                            | langsam, mit Obergrenze                                     |
