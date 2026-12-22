@@ -112,6 +112,32 @@ Startwerte für das Rechenmodell (siehe [02 Punktsimulation](02-punktsimulation.
 | Gewichte der Einflüsse je Ergebnis                              | offen                                                                  | über den Massentest (Issue #43)               |
 | Flugprofile (Abstand Aufsetzpunkt → Schlagort, Slice-Ablenkung) | offen                                                                  | je Schlagtyp; über den Massentest (Issue #43) |
 
+## Situationsfilter
+
+Startwerte für den Situationsfilter (siehe [02 Punktsimulation](02-punktsimulation.md#situationsfilter), Issue #140). Alles Platzhalter, die über den Massentest (Issue #43) justiert werden.
+
+| Parameter            | Platzhalter | Anmerkung                                                            |
+| -------------------- | ----------- | -------------------------------------------------------------------- |
+| Anspruch Stop        | 70          | Ankunftsqualität, bei der die Machbarkeit 50 % ist                   |
+| Anspruch Power       | 65          |                                                                      |
+| Anspruch Topspin     | 40          |                                                                      |
+| Anspruch Slice       | 15          | klassischer Defensivschlag                                           |
+| Anspruch Lob         | 10          | verschafft Zeit                                                      |
+| Breite der Kurve     | 8           | kleiner: fast eine harte Grenze; größer: der Filter greift schwächer |
+| Eignung je Schlagtyp | offen       | Kurve über den Abstand des Gegners zum Netz (Stop, Lob, Power)       |
+
+**Rechenbeispiel:** Aufschlagriese, Vorhand, Ankunftsqualität 20, Eignung neutral. Sein eigener Durchschnitt ist 56,5. Die Grundgewichte sind nur für das Beispiel angenommen (Issue #104).
+
+| Schlagtyp | Fähigkeit | Persönlicher Anspruch   | Machbarkeit | Grundgewicht | Anteil |
+| --------- | --------- | ----------------------- | ----------- | ------------ | ------ |
+| Power     | 70        | 65 − (70 − 56,5) = 51,5 | 1,9 %       | 20           | 2 %    |
+| Topspin   | 57,5      | 39                      | 8,5 %       | 50           | 21 %   |
+| Slice     | 55        | 16,5                    | 61 %        | 18           | 55 %   |
+| Stop      | 50        | 76,5                    | 0,1 %       | 5            | 0 %    |
+| Lob       | 50        | 16,5                    | 61 %        | 7            | 21 %   |
+
+Die Anteile sind gerundet.
+
 ## Belag
 
 | Parameter                                        | Platzhalter | Anmerkung                                              |

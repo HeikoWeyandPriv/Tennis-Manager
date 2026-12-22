@@ -21,7 +21,7 @@ Fünf Regler, die zusammen **100 %** ergeben:
 
 **Power · Topspin · Slice · Stop · Lob**
 
-Der Schlagmix ist eine **Grundpräferenz**, keine Häufigkeit. Bei jedem Schlag filtert die Situation die sinnvollen Typen heraus; die verbleibenden Anteile werden auf 100 % hochgerechnet.
+Der Schlagmix ist eine **Grundpräferenz**, keine Häufigkeit. Bei jedem Schlag gewichtet der [Situationsfilter](02-punktsimulation.md#situationsfilter) die Anteile nach der Situation; danach werden sie auf 100 % hochgerechnet.
 
 > Beispiel: Bei 15 % Stop wird nicht jeder siebte Schlag ein Stopp. Aus einer knappen Ankunft heraus fällt Stop praktisch weg; gegen einen Gegner weit hinter der Grundlinie wird er deutlich wahrscheinlicher.
 
