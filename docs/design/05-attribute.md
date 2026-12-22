@@ -25,10 +25,13 @@
 | Spezialschläge | **Stop**            | Ausführung von Stopps            |
 |                | **Lob**             | Ausführung von Lobs              |
 | Netz           | **Netzspiel**       | Volleys und Schmetterbälle       |
-| Return         | **Return**          | Ausführung des Returns           |
 | Aufschlag      | **Power-Aufschlag** | Ausführung flacher Aufschläge    |
 |                | **Kick-Aufschlag**  | Ausführung von Kick-Aufschlägen  |
 |                | **Slice-Aufschlag** | Ausführung von Slice-Aufschlägen |
+
+### Kein eigenes Attribut für den Return
+
+Ein **starker Returnspieler** ergibt sich aus vorhandenen Attributen (Issue #145): **Spielintelligenz** (kurze Reaktionszeit), **Schnelligkeit** (Laufgeschwindigkeit) sowie Seite und Schlagtyp (Ausführung). Beim Aufschlag bleibt weniger Zeit als im Ballwechsel, deshalb zählt die Reaktionszeit beim Return anteilig mehr. So können sich guter Return und gutes Grundlinienspiel unterscheiden. Eine reine Return-Stärke, unabhängig von diesen Attributen, gibt es bewusst nicht.
 
 ### Kombination von Seite und Schlagtyp
 
@@ -114,7 +117,6 @@ Die drei Typen sind im MVP die auswählbaren **Archetypen** (siehe oben).
 | Vorhand, Rückhand                |                               | ✓                   |            |               |
 | Power, Topspin, Slice, Stop, Lob |                               | ✓                   |            |               |
 | Netzspiel                        |                               | ✓                   |            |               |
-| Return                           |                               | ✓                   |            |               |
 | Aufschlag-Attribute              |                               | ✓                   |            |               |
 | Ausdauer                         |                               |                     | ✓ (Vorrat) |               |
 | Schnelligkeit                    | ✓                             |                     |            |               |
