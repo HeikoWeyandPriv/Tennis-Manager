@@ -209,7 +209,9 @@ Die Seite hat **keine eigene Wirkung**, sondern wirkt implizit über die Erreich
 
 ## Return
 
-Es gibt **keinen Schlagtyp „Return“** (Issue #42). Der erste Rückschlag nach dem Aufschlag wird wie jeder Rallyeschlag gewählt und aufgelöst; „Return“ heißt nur, dass es der erste Rückschlag ist. Was mit dem Attribut **Return** und dem **Return-Risiko** passiert, klärt Issue #145. Bisherige Beschreibung des Return-Risikos:
+Es gibt **keinen Schlagtyp „Return“** (Issue #42). Der erste Rückschlag nach dem Aufschlag wird wie jeder Rallyeschlag gewählt und aufgelöst; „Return“ heißt nur, dass es der erste Rückschlag ist. Ein eigenes Attribut dafür gibt es nicht: Die Ausführung nutzt den kombinierten Wert aus Seite und Schlagtyp (Issue #145, siehe [05 Attribute](05-attribute.md#kein-eigenes-attribut-für-den-return)).
+
+Das **Return-Risiko** bleibt ein eigener Regler der [Taktik](04-taktik.md#return). Es gilt für den ersten Rückschlag:
 
 - **sicher:** tief in die Mitte, Ballwechsel neutralisieren
 - **aggressiv:** Angriff mit dem Return, höhere Fehlerquote

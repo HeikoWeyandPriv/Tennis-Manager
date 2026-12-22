@@ -16,7 +16,6 @@
 - **Wirkung der Beläge:** Sand, Rasen und Hartplatz beeinflussen die Ausführung der Schlagtypen (siehe [02 Punktsimulation](02-punktsimulation.md)). Offen: Wie stark wirkt jeder Belag je Typ? Beeinflusst der Belag zusätzlich Ankunft, Laufwege oder Energieverbrauch? Wie wird einem Match sein Belag zugeordnet, z. B. über das Turnier?
 - **Situationsfilter:** Wie der Filter aus Ankunftsqualität und relativer Fähigkeit die möglichen Schläge berechnet und welche Stufen er aus den Positionen bildet (z. B. „weit hinter der Grundlinie“, „Netz“). Issue #140.
 - **Konter-Dynamik:** Ob und wie Konter-Beziehungen zwischen Schlagtypen (und der Rückhandtyp gegen hohen Topspin) wirken. Issue #144.
-- **Return:** Was mit dem Attribut Return und dem Return-Risiko passiert, nachdem es keinen Schlagtyp Return gibt. Issue #145.
 - **Kontaktpunkt beim Volley:** Wo ein Ball vor dem Aufsetzen getroffen wird. Issue #106.
 - **Gewichte und Flugprofile:** Gewichte der Einflüsse je Ergebnis und Werte der Flugprofile (Abstand Aufsetzpunkt → Schlagort, Slice-Ablenkung). Massentest, Issue #43.
 - **Umfang von Energie und Momentum im MVP:** Das Konzept ist vollständig beschrieben. Welche Teile (Abklingen, abnehmender Zuwachs, Comeback-Ausschläge, abgestufte Ausschläge, schwächere Regeneration bei langen Matches) im MVP aktiv sind, wird später entschieden.

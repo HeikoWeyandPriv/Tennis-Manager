@@ -69,6 +69,8 @@ Höheres Risiko bringt mehr Tempo und Präzision, aber auch mehr Fehler. Beim 2.
 
 ## Return
 
+Der Return ist der **erste Rückschlag** nach dem Aufschlag, kein eigener Schlagtyp (siehe [02 Punktsimulation](02-punktsimulation.md#return)). Er hat einen eigenen Regler für das Risiko (Issue #145).
+
 ### Risiko
 
 **sicher ← → aggressiv**
