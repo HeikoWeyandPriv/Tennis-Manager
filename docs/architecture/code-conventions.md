@@ -30,6 +30,7 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Aufschlagmix            | `serveMix`             |
 | Aufsetzpunkt            | `bouncePoint`          |
 | Ausführung              | `execution`            |
+| Ausschwung              | `followThrough`        |
 | Benannter Bereich       | `namedArea`            |
 | Belag                   | `surface`              |
 | Breakball               | `breakPoint`           |
@@ -101,6 +102,7 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Wichtigkeit             | `importance`           |
 | Winner                  | `winner`               |
 | Zählformat              | `scoringFormat`        |
+| Zeitreserve             | `timeReserve`          |
 | Zielpunkt               | `targetPoint`          |
 | Zielseite               | `targetSide`           |
 | Zielwahl                | `targetChoice`         |

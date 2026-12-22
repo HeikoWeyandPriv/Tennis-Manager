@@ -27,7 +27,7 @@ Grund: Rohe Koordinaten lesen nur Entwickler und Tests; mit der Netzmitte sind d
 
 ### Einheit, Platz und Auslauf
 
-- **Einheit:** ganze Dezimeter (1 dm = 10 cm); alle Koordinaten sind Ganzzahlen. Erzeugt die Engine einen Punkt, wird er sofort auf ganze Dezimeter gerundet.
+- **Einheit:** ganze Dezimeter (1 dm = 10 cm); alle Koordinaten sind Ganzzahlen. Erzeugt die Engine einen Punkt, wird er sofort auf ganze Dezimeter gerundet. Zwischenrechnungen der [Ankunft](#1-ankunft) (Wege, Zeiten, verbleibende Abweichung) bleiben ungerundet (Issue #155).
 - **Maße:** Die Platzmaße sind auf ganze Dezimeter gerundet (Abweichung höchstens 3 cm, weniger als eine Linienbreite). Die Koordinaten der Linien stehen in [Balancing](balancing.md#platz-und-koordinaten).
 - **Auslauf** nach ITF-Maß: 64 dm hinter der Grundlinie und 37 dm neben der Seitenlinie. Die Grenze gilt für Spieler **und** Aufsetzpunkte; außerhalb gibt es keine Werte.
 
@@ -61,10 +61,17 @@ Jeder Schlag durchläuft vier Schritte.
 
 Wie gut erreicht der Spieler den Ball? Die Ankunft ist ein **Wettlauf über Zeit** (Issue #42):
 
-- **Ball:** Die Flugzeit ergibt sich aus der **Geschwindigkeit** des Schlags und der Strecke bis zum optimalen Schlagort.
-- **Spieler:** Der optimale Schlagort ist ihm bekannt. Er startet nach einer **Reaktionszeit** (Spielintelligenz) und läuft mit seiner **Laufgeschwindigkeit** (Schnelligkeit, Körpergröße, Energie) dorthin.
+- **Ball:** Die Flugzeit ergibt sich aus der **Geschwindigkeit** des Schlags und der Strecke bis zum optimalen Schlagort. Beim Aufschlag ist die Geschwindigkeit das Anfangstempo; weil der Ball unterwegs deutlich langsamer wird, rechnet die Flugzeit dort mit einem Faktor (Issue #155). Rallye-Geschwindigkeiten gelten schon als Durchschnitt.
+- **Spieler:** Der optimale Schlagort ist ihm bekannt. Er startet nach einer **Reaktionszeit** (Spielintelligenz) und läuft mit seiner **Laufgeschwindigkeit** (Schnelligkeit, Körpergröße, Energie) dorthin, ohne Beschleunigungsphase.
 - **Optimale Entfernung:** Der Spieler will nicht auf dem Kontaktpunkt stehen, sondern in einer **optimalen Entfernung** seitlich davon. Sie hängt von Körpergröße und Händigkeit ab (der Ball liegt auf der Vorhand- oder Rückhandseite) und ist auf der Vorhand am größten, auf der Rückhand geringer, bei beidhändiger Rückhand noch etwas geringer als bei einhändiger.
-- **Ankunftsqualität:** Die Abweichung von der optimalen Entfernung, die beim Eintreffen des Balls noch bleibt, ergibt die **Ankunftsqualität** als Zahl. Sie ist die Grundlage für alle weiteren Schritte.
+- **Ankunftsqualität:** Eine Zahl dafür, wie gut der Spieler den Ball mit dem Schläger trifft (siehe unten). Sie ist die Grundlage für alle weiteren Schritte.
+
+**Ankunftsqualität als Treffpunkt am Schläger** (Issue #155): Der höchste Wert heißt mittig getroffen, ein sehr niedriger heißt Rahmentreffer, 0 heißt verpasst. Zwei Größen bestimmen sie nacheinander:
+
+1. **Zeitreserve:** Erreicht der Spieler die optimale Entfernung rechtzeitig, zählt die Zeit, die ihm bis zum Eintreffen des Balls bleibt. Mit genug Reserve trifft er mittig. Je knapper er ankommt, desto mehr schlägt er in Eile und desto schlechter trifft er.
+2. **Verbleibende Abweichung:** Kommt er zu spät, fehlt ihm noch ein Stück bis zur optimalen Entfernung. Die Qualität sinkt vom Wert der punktgenauen Ankunft weiter, bis der Ball außerhalb der Reichweite des Schlägers liegt und verpasst ist.
+
+Werte und Verlauf stehen im [Balancing](balancing.md#rechenmodell).
 
 **Bänder** (nur für Statistik, Protokoll und Ereignis abgeleitet, nicht zum Rechnen):
 
@@ -104,7 +111,7 @@ Die Einflüsse je Ergebnis stehen im [Rechenmodell](#rechenmodell).
 
 Der Ball setzt am Aufsetzpunkt auf oder wird vorher aus der Luft gespielt. Liegt der Aufsetzpunkt im Feld, beginnt der Gegner wieder bei Schritt 1; seine Ankunft ergibt sich aus dem Wettlauf zum optimalen Schlagort.
 
-**Erholung:** Nach dem Schlag läuft der Spieler mit seiner Laufgeschwindigkeit Richtung **Erholungsposition** (Mitte der Grundlinie), aber nur so lange, bis der Gegner schlägt. Wo er dann steht, beginnt sein nächster Wettlauf. Wer weit herauslaufen musste, kommt also nicht ganz zurück; so baut sich Druck über mehrere Schläge auf.
+**Erholung:** Nach dem Schlag vergeht zuerst eine feste Zeit, der **Ausschwung** (nach dem Aufschlag länger als in der Rallye, Issue #155). Danach läuft der Spieler mit seiner Laufgeschwindigkeit Richtung **Erholungsposition** (Mitte der Grundlinie), aber nur so lange, bis der Gegner schlägt. Wo er dann steht, beginnt sein nächster Wettlauf. Wer weit herauslaufen musste, kommt also nicht ganz zurück; so baut sich Druck über mehrere Schläge auf.
 
 ### Rechenmodell
 
