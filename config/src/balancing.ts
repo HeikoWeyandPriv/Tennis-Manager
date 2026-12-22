@@ -1,0 +1,104 @@
+/**
+ * Balancing values of the point simulation. All of them are placeholders that the mass test
+ * adjusts (issue #43). Keep docs/design/balancing.md in sync.
+ * Meaning and units: see the type `Balancing` in the engine.
+ */
+import type { Balancing } from "@tennis-manager/engine";
+
+const BALANCED_TARGET_SIDE = { forehand: 50, backhand: 50 };
+
+export const BALANCING: Balancing = {
+  positions: {
+    server: { distanceFromCenter: 5, distanceFromNet: 119 },
+    receiver: { distanceFromCenter: 28, distanceFromNet: 130 },
+    recovery: { distanceFromCenter: 0, distanceFromNet: 119 },
+  },
+  skill: { sideWeight: 0.5, backhandTypeBonus: 5 },
+  tallPlayer: { fromHeightCm: 190, runningSpeedLossPerCm: 0.004, serveSkillBonusPerCm: 0.5 },
+  riskValue: { safe: 10, medium: 50, aggressive: 90 },
+  ballSpeed: {
+    rally: {
+      power: { atLowest: 30, atHighest: 38 },
+      topspin: { atLowest: 22, atHighest: 30 },
+      slice: { atLowest: 18, atHighest: 24 },
+      dropShot: { atLowest: 10, atHighest: 12 },
+      lob: { atLowest: 12, atHighest: 16 },
+    },
+    serve: {
+      power: { atLowest: 45, atHighest: 55 },
+      kick: { atLowest: 35, atHighest: 42 },
+      slice: { atLowest: 38, atHighest: 46 },
+    },
+    riskWeight: 0.5,
+    skillWeight: 0.5,
+    serveFlightTimeFactor: 0.8,
+  },
+  flightProfile: {
+    rally: { power: 35, topspin: 30, slice: 20, dropShot: 10, lob: 30 },
+    serve: 66,
+  },
+  movement: {
+    runningSpeed: { atLowest: 3.4, atHighest: 4.6 },
+    reactionTime: { atLowest: 0.35, atHighest: 0.15 },
+    followThrough: { rally: 0.5, serve: 0.8 },
+  },
+  arrival: {
+    optimalDistancePerHeight: { forehand: 0.55, oneHandedBackhand: 0.5, twoHandedBackhand: 0.45 },
+    fullQualityTimeReserve: 0.4,
+    justInTimeQuality: 40,
+    missedDeviationCm: 30,
+    bands: { comfortable: 75, underPressure: 50 },
+  },
+  scatter: {
+    deviation: { atLowest: 15, atHighest: 2 },
+    arrivalQualityWeight: 0.6,
+    skillWeight: 0.4,
+    curve: { center: 50, width: 14 },
+  },
+  net: {
+    probability: { atLowest: 0.25, atHighest: 0.02 },
+    skillWeight: 0.7,
+    safetyWeight: 0.3,
+    curve: { center: 35, width: 10 },
+  },
+  poorArrival: {
+    belowArrivalQuality: 50,
+    maxScatterFactor: 3,
+    maxNetProbabilityIncrease: 0.45,
+  },
+  situationFilter: {
+    shotDemand: { power: 65, topspin: 40, slice: 15, dropShot: 70, lob: 10 },
+    feasibilityCurveWidth: 8,
+    suitability: { dropShotDistanceScale: 30, lobAndPowerAtNet: 5 },
+  },
+  targetChoice: {
+    lineMargin: {
+      rally: { safe: 20, medium: 12, aggressive: 5 },
+      serve: { safe: 10, medium: 4 },
+    },
+    dropShotTacticalDepth: 25,
+    safeTargetDepth: { power: 91, topspin: 91, slice: 91, dropShot: 50, lob: 91 },
+    depthTransition: { from: 0, to: 50 },
+    sideTransition: { from: 40, to: 90 },
+    openCourtMaxProbability: 0.8,
+  },
+  maxShotsPerPoint: 100,
+  defaultTactics: {
+    rally: {
+      shotMix: { power: 20, topspin: 55, slice: 17, dropShot: 3, lob: 5 },
+      targetSide: BALANCED_TARGET_SIDE,
+      risk: "medium",
+    },
+    firstServe: {
+      serveMix: { power: 50, kick: 25, slice: 25 },
+      targetSide: BALANCED_TARGET_SIDE,
+      risk: "medium",
+    },
+    secondServe: {
+      serveMix: { power: 0, kick: 60, slice: 40 },
+      targetSide: BALANCED_TARGET_SIDE,
+      risk: "safe",
+    },
+    return: { risk: "medium" },
+  },
+};

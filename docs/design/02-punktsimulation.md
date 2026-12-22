@@ -20,7 +20,7 @@ Alle Koordinaten (Positionen, Aufsetzpunkte) beziehen sich auf ein gemeinsames K
 - **Achsen:** `y` wächst nach oben, `x` nach rechts, beides aus Sicht des Bildes (Draufsicht, fester Platz). „Unten links“ ist negativ in `x` und `y`.
 - **Untere Platzhälfte** heißt `y < 0`. Das ist eine feste Platzhälfte. Welcher Spieler dort beginnt, legt der Match-Start fest; das Koordinatensystem kennt keine Spieler.
 - **Absoluter Bezug:** Spielzustand und Ereignisse sind absolut zum Platz. Ob die Engine intern in der Sicht des schlagenden Spielers rechnet und dafür spiegelt, ist ein Detail der Umsetzung (Rechenmodell, Issue #42).
-- **Benennung aus Sicht des Spielers:** Bereiche im Protokoll („tief links“) meinen für jeden Spieler dasselbe, egal auf welcher Platzhälfte er steht.
+- **Benennung aus Sicht des Schlagenden:** Bereiche im Protokoll sind so benannt, wie der schlagende Spieler sie sieht. „Tief links“ heißt: Er hat tief nach links gespielt, egal auf welcher Platzhälfte er steht (Issue #163).
 - **Doppeltauglich:** Der Nullpunkt bleibt gültig, wenn sich der Auslauf ändert oder später ein Doppelfeld hinzukommt. Doppel selbst ist nicht Teil des Designs.
 
 Grund: Rohe Koordinaten lesen nur Entwickler und Tests; mit der Netzmitte sind die Linien symmetrisch und sofort erkennbar, und die Platzhälfte folgt aus dem Vorzeichen von `y`. Die Koordinaten der Linien und des Auslaufs stehen in [Balancing](balancing.md#platz-und-koordinaten).
@@ -35,7 +35,7 @@ Grund: Rohe Koordinaten lesen nur Entwickler und Tests; mit der Netzmitte sind d
 
 - **In:** Der Aufsetzpunkt liegt im gegnerischen Feld; die Linie zählt dazu.
 - **Linienball:** Der Ball landet genau auf der Linie. Er zählt als In und wird im Protokoll eigens vermerkt; für die Berechnung ist er ein normales In.
-- **Aus knapp:** 1 bis 5 dm hinter der Linie. **Aus weit:** mehr als 5 dm.
+- **Aus knapp:** 1 bis 5 dm hinter der Linie. **Aus weit:** mehr als 5 dm. Liegt der Ball an einer Ecke hinter zwei Linien, zählt der größere der beiden Abstände (Issue #163).
 - **Netz** ist ein eigenes Ergebnis: Es zählt nur, ob der Ball das Netz trifft oder nicht. Es gibt keine Netzhöhe und keinen Flugbahn-Spielraum. Läge der Aufsetzpunkt durch die Streuung auf der eigenen Seite oder auf der Netzlinie, ist der Ball nicht übers Netz gekommen und zählt ebenfalls als Netz (Issue #161).
 
 ### Spielerposition
@@ -51,7 +51,7 @@ Die Position eines Spielers ist eine Koordinate. Der [Situationsfilter](#situati
 
 ### Benannte Bereiche
 
-Für Protokoll, Statistik und Kommentare werden Koordinaten in **benannte Bereiche** übersetzt: **3 × 3** je Platzhälfte (links, Mitte, rechts × kurz, mittel, tief), dazu **Aus knapp**, **Aus weit** und **Netz**. Benannt wird aus Sicht des jeweiligen Spielers (siehe [Koordinatensystem](#koordinatensystem)); die Grenzen stehen im [Balancing](balancing.md#platz-und-koordinaten). Die Bereiche gibt es nur dort, wo ein Protokoll entsteht; für die Berechnungen der Engine spielen sie keine Rolle.
+Für Protokoll, Statistik und Kommentare werden Koordinaten in **benannte Bereiche** übersetzt: **3 × 3** je Platzhälfte (links, Mitte, rechts × kurz, mittel, tief), dazu **Aus knapp**, **Aus weit** und **Netz**. Benannt wird aus Sicht des schlagenden Spielers (siehe [Koordinatensystem](#koordinatensystem)); die Grenzen stehen im [Balancing](balancing.md#platz-und-koordinaten). Die Bereiche gibt es nur dort, wo ein Protokoll entsteht; für die Berechnungen der Engine spielen sie keine Rolle.
 
 ## Schlagauflösung
 

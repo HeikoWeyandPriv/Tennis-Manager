@@ -32,3 +32,6 @@ export type {
 } from "./match/match-state";
 export { STANDARD_SCORING_FORMAT } from "./match/scoring-format";
 export type { ScoringFormat } from "./match/scoring-format";
+
+export type { Balancing } from "./balancing/balancing";
+export type { Handedness, Player } from "./player/player";

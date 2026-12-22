@@ -25,6 +25,8 @@ Dieser ADR betrifft nur das **Format und das Laden der Balancing-Werte** (M1). D
 - **Wertebereiche** (Plausibilität, z. B. eine Wahrscheinlichkeit zwischen 0 und 1) werden über **Vitest-Tests** geprüft. Es kommt keine Schema-Bibliothek dazu.
 - Globale Einstellungen sind im MVP fest und kommen auf demselben Weg aus der Konfiguration, nicht aus einer Datenbank.
 - Eine spätere Ablage in einer Datenbank ist nicht Teil dieser Entscheidung. Da die Engine die Konfiguration als Daten erhält, lässt sich die Quelle später tauschen; dafür wäre eine eigene Entscheidung nötig.
+- **Typ aus der Engine (Ergänzung aus #163):** Der Typ der Balancing-Werte steht in der Engine, weil sie damit rechnet. `config/` importiert ihn und den Spielertyp aus der öffentlichen Schnittstelle, **nur als Typ**. So meldet der Compiler einen fehlenden Wert direkt in `config/`. Die Engine importiert weiterhin nichts aus dem Workspace (ADR 0003, ADR 0004).
+- **Umfang (Ergänzung aus #163):** In `config/` steht nur, was die Engine schon braucht. Fest entschiedene Maße und Grenzen, z. B. Platzlinien, sind keine Balancing-Werte und stehen als benannte Konstanten in der Engine (Code-Konventionen §4).
 
 ## Begründung
 
@@ -34,5 +36,5 @@ Typisierte Module sind der einfachste Weg, der Regel 8 genügt: typsicher, ohne 
 
 - Jede Änderung eines Balancing-Werts erfordert einen Neubau.
 - Wertebereichs-Tests prüfen die echte Konfiguration. Sie ergänzen ADR 0008, nach dem Logiktests eigene Test-Konfigurationen verwenden.
-- Beim Anlegen von `config/` entstehen Typen und Wertebereichs-Tests für alle Werte aus [Balancing](../../design/balancing.md).
+- Typen und Wertebereichs-Tests für die Werte aus [Balancing](../../design/balancing.md) entstehen mit der Aufgabe, die sie braucht (geändert mit #163).
 - Die Formatversion wird nicht für Balancing-Werte geführt, sondern erst mit der Persistenz in Issue #79 entschieden.

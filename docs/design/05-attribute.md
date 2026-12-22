@@ -106,7 +106,7 @@ So übergibt der Aufrufer (Oberfläche oder Werkzeug) einen Spieler an die Engin
 - **Umfang:** alle Attribute dieses Dokuments, gruppiert nach den Kategorien technisch, körperlich, angeboren und mental. In M2 noch ohne Wirkung sind Ausdauer, Regeneration und die mentalen Attribute, bis Issue #106 auch Netzspiel.
 - **Nur Werte:** Die Engine kennt weder Archetyp noch Namen. Den Namen ordnet der Aufrufer zu.
 - **Tendenzen** gehören vorerst nicht dazu; sie kommen mit M3 (Issue #45).
-- **Prüfung:** Der Match-Start lehnt fehlende und ungültige Werte mit einem Fehler ab. Gültig sind bei den Attributen ganze Zahlen von 1 bis 100, bei der Körpergröße 160 bis 215 cm. Nichts wird still korrigiert.
+- **Prüfung:** Der Match-Start lehnt fehlende und ungültige Werte mit einem Fehler ab. Gültig sind bei den Attributen ganze Zahlen von 1 bis 100, bei der Körpergröße ganze Zentimeter von 160 bis 215. Nichts wird still korrigiert.
 - **Händigkeit** ist eine Pflichtangabe: Die Engine würfelt sie nicht.
 
 ### Archetypen und Standardprofile im MVP
