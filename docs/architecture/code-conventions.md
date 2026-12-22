@@ -63,8 +63,6 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Matchball               | `matchPoint`           |
 | Momentum                | `momentum`             |
 | Münzwurf                | `coinToss`             |
-| Not                     | `distress`             |
-| Notziel                 | `distressTarget`       |
 | Optimale Entfernung     | `optimalDistance`      |
 | Optimaler Schlagort     | `optimalHitPoint`      |
 | Persönlicher Anspruch   | `personalShotDemand`   |
@@ -83,6 +81,7 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Schlagwahl              | `shotChoice`           |
 | Schritt-Funktion        | `step`                 |
 | Seed                    | `seed`                 |
+| Sicherheitsziel         | `safeTarget`           |
 | Situationsfilter        | `situationFilter`      |
 | Spielball               | `gamePoint`            |
 | Spieler                 | `player`               |

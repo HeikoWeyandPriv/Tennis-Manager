@@ -112,15 +112,15 @@ Festgelegt in Issue #42.
 
 **Rechenform:** Jedes Ergebnis hat eine **eigene Liste von Einflüssen**. Die Rechenform ist überall gleich: Die Einflüsse werden gewichtet summiert, und eine **glatte Kurve** übersetzt die Summe in das Ergebnis (Wahrscheinlichkeit oder Größe). Jedes Ergebnis liefert seine Zwischenwerte mit (Issue #108).
 
-| Ergebnis                                    | Einflüsse                                                                       |
-| ------------------------------------------- | ------------------------------------------------------------------------------- |
-| Streuung des Aufsetzpunkts um den Zielpunkt | Ankunftsqualität, Fähigkeit des gewählten Schlags, Energie                      |
-| Netz ja/nein                                | Fähigkeit des gewählten Schlags, Risiko, Energie, Ankunftsqualität (nur in Not) |
-| Geschwindigkeit, beim Slice auch Ablenkung  | Risiko, Fähigkeit des gewählten Schlags                                         |
-| Laufgeschwindigkeit                         | Schnelligkeit, Körpergröße (Malus ab 190 cm), Energie                           |
+| Ergebnis                                    | Einflüsse                                                                                    |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Streuung des Aufsetzpunkts um den Zielpunkt | Ankunftsqualität, Fähigkeit des gewählten Schlags, Energie                                   |
+| Netz ja/nein                                | Fähigkeit des gewählten Schlags, Risiko, Energie, Ankunftsqualität (nur unter dem Grenzwert) |
+| Geschwindigkeit, beim Slice auch Ablenkung  | Risiko, Fähigkeit des gewählten Schlags                                                      |
+| Laufgeschwindigkeit                         | Schnelligkeit, Körpergröße (Malus ab 190 cm), Energie                                        |
 
 - **Relativ und absolut:** Welchen Schlag ein Spieler wählt, zählt relativ zum Spieler ([Situationsfilter](#situationsfilter)). Die Ergebnisse rechnen absolut: Ein schwacher Spieler wählt seinen relativ besten Schlag, trifft aber trotzdem schlechter als ein starker.
-- **Not** beginnt unter einer festen Ankunftsqualität (siehe [Balancing](balancing.md#zielwahl), Issue #147). Darunter steigen Netzwahrscheinlichkeit und Streuung zusätzlich an, zuerst langsam, dann immer schneller. An der Grenze ist der Zuschlag null. Auf die Geschwindigkeit wirkt die Ankunftsqualität nicht.
+- **Zuschläge bei schlechter Ankunft:** Unter einem Grenzwert der Ankunftsqualität (siehe [Balancing](balancing.md#zielwahl), Issue #147) steigen Netzwahrscheinlichkeit und Streuung zusätzlich an, zuerst langsam, dann immer schneller. Am Grenzwert ist der Zuschlag null. Auf die Geschwindigkeit wirkt die Ankunftsqualität nicht.
 - **Risiko** legt den Zielpunkt näher an die Linie (seitlich und an der Grundlinie), macht den Ball schneller und Netzfehler wahrscheinlicher. Auf die Streuung wirkt es nicht direkt.
 - **Energie** ist in den Listen vorgesehen, wirkt in M2 aber neutral (Issue #105).
 - **Körpergröße** wirkt ab 190 cm: als Malus auf die Laufgeschwindigkeit und als Bonus auf den Aufschlag (Issue #110, siehe [05 Attribute](05-attribute.md#körpergröße)).
@@ -192,11 +192,11 @@ Die Zielwahl bestimmt den Zielpunkt eines Schlags. Festgelegt in Issue #147. Sie
 - Die Seite wird **gewürfelt**. Die Taktik verschiebt die Wahrscheinlichkeiten; „ausgewogen“ heißt 50:50, nicht Platzmitte. In M2 gilt immer „ausgewogen“ (Issue #104).
 - **Offenes Feld:** Je weiter der Gegner außen steht, desto öfter geht der Ball auf die freie Seite. Der Einfluss wächst stufenlos.
 
-### Vom Notziel zum taktischen Ziel
+### Vom Sicherheitsziel zum taktischen Ziel
 
-- **Notziel:** Bei schlechter Ankunft zielt der Spieler in die Platzmitte, um den Ball irgendwie im Feld zu halten. Jeder Schlagtyp hat eine eigene Nottiefe: Power, Topspin und Slice gehen zwischen Aufschlaglinie und Grundlinie, der Lob wird kürzer als sonst, der Stop länger.
+- **Sicherheitsziel:** Bei schlechter Ankunft zielt der Spieler in die Platzmitte, um den Ball irgendwie im Feld zu halten. Jeder Schlagtyp hat eine eigene Sicherheitstiefe: Power, Topspin und Slice gehen zwischen Aufschlaglinie und Grundlinie, der Lob wird kürzer als sonst, der Stop länger.
 - **Taktisches Ziel:** Bei guter Ankunft zielt er auf die gewürfelte Seite, in der typischen Tiefe des Schlagtyps. Das **Risiko** bestimmt den **Linienabstand**, also wie nah das Ziel an Seiten- und Grundlinie liegt. Beim Stop wirkt er nur seitlich.
-- **Übergang:** Das Ziel wandert stufenlos vom Notziel zum taktischen Ziel. Mit besserer Ankunft wächst **erst die Tiefe, dann die Seite**. Bei mittlerer Ankunft entsteht so der lange Verteidigungsball in die Mitte.
+- **Übergang:** Das Ziel wandert stufenlos vom Sicherheitsziel zum taktischen Ziel. Mit besserer Ankunft wächst **erst die Tiefe, dann die Seite**. Bei mittlerer Ankunft entsteht so der lange Verteidigungsball in die Mitte.
 
 ### Kein Zufall im Zielpunkt
 
@@ -248,7 +248,7 @@ Der Aufschlag wird wie ein Schlag aufgelöst, mit **derselben Mechanik** wie ein
 
 Die Taktik legt die Zielseite als **Vorhand oder Rückhand des Gegners** fest. Die Engine rechnet das abhängig von Spielfeldseite (Einstand/Vorteil) und Händigkeit des Gegners intern in _außen_ oder _durch die Mitte_ um. Bei ausgewogener Zielseite wird 50:50 gewürfelt. Einen Körperaufschlag gibt es vorerst nicht; er wird mit den Tendenzen geklärt (Issue #45).
 
-Das Risiko bestimmt wie in der Rallye den Linienabstand, der Aufschlag hat dafür aber **eigene Werte** (siehe [Balancing](balancing.md#zielwahl)). In M2 hat der 1. Aufschlag mittleres und der 2. Aufschlag sicheres Risiko (Issue #147). Not gibt es beim Aufschlag nicht.
+Das Risiko bestimmt wie in der Rallye den Linienabstand, der Aufschlag hat dafür aber **eigene Werte** (siehe [Balancing](balancing.md#zielwahl)). In M2 hat der 1. Aufschlag mittleres und der 2. Aufschlag sicheres Risiko (Issue #147). Weil die Ankunftsqualität des Aufschlägers immer optimal ist, gibt es beim Aufschlag weder Sicherheitsziel noch Zuschläge.
 
 Die Seite hat **keine eigene Wirkung**, sondern wirkt implizit über die Erreichbarkeit: Zielpunkt und Position des Rückschlägers bestimmen den Laufweg und damit die Ankunft. Ein Aufschlag auf die Rückhandseite kann also einen weiten Weg bedeuten, sodass der Rückschläger den Ball nicht erreicht.
 

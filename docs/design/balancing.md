@@ -94,23 +94,23 @@ Koordinaten in ganzen Dezimetern (1 dm = 10 cm), Nullpunkt in der Netzmitte, `y`
 
 Startwerte für das Rechenmodell (siehe [02 Punktsimulation](02-punktsimulation.md#rechenmodell), Issue #42). Vorschlag von Claude, vom Projektinhaber zur Übernahme freigegeben; alles Platzhalter, die über den Massentest (Issue #43) justiert werden.
 
-| Parameter                                                       | Platzhalter                                                            | Anmerkung                                             |
-| --------------------------------------------------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------- |
-| Ballgeschwindigkeit (sicher → aggressiv)                        | Power 30→38 m/s · Topspin 22→30 · Slice 18→24 · Lob 12→16 · Stop 10→12 | Risiko verschiebt innerhalb der Spanne                |
-| Aufschlaggeschwindigkeit                                        | Power 45→55 m/s · Slice 38→46 · Kick 35→42                             | sicher → aggressiv                                    |
-| Laufgeschwindigkeit                                             | 4,0 m/s (Schnelligkeit 1) bis 6,0 m/s (100)                            | vor dem Größen-Malus; Energie in M2 neutral           |
-| Reaktionszeit                                                   | 0,35 s (Spielintelligenz 1) bis 0,15 s (100)                           |                                                       |
-| Optimale Entfernung Vorhand                                     | 0,55 × Körpergröße                                                     | 185 cm ≈ 10 dm                                        |
-| Optimale Entfernung einhändige Rückhand                         | 0,50 × Körpergröße                                                     | 185 cm ≈ 9 dm                                         |
-| Optimale Entfernung beidhändige Rückhand                        | 0,45 × Körpergröße                                                     | 185 cm ≈ 8 dm                                         |
-| Ankunftsqualität                                                | 100 bei optimaler Entfernung, −5 je dm Abweichung, 0 = nicht erreicht  |                                                       |
-| Bänder der Ankunft                                              | bequem ≥ 75 · unter Druck 50–74 · knapp 1–49 · nicht erreicht 0        | nur für Statistik, Protokoll und Ereignis             |
-| Streuung                                                        | 2 dm (beste Lage) bis 15 dm (schlechteste Lage)                        | vor dem Zuschlag in Not (siehe [Zielwahl](#zielwahl)) |
-| Netzwahrscheinlichkeit                                          | 2 % bis 25 %                                                           | vor dem Zuschlag in Not (siehe [Zielwahl](#zielwahl)) |
-| Erholungsposition                                               | `x = 0`, auf der Grundlinie                                            |                                                       |
-| Kurve                                                           | logistische Funktion                                                   | gleiche Form für alle Ergebnisse                      |
-| Gewichte der Einflüsse je Ergebnis                              | offen                                                                  | über den Massentest (Issue #43)                       |
-| Flugprofile (Abstand Aufsetzpunkt → Schlagort, Slice-Ablenkung) | offen                                                                  | je Schlagtyp; über den Massentest (Issue #43)         |
+| Parameter                                                       | Platzhalter                                                            | Anmerkung                                                             |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Ballgeschwindigkeit (sicher → aggressiv)                        | Power 30→38 m/s · Topspin 22→30 · Slice 18→24 · Lob 12→16 · Stop 10→12 | Risiko verschiebt innerhalb der Spanne                                |
+| Aufschlaggeschwindigkeit                                        | Power 45→55 m/s · Slice 38→46 · Kick 35→42                             | sicher → aggressiv                                                    |
+| Laufgeschwindigkeit                                             | 4,0 m/s (Schnelligkeit 1) bis 6,0 m/s (100)                            | vor dem Größen-Malus; Energie in M2 neutral                           |
+| Reaktionszeit                                                   | 0,35 s (Spielintelligenz 1) bis 0,15 s (100)                           |                                                                       |
+| Optimale Entfernung Vorhand                                     | 0,55 × Körpergröße                                                     | 185 cm ≈ 10 dm                                                        |
+| Optimale Entfernung einhändige Rückhand                         | 0,50 × Körpergröße                                                     | 185 cm ≈ 9 dm                                                         |
+| Optimale Entfernung beidhändige Rückhand                        | 0,45 × Körpergröße                                                     | 185 cm ≈ 8 dm                                                         |
+| Ankunftsqualität                                                | 100 bei optimaler Entfernung, −5 je dm Abweichung, 0 = nicht erreicht  |                                                                       |
+| Bänder der Ankunft                                              | bequem ≥ 75 · unter Druck 50–74 · knapp 1–49 · nicht erreicht 0        | nur für Statistik, Protokoll und Ereignis                             |
+| Streuung                                                        | 2 dm (beste Lage) bis 15 dm (schlechteste Lage)                        | vor dem Zuschlag bei schlechter Ankunft (siehe [Zielwahl](#zielwahl)) |
+| Netzwahrscheinlichkeit                                          | 2 % bis 25 %                                                           | vor dem Zuschlag bei schlechter Ankunft (siehe [Zielwahl](#zielwahl)) |
+| Erholungsposition                                               | `x = 0`, auf der Grundlinie                                            |                                                                       |
+| Kurve                                                           | logistische Funktion                                                   | gleiche Form für alle Ergebnisse                                      |
+| Gewichte der Einflüsse je Ergebnis                              | offen                                                                  | über den Massentest (Issue #43)                                       |
+| Flugprofile (Abstand Aufsetzpunkt → Schlagort, Slice-Ablenkung) | offen                                                                  | je Schlagtyp; über den Massentest (Issue #43)                         |
 
 ## Situationsfilter
 
@@ -140,22 +140,22 @@ Die Anteile sind gerundet.
 
 ## Zielwahl
 
-Startwerte für die Zielwahl und die Zuschläge in Not (siehe [02 Punktsimulation](02-punktsimulation.md#zielwahl), Issue #147). Alles Platzhalter, die über den Massentest (Issue #43) justiert werden. Tiefen sind Abstände zum Netz.
+Startwerte für die Zielwahl und die Zuschläge bei schlechter Ankunft (siehe [02 Punktsimulation](02-punktsimulation.md#zielwahl), Issue #147). Alles Platzhalter, die über den Massentest (Issue #43) justiert werden. Tiefen sind Abstände zum Netz.
 
-| Parameter                                  | Platzhalter                                  | Anmerkung                                                             |
-| ------------------------------------------ | -------------------------------------------- | --------------------------------------------------------------------- |
-| Linienabstand Rallye                       | sicher 20 dm · mittel 12 dm · aggressiv 5 dm | zu Seiten- und Grundlinie                                             |
-| Linienabstand Aufschlag                    | sicher 10 dm · mittel 4 dm · aggressiv offen | zu den Linien des Aufschlagfelds; aggressiv mit Issue #45             |
-| Taktische Tiefe Power, Topspin, Slice, Lob | Grundlinie minus Linienabstand               | bei mittlerem Risiko 107 dm                                           |
-| Taktische Tiefe Stop                       | 25 dm                                        |                                                                       |
-| Nottiefe Power, Topspin, Slice, Lob        | 91 dm                                        | halb zwischen Aufschlaglinie und Grundlinie                           |
-| Nottiefe Stop                              | 50 dm                                        |                                                                       |
-| Übergang der Tiefe                         | Ankunftsqualität 0 bis 50                    | ab 50 volle taktische Tiefe                                           |
-| Übergang der Seite                         | Ankunftsqualität 40 bis 90                   | darunter Platzmitte, ab 90 voll auf der Seite                         |
-| Offenes Feld                               | bis 80:20                                    | wenn der Gegner an der Seitenlinie steht; 50:50 bei mittiger Stellung |
-| Beginn der Not                             | Ankunftsqualität 50                          | darunter Zuschläge auf Netz und Streuung                              |
-| Streuung in Not                            | bis zum Dreifachen                           | bei Ankunftsqualität 0, progressiv                                    |
-| Netzwahrscheinlichkeit in Not              | bis +45 Prozentpunkte                        | bei Ankunftsqualität 0, progressiv                                    |
+| Parameter                                   | Platzhalter                                  | Anmerkung                                                             |
+| ------------------------------------------- | -------------------------------------------- | --------------------------------------------------------------------- |
+| Linienabstand Rallye                        | sicher 20 dm · mittel 12 dm · aggressiv 5 dm | zu Seiten- und Grundlinie                                             |
+| Linienabstand Aufschlag                     | sicher 10 dm · mittel 4 dm · aggressiv offen | zu den Linien des Aufschlagfelds; aggressiv mit Issue #45             |
+| Taktische Tiefe Power, Topspin, Slice, Lob  | Grundlinie minus Linienabstand               | bei mittlerem Risiko 107 dm                                           |
+| Taktische Tiefe Stop                        | 25 dm                                        |                                                                       |
+| Sicherheitstiefe Power, Topspin, Slice, Lob | 91 dm                                        | halb zwischen Aufschlaglinie und Grundlinie                           |
+| Sicherheitstiefe Stop                       | 50 dm                                        |                                                                       |
+| Übergang der Tiefe                          | Ankunftsqualität 0 bis 50                    | ab 50 volle taktische Tiefe                                           |
+| Übergang der Seite                          | Ankunftsqualität 40 bis 90                   | darunter Platzmitte, ab 90 voll auf der Seite                         |
+| Offenes Feld                                | bis 80:20                                    | wenn der Gegner an der Seitenlinie steht; 50:50 bei mittiger Stellung |
+| Grenzwert der Zuschläge                     | Ankunftsqualität 50                          | darunter Zuschläge auf Netz und Streuung                              |
+| Zuschlag auf die Streuung                   | bis zum Dreifachen                           | bei Ankunftsqualität 0, progressiv                                    |
+| Zuschlag auf die Netzwahrscheinlichkeit     | bis +45 Prozentpunkte                        | bei Ankunftsqualität 0, progressiv                                    |
 
 **Zielgröße** (entschieden, Issue #147): Ein gerade noch erreichter Ball endet bei einem Durchschnittsprofi in rund 75 % der Fälle im Fehler.
 
