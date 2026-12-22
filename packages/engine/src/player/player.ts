@@ -49,8 +49,8 @@ export type Player = {
 
 // Limits of valid input, decided in the design and not balanced
 // (docs/design/05-attribute.md; docs/architecture/code-conventions.md, §4).
-const MIN_ATTRIBUTE = 1;
-const MAX_ATTRIBUTE = 100;
+export const MIN_ATTRIBUTE = 1;
+export const MAX_ATTRIBUTE = 100;
 const MIN_HEIGHT = 160;
 const MAX_HEIGHT = 215;
 

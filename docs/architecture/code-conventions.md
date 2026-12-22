@@ -47,6 +47,7 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Eignung                 | `suitability`          |
 | Eingabe                 | `input`                |
 | Einstand                | `deuce`                |
+| Endposition             | `endPosition`          |
 | Energie                 | `energy`               |
 | Entwickler-Werkzeuge    | `developerTools`       |
 | Entwicklermodus         | `developerMode`        |
@@ -60,6 +61,7 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Flugzeit                | `flightTime`           |
 | Game                    | `game`                 |
 | Games pro Satz          | `gamesPerSet`          |
+| Gelaufene Strecke       | `distanceCovered`      |
 | Geschwindigkeit         | `ballSpeed`            |
 | Geschwindigkeitsregler  | `speedControl`         |
 | Gewinner                | `winningPlayer`        |
@@ -107,6 +109,7 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Schlag                  | `shot`                 |
 | Schlagauflösung         | `shotResolution`       |
 | Schlagmix               | `shotMix`              |
+| Schlagseite             | `shotSide`             |
 | Schlagtyp               | `shotType`             |
 | Schlagwahl              | `shotChoice`           |
 | Schnelligkeit           | `quickness`            |
@@ -137,12 +140,14 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Topspin                 | `topspin`              |
 | Übergabe                | `handover`             |
 | Unerzwungener Fehler    | `unforcedError`        |
+| Verbleibende Abweichung | `remainingDeviation`   |
 | Vorhand                 | `forehand`             |
 | Vorteil                 | `advantage`            |
 | Wichtigkeit             | `importance`           |
 | Winner                  | `winner`               |
 | Zählformat              | `scoringFormat`        |
 | Zeitreserve             | `timeReserve`          |
+| Zielposition            | `targetPosition`       |
 | Zielpunkt               | `targetPoint`          |
 | Zielseite               | `targetSide`           |
 | Zielwahl                | `targetChoice`         |
