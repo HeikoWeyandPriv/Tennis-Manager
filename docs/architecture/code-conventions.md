@@ -82,6 +82,7 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Mentale Stärke          | `mentalStrength`       |
 | Momentum                | `momentum`             |
 | Münzwurf                | `coinToss`             |
+| Netzpunkt               | `netPoint`             |
 | Netzspiel               | `netPlay`              |
 | Neutraler Testspieler   | `neutral`              |
 | Offenes Feld            | `openCourt`            |
@@ -151,6 +152,7 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Zielpunkt               | `targetPoint`          |
 | Zielseite               | `targetSide`           |
 | Zielwahl                | `targetChoice`         |
+| Zuschlag                | `surcharge`            |
 | Zwischenwerte           | `intermediateValues`   |
 | Zufallsgenerator        | `rng`                  |
 

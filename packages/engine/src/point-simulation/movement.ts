@@ -12,11 +12,12 @@ import {
   type CourtHalf,
 } from "../court/court";
 import { MAX_ATTRIBUTE, MIN_ATTRIBUTE, type Player } from "../player/player";
+import { valueAtShare } from "./curves";
 
 /** Changes linearly from the lowest to the highest attribute value (issue #161). */
 function valueAtAttribute(span: Span, attribute: number): number {
   const share = (attribute - MIN_ATTRIBUTE) / (MAX_ATTRIBUTE - MIN_ATTRIBUTE);
-  return span.atLowest + (span.atHighest - span.atLowest) * share;
+  return valueAtShare(span, share);
 }
 
 /** Seconds between the opponent's shot and the first step. */

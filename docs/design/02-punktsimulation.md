@@ -104,8 +104,8 @@ Gelingt der Schlag?
 
 **Ergebnis:**
 
-1. **Netz ja/nein:** Zuerst entscheidet die Engine, ob der Ball im Netz landet.
-2. Sonst bestimmt sie die **Streuung**: wie weit der Aufsetzpunkt vom Zielpunkt abweicht. Ein abweichender Ball kann im Aus landen oder für den Gegner leichter zu erreichen sein.
+1. **Netz ja/nein:** Zuerst entscheidet die Engine, ob der Ball im Netz landet. Er bleibt dort hängen, wo die Linie vom Startpunkt zum Zielpunkt das Netz kreuzt. Das gilt auch, wenn die Streuung den Aufsetzpunkt auf die eigene Platzhälfte oder die Netzlinie legt (Issue #165).
+2. Sonst bestimmt sie die **Streuung**: wie weit der Aufsetzpunkt vom Zielpunkt abweicht, längs und quer zum Platz. Ein abweichender Ball kann im Aus landen oder für den Gegner leichter zu erreichen sein.
 3. Dazu bestimmt sie die **Geschwindigkeit** des Balls (beim Slice auch die Ablenkung, siehe Flugprofil). Ein schneller Ball ist für den Gegner schwerer zu erreichen.
 4. **Aus** ist kein eigenes Würfelergebnis: Es folgt daraus, dass der Aufsetzpunkt außerhalb der Linien liegt (siehe [In, Aus und Linienball](#in-aus-und-linienball)).
 
@@ -218,7 +218,7 @@ Die Zielwahl bestimmt den Zielpunkt eines Schlags. Festgelegt in Issue #147. Sie
 
 - **Zielseite** ist die **linke oder rechte Seite des gegnerischen Felds**, auf der die Vorhand oder Rückhand des Gegners bei mittiger Stellung liegt, nicht seine Körperseite. Steht er weit außen, trifft er den Ball dort eventuell mit der anderen Seite.
 - Die Seite wird **gewürfelt**. Die Taktik verschiebt die Wahrscheinlichkeiten; „ausgewogen“ heißt 50:50, nicht Platzmitte. In M2 gilt immer „ausgewogen“ (Issue #104).
-- **Offenes Feld:** Je weiter der Gegner außen steht, desto öfter geht der Ball auf die freie Seite. Der Einfluss wächst stufenlos, bis der Gegner an der Seitenlinie steht, und bleibt dahinter gleich.
+- **Offenes Feld:** Je weiter der Gegner außen steht, desto öfter geht der Ball auf die freie Seite. Der Einfluss wächst stufenlos, bis der Gegner an der Seitenlinie steht, und bleibt dahinter gleich. Er wird mit der Taktik **malgenommen**, wie beim [Situationsfilter](#situationsfilter): Das Gewicht der freien Seite wächst stufenlos von einfach bis zum Höchstwert an der Seitenlinie (Issue #165). Eine Seite, die die Taktik ausschließt, bleibt ausgeschlossen.
 
 ### Vom Sicherheitsziel zum taktischen Ziel
 
