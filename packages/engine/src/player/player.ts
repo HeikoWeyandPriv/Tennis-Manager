@@ -54,6 +54,11 @@ export const MAX_ATTRIBUTE = 100;
 const MIN_HEIGHT = 160;
 const MAX_HEIGHT = 215;
 
+/** Centimeters by which a player exceeds `heightCm`; 0 if he is not taller. */
+export function centimetersAbove(player: Player, heightCm: number): number {
+  return Math.max(0, player.innate.height - heightCm);
+}
+
 function fail(name: string, value: unknown, expected: string): never {
   // Quotes tell the string "50" from the number 50.
   const shown = typeof value === "string" ? `"${value}"` : String(value);

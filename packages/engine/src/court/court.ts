@@ -96,18 +96,23 @@ export function toCourtPoint(point: Coordinate): Coordinate {
 }
 
 /**
- * Tells whether a ball hit from `hitterHalf` landed in `field`. A point on the hitter's
- * own half or on the net line did not cross the net (issue #161).
+ * Whether a ball hit from `hitterHalf` got over the net. A bounce point on the own half or
+ * on the net line counts as a net ball (issue #161).
  */
+export function crossedNet(bouncePoint: Coordinate, hitterHalf: CourtHalf): boolean {
+  return toPlayerView(bouncePoint, hitterHalf).y > 0;
+}
+
+/** Tells whether a ball hit from `hitterHalf` landed in `field`. */
 export function bounceResult(
   bouncePoint: Coordinate,
   hitterHalf: CourtHalf,
   field: TargetField,
 ): BounceResult {
-  const { x, y } = toPlayerView(bouncePoint, hitterHalf);
-  if (y <= 0) {
+  if (!crossedNet(bouncePoint, hitterHalf)) {
     return "net";
   }
+  const { x, y } = toPlayerView(bouncePoint, hitterHalf);
   // Beyond two lines at once (at a corner) the larger distance counts (issue #163).
   const distanceOut = Math.max(field.minX - x, x - field.maxX, y - field.maxDepth);
   if (distanceOut > MAX_OUT_CLOSE) {
