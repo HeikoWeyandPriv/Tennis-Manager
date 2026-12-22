@@ -19,12 +19,35 @@ Dieses Dokument sammelt **konkrete Zahlenwerte**. Alle Werte sind **Platzhalter*
 
 ## Archetypen im MVP
 
-| Parameter                               | Platzhalter      | Anmerkung                                                                           |
-| --------------------------------------- | ---------------- | ----------------------------------------------------------------------------------- |
-| Attributwerte Konterspieler             | offen            | Profil siehe [05 Attribute](05-attribute.md); gleiches Gesamtniveau wie die anderen |
-| Attributwerte Aufschlagriese            | offen            | Profil siehe [05 Attribute](05-attribute.md)                                        |
-| Attributwerte Künstler                  | offen            | Profil siehe [05 Attribute](05-attribute.md)                                        |
-| Mentale Stärke, Selbstvertrauen (Start) | mittel / neutral | entschieden: Selbstvertrauen neutral, Momentum startet bei 0; Zahlenwert offen      |
+Grob gesetzte Startwerte (Issue #110). Alles Platzhalter; der Massentest in M2.2 gleicht die Archetypen an (Issue #43). 50 steht für den Durchschnittsprofi. „Neutral“ ist der Testspieler für Werkzeuge und Tests. Profile siehe [05 Attribute](05-attribute.md#spielertypen-beispiele).
+
+| Attribut         | Konterspieler | Aufschlagriese | Künstler  | Neutral    |
+| ---------------- | ------------- | -------------- | --------- | ---------- |
+| Vorhand          | 60            | 65             | 65        | 50         |
+| Rückhand         | 75            | 45             | 60        | 50         |
+| Power            | 45            | 75             | 45        | 50         |
+| Topspin          | 75            | 50             | 50        | 50         |
+| Slice            | 55            | 45             | 80        | 50         |
+| Stop             | 40            | 35             | 80        | 50         |
+| Lob              | 60            | 35             | 65        | 50         |
+| Netzspiel        | 35            | 60             | 80        | 50         |
+| Power-Aufschlag  | 40            | 85             | 55        | 50         |
+| Kick-Aufschlag   | 55            | 75             | 55        | 50         |
+| Slice-Aufschlag  | 50            | 70             | 70        | 50         |
+| Ausdauer         | 85            | 50             | 50        | 50         |
+| Schnelligkeit    | 80            | 40             | 60        | 50         |
+| Regeneration     | 70            | 50             | 50        | 50         |
+| Spielintelligenz | 75            | 45             | 70        | 50         |
+| Mentale Stärke   | 50            | 50             | 50        | 50         |
+| Selbstvertrauen  | 50            | 50             | 50        | 50         |
+| Körpergröße      | 180 cm        | 203 cm         | 183 cm    | 185 cm     |
+| Rückhandtyp      | beidhändig    | beidhändig     | einhändig | beidhändig |
+
+Die **Händigkeit** gibt bei allen vier der Aufrufer vor. Das Momentum startet bei neutralem Selbstvertrauen bei 0 (entschieden, Issue #11).
+
+| Parameter          | Platzhalter | Anmerkung                                                        |
+| ------------------ | ----------- | ---------------------------------------------------------------- |
+| Anteil Linkshänder | 15 %        | Standardvorgabe der Händigkeit in der Maske, unabhängig vom Seed |
 
 ## Momentum
 
@@ -75,7 +98,7 @@ Startwerte für das Rechenmodell (siehe [02 Punktsimulation](02-punktsimulation.
 | --------------------------------------------------------------- | ---------------------------------------------------------------------- | --------------------------------------------- |
 | Ballgeschwindigkeit (sicher → aggressiv)                        | Power 30→38 m/s · Topspin 22→30 · Slice 18→24 · Lob 12→16 · Stop 10→12 | Risiko verschiebt innerhalb der Spanne        |
 | Aufschlaggeschwindigkeit                                        | Power 45→55 m/s · Slice 38→46 · Kick 35→42                             | sicher → aggressiv                            |
-| Laufgeschwindigkeit                                             | 4,0 m/s (Schnelligkeit 1) bis 6,0 m/s (100)                            | Energie in M2 neutral                         |
+| Laufgeschwindigkeit                                             | 4,0 m/s (Schnelligkeit 1) bis 6,0 m/s (100)                            | vor dem Größen-Malus; Energie in M2 neutral   |
 | Reaktionszeit                                                   | 0,35 s (Spielintelligenz 1) bis 0,15 s (100)                           |                                               |
 | Optimale Entfernung Vorhand                                     | 0,55 × Körpergröße                                                     | 185 cm ≈ 10 dm                                |
 | Optimale Entfernung einhändige Rückhand                         | 0,50 × Körpergröße                                                     | 185 cm ≈ 9 dm                                 |
@@ -97,10 +120,13 @@ Startwerte für das Rechenmodell (siehe [02 Punktsimulation](02-punktsimulation.
 
 ## Attribute
 
-| Parameter                        | Platzhalter | Anmerkung                                                        |
-| -------------------------------- | ----------- | ---------------------------------------------------------------- |
-| Kombination Seite + Schlagtyp    | Mittelwert  | z. B. Vorhand 80 + Slice 40 → 60                                 |
-| Anteil Seite an der Kombination  | 50 %        | Schlagtyp = Rest; bei 50 % genau der Mittelwert                  |
-| Bonus/Malus Rückhandtyp          | offen       | Bonus auf Ausführung; Malus gegen hohen Topspin siehe Issue #144 |
-| Wirkung Körpergröße              | offen       | stetige Kurve über die Körpergröße in cm                         |
-| Zuwachs mentale Stärke pro Match | offen       | langsam, mit Obergrenze                                          |
+| Parameter                                   | Platzhalter    | Anmerkung                                                        |
+| ------------------------------------------- | -------------- | ---------------------------------------------------------------- |
+| Kombination Seite + Schlagtyp               | Mittelwert     | z. B. Vorhand 80 + Slice 40 → 60                                 |
+| Anteil Seite an der Kombination             | 50 %           | Schlagtyp = Rest; bei 50 % genau der Mittelwert                  |
+| Bonus/Malus Rückhandtyp                     | offen          | Bonus auf Ausführung; Malus gegen hohen Topspin siehe Issue #144 |
+| Gültige Körpergröße                         | 160 bis 215 cm | entschieden (Issue #110)                                         |
+| Beginn von Größen-Malus und Aufschlag-Bonus | 190 cm         | entschieden (Issue #110); dort null, danach stetig wachsend      |
+| Stärke Größen-Malus (Laufgeschwindigkeit)   | offen          | über den Massentest (Issue #43)                                  |
+| Stärke Größen-Bonus (Aufschlag)             | offen          | über den Massentest (Issue #43)                                  |
+| Zuwachs mentale Stärke pro Match            | offen          | langsam, mit Obergrenze                                          |

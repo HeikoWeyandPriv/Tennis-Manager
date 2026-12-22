@@ -2,8 +2,8 @@
 
 ## Grundsätze
 
-- **Skala:** 1–100. In der UI eher als Balken oder Farbstufen statt nackter Zahlen.
-- **Keine toten Werte:** Jedes Attribut hat eine klar benennbare Wirkung in der Simulation.
+- **Skala:** ganze Zahlen von 1 bis 100. **50 steht für den Durchschnittsprofi**; die ganze Skala beschreibt Profis (Issue #110). In der UI eher als Balken oder Farbstufen statt nackter Zahlen.
+- **Keine toten Werte:** Jedes Attribut hat eine klar benennbare Wirkung in der Simulation. Übergangsweise sind in M2 einige Attribute schon vorhanden, aber noch ohne Wirkung (siehe [Spieler in der Match-Konfiguration](#spieler-in-der-match-konfiguration)).
 - **Kategorien** unterscheiden sich darin, wie sich die Werte verändern.
 
 | Kategorie        | Veränderung                          |
@@ -53,12 +53,20 @@ Siehe [03 Energie & Momentum](03-energie-momentum.md).
 
 ## Angeborene / feste Eigenschaften
 
-| Eigenschaft                              | Wirkung                                                                                                                                                                                  |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Händigkeit** (links / rechts)          | Bestimmt, wo Vorhand und Rückhand liegen; Zielseiten-Tendenzen wirken gegen Linkshänder anders                                                                                           |
-| **Körpergröße** (in cm)                  | Bonus auf Aufschlag und Netzreichweite, kleiner Malus auf Schnelligkeit; bestimmt die optimale Entfernung zum Kontaktpunkt (Ankunft); die Wirkung ist stetig, nicht in Klassen abgestuft |
-| **Rückhandtyp** (einhändig / beidhändig) | Modifiziert die Rückhandkombinationen und die optimale Entfernung auf der Rückhand (siehe unten)                                                                                         |
-| **Spielintelligenz**                     | Kürzere Reaktionszeit vor dem Loslaufen bei der Ankunft, da Bälle früher gelesen werden. Bei KI-Gegnern zusätzlich: wie schnell sie Muster erkennen.                                     |
+| Eigenschaft                              | Wirkung                                                                                                                                                                       |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Händigkeit** (links / rechts)          | Bestimmt, wo Vorhand und Rückhand liegen; Zielseiten-Tendenzen wirken gegen Linkshänder anders                                                                                |
+| **Körpergröße** (in cm)                  | 160 bis 215 cm. Bestimmt die optimale Entfernung zum Kontaktpunkt (Ankunft). Ab 190 cm zusätzlich Bonus auf den Aufschlag und Malus auf die Laufgeschwindigkeit (siehe unten) |
+| **Rückhandtyp** (einhändig / beidhändig) | Modifiziert die Rückhandkombinationen und die optimale Entfernung auf der Rückhand (siehe unten)                                                                              |
+| **Spielintelligenz**                     | Kürzere Reaktionszeit vor dem Loslaufen bei der Ankunft, da Bälle früher gelesen werden. Bei KI-Gegnern zusätzlich: wie schnell sie Muster erkennen.                          |
+
+### Körpergröße
+
+Festgelegt in Issue #110.
+
+- **Ab 190 cm** wachsen ein **Bonus auf den Aufschlag** und ein **Malus auf die Laufgeschwindigkeit**. Beide beginnen bei 190 cm bei null und nehmen stetig mit der Größe zu, ohne Klassen.
+- **Unter 190 cm** wirkt die Größe nur auf die optimale Entfernung. Kleine Spieler bekommen keinen Bonus.
+- Einen **eigenen Bonus auf die Netzreichweite gibt es nicht**: Größere Spieler haben schon über die optimale Entfernung mehr Abstand zum Kontaktpunkt.
 
 ### Rückhandtyp
 
@@ -91,14 +99,25 @@ Im MVP geschieht das über eine explizite Einstiegsmaske vor dem Match. Sie ist 
 
 Der Entwicklermodus ändert daran nichts (siehe [07 Entwickler-Werkzeuge](07-entwickler-werkzeuge.md)).
 
+### Spieler in der Match-Konfiguration
+
+So übergibt der Aufrufer (Oberfläche oder Werkzeug) einen Spieler an die Engine (Issue #110):
+
+- **Umfang:** alle Attribute dieses Dokuments, gruppiert nach den Kategorien technisch, körperlich, angeboren und mental. In M2 noch ohne Wirkung sind Ausdauer, Regeneration und die mentalen Attribute, bis Issue #106 auch Netzspiel.
+- **Nur Werte:** Die Engine kennt weder Archetyp noch Namen. Den Namen ordnet der Aufrufer zu.
+- **Tendenzen** gehören vorerst nicht dazu; sie kommen mit M3 (Issue #45).
+- **Prüfung:** Der Match-Start lehnt fehlende und ungültige Werte mit einem Fehler ab. Gültig sind bei den Attributen ganze Zahlen von 1 bis 100, bei der Körpergröße 160 bis 215 cm. Nichts wird still korrigiert.
+- **Händigkeit** ist eine Pflichtangabe: Die Engine würfelt sie nicht.
+
 ### Archetypen und Standardprofile im MVP
 
 - In der Einstiegsmaske wählt man für jeden Spieler einen von **drei Archetypen**: **Konterspieler**, **Aufschlagriese**, **Künstler** (Profile siehe [Spielertypen](#spielertypen-beispiele)). Danach sind **alle Attribute** beider Spieler weiter anpassbar.
-- **Standard-Paarung:** Konterspieler (eigener Spieler) gegen Aufschlagriese. Beide sind **gleich stark** (gleiches Gesamtniveau, gegensätzliches Profil, nicht identische Werte).
+- **Standard-Paarung:** Konterspieler (eigener Spieler) gegen Aufschlagriese. Beide sind **gleich stark** (gleiches Gesamtniveau, gegensätzliches Profil, nicht identische Werte). Die ersten Werte sind grob gesetzt; angeglichen werden sie mit dem Massentest in M2.2.
 - **Mentale Attribute:** Alle Startwerte sind mittel bzw. neutral. Das Selbstvertrauen ist neutral, das Momentum startet bei 0.
-- **Händigkeit:** Sie ist im MVP ein änderbares Attribut. Die Standardvorgabe ist zufällig; die Zufallsauswahl kommt aus dem Seed des Spielzustands (kein `Math.random`, siehe [ADR 0003](../architecture/adr/0003-trennung-engine-oberflaeche-darstellung.md)).
+- **Händigkeit:** Sie ist im MVP ein änderbares Attribut und nicht Teil eines Archetyps. Die Maske würfelt die Standardvorgabe **unabhängig vom Seed**, mit einem kleinen Anteil Linkshänder (siehe [Balancing](balancing.md#archetypen-im-mvp)). Werkzeuge in `tools/` nehmen ohne Angabe einen Rechtshänder, ohne Zufall. Issue #110.
+- **Neutraler Testspieler:** Für Werkzeuge und Tests gibt es zusätzlich einen Spieler mit mittleren Werten. In der Maske steht er nicht zur Auswahl. Issue #110.
 - **Charakter der Maske:** Archetyp-Auswahl und Attribut-Editor sind im MVP ein **Entwicklerwerkzeug im Sinn von „nicht Teil des fertigen Spiels“**. Sie können später aktivierbar und deaktivierbar sein oder ganz entfallen.
-- Die konkreten Attributwerte der Archetypen entstehen im [Balancing](balancing.md), nicht in diesem Dokument.
+- Die konkreten Attributwerte stehen im [Balancing](balancing.md#archetypen-im-mvp), nicht in diesem Dokument.
 
 ## Spielertypen (Beispiele)
 
@@ -112,17 +131,17 @@ Die drei Typen sind im MVP die auswählbaren **Archetypen** (siehe oben).
 
 ## Übersicht: Wo wirkt welches Attribut?
 
-| Attribut                         | Ankunft                       | Ausführung          | Energie    | Momentum      |
-| -------------------------------- | ----------------------------- | ------------------- | ---------- | ------------- |
-| Vorhand, Rückhand                |                               | ✓                   |            |               |
-| Power, Topspin, Slice, Stop, Lob |                               | ✓                   |            |               |
-| Netzspiel                        |                               | ✓                   |            |               |
-| Aufschlag-Attribute              |                               | ✓                   |            |               |
-| Ausdauer                         |                               |                     | ✓ (Vorrat) |               |
-| Schnelligkeit                    | ✓                             |                     |            |               |
-| Regeneration                     |                               |                     | ✓ (Pausen) |               |
-| Körpergröße                      | ✓ (Netz, optimale Entfernung) | ✓ (Aufschlag)       |            |               |
-| Rückhandtyp                      | ✓ (optimale Entfernung)       | ✓                   |            |               |
-| Spielintelligenz                 | ✓                             |                     |            |               |
-| Mentale Stärke                   |                               | ✓ (wichtige Punkte) |            | ✓ (Dämpfung)  |
-| Selbstvertrauen                  |                               |                     |            | ✓ (Startwert) |
+| Attribut                         | Ankunft                                      | Ausführung          | Energie    | Momentum      |
+| -------------------------------- | -------------------------------------------- | ------------------- | ---------- | ------------- |
+| Vorhand, Rückhand                |                                              | ✓                   |            |               |
+| Power, Topspin, Slice, Stop, Lob |                                              | ✓                   |            |               |
+| Netzspiel                        |                                              | ✓                   |            |               |
+| Aufschlag-Attribute              |                                              | ✓                   |            |               |
+| Ausdauer                         |                                              |                     | ✓ (Vorrat) |               |
+| Schnelligkeit                    | ✓                                            |                     |            |               |
+| Regeneration                     |                                              |                     | ✓ (Pausen) |               |
+| Körpergröße                      | ✓ (optimale Entfernung, Laufgeschwindigkeit) | ✓ (Aufschlag)       |            |               |
+| Rückhandtyp                      | ✓ (optimale Entfernung)                      | ✓                   |            |               |
+| Spielintelligenz                 | ✓                                            |                     |            |               |
+| Mentale Stärke                   |                                              | ✓ (wichtige Punkte) |            | ✓ (Dämpfung)  |
+| Selbstvertrauen                  |                                              |                     |            | ✓ (Startwert) |
