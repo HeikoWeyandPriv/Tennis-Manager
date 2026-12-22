@@ -16,7 +16,7 @@ Im Entwicklermodus sind sichtbar:
 
 - die Werte des aktuellen Matches: Spielerwerte, Energie, Momentum, Zählstand, aktive Taktik,
 - die **verborgenen Werte des Gegners**, zum Beispiel Tendenzen, Taktik und Energie,
-- die **Zwischenergebnisse der Punktsimulation**: Wahrscheinlichkeiten und Einflüsse pro Punkt, damit nachvollziehbar wird, warum ein Punkt so ausging.
+- die **Zwischenwerte der Punktsimulation**: Wahrscheinlichkeiten und Einflüsse pro Schlag, damit nachvollziehbar wird, warum ein Punkt so ausging. Die Engine liefert sie ab M2 optional in den Schlag-Ereignissen (Issue #108, Liste siehe [02 Punktsimulation](02-punktsimulation.md#zwischenwerte)).
 
 Der Entwicklermodus ist damit eine bewusste Ausnahme zu „Tendenzen des Gegners verborgen“ und „Gegnerische Energie verborgen“ (siehe [Entscheidungslog](entscheidungslog.md)). Im normalen Spiel bleibt beides verborgen.
 

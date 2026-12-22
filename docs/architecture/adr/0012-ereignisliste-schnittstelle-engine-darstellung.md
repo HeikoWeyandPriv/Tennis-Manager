@@ -3,7 +3,7 @@
 - **Status:** angenommen
 - **Datum:** 2026-11-15
 - **Issue:** #34
-- **Ergänzt durch:** #51 (Koordinatenmodell), #139 (Koordinatensystem), #42 (Rechenmodell); Engine-Schnittstelle und M1-Ereignisse: siehe ADR 0015 (#74)
+- **Ergänzt durch:** #51 (Koordinatenmodell), #139 (Koordinatensystem), #42 (Rechenmodell), #108 (Flugzeit und Zwischenwerte); Engine-Schnittstelle und M1-Ereignisse: siehe ADR 0015 (#74)
 
 ## Kontext
 
@@ -30,6 +30,7 @@ Die genaue Form der Koordinaten und ein möglicher **optimaler Schlagort** sind 
 - **Gilt bereits:** Ereignisliste je Punkt, Pflichtfelder je Schlag, Aufsetzpunkt als Koordinate (auch außerhalb des Feldes), Darstellung nutzt nur diese Werte.
 - **Ergänzt durch #51:** Koordinaten in ganzen Dezimetern. Jedes Schlag-Ereignis enthält vier Punkte: Position des Schlägers beim Schlag (die „Startposition“), Aufsetzpunkt mit dem Merkmal „aufgesetzt ja/nein“ (bei Volley und Schmetterball der geplante Punkt), optimaler Schlagort für den Gegner und Endposition des Gegners. Beim Ausball gibt es keinen optimalen Schlagort, die Endposition des Gegners ist seine aktuelle Position; beim Netzball liefert die Engine den Punkt auf der Netzlinie. Die Ausführungsqualität ist schwach, solide oder stark; Netz ist ein eigenes Ergebnis, Aus folgt aus dem Aufsetzpunkt (siehe `docs/design/02-punktsimulation.md`).
 - **Ergänzt durch #42:** Jedes Schlag-Ereignis enthält zusätzlich die **Geschwindigkeit** des Balls, damit die Darstellung das Tempo nicht erfindet. Eine Ausführungsqualität in Stufen (schwach, solide, stark) gibt es nicht mehr; die Ausführung liefert Netz ja/nein, Streuung und Geschwindigkeit. Die Ankunft ist eine Zahl (Ankunftsqualität); das Ankunftsergebnis im Ereignis ist das daraus abgeleitete Band (bequem, unter Druck, knapp, nicht erreicht). Zwischenwerte nach Issue #108.
+- **Ergänzt durch #108:** Jedes Schlag-Ereignis enthält zusätzlich die **Flugzeit** des Balls. Die Geschwindigkeit dient der Anzeige und ist beim Aufschlag das Anfangstempo (#155), sie reicht für das Timing der Darstellung nicht aus. Dazu kommen **optional die Zwischenwerte** der Schlagauflösung (Liste in `docs/design/02-punktsimulation.md`, Abschnitt „Zwischenwerte“). Ob sie mitgeliefert werden, ändert das Ergebnis nicht; wie sie eingeschaltet werden, legt die Umsetzung fest.
 - **Ergänzt durch #139:** Alle Koordinaten der Ereignisliste beziehen sich auf ein Koordinatensystem mit Nullpunkt in der Netzmitte, `y` nach oben und `x` nach rechts aus Sicht des Bildes. Sie sind absolut zum Platz, nicht relativ zum schlagenden Spieler (siehe `docs/design/02-punktsimulation.md`, Abschnitt „Koordinatensystem“).
 
 ## Konsequenzen

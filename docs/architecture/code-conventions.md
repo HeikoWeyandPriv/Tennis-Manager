@@ -48,6 +48,7 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Erster Aufschläger      | `firstServer`          |
 | Erzwungener Fehler      | `forcedError`          |
 | Flugprofil              | `flightProfile`        |
+| Flugzeit                | `flightTime`           |
 | Game                    | `game`                 |
 | Games pro Satz          | `gamesPerSet`          |
 | Geschwindigkeit         | `ballSpeed`            |
@@ -106,6 +107,7 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Zielpunkt               | `targetPoint`          |
 | Zielseite               | `targetSide`           |
 | Zielwahl                | `targetChoice`         |
+| Zwischenwerte           | `intermediateValues`   |
 | Zufallsgenerator        | `rng`                  |
 
 Ergänzung für Werte, die im Glossar als Aufzählung stehen (z. B. Schlagtypen, benannte Bereiche, Beläge): String-Literale in `camelCase`, englisch, z. B. `"topspin"`, `"slice"`, `"clay"`, `"grass"`, `"hardCourt"`. Neue Werte werden im Glossar oder im betroffenen Design-Dokument ergänzt, bevor sie im Code stehen.

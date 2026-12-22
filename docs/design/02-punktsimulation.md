@@ -135,9 +135,20 @@ Festgelegt in Issue #42.
 
 Gewichte, Kurven und Startwerte stehen im [Balancing](balancing.md#rechenmodell).
 
+### Zwischenwerte
+
+Jedes Schlag-Ereignis kann ab M2 **optional** die Zwischenwerte seiner Berechnung enthalten (Issue #108). Sie zeigen, warum ein Schlag so ausging, zuerst in den Textprotokollen von M2.1, später im Entwicklermodus (siehe [07 Entwickler-Werkzeuge](07-entwickler-werkzeuge.md)). Am Ergebnis ändern sie nichts.
+
+| Schritt                  | Zwischenwerte                                                                                                                                    |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Ankunft                  | Reaktionszeit, Laufgeschwindigkeit, gelaufene Strecke, optimale Entfernung, Zeitreserve, verbleibende Abweichung, Ankunftsqualität               |
+| Schlagwahl, je Schlagtyp | Grundgewicht (ab M3 Anteil im Schlagmix), persönlicher Anspruch, Machbarkeit, Eignung, Anteil nach dem Hochrechnen                               |
+| Zielwahl                 | Wahrscheinlichkeit beider Seiten, gewählte Zielseite, Linienabstand, Zielpunkt                                                                   |
+| Ausführung, je Ergebnis  | gewichteter Beitrag jedes Einflusses, gewichtete Summe, Ergebnis der Kurve; bei Netz und Streuung zusätzlich der Zuschlag bei schlechter Ankunft |
+
 ### Ereignisse für die Darstellung
 
-Die Engine liefert pro Punkt eine Ereignisliste, Schlag für Schlag. Schnittstelle: [ADR 0012](../architecture/adr/0012-ereignisliste-schnittstelle-engine-darstellung.md); Darstellung: [06 Darstellung](06-darstellung.md). Jedes Schlag-Ereignis enthält die **Geschwindigkeit** des Balls (damit die Darstellung das Tempo nicht erfindet, Issue #42) und vier Punkte als Koordinaten:
+Die Engine liefert pro Punkt eine Ereignisliste, Schlag für Schlag. Schnittstelle: [ADR 0012](../architecture/adr/0012-ereignisliste-schnittstelle-engine-darstellung.md); Darstellung: [06 Darstellung](06-darstellung.md). Jedes Schlag-Ereignis enthält die **Geschwindigkeit** des Balls für die Anzeige (Issue #42), seine **Flugzeit** für das Timing der Animation (Issue #108) und vier Punkte als Koordinaten. Beim Aufschlag ist die Geschwindigkeit das Anfangstempo, deshalb lässt sich die Flugzeit nicht aus ihr ableiten.
 
 1. **Position des Schlägers** beim Schlag
 2. **Aufsetzpunkt** mit dem Merkmal „aufgesetzt ja/nein“
@@ -146,6 +157,7 @@ Die Engine liefert pro Punkt eine Ereignisliste, Schlag für Schlag. Schnittstel
 
 - **Ausball:** Es gibt einen Aufsetzpunkt, aber keinen optimalen Schlagort. Die Endposition des Gegners ist seine aktuelle Position.
 - **Netzball:** Die Engine liefert den Punkt auf der Netzlinie, an dem der Ball hängen bleibt.
+- **Flugzeit:** Sie reicht bis zum optimalen Schlagort, beim Ausball bis zum Aufsetzpunkt und beim Netzball bis zum Punkt auf der Netzlinie.
 
 ### Punktende
 
