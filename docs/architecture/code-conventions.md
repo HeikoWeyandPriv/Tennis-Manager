@@ -54,6 +54,7 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Gewinner                | `winningPlayer`        |
 | Gewinnsätze             | `setsToWin`            |
 | Laufgeschwindigkeit     | `runningSpeed`         |
+| Linienabstand           | `lineMargin`           |
 | Linienball              | `lineBall`             |
 | Machbarkeit             | `feasibility`          |
 | Match-Konfiguration     | `matchConfig`          |
@@ -62,6 +63,8 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Matchball               | `matchPoint`           |
 | Momentum                | `momentum`             |
 | Münzwurf                | `coinToss`             |
+| Not                     | `distress`             |
+| Notziel                 | `distressTarget`       |
 | Optimale Entfernung     | `optimalDistance`      |
 | Optimaler Schlagort     | `optimalHitPoint`      |
 | Persönlicher Anspruch   | `personalShotDemand`   |
@@ -100,6 +103,8 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Winner                  | `winner`               |
 | Zählformat              | `scoringFormat`        |
 | Zielpunkt               | `targetPoint`          |
+| Zielseite               | `targetSide`           |
+| Zielwahl                | `targetChoice`         |
 | Zufallsgenerator        | `rng`                  |
 
 Ergänzung für Werte, die im Glossar als Aufzählung stehen (z. B. Schlagtypen, benannte Bereiche, Beläge): String-Literale in `camelCase`, englisch, z. B. `"topspin"`, `"slice"`, `"clay"`, `"grass"`, `"hardCourt"`. Neue Werte werden im Glossar oder im betroffenen Design-Dokument ergänzt, bevor sie im Code stehen.
