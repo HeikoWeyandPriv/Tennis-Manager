@@ -2,7 +2,7 @@
 
 Dieses Dokument sammelt **konkrete Zahlenwerte**. Alle Werte sind **Platzhalter** und werden beim Testen der Simulation angepasst. Die Werte für den Ballwechsel in M2.1 und die Spielervorlagen liegen als typisierte TypeScript-Module in `config/` (zur Laufzeit nicht änderbar, Wertebereiche per Vitest-Tests geprüft; siehe [ADR 0013](../architecture/adr/0013-konfiguration-balancing-werte-als-typisierte-module.md)). Weitere Werte folgen mit ihrer Umsetzung. Dieses Dokument und `config/` werden immer zusammen geändert.
 
-Fest entschiedene Maße und Grenzen werden nicht balanciert und stehen als benannte Konstanten in der Engine: Linien, Auslauf, „Aus knapp“, die Grenzen der benannten Bereiche, die Skala der Attribute und der Ankunftsqualität (0 bis 100), die Obergrenze der Fähigkeit und die gültige Körpergröße (Issue #163).
+Fest entschiedene Maße und Grenzen werden nicht balanciert und stehen als benannte Konstanten in der Engine: Linien, Auslauf, „Aus knapp“, die Grenzen der benannten Bereiche, die Skala der Attribute und der Ankunftsqualität (0 bis 100), die Obergrenze der Fähigkeit und die gültige Körpergröße (Issue #163, Ankunftsqualität Issue #164).
 
 ## Wichtigkeit von Punkten
 

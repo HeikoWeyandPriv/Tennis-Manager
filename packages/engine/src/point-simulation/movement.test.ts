@@ -75,6 +75,13 @@ describe("positionAfterRecovery", () => {
     );
   });
 
+  it.each([0.3, 5])("stays at the recovery position if he hit from there (%s s)", (seconds) => {
+    const position = { x: 4, y: -110 };
+    expect(
+      positionAfterRecovery({ ...SITUATION, position, timeUntilOpponentHits: seconds }, BALANCING),
+    ).toEqual(position);
+  });
+
   it("starts later after a serve", () => {
     // 1.3 s minus 0.8 s follow-through: halfway, like a rally shot after 1 s.
     expect(

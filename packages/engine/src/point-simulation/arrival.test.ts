@@ -177,6 +177,7 @@ describe("resolveArrival", () => {
     const inPlace = { ...SITUATION, optimalHitPoint: { x: 9, y: -119 } };
     const arrival = resolveArrival({ ...inPlace, flightTime: 0.4 }, BALANCING);
     expect(arrival.distanceCovered).toBe(0);
+    expect(arrival.endPosition).toEqual(SITUATION.position);
     expect(arrival.timeReserve).toBeCloseTo(0.2, 10);
     expect(resolveArrival({ ...inPlace, flightTime: 0.1 }, BALANCING).arrivalQuality).toBeCloseTo(
       40,
