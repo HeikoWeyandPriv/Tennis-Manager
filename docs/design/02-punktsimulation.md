@@ -175,7 +175,7 @@ Ein Punkt endet durch:
 - **Erzwungener Fehler** – Fehler bei Ankunft unter Druck oder knapp
 - beim Aufschlag zusätzlich **Ass** und **Doppelfehler** (siehe [Aufschlagablauf](#aufschlagablauf))
 
-Ob ein Fehler erzwungen ist, richtet sich nach der Ankunft, mit der der Spieler zu diesem Schlag kam. Gezählt werden die Schläge ab dem Aufschlag, der ins Spiel kommt; ein fehlerhafter 1. Aufschlag zählt nicht mit (Issue #149).
+Ob ein Fehler erzwungen ist, richtet sich nach der Ankunft, mit der der Spieler zu diesem Schlag kam. Gezählt werden die Schläge ab dem Aufschlag, der ins Spiel kommt; ein fehlerhafter Aufschlag zählt nicht mit. Ein Punkt mit Doppelfehler hat deshalb keinen Schlag, auch in der Statistik (Issue #149).
 
 **Technische Obergrenze:** Die Zahl der Schläge pro Punkt ist begrenzt (Wert im [Balancing](balancing.md#rechenmodell), Issue #107). Das ist keine Spielregel, sondern eine Absicherung: Wird die Grenze erreicht, meldet die Engine einen Fehler und erfindet kein Punktende, damit die Ursache im Modell sichtbar wird. Im normalen Spiel darf das nicht vorkommen; geprüft wird es mit den Textprotokollen (M2.1) und dem Massentest (M2.2).
 

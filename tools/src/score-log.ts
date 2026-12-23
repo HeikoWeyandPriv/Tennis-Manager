@@ -11,14 +11,12 @@ import type {
   SetResult,
 } from "@tennis-manager/engine";
 import { STANDARD_SCORING_FORMAT } from "@tennis-manager/engine";
+import { INVALID_SEED, isValidSeed, PLAYER_LABEL } from "./log-common.ts";
 import { inputAfterMatchEnd, playMatch, playPoints } from "./match-play.ts";
 import type { PlayedMatch, PlayedPoint } from "./match-play.ts";
 import { createPointSource, DEFAULT_SERVER_WIN_PROBABILITY } from "./point-source.ts";
 import { SCENARIOS } from "./scenarios.ts";
 import type { Scenario } from "./scenarios.ts";
-
-/** Short names of the players in all logs. */
-export const PLAYER_LABEL: { readonly [P in PlayerId]: string } = { playerA: "A", playerB: "B" };
 
 /**
  * Names of the importance stages in a normal game, as in the table of
@@ -268,13 +266,6 @@ type Options = {
   readonly scenario: string | null;
   readonly list: boolean;
 };
-
-export const INVALID_SEED = "Ein Seed muss eine ganze Zahl von 0 bis 4294967295 sein.";
-
-/** Whether a number is a 32-bit seed (ADR 0016). */
-export function isValidSeed(seed: number): boolean {
-  return Number.isInteger(seed) && seed >= 0 && seed <= 0xffffffff;
-}
 
 /** Reads the arguments; returns an error text in German if they are invalid. */
 function parseArgs(args: readonly string[]): Options | string {

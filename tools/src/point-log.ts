@@ -20,7 +20,7 @@ import type {
   ShotType,
   SimulatedPoint,
 } from "@tennis-manager/engine";
-import { INVALID_SEED, isValidSeed, PLAYER_LABEL } from "./score-log.ts";
+import { INVALID_SEED, isValidSeed, PLAYER_LABEL } from "./log-common.ts";
 
 const SHOT_TYPE_LABEL: { readonly [T in ShotType]: string } = {
   power: "Power",
@@ -175,6 +175,11 @@ function intermediateValueLines(event: ShotEvent, values: ShotIntermediateValues
   return lines;
 }
 
+/** A serve that ends in the net or out does not count as a shot (issue #149). */
+function isServiceFault({ shot, opponentArrival }: ShotEvent): boolean {
+  return shot.kind === "serve" && opponentArrival === null;
+}
+
 /** Formats a point: a header, one line per shot with optional details, and the ending. */
 export function formatPoint(
   point: SimulatedPoint,
@@ -182,13 +187,12 @@ export function formatPoint(
   { withCoordinates }: { readonly withCoordinates: boolean },
 ): string {
   let shotCount = 0;
-  const shots = point.shotEvents.map((event, index) => {
-    // A fault followed by the second serve does not count as a shot (issue #149).
-    const isFirstFault = index === 0 && point.shotEvents[1]?.shot.kind === "serve";
-    if (!isFirstFault) {
+  const shots = point.shotEvents.map((event) => {
+    const isFault = isServiceFault(event);
+    if (!isFault) {
       shotCount += 1;
     }
-    const number = isFirstFault ? "" : String(shotCount);
+    const number = isFault ? "" : String(shotCount);
     return { event, text: `${number.padStart(2)} ${shotText(event)}` };
   });
   // Only lines with an arrival have a second column.

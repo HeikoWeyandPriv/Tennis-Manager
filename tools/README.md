@@ -6,7 +6,7 @@ Hilfsskripte, die ohne Oberfläche laufen. Jedes Skript liegt als `tools/src/<na
 pnpm tool <name> [Argumente]
 ```
 
-Die Skripte laufen mit `tsx`, damit sie die Engine laden können (ADR 0017). Voraussetzung: `pnpm install`.
+Die Skripte laufen mit `tsx`, damit sie die Engine laden können (ADR 0017). Voraussetzung: `pnpm install`. Nach einem Branch-Wechsel oder Merge erneut ausführen: Kommt eine Abhängigkeit dazu, bricht das Werkzeug sonst mit `ERR_MODULE_NOT_FOUND` ab.
 
 ## `score-log` – Spielstandverlauf für die Abnahme von M1
 
@@ -77,7 +77,7 @@ Punkt für A: Winner nach 5 Schlägen
 
 - **Links vom Strich** steht der Schlag: Nummer, Spieler, Schlagseite und Schlagtyp, Geschwindigkeit und wohin er gespielt hat, aus seiner Sicht. Trifft der Ball genau die Linie, steht dort „(Linienball)“.
 - **Rechts vom Strich** steht, wie der Gegner diesen Ball erreicht. Mit dieser Ankunft spielt er den nächsten Schlag.
-- **Fehler** sind Netz, Aus knapp und Aus weit. Ein fehlerhafter 1. Aufschlag hat keine Nummer, weil er nicht als Schlag zählt.
+- **Fehler** sind Netz, Aus knapp und Aus weit. Ein fehlerhafter Aufschlag hat keine Nummer, weil er nicht als Schlag zählt; ein Doppelfehler hat deshalb gar keinen Schlag.
 - Ein Fehler ist **unerzwungen**, wenn der Spieler den Ball davor bequem erreicht hat, sonst **erzwungen**.
 
 | Option                                       | Bedeutung                                                                     | Standard   |

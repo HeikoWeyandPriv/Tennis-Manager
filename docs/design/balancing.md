@@ -139,7 +139,7 @@ Entschieden in Issue #155: **möglichst real**. Bei zwei Durchschnittsprofis etw
 | Erzwungene / unerzwungene Fehler                      | 26 % / 10 %         |
 | Ankunft bequem / unter Druck / knapp / nicht erreicht | 41 / 26 / 17 / 16 % |
 
-Gezählt sind alle Schläge einschließlich Aufschlag und des letzten Fehlers.
+Gezählt sind alle Schläge einschließlich Aufschlag und des letzten Fehlers. Protokoll und Statistik zählen fehlerhafte Aufschläge nicht, ein Doppelfehler hat also keinen Schlag (Issue #149).
 
 ## Standardtaktik
 

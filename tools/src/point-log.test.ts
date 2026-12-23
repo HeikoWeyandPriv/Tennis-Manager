@@ -6,6 +6,7 @@ import type {
   NamedArea,
   PointEnding,
   ShotEvent,
+  ShotIntermediateValues,
   SimulatedPoint,
 } from "@tennis-manager/engine";
 import { createRngStreams, simulatePoint } from "@tennis-manager/engine";
@@ -165,13 +166,13 @@ describe("point log text", () => {
     );
   });
 
-  it("does not count a faulty first serve and names a double fault", () => {
+  it("does not count faulty serves and names a double fault", () => {
     const fault = missed("net", { shot: FIRST_SERVE });
     expect(linesOf([fault, missed("outFar", { shot: SECOND_SERVE })], "doubleFault")).toEqual([
       "Kopf",
       "",
       "   1. Aufschlag A: Power, 90 km/h, Netz – Fehler",
-      " 1 2. Aufschlag A: Kick, 90 km/h, Aus weit – Fehler",
+      "   2. Aufschlag A: Kick, 90 km/h, Aus weit – Fehler",
       "",
       "Punkt für A: Doppelfehler",
     ]);
@@ -229,6 +230,76 @@ describe("point log with details", () => {
     expect(lines[start + 1 + expected.length]).toMatch(/^ 3 A:/);
   });
 
+  it("puts every intermediate value in its place", () => {
+    // All numbers differ, so that a mixed-up value changes the text.
+    const typeValues = (base: number) => ({
+      shotMixPercentage: base,
+      personalShotDemand: base + 0.1,
+      feasibility: (base + 0.2) / 100,
+      suitability: base + 0.33,
+      probability: (base + 0.4) / 100,
+    });
+    const intermediateValues: ShotIntermediateValues = {
+      shotChoice: {
+        power: typeValues(11),
+        topspin: typeValues(12),
+        slice: typeValues(13),
+        dropShot: typeValues(14),
+        lob: typeValues(15),
+      },
+      targetChoice: {
+        lineMargin: 21.1,
+        targetPoint: { x: 22, y: 23 },
+        targetSide: "backhand",
+        targetSideProbabilities: { forehand: 0.241, backhand: 0.759 },
+      },
+      execution: {
+        net: {
+          contributions: { skill: 31.1, safety: 32.2 },
+          weightedSum: 33.3,
+          surcharge: 0.344,
+          result: 0.355,
+        },
+        scatter: {
+          contributions: { arrivalQuality: 41.1, skill: 42.2 },
+          weightedSum: 43.3,
+          surcharge: 4.44,
+          result: 45.5,
+        },
+        ballSpeed: {
+          contributions: { risk: 51.1, skill: 52.2 },
+          weightedSum: 53.3,
+          result: 54.4,
+        },
+      },
+      opponentArrival: {
+        shotSide: "forehand",
+        endPosition: { x: 61, y: 62 },
+        reactionTime: 6.31,
+        runningSpeed: 64.1,
+        distanceCovered: 65.1,
+        optimalDistance: 66.1,
+        timeReserve: 6.71,
+        remainingDeviation: 68.1,
+        arrivalQuality: 69.1,
+      },
+    };
+    const lines = linesOf([landed({ flightTime: 5.55, intermediateValues })]);
+    expect(lines.slice(3, -2).map((line) => line.trim())).toEqual([
+      "Schlagwahl Power: Schlagmix 11 %, persönlicher Anspruch 11,1, Machbarkeit 11,2 %, Eignung 11,33, Anteil 11,4 %",
+      "Schlagwahl Topspin: Schlagmix 12 %, persönlicher Anspruch 12,1, Machbarkeit 12,2 %, Eignung 12,33, Anteil 12,4 %",
+      "Schlagwahl Slice: Schlagmix 13 %, persönlicher Anspruch 13,1, Machbarkeit 13,2 %, Eignung 13,33, Anteil 13,4 %",
+      "Schlagwahl Stop: Schlagmix 14 %, persönlicher Anspruch 14,1, Machbarkeit 14,2 %, Eignung 14,33, Anteil 14,4 %",
+      "Schlagwahl Lob: Schlagmix 15 %, persönlicher Anspruch 15,1, Machbarkeit 15,2 %, Eignung 15,33, Anteil 15,4 %",
+      "Zielwahl: Vorhandseite 24,1 %, Rückhandseite 75,9 %, gewählt Rückhandseite, Linienabstand 21,1 dm, Zielpunkt (22, 23)",
+      "Ausführung Netz: Fähigkeit 31,1 + Sicherheit 32,2 = 33,3, Zuschlag +34,4 %, Ergebnis 35,5 %",
+      "Ausführung Streuung: Ankunftsqualität 41,1 + Fähigkeit 42,2 = 43,3, Zuschlag ×4,44, Ergebnis 45,5 dm",
+      "Ausführung Geschwindigkeit: Risiko 51,1 + Fähigkeit 52,2 = 53,3, Ergebnis 54,4 m/s, Flugzeit 5,55 s",
+      "Ankunft B: Vorhand, Reaktionszeit 6,31 s, Laufgeschwindigkeit 64,1 m/s, gelaufene Strecke 65,1 dm, " +
+        "optimale Entfernung 66,1 dm, Zeitreserve 6,71 s, verbleibende Abweichung 68,1 dm, Ankunftsqualität 69,1",
+    ]);
+  });
+
   it("shows no shot choice for a serve and no arrival for a fault", () => {
     const lines = playAndFormat(optionsFor("--zwischenwerte")).split("\n");
     const second = lines.findIndex((line) => line.startsWith(" 1 2. Aufschlag"));
@@ -258,6 +329,17 @@ describe("point log options", () => {
     const { innate } = PLAYER_TEMPLATES.neutral;
     const neutral = { ...PLAYER_TEMPLATES.neutral, innate: { ...innate, handedness: "right" } };
     expect(players).toEqual({ playerA: neutral, playerB: neutral });
+  });
+
+  it.each([
+    ["neutral", PLAYER_TEMPLATES.neutral],
+    ["konterspieler", PLAYER_TEMPLATES.counterpuncher],
+    ["aufschlagriese", PLAYER_TEMPLATES.bigServer],
+    ["kuenstler", PLAYER_TEMPLATES.artist],
+  ])("uses the template %s", (name, template) => {
+    const expected = { ...template, innate: { ...template.innate, handedness: "right" } };
+    expect(optionsFor("--spieler-a", name).players.playerA).toEqual(expected);
+    expect(optionsFor("--spieler-b", name).players.playerB).toEqual(expected);
   });
 
   it("sets template, hand and attributes per player", () => {
@@ -363,8 +445,10 @@ describe("many points with the real balancing values", () => {
         BALANCING,
       );
       rngStreams = point.rngStreams;
-      const hasSecondServe = point.shotEvents[1]?.shot.kind === "serve";
-      const count = point.shotEvents.length - (hasSecondServe ? 1 : 0);
+      // Faulty serves do not count, so a double fault has no shots (issue #149).
+      const count = point.shotEvents.filter(
+        ({ shot, opponentArrival }) => shot.kind === "rally" || opponentArrival !== null,
+      ).length;
       shots += count;
       shortPoints += count <= 4 ? 1 : 0;
     }
