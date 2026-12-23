@@ -1,0 +1,72 @@
+/**
+ * Shot event (Schlag-Ereignis) and point ending. See ADR 0012 and
+ * docs/design/02-punktsimulation.md ("Ereignisse für die Darstellung", "Punktende").
+ * Plain, serializable data; coordinates are absolute to the court, in whole decimeters.
+ */
+import type { ServeType, ShotType } from "../balancing/balancing";
+import type { BounceResult, Coordinate, NamedArea } from "../court/court";
+import type { PlayerId } from "../match/match-state";
+import type { Arrival, ArrivalBand, ShotSide } from "./arrival";
+import type { ExecutionModel } from "./execution";
+import type { ValuesPerShotType } from "./situation-filter";
+import type { Target, TargetSide, TargetSideProbabilities } from "./target-choice";
+
+/** How a point ended. */
+export type PointEnding = "ace" | "doubleFault" | "winner" | "forcedError" | "unforcedError";
+
+export const SECOND_SERVE = 2;
+
+/** Number of the serve within a point. */
+export type ServeNumber = 1 | typeof SECOND_SERVE;
+
+/** What was hit: one of the two serves or a rally shot. */
+export type HitShot =
+  | { readonly kind: "serve"; readonly serveType: ServeType; readonly serveNumber: ServeNumber }
+  | { readonly kind: "rally"; readonly shotType: ShotType; readonly shotSide: ShotSide };
+
+/** How the opponent reaches a ball that landed in the field. */
+export type OpponentArrival = {
+  /** Contact point at which he would hit the ball best; the next shot starts here. */
+  readonly optimalHitPoint: Coordinate;
+  readonly arrivalBand: ArrivalBand;
+};
+
+/** Everything behind a shot, to see why it went that way (issue #108). */
+export type ShotIntermediateValues = {
+  /** Values per shot type; `null` for a serve, whose type is drawn from the serve mix. */
+  readonly shotChoice: ValuesPerShotType | null;
+  readonly targetChoice: Target & {
+    readonly targetSide: TargetSide;
+    readonly targetSideProbabilities: TargetSideProbabilities;
+  };
+  readonly execution: ExecutionModel;
+  /** The race of the opponent to this ball; `null` if it did not land in the field. */
+  readonly opponentArrival: Arrival | null;
+};
+
+/** Event: a shot was hit. It tells the whole way of the ball up to the opponent (ADR 0012). */
+export type ShotEvent = {
+  readonly kind: "shot";
+  readonly hittingPlayer: PlayerId;
+  readonly shot: HitShot;
+  /** Where the ball starts: the contact point, or the position of the server. */
+  readonly contactPoint: Coordinate;
+  /** Meters per second, for display; the initial speed for a serve. */
+  readonly ballSpeed: number;
+  /** Seconds until the optimal hit point, the bounce point (out) or the net spot. */
+  readonly flightTime: number;
+  readonly result: BounceResult;
+  readonly namedArea: NamedArea;
+  /** `null` for a net ball. */
+  readonly bouncePoint: Coordinate | null;
+  /** False for a net ball. Every other ball bounces until there are volleys (issue #106). */
+  readonly hasBounced: boolean;
+  /** Where a net ball gets stuck, otherwise `null`. */
+  readonly netSpot: Coordinate | null;
+  /** `null` if the ball did not land in the field. */
+  readonly opponentArrival: OpponentArrival | null;
+  /** Where the opponent is when the ball arrives; he stays put for a ball that is out. */
+  readonly opponentEndPosition: Coordinate;
+  /** `null` unless requested. */
+  readonly intermediateValues: ShotIntermediateValues | null;
+};

@@ -160,6 +160,8 @@ Die Engine liefert pro Punkt eine Ereignisliste, Schlag für Schlag. Schnittstel
 3. **optimaler Schlagort** für den Gegner
 4. **Endposition des Gegners**: seine Position beim Eintreffen des Balls, bei jeder Ankunft (Issue #161). Erreicht er die Zielposition rechtzeitig, steht er dort, sonst dort, wie weit er gekommen ist
 
+Dazu kommen Spieler, Schlagtyp und Schlagseite (beim Aufschlag Aufschlagtyp und Nummer des Aufschlags), das **Ergebnis** (im Feld, Linienball, Aus knapp, Aus weit, Netz), der **benannte Bereich** und das **Band der Ankunft**. Es ist die Ankunft des **Gegners bei diesem Ball**; wie der Schlagende zum Ball kam, steht im Ereignis davor (Issue #149). Jeder Aufschlagversuch ist ein eigenes Ereignis.
+
 - **Ausball:** Es gibt einen Aufsetzpunkt, aber keinen optimalen Schlagort. Die Endposition des Gegners ist seine aktuelle Position.
 - **Netzball:** Die Engine liefert die Netzstelle, an der der Ball hängen bleibt.
 - **Flugzeit:** Sie reicht bis zum optimalen Schlagort, beim Ausball bis zum Aufsetzpunkt und beim Netzball bis zur Netzstelle.
@@ -172,6 +174,8 @@ Ein Punkt endet durch:
 - **Unerzwungener Fehler** – Fehler bei bequemer Ankunft
 - **Erzwungener Fehler** – Fehler bei Ankunft unter Druck oder knapp
 - beim Aufschlag zusätzlich **Ass** und **Doppelfehler** (siehe [Aufschlagablauf](#aufschlagablauf))
+
+Ob ein Fehler erzwungen ist, richtet sich nach der Ankunft, mit der der Spieler zu diesem Schlag kam. Gezählt werden die Schläge ab dem Aufschlag, der ins Spiel kommt; ein fehlerhafter Aufschlag zählt nicht mit. Ein Punkt mit Doppelfehler hat deshalb keinen Schlag, auch in der Statistik (Issue #149).
 
 **Technische Obergrenze:** Die Zahl der Schläge pro Punkt ist begrenzt (Wert im [Balancing](balancing.md#rechenmodell), Issue #107). Das ist keine Spielregel, sondern eine Absicherung: Wird die Grenze erreicht, meldet die Engine einen Fehler und erfindet kein Punktende, damit die Ursache im Modell sichtbar wird. Im normalen Spiel darf das nicht vorkommen; geprüft wird es mit den Textprotokollen (M2.1) und dem Massentest (M2.2).
 

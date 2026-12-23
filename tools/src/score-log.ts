@@ -11,13 +11,12 @@ import type {
   SetResult,
 } from "@tennis-manager/engine";
 import { STANDARD_SCORING_FORMAT } from "@tennis-manager/engine";
+import { INVALID_SEED, isValidSeed, PLAYER_LABEL } from "./log-common.ts";
 import { inputAfterMatchEnd, playMatch, playPoints } from "./match-play.ts";
 import type { PlayedMatch, PlayedPoint } from "./match-play.ts";
 import { createPointSource, DEFAULT_SERVER_WIN_PROBABILITY } from "./point-source.ts";
 import { SCENARIOS } from "./scenarios.ts";
 import type { Scenario } from "./scenarios.ts";
-
-const PLAYER_LABEL: { readonly [P in PlayerId]: string } = { playerA: "A", playerB: "B" };
 
 /**
  * Names of the importance stages in a normal game, as in the table of
@@ -295,10 +294,8 @@ function parseArgs(args: readonly string[]): Options | string {
   const matchSeed = number("--match-seed", 1);
   const pointSourceSeed = number("--punktquelle-seed", 1);
   const serverWinPercent = number("--aufschlaeger-quote", DEFAULT_SERVER_WIN_PROBABILITY * 100);
-  for (const seed of [matchSeed, pointSourceSeed]) {
-    if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) {
-      return "Ein Seed muss eine ganze Zahl von 0 bis 4294967295 sein.";
-    }
+  if (!isValidSeed(matchSeed) || !isValidSeed(pointSourceSeed)) {
+    return INVALID_SEED;
   }
   if (!(serverWinPercent > 0 && serverWinPercent < 100)) {
     return "Die Aufschlägerquote muss größer als 0 und kleiner als 100 (Prozent) sein.";

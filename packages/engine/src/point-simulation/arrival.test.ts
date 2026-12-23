@@ -2,7 +2,13 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import type { Handedness, Player } from "../player/player";
 import { createTestPlayer } from "../player/test-player";
-import { optimalDistance, resolveArrival, shotSide, type ArrivalSituation } from "./arrival";
+import {
+  arrivalBand,
+  optimalDistance,
+  resolveArrival,
+  shotSide,
+  type ArrivalSituation,
+} from "./arrival";
 
 // Own test values, independent of `config/` (ADR 0008).
 const BALANCING = {
@@ -63,6 +69,20 @@ describe("optimalDistance", () => {
       expected,
       10,
     );
+  });
+});
+
+describe("arrivalBand", () => {
+  it.each([
+    [100, "comfortable"],
+    [75, "comfortable"],
+    [74.9, "underPressure"],
+    [50, "underPressure"],
+    [49.9, "barely"],
+    [0.1, "barely"],
+    [0, "missed"],
+  ] as const)("of quality %s is %s", (quality, expected) => {
+    expect(arrivalBand(quality, BALANCING)).toBe(expected);
   });
 });
 

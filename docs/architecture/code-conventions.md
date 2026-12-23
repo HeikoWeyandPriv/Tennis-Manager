@@ -21,10 +21,12 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Glossarbegriff          | Bezeichner             |
 | ----------------------- | ---------------------- |
 | Ankunft                 | `arrival`              |
+| Ankunftsband            | `arrivalBand`          |
 | Ankunftsqualität        | `arrivalQuality`       |
 | Ansichtsmodus           | `viewMode`             |
 | Anspruch                | `shotDemand`           |
 | Archetyp                | `archetype`            |
+| Ass                     | `ace`                  |
 | Attribut                | `attribute`            |
 | Aufschlag               | `serve`                |
 | Aufschläger             | `server`               |
@@ -43,6 +45,7 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Belag                   | `surface`              |
 | Breakball               | `breakPoint`           |
 | Changeover              | `changeover`           |
+| Doppelfehler            | `doubleFault`          |
 | Drehbuch                | `scenario`             |
 | Eignung                 | `suitability`          |
 | Eingabe                 | `input`                |
@@ -68,6 +71,7 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Gewinnsätze             | `setsToWin`            |
 | Händigkeit              | `handedness`           |
 | Kick-Aufschlag          | `kickServe`            |
+| Kontaktpunkt            | `contactPoint`         |
 | Koordinate              | `coordinate`           |
 | Körpergröße             | `height`               |
 | Laufgeschwindigkeit     | `runningSpeed`         |
@@ -85,6 +89,7 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Netzspiel               | `netPlay`              |
 | Netzstelle              | `netSpot`              |
 | Neutraler Testspieler   | `neutral`              |
+| Nummer des Aufschlags   | `serveNumber`          |
 | Offenes Feld            | `openCourt`            |
 | Optimale Entfernung     | `optimalDistance`      |
 | Optimaler Schlagort     | `optimalHitPoint`      |
@@ -93,6 +98,8 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Power                   | `power`                |
 | Power-Aufschlag         | `powerServe`           |
 | Punkt (Spielstand)      | `point`                |
+| Punkt simulieren        | `simulatePoint`        |
+| Punktende               | `pointEnding`          |
 | Punktergebnis           | `pointResult`          |
 | Punktsimulation         | `pointSimulation`      |
 | Rallye                  | `rally`                |
@@ -108,7 +115,9 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Satzergebnis            | `setResult`            |
 | Satzpause               | `setBreak`             |
 | Schlag                  | `shot`                 |
+| Schlag-Ereignis         | `shotEvent`            |
 | Schlagauflösung         | `shotResolution`       |
+| Schlagender Spieler     | `hittingPlayer`        |
 | Schlagmix               | `shotMix`              |
 | Schlagseite             | `shotSide`             |
 | Schlagtyp               | `shotType`             |

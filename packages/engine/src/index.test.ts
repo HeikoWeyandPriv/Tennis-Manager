@@ -11,6 +11,7 @@ describe("engine interface", () => {
       "createRngStreams",
       "nextFloat",
       "nextInt",
+      "simulatePoint",
       "startMatch",
       "step",
     ]);

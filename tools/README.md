@@ -6,7 +6,7 @@ Hilfsskripte, die ohne Oberfläche laufen. Jedes Skript liegt als `tools/src/<na
 pnpm tool <name> [Argumente]
 ```
 
-Die Skripte laufen mit `tsx`, damit sie die Engine laden können (ADR 0017). Voraussetzung: `pnpm install`.
+Die Skripte laufen mit `tsx`, damit sie die Engine laden können (ADR 0017). Voraussetzung: `pnpm install`. Nach einem Branch-Wechsel oder Merge erneut ausführen: Kommt eine Abhängigkeit dazu, bricht das Werkzeug sonst mit `ERR_MODULE_NOT_FOUND` ab.
 
 ## `score-log` – Spielstandverlauf für die Abnahme von M1
 
@@ -53,6 +53,53 @@ pnpm tool score-log --drehbuch matchende
 ```
 
 Im Drehbuch `matchende` wird nach dem Matchende noch eine Eingabe gesendet; die Ausgabe zeigt die Fehlermeldung der Engine.
+
+## `point-log` – einzelner Ballwechsel für die Abnahme von M2.1
+
+Spielt einen einzelnen Punkt mit der echten Punktsimulation und den Balancing-Werten aus `config/` und gibt ihn Schlag für Schlag als deutschen Text aus:
+
+```
+pnpm tool point-log --seed 1
+```
+
+```
+Aufschlag A, Einstandseite | Seed 1
+
+   1. Aufschlag A: Power, 180 km/h, Netz – Fehler
+ 1 2. Aufschlag A: Slice, 145 km/h, mittel links | B erreicht ihn knapp
+ 2 B: Vorhand Lob, 50 km/h, tief Mitte           | A erreicht ihn bequem
+ 3 A: Vorhand Topspin, 94 km/h, tief links       | B erreicht ihn knapp
+ 4 B: Vorhand Slice, 76 km/h, tief Mitte         | A erreicht ihn bequem
+ 5 A: Vorhand Topspin, 94 km/h, tief rechts      | B erreicht ihn nicht
+
+Punkt für A: Winner nach 5 Schlägen
+```
+
+- **Links vom Strich** steht der Schlag: Nummer, Spieler, Schlagseite und Schlagtyp, Geschwindigkeit und wohin er gespielt hat, aus seiner Sicht. Trifft der Ball genau die Linie, steht dort „(Linienball)“.
+- **Rechts vom Strich** steht, wie der Gegner diesen Ball erreicht. Mit dieser Ankunft spielt er den nächsten Schlag.
+- **Fehler** sind Netz, Aus knapp und Aus weit. Ein fehlerhafter Aufschlag hat keine Nummer, weil er nicht als Schlag zählt; ein Doppelfehler hat deshalb gar keinen Schlag.
+- Ein Fehler ist **unerzwungen**, wenn der Spieler den Ball davor bequem erreicht hat, sonst **erzwungen**.
+
+| Option                                       | Bedeutung                                                                     | Standard   |
+| -------------------------------------------- | ----------------------------------------------------------------------------- | ---------- |
+| `--seed <Zahl>`                              | Seed des Ballwechsels, ganze Zahl von 0 bis 4294967295                        | 1          |
+| `--spieler-a <Name>`, `--spieler-b <Name>`   | Spielervorlage: `neutral`, `konterspieler`, `aufschlagriese` oder `kuenstler` | `neutral`  |
+| `--hand-a <Hand>`, `--hand-b <Hand>`         | `rechts` oder `links`                                                         | `rechts`   |
+| `--attribut-a <Name>=<Wert>`, `--attribut-b` | ändert ein Attribut der Vorlage; mehrfach möglich                             | –          |
+| `--aufschlaeger <Spieler>`                   | `A` oder `B`                                                                  | `A`        |
+| `--seite <Seite>`                            | Aufschlagseite: `einstand` oder `vorteil`                                     | `einstand` |
+| `--koordinaten`                              | zeigt unter jedem Schlag die Koordinaten in Dezimetern                        | aus        |
+| `--zwischenwerte`                            | zeigt unter jedem Schlag, wie er berechnet wurde                              | aus        |
+
+Attribute: `vorhand`, `rueckhand`, `power`, `topspin`, `slice`, `stop`, `lob`, `netzspiel`, `power-aufschlag`, `kick-aufschlag`, `slice-aufschlag`, `ausdauer`, `schnelligkeit`, `regeneration`, `koerpergroesse` (in cm), `spielintelligenz`, `mentale-staerke`, `selbstvertrauen` und `rueckhandtyp` (`einhaendig` oder `beidhaendig`).
+
+Beispiel: Ein Aufschlagriese mit gutem Slice schlägt gegen einen linkshändigen Künstler von der Vorteilseite auf.
+
+```
+pnpm tool point-log --seed 3 --spieler-a aufschlagriese --attribut-a slice=80 --spieler-b kuenstler --hand-b links --seite vorteil --zwischenwerte
+```
+
+Der Aufschläger steht immer auf der unteren Platzhälfte. Koordinaten sind absolut zum Platz, die Bereiche sind aus Sicht des Schlagenden benannt (`docs/design/02-punktsimulation.md`, „Koordinatensystem“ und „Zwischenwerte“). Gleiche Optionen und gleiche Balancing-Werte ergeben immer dieselbe Ausgabe. Ungültige Attributwerte lehnt die Engine mit einer englischen Meldung ab.
 
 ## Test-Punktquelle
 
