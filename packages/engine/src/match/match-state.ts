@@ -2,6 +2,9 @@
  * Match state (Match-Zustand) and score (Spielstand).
  * See ADR 0015 (interface and state) and ADR 0003 (plain, serializable data).
  */
+import type { Balancing } from "../balancing/balancing";
+import type { CourtHalf } from "../court/court";
+import type { Player } from "../player/player";
 import type { RngStreams } from "../rng/rng";
 import type { Importance } from "./importance";
 import type { ScoringFormat } from "./scoring-format";
@@ -50,11 +53,16 @@ export type MatchScore = {
   readonly setResults: readonly SetResult[];
 };
 
-/** Match state: plain, JSON-serializable data. */
+/** Match state: plain, JSON-serializable data. It holds everything needed to play on (ADR 0015). */
 export type MatchState = {
   readonly scoringFormat: ScoringFormat;
+  readonly players: { readonly [P in PlayerId]: Player };
+  /** The values this match started with; later changes only apply to new matches. */
+  readonly balancing: Balancing;
   readonly score: MatchScore;
   readonly server: PlayerId;
+  /** Half on which each player stands at the next point. */
+  readonly courtHalves: { readonly [P in PlayerId]: CourtHalf };
   /** Importance of the last played point (ADR 0015); 0 (normal) before the first point. */
   readonly importance: Importance;
   readonly rngStreams: RngStreams;

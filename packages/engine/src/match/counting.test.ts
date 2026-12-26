@@ -1,0 +1,50 @@
+import { describe, expect, it } from "vitest";
+import { serviceSideOf } from "./counting";
+import { step } from "./match";
+import type { MatchState, PlayerId } from "./match-state";
+import { STANDARD_SCORING_FORMAT } from "./scoring-format";
+import { startTestMatch } from "./test-match";
+
+const A: PlayerId = "playerA";
+const B: PlayerId = "playerB";
+
+function newMatch(): MatchState {
+  return startTestMatch({ scoringFormat: STANDARD_SCORING_FORMAT, seed: 1, firstServer: A });
+}
+
+/** Service side before each point and after the last one. */
+function serviceSides(start: MatchState, winningPlayers: readonly PlayerId[]): string[] {
+  let state = start;
+  const sides: string[] = [serviceSideOf(state.score)];
+  for (const winningPlayer of winningPlayers) {
+    state = step(state, { kind: "pointResult", winningPlayer }).state;
+    sides.push(serviceSideOf(state.score));
+  }
+  return sides;
+}
+
+describe("serviceSideOf", () => {
+  it("starts on the deuce side and changes after every point, also at deuce and advantage", () => {
+    // 3:3, advantage A, deuce, advantage B, deuce, advantage A.
+    const sides = serviceSides(newMatch(), [A, A, A, B, B, B, A, B, B, A, A]);
+    expect(sides).toEqual(sides.map((_, point) => (point % 2 === 0 ? "deuce" : "advantage")));
+  });
+
+  it.each([
+    { name: "even", winningPlayers: [A, A, A, A] },
+    { name: "odd", winningPlayers: [A, B, A, A, A] },
+  ])("starts the next game on the deuce side after an $name number of points", (game) => {
+    expect(serviceSides(newMatch(), game.winningPlayers).at(-1)).toBe("deuce");
+  });
+
+  it("counts the tiebreak points in a tiebreak", () => {
+    let state = newMatch();
+    for (const winningPlayer of Array.from({ length: 12 }, (_, game) => (game % 2 === 0 ? A : B))) {
+      for (let point = 0; point < 4; point += 1) {
+        state = step(state, { kind: "pointResult", winningPlayer }).state;
+      }
+    }
+    expect(state.score.tiebreak).not.toBeNull();
+    expect(serviceSides(state, [A, B, B])).toEqual(["deuce", "advantage", "deuce", "advantage"]);
+  });
+});

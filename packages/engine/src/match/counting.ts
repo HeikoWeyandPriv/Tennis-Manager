@@ -2,7 +2,8 @@
  * Counting rules shared by the step function and the importance calculation.
  * See docs/design/01-match-loop.md ("Zählung").
  */
-import type { PerPlayer, PlayerId } from "./match-state";
+import type { ServiceSide } from "../court/court";
+import type { MatchScore, PerPlayer, PlayerId } from "./match-state";
 import { otherPlayer } from "./match-state";
 
 // Fixed tennis rules, not balancing values (code-conventions.md, §4), see
@@ -16,6 +17,8 @@ export const SET_LEAD = 2;
 export const TIEBREAK_LEAD = 2;
 // In a tiebreak the first server serves one point, then each player serves two points.
 export const TIEBREAK_POINTS_PER_SERVE = 2;
+// The server changes between the deuce side and the advantage side after every point.
+const SERVICE_SIDES = 2;
 
 /** True if `winningPlayer` has at least `target` and a lead of `lead` over the opponent. */
 export function hasWon(
@@ -57,4 +60,14 @@ export function total(counts: PerPlayer): number {
 /** True if both players have the same count and it is at least `min`. */
 export function isLevelFrom(counts: PerPlayer, min: number): boolean {
   return counts.playerA === counts.playerB && counts.playerA >= min;
+}
+
+/**
+ * Side from which the next point is served. Every game and tiebreak starts on the deuce
+ * side. Going back from advantage (4:3) to deuce (3:3) also changes the parity of the sum,
+ * so it is enough even though the points do not count on.
+ */
+export function serviceSideOf(score: MatchScore): ServiceSide {
+  const points = score.tiebreak === null ? score.points : score.tiebreak.points;
+  return total(points) % SERVICE_SIDES === 0 ? "deuce" : "advantage";
 }
