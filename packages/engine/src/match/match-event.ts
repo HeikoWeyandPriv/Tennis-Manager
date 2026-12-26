@@ -48,13 +48,19 @@ export type MatchEndEvent = {
   readonly score: MatchScore;
 };
 
-/** Event: sides are changed (rhythm: docs/design/01-match-loop.md). No winner applies. */
+/**
+ * Event: both players switch court halves within a set (rhythm: docs/design/01-match-loop.md).
+ * `courtHalves` of the new state already shows it. No winner applies.
+ */
 export type ChangeoverEvent = {
   readonly kind: "changeover";
   readonly score: MatchScore;
 };
 
-/** Event: break after a set while the match goes on; replaces the changeover at the set end. */
+/**
+ * Event: break after a set while the match goes on; replaces the changeover at the set end.
+ * The players switch court halves only after an odd number of games, as `courtHalves` shows.
+ */
 export type SetBreakEvent = {
   readonly kind: "setBreak";
   readonly score: MatchScore;

@@ -1,5 +1,6 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import type { CourtHalf } from "../court/court";
 import { computeImportance, IMPORTANCE } from "./importance";
 import type { Importance } from "./importance";
 import { step } from "./match";
@@ -469,12 +470,12 @@ describe("changeover and set break", () => {
 });
 
 describe("court halves", () => {
-  const BELOW = "lower";
-  const ABOVE = "upper";
+  const LOWER: CourtHalf = "lower";
+  const UPPER: CourtHalf = "upper";
 
   /** Half of A; fails if both players stand on the same half. */
-  function halfOfA({ courtHalves }: MatchState): string {
-    expect(new Set(Object.values(courtHalves))).toEqual(new Set([BELOW, ABOVE]));
+  function halfOfA({ courtHalves }: MatchState): CourtHalf {
+    expect(new Set(Object.values(courtHalves))).toEqual(new Set([LOWER, UPPER]));
     return courtHalves.playerA;
   }
 
@@ -487,15 +488,15 @@ describe("court halves", () => {
     }
     // Before game 1, 2, 3, ... and before the tiebreak.
     expect(halves).toEqual([
-      ...[BELOW, ABOVE, ABOVE, BELOW, BELOW, ABOVE, ABOVE],
-      ...[BELOW, BELOW, ABOVE, ABOVE, BELOW, BELOW],
+      ...[LOWER, UPPER, UPPER, LOWER, LOWER, UPPER, UPPER],
+      ...[LOWER, LOWER, UPPER, UPPER, LOWER, LOWER],
     ]);
   });
 
   it("stay the same within a game", () => {
     const state = winGames(newMatch(), B, 1);
     for (const { courtHalves } of playAll(state, [A, B, A, B, A, B, A, B])) {
-      expect(courtHalves).toEqual({ playerA: ABOVE, playerB: BELOW });
+      expect(courtHalves).toEqual({ playerA: UPPER, playerB: LOWER });
     }
   });
 
@@ -503,20 +504,20 @@ describe("court halves", () => {
     const level = playGames(newMatch(), alternatingWinners(6, 6));
     const halves = playAll(level, alternatingWinners(7, 6)).map(halfOfA);
     expect(halves).toEqual([
-      ...Array<string>(6).fill(BELOW),
-      ...Array<string>(6).fill(ABOVE),
-      ...[BELOW, BELOW],
+      ...Array<CourtHalf>(6).fill(LOWER),
+      ...Array<CourtHalf>(6).fill(UPPER),
+      ...[LOWER, LOWER],
     ]);
   });
 
-  it.each<{ games: [number, number]; before: string; after: string }>([
-    { games: [6, 0], before: ABOVE, after: ABOVE },
-    { games: [6, 1], before: ABOVE, after: BELOW },
-    { games: [0, 6], before: ABOVE, after: ABOVE },
-    { games: [6, 2], before: BELOW, after: BELOW },
-    { games: [3, 6], before: BELOW, after: ABOVE },
-    { games: [6, 4], before: ABOVE, after: ABOVE },
-    { games: [7, 5], before: BELOW, after: BELOW },
+  it.each<{ games: [number, number]; before: CourtHalf; after: CourtHalf }>([
+    { games: [6, 0], before: UPPER, after: UPPER },
+    { games: [6, 1], before: UPPER, after: LOWER },
+    { games: [0, 6], before: UPPER, after: UPPER },
+    { games: [6, 2], before: LOWER, after: LOWER },
+    { games: [3, 6], before: LOWER, after: UPPER },
+    { games: [6, 4], before: UPPER, after: UPPER },
+    { games: [7, 5], before: LOWER, after: LOWER },
   ])(
     "switch in the set break only after an odd number of games: $games",
     ({ games: [a, b], before, after }) => {
@@ -533,10 +534,10 @@ describe("court halves", () => {
     },
   );
 
-  it.each<{ tiebreak: [number, number]; before: string }>([
-    { tiebreak: [7, 3], before: ABOVE },
-    { tiebreak: [7, 5], before: ABOVE },
-    { tiebreak: [8, 6], before: BELOW },
+  it.each<{ tiebreak: [number, number]; before: CourtHalf }>([
+    { tiebreak: [7, 3], before: UPPER },
+    { tiebreak: [7, 5], before: UPPER },
+    { tiebreak: [8, 6], before: LOWER },
   ])("switch once after a tiebreak set, tiebreak $tiebreak", ({ tiebreak: [a, b], before }) => {
     const level = playGames(newMatch(), alternatingWinners(6, 6));
     const lastPoint = tiebreakUntil(level, a - 1, b);

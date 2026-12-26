@@ -516,7 +516,10 @@ describe("match log: whole output", () => {
   });
 
   it("carries the score through a whole set, in normal games and in the tiebreak", () => {
-    for (const seed of ["2", "3"]) {
+    for (const { seed, hasTiebreak } of [
+      { seed: "2", hasTiebreak: false },
+      { seed: "3", hasTiebreak: true },
+    ]) {
       const text = playAndFormat(optionsFor("--seed", seed, "--bis", "satz"));
       const before = [...text.matchAll(/^Punkt \d+ \| ([^|]+) \|/gm)].map(([, score]) => score);
       const after = [...text.matchAll(/^Punkt für .* \| (.+)$/gm)].map(([, score]) => score);
@@ -525,9 +528,22 @@ describe("match log: whole output", () => {
         return score === "Game" ? (isTiebreakNext ? "Tiebreak 0:0" : "0:0") : score;
       });
       expect(before).toEqual(["0:0", ...starts]);
+      // If this fails after a change of the balancing values, choose other seeds.
+      expect(before.some((score) => score?.startsWith("Tiebreak"))).toBe(hasTiebreak);
       const numbers = [...text.matchAll(/^Punkt (\d+)/gm)].map(([, number]) => Number(number));
       expect(numbers).toEqual(numbers.map((_, index) => index + 1));
     }
+  });
+
+  it("names the first server of the match and sets markers apart from the points", () => {
+    // Seed 2: A serves first and B serves the last game of the set (6:4).
+    const text = playAndFormat(optionsFor("--seed", "2", "--bis", "satz"));
+    expect(text).toMatch(/^Match-Seed 2 \| Erster Aufschläger: A\n\nPunkt 1 \|/);
+    expect(text.match(/Aufschlag ([AB]),/g)?.at(-1)).toBe("Aufschlag B,");
+    // Markers of the same point stand together, with a blank line before and after them.
+    expect(text).toMatch(
+      /\| Game\n\n>>> GAME für A: Games 1:0\n--- CHANGEOVER: Seitenwechsel, A jetzt oben ---\n\nPunkt \d/,
+    );
   });
 
   it("shortens every point to its first and last line and keeps the markers", () => {
@@ -543,11 +559,6 @@ describe("match log: whole output", () => {
       }
       expect(playAndFormat(optionsFor(...args, "--kurz")).split("\n")).toEqual(expected);
     }
-  });
-
-  it("gives the same set for the same options", () => {
-    const args = ["--seed", "3", "--bis", "satz"];
-    expect(playAndFormat(optionsFor(...args))).toBe(playAndFormat(optionsFor(...args)));
   });
 
   it("lets the coin toss of the seed choose the first server unless it is given", () => {
@@ -698,12 +709,16 @@ describe("match log options", () => {
     expect(optionsFor("--seed", String(seed)).seed).toBe(seed);
   });
 
-  it("gives the same text for the same seed and another one for another seed", () => {
-    expect(playAndFormat(optionsFor("--seed", "7"))).toBe(playAndFormat(optionsFor("--seed", "7")));
-    const withoutHeader = (seed: string): string =>
-      playAndFormat(optionsFor("--seed", seed)).split("\n").slice(1).join("\n");
-    expect(withoutHeader("7")).not.toBe(withoutHeader("8"));
-  });
+  it.each(["punkt", "game", "satz"])(
+    "gives the same text up to %s for the same seed and another one for another seed",
+    (stop) => {
+      const textOf = (seed: string): string =>
+        playAndFormat(optionsFor("--seed", seed, "--bis", stop));
+      const withoutHeader = (seed: string): string => textOf(seed).split("\n").slice(1).join("\n");
+      expect(textOf("7")).toBe(textOf("7"));
+      expect(withoutHeader("7")).not.toBe(withoutHeader("8"));
+    },
+  );
 
   it("uses two neutral right-handers, the coin toss and one game by default", () => {
     const { players, ...rest } = optionsFor();
@@ -856,6 +871,14 @@ describe("match log command", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
     main(["--bis", "x"]);
     expect(error).toHaveBeenLastCalledWith(expect.stringContaining("Aufruf: pnpm tool match-log"));
+    const usage = String(error.mock.lastCall?.[0]);
+    for (const text of [
+      ...["--seed", "--bis", "punkt, game oder satz", "--spieler-a", "--spieler-b"],
+      ...["--hand-a", "--hand-b", "--attribut-a", "--attribut-b", "--aufschlaeger"],
+      ...["--kurz", "--koordinaten", "--zwischenwerte"],
+    ]) {
+      expect(usage).toContain(text);
+    }
     expect(process.exitCode).toBe(1);
     process.exitCode = undefined;
     main(["--attribut-a", "slice=101"]);

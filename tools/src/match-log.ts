@@ -1,5 +1,6 @@
 // Match log script (Textprotokoll): plays a match with the real point simulation, up to the
-// chosen stop, and prints every point shot by shot as readable German text (issue #172).
+// chosen stop, and prints it as readable German text: every point shot by shot (issue #172),
+// or in one line per point with `--kurz` (issue #174).
 // Like the app it only uses `startMatch` and `step` (ADR 0015).
 //   pnpm tool match-log [--seed N] [--bis punkt|game|satz] [--spieler-a <Vorlage>] ...
 import { BALANCING, createPlayer, PLAYER_TEMPLATES } from "@tennis-manager/config";
@@ -85,8 +86,9 @@ const ENDING_LABEL: { readonly [E in PointEnding]: string } = {
 const KMH_PER_METER_PER_SECOND = 3.6;
 /** Aligns the details below the text of their shot. */
 const DETAIL_INDENT = " ".repeat(6);
-/** Sets the markers apart from the points in the short form. */
-const MARKER_INDENT = " ".repeat(4);
+/** One line per point needs no blank lines in between; the indent sets the markers apart. */
+const LONG_LAYOUT = { separator: "\n\n", markerIndent: "" };
+const SHORT_LAYOUT = { separator: "\n", markerIndent: " ".repeat(4) };
 
 function otherLabel(player: PlayerId): string {
   return PLAYER_LABEL[player === "playerA" ? "playerB" : "playerA"];
@@ -656,21 +658,16 @@ export function playAndFormat(options: MatchLogOptions): string {
     ...(firstServer === null ? {} : { firstServer }),
   });
   const points = playUntil(initialState, options);
+  const { separator, markerIndent } = options.withShots ? LONG_LAYOUT : SHORT_LAYOUT;
   const blocks = points.flatMap((point) => {
-    const markers = markerLines(point, point === points.at(-1));
-    return options.withShots
-      ? [formatPoint(point, options), ...(markers.length > 0 ? [markers.join("\n")] : [])]
-      : [
-          [
-            formatPoint(point, options),
-            ...markers.map((marker) => `${MARKER_INDENT}${marker}`),
-          ].join("\n"),
-        ];
+    const markers = markerLines(point, point === points.at(-1)).map(
+      (marker) => `${markerIndent}${marker}`,
+    );
+    return [formatPoint(point, options), ...(markers.length > 0 ? [markers.join("\n")] : [])];
   });
   const header =
     `Match-Seed ${String(seed)} | ` + `Erster Aufschläger: ${PLAYER_LABEL[initialState.server]}`;
-  // One line per point needs no blank lines in between.
-  return [header, blocks.join(options.withShots ? "\n\n" : "\n")].join("\n\n");
+  return `${header}\n\n${blocks.join(separator)}`;
 }
 
 export function main(args: string[]): void {

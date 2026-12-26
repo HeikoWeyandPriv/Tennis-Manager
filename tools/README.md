@@ -10,7 +10,7 @@ Die Skripte laufen mit `tsx`, damit sie die Engine laden können (ADR 0017). Vor
 
 ## `match-log` – Textprotokoll
 
-Spielt ein Match mit der echten Punktsimulation und den Balancing-Werten aus `config/` und gibt es Punkt für Punkt und Schlag für Schlag als deutschen Text aus. Zurzeit endet das Protokoll nach einem Punkt, nach einem Aufschlagspiel oder nach einem Satz; das ganze Match (#143) folgt.
+Spielt ein Match mit der echten Punktsimulation und den Balancing-Werten aus `config/` und gibt es Punkt für Punkt als deutschen Text aus, mit jedem Schlag oder in der Kurzform mit einer Zeile je Punkt. Zurzeit endet das Protokoll nach einem Punkt, nach einem Aufschlagspiel oder nach einem Satz; das ganze Match (#143) folgt.
 
 ```
 pnpm tool match-log --seed 4 --aufschlaeger A
@@ -47,7 +47,7 @@ Punkt für A: Winner nach 3 Schlägen | Game
 - **Fehler** sind Netz, Aus knapp und Aus weit. Ein fehlerhafter Aufschlag hat keine Nummer, weil er nicht als Schlag zählt; ein Doppelfehler hat deshalb gar keinen Schlag.
 - Ein Fehler ist **unerzwungen**, wenn der Spieler den Ball davor bequem erreicht hat, sonst **erzwungen**.
 
-**Letzte Zeile eines Punkts:** Gewinner, Punktende, Schlagzahl und Spielstand danach. Beendet der Punkt das Aufschlagspiel, steht dort „Game“, und eine eigene Zeile nennt den Gewinner und die Games.
+**Letzte Zeile eines Punkts:** Gewinner, Punktende, Schlagzahl und Spielstand danach. Beendet der Punkt das Aufschlagspiel, steht dort „Game“, und eine eigene Zeile nennt den Gewinner und die Games. Nach einem Tiebreak steht dort stattdessen sein Endstand. Entscheidet das Game den Satz, stehen die Games erst in der folgenden Zeile zum Satz.
 
 | Option                                       | Bedeutung                                                                                                                           | Standard              |
 | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
