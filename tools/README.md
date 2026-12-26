@@ -10,7 +10,7 @@ Die Skripte laufen mit `tsx`, damit sie die Engine laden können (ADR 0017). Vor
 
 ## `match-log` – Textprotokoll
 
-Spielt ein Match mit der echten Punktsimulation und den Balancing-Werten aus `config/` und gibt es Punkt für Punkt als deutschen Text aus, mit jedem Schlag oder in der Kurzform mit einer Zeile je Punkt. Zurzeit endet das Protokoll nach einem Punkt, nach einem Aufschlagspiel oder nach einem Satz; das ganze Match (#143) folgt.
+Spielt ein Match mit der echten Punktsimulation und den Balancing-Werten aus `config/` und gibt es Punkt für Punkt als deutschen Text aus, mit jedem Schlag oder in der Kurzform mit einer Zeile je Punkt. Das Protokoll endet auf Wunsch nach einem Punkt, nach einem Aufschlagspiel, nach einem Satz oder am Matchende.
 
 ```
 pnpm tool match-log --seed 4 --aufschlaeger A
@@ -49,17 +49,17 @@ Punkt für A: Winner nach 3 Schlägen | Game
 
 **Letzte Zeile eines Punkts:** Gewinner, Punktende, Schlagzahl und Spielstand danach. Beendet der Punkt das Aufschlagspiel, steht dort „Game“, und eine eigene Zeile nennt den Gewinner und die Games. Nach einem Tiebreak steht dort stattdessen sein Endstand. Entscheidet das Game den Satz, stehen die Games erst in der folgenden Zeile zum Satz.
 
-| Option                                       | Bedeutung                                                                                                                           | Standard              |
-| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
-| `--seed <Zahl>`                              | Seed des Matches, ganze Zahl von 0 bis 4294967295                                                                                   | 1                     |
-| `--bis <Stopp>`                              | wo das Protokoll endet: `punkt` (nach dem ersten Punkt), `game` (nach dem ersten Aufschlagspiel) oder `satz` (nach dem ersten Satz) | `game`                |
-| `--spieler-a <Name>`, `--spieler-b <Name>`   | Spielervorlage: `neutral`, `konterspieler`, `aufschlagriese` oder `kuenstler`                                                       | `neutral`             |
-| `--hand-a <Hand>`, `--hand-b <Hand>`         | `rechts` oder `links`                                                                                                               | `rechts`              |
-| `--attribut-a <Name>=<Wert>`, `--attribut-b` | ändert ein Attribut der Vorlage; mehrfach möglich                                                                                   | –                     |
-| `--aufschlaeger <Spieler>`                   | erster Aufschläger: `A` oder `B`                                                                                                    | Münzwurf aus dem Seed |
-| `--kurz`                                     | zeigt je Punkt nur eine Zeile, ohne die Schläge; nicht zusammen mit `--koordinaten` oder `--zwischenwerte`                          | aus                   |
-| `--koordinaten`                              | zeigt unter jedem Schlag die Koordinaten in Dezimetern                                                                              | aus                   |
-| `--zwischenwerte`                            | zeigt unter jedem Schlag, wie er berechnet wurde                                                                                    | aus                   |
+| Option                                       | Bedeutung                                                                                                                                                   | Standard              |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| `--seed <Zahl>`                              | Seed des Matches, ganze Zahl von 0 bis 4294967295                                                                                                           | 1                     |
+| `--bis <Stopp>`                              | wo das Protokoll endet: `punkt` (nach dem ersten Punkt), `game` (nach dem ersten Aufschlagspiel), `satz` (nach dem ersten Satz) oder `match` (am Matchende) | `game`                |
+| `--spieler-a <Name>`, `--spieler-b <Name>`   | Spielervorlage: `neutral`, `konterspieler`, `aufschlagriese` oder `kuenstler`                                                                               | `neutral`             |
+| `--hand-a <Hand>`, `--hand-b <Hand>`         | `rechts` oder `links`                                                                                                                                       | `rechts`              |
+| `--attribut-a <Name>=<Wert>`, `--attribut-b` | ändert ein Attribut der Vorlage; mehrfach möglich                                                                                                           | –                     |
+| `--aufschlaeger <Spieler>`                   | erster Aufschläger: `A` oder `B`                                                                                                                            | Münzwurf aus dem Seed |
+| `--kurz`                                     | zeigt je Punkt nur eine Zeile, ohne die Schläge; nicht zusammen mit `--koordinaten` oder `--zwischenwerte`                                                  | aus                   |
+| `--koordinaten`                              | zeigt unter jedem Schlag die Koordinaten in Dezimetern                                                                                                      | aus                   |
+| `--zwischenwerte`                            | zeigt unter jedem Schlag, wie er berechnet wurde                                                                                                            | aus                   |
 
 Attribute: `vorhand`, `rueckhand`, `power`, `topspin`, `slice`, `stop`, `lob`, `netzspiel`, `power-aufschlag`, `kick-aufschlag`, `slice-aufschlag`, `ausdauer`, `schnelligkeit`, `regeneration`, `koerpergroesse` (in cm), `spielintelligenz`, `mentale-staerke`, `selbstvertrauen` und `rueckhandtyp` (`einhaendig` oder `beidhaendig`).
 
@@ -100,6 +100,45 @@ Punkt 96 | Tiebreak 2:6 | Aufschlag A, Einstandseite | Wichtigkeit 4 (Satzball) 
 ```
 
 **Markierungen:** Game (mit Hinweis, wenn ein Tiebreak beginnt), Changeover und Satz. Beim Changeover tauschen die Spieler die Platzhälfte; die Zeile nennt, wo Spieler A danach steht („unten“ oder „oben“). Endet das Protokoll mit einem Game, zeigt es den folgenden Changeover nicht mehr, ebenso wenig die Satzpause nach dem Satz.
+
+### Ein ganzes Match
+
+Mit allen Schlägen hat ein Match rund 1.300 Zeilen, in der Kurzform rund 200:
+
+```
+pnpm tool match-log --seed 5 --bis match --kurz
+```
+
+```
+Match-Seed 5 | Erster Aufschläger: A
+
+Punkt 1 | 0:0 | Aufschlag A, Einstandseite | Wichtigkeit 0 (normaler Punkt) | Punkt für B: Erzwungener Fehler nach 5 Schlägen | 0:15
+
+...
+
+    >>> GAME für B – der Satz ist entschieden
+    === SATZ für B: 6:7 (2), Sätze 0:1 ===
+    --- SATZPAUSE: Seitenwechsel, A jetzt unten ---
+Punkt 82 | 0:0 | Aufschlag B, Einstandseite | Wichtigkeit 0 (normaler Punkt) | Punkt für A: Winner nach 6 Schlägen | 15:0
+
+...
+
+Punkt 86 | 15:40 | Aufschlag B, Einstandseite | Wichtigkeit 2 (Spielball) | Punkt für B: Winner nach 3 Schlägen | Game
+    >>> GAME für B: Games 0:1, Sätze 0:1
+    --- CHANGEOVER: Seitenwechsel, A jetzt oben ---
+
+...
+
+Punkt 200 | 0:40 | Aufschlag B, Vorteilseite | Wichtigkeit 5 (Matchball) | Punkt für B: Winner nach 3 Schlägen | Game
+    >>> GAME für B – der Satz ist entschieden
+    === SATZ für B: 4:6, Sätze 1:2 ===
+    *** MATCHENDE: B gewinnt 2:1 (7:6 (2), 3:6, 6:4) ***
+```
+
+- **Punktnummern** laufen über das ganze Match durch.
+- **Game:** Sobald ein Satz beendet ist, nennt die Zeile auch den Stand in Sätzen. Beim Game, das den Satz entscheidet, steht er erst in der folgenden Zeile zum Satz.
+- **Satzpause:** Die Zeile sagt, ob die Spieler die Platzhälfte tauschen. Das tun sie nur nach einem Satz mit ungerader Zahl von Games.
+- **Matchende:** Nur diese letzte Zeile ist aus Sicht des Gewinners geschrieben, auch die Satzergebnisse in der Klammer. Überall sonst steht Spieler A vor Spieler B. Im Beispiel endet der dritte Satz deshalb in seiner eigenen Zeile 4:6 und in der letzten Zeile 6:4.
 
 ### Koordinaten und Ausgabe
 

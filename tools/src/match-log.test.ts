@@ -336,6 +336,17 @@ describe("match log: marker lines", () => {
     ]);
   });
 
+  it("shows the sets after a game once a set is over, in the order A:B", () => {
+    const setResult = { winningPlayer: "playerB", games: pair(3, 6), tiebreak: null } as const;
+    const later = { sets: pair(0, 1), setResults: [setResult] };
+    expect(markersOf([game(scoreWith({ games: pair(2, 1), ...later }))], false)).toEqual([
+      ">>> GAME für A: Games 2:1, Sätze 0:1",
+    ]);
+    expect(markersOf([game(scoreWith({ ...tiebreakAt(0, 0), ...later }))], false)).toEqual([
+      ">>> GAME für A: Games 6:6, Sätze 0:1 – ein Tiebreak beginnt",
+    ]);
+  });
+
   it("shows set, set break and match end with the points of the tiebreak loser", () => {
     const first = { winningPlayer: "playerB", games: pair(6, 7), tiebreak: pair(5, 7) } as const;
     const second = { winningPlayer, games: pair(6, 4), tiebreak: null } as const;
@@ -351,7 +362,7 @@ describe("match log: marker lines", () => {
     ]);
   });
 
-  it("names player B as winner of game, set and match, always in the order A:B", () => {
+  it("names player B as winner; only the match end has the winner first instead of A:B", () => {
     const winner = { winningPlayer: "playerB" } as const;
     const first = { ...winner, games: pair(5, 7), tiebreak: null };
     const second = { ...winner, games: pair(6, 7), tiebreak: pair(4, 7) };
@@ -364,7 +375,7 @@ describe("match log: marker lines", () => {
     expect(markersOf(events, true)).toEqual([
       ">>> GAME für B – der Satz ist entschieden",
       "=== SATZ für B: 6:7 (4), Sätze 0:2 ===",
-      "*** MATCHENDE: B gewinnt 0:2 (5:7, 6:7 (4)) ***",
+      "*** MATCHENDE: B gewinnt 2:0 (7:5, 7:6 (4)) ***",
     ]);
   });
 
@@ -452,14 +463,14 @@ describe("match log: whole output", () => {
     }
   });
 
-  it("names the side and the half from which the engine really serves, over a whole set", () => {
+  it("names the side and the half from which the engine really serves, over a whole match", () => {
     // The log derives the side from the score itself; the contact point shows the real one.
     // From his own view the server stands right of the center on the deuce side, so the sign
     // of x is turned for the player above. The changeover lines say who stands where.
     const seen = new Set<string>();
     for (let seed = 1; seed <= 20; seed += 1) {
       const text = playAndFormat(
-        optionsFor("--seed", String(seed), "--bis", "satz", "--koordinaten"),
+        optionsFor("--seed", String(seed), "--bis", "match", "--koordinaten"),
       );
       const places = text.matchAll(
         /A jetzt (unten|oben)|\| (Tiebreak )?\S+ \| Aufschlag ([AB]), (\S+) \|.*\n.*\n +Kontaktpunkt \((-?)\d+, (-?)/g,
@@ -515,24 +526,118 @@ describe("match log: whole output", () => {
     );
   });
 
-  it("carries the score through a whole set, in normal games and in the tiebreak", () => {
-    for (const { seed, hasTiebreak } of [
-      { seed: "2", hasTiebreak: false },
-      { seed: "3", hasTiebreak: true },
-    ]) {
-      const text = playAndFormat(optionsFor("--seed", seed, "--bis", "satz"));
-      const before = [...text.matchAll(/^Punkt \d+ \| ([^|]+) \|/gm)].map(([, score]) => score);
-      const after = [...text.matchAll(/^Punkt für .* \| (.+)$/gm)].map(([, score]) => score);
-      const starts = after.slice(0, -1).map((score, index) => {
-        const isTiebreakNext = before[index + 1]?.startsWith("Tiebreak") === true;
-        return score === "Game" ? (isTiebreakNext ? "Tiebreak 0:0" : "0:0") : score;
+  // Changes with the balancing values; then choose seeds with such matches again.
+  it.each([
+    { seed: "2", end: "A gewinnt 2:0 (6:4, 6:2)", setBreaks: ["kein Seitenwechsel"] },
+    {
+      seed: "3",
+      end: "A gewinnt 2:1 (6:7 (2), 6:2, 6:4)",
+      setBreaks: ["Seitenwechsel, A jetzt unten", "kein Seitenwechsel"],
+    },
+    { seed: "4", end: "B gewinnt 2:0 (7:6 (6), 6:2)", setBreaks: ["Seitenwechsel, A jetzt oben"] },
+    {
+      seed: "5",
+      end: "B gewinnt 2:1 (7:6 (2), 3:6, 6:4)",
+      setBreaks: ["Seitenwechsel, A jetzt unten", "Seitenwechsel, A jetzt oben"],
+    },
+  ])("prints a whole match on request: $end", ({ seed, end, setBreaks }) => {
+    const lines = playAndFormat(optionsFor("--seed", seed, "--bis", "match")).split("\n");
+    expect(lines.at(-1)).toBe(`*** MATCHENDE: ${end} ***`);
+    expect(lines.filter((line) => line.startsWith("--- SATZPAUSE"))).toEqual(
+      setBreaks.map((text) => `--- SATZPAUSE: ${text} ---`),
+    );
+  });
+
+  describe("over whole matches", () => {
+    const SEEDS = Array.from({ length: 10 }, (_, index) => index + 1);
+    const LABEL = { playerA: "A", playerB: "B" } as const;
+
+    /** The log of a match with the default players, and what the engine plays for it. */
+    function matchWith(seed: number) {
+      const options = optionsFor("--seed", String(seed), "--bis", "match");
+      let state = startMatch({
+        scoringFormat: STANDARD_SCORING_FORMAT,
+        players: options.players,
+        balancing: BALANCING,
+        seed,
       });
-      expect(before).toEqual(["0:0", ...starts]);
-      // If this fails after a change of the balancing values, choose other seeds.
-      expect(before.some((score) => score?.startsWith("Tiebreak"))).toBe(hasTiebreak);
-      const numbers = [...text.matchAll(/^Punkt (\d+)/gm)].map(([, number]) => Number(number));
-      expect(numbers).toEqual(numbers.map((_, index) => index + 1));
+      const servers: PlayerId[] = [];
+      const events: MatchEvent[] = [];
+      while (events.at(-1)?.kind !== "match") {
+        servers.push(state.server);
+        const result = step(state, { kind: "playPoint" });
+        events.push(...result.events);
+        state = result.state;
+      }
+      return { text: playAndFormat(options), servers, events };
     }
+
+    /** The first group of every match of the pattern. */
+    const allOf = (text: string, pattern: RegExp): (string | undefined)[] =>
+      [...text.matchAll(pattern)].map(([, group]) => group);
+
+    it.each(SEEDS)("numbers the points and names server and winner, seed %d", (seed) => {
+      const { text, servers, events } = matchWith(seed);
+      const winners = events.flatMap((event) =>
+        event.kind === "point" ? [LABEL[event.winningPlayer]] : [],
+      );
+      expect(allOf(text, /^Punkt (\d+) \|/gm)).toEqual(servers.map((_, i) => String(i + 1)));
+      expect(allOf(text, /\| Aufschlag ([AB]),/g)).toEqual(servers.map((id) => LABEL[id]));
+      expect(allOf(text, /^Punkt für ([AB]):/gm)).toEqual(winners);
+    });
+
+    it.each(SEEDS)("shows every shot and one marker per event in order, seed %d", (seed) => {
+      const { text, events } = matchWith(seed);
+      const hitters = events.flatMap((event) =>
+        event.kind === "shot" ? [LABEL[event.hittingPlayer]] : [],
+      );
+      expect(allOf(text, /^[ \d]{2} .*?([AB]): .* km\/h/gm)).toEqual(hitters);
+      const marker = {
+        shot: null,
+        point: null,
+        game: "GAME",
+        set: "SATZ",
+        changeover: "CHANGEOVER",
+        setBreak: "SATZPAUSE",
+        match: "MATCHENDE",
+      } as const;
+      expect(allOf(text, /^(?:>>>|===|---|\*\*\*) ([A-Z]+)/gm)).toEqual(
+        events.flatMap(({ kind }) => marker[kind] ?? []),
+      );
+    });
+
+    it.each(SEEDS)("carries points and sets on, seed %d", (seed) => {
+      const { text } = matchWith(seed);
+      let nextPoints = "0:0";
+      let setsText = "";
+      for (const line of text.split("\n")) {
+        const [, before] = /^Punkt \d+ \| ([^|]+) \|/.exec(line) ?? [];
+        const [, after] = /^Punkt für .* \| (.+)$/.exec(line) ?? [];
+        const [, sets] = /^=== SATZ .*(, Sätze \d:\d) ===$/.exec(line) ?? [];
+        if (before !== undefined) {
+          expect(before).toBe(nextPoints);
+        } else if (after !== undefined) {
+          // "Game" and the final points of a tiebreak are replaced by the game marker below.
+          expect(after === "Game" && nextPoints.startsWith("Tiebreak")).toBe(false);
+          nextPoints = after;
+        } else if (line.startsWith(">>> GAME")) {
+          nextPoints = line.endsWith("ein Tiebreak beginnt") ? "Tiebreak 0:0" : "0:0";
+          expect(line).toMatch(
+            new RegExp(`(Games \\d:\\d${setsText}( – ein Tiebreak beginnt)?|entschieden)$`),
+          );
+        } else if (sets !== undefined) {
+          setsText = sets;
+        }
+      }
+      expect(setsText).toMatch(/2/);
+    });
+
+    it("covers tiebreaks in the first and in later sets", () => {
+      // If this fails after a change of the balancing values, choose other seeds.
+      const texts = SEEDS.map((seed) => matchWith(seed).text);
+      expect(texts.some((text) => /Games 6:6 – ein Tiebreak/.test(text))).toBe(true);
+      expect(texts.some((text) => /Games 6:6, Sätze \d:\d – ein Tiebreak/.test(text))).toBe(true);
+    });
   });
 
   it("names the first server of the match and sets markers apart from the points", () => {
@@ -547,11 +652,11 @@ describe("match log: whole output", () => {
   });
 
   it("shortens every point to its first and last line and keeps the markers", () => {
-    for (const args of [["--bis", "punkt"], [], ["--seed", "3", "--bis", "satz"]]) {
+    for (const args of [["--bis", "punkt"], [], ["--seed", "3", "--bis", "match"]]) {
       const [header = "", ...lines] = playAndFormat(optionsFor(...args)).split("\n");
       const expected = [header, ""];
       for (const line of lines) {
-        if (/^Punkt \d/.test(line) || /^(>>>|---|===)/.test(line)) {
+        if (/^Punkt \d/.test(line) || /^(>>>|---|===|\*\*\*)/.test(line)) {
           expected.push(line.startsWith("Punkt") ? line : `    ${line}`);
         } else if (line.startsWith("Punkt für")) {
           expected.push(`${expected.pop() ?? ""} | ${line}`);
@@ -709,7 +814,7 @@ describe("match log options", () => {
     expect(optionsFor("--seed", String(seed)).seed).toBe(seed);
   });
 
-  it.each(["punkt", "game", "satz"])(
+  it.each(["punkt", "game", "satz", "match"])(
     "gives the same text up to %s for the same seed and another one for another seed",
     (stop) => {
       const textOf = (seed: string): string =>
@@ -807,7 +912,7 @@ describe("match log options", () => {
     [["--spieler-a", "x"], "Ungültiger Wert „x“ für „--spieler-a“."],
     [["--hand-b", "x"], "Ungültiger Wert „x“ für „--hand-b“."],
     [["--aufschlaeger", "C"], "Ungültiger Wert „C“ für „--aufschlaeger“. Möglich: A, B."],
-    [["--bis", "match"], "Ungültiger Wert „match“ für „--bis“. Möglich: punkt, game, satz."],
+    [["--bis", "ende"], "Ungültiger Wert „ende“ für „--bis“. Möglich: punkt, game, satz, match."],
     [
       ["--kurz", "--koordinaten"],
       "„--kurz“ zeigt keine Schläge und geht nicht zusammen mit „--koordinaten“.",
@@ -873,7 +978,13 @@ describe("match log command", () => {
     expect(error).toHaveBeenLastCalledWith(expect.stringContaining("Aufruf: pnpm tool match-log"));
     const usage = String(error.mock.lastCall?.[0]);
     for (const text of [
-      ...["--seed", "--bis", "punkt, game oder satz", "--spieler-a", "--spieler-b"],
+      ...[
+        "--seed",
+        "--bis",
+        "punkt, game, satz, match (Standard game)",
+        "--spieler-a",
+        "--spieler-b",
+      ],
       ...["--hand-a", "--hand-b", "--attribut-a", "--attribut-b", "--aufschlaeger"],
       ...["--kurz", "--koordinaten", "--zwischenwerte"],
     ]) {

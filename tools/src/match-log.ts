@@ -2,7 +2,7 @@
 // chosen stop, and prints it as readable German text: every point shot by shot (issue #172),
 // or in one line per point with `--kurz` (issue #174).
 // Like the app it only uses `startMatch` and `step` (ADR 0015).
-//   pnpm tool match-log [--seed N] [--bis punkt|game|satz] [--spieler-a <Vorlage>] ...
+//   pnpm tool match-log [--seed N] [--bis punkt|game|satz|match] [--spieler-a <Vorlage>] ...
 import { BALANCING, createPlayer, PLAYER_TEMPLATES } from "@tennis-manager/config";
 import type { PlayerTemplate } from "@tennis-manager/config";
 import { STANDARD_SCORING_FORMAT, startMatch, step } from "@tennis-manager/engine";
@@ -90,8 +90,12 @@ const DETAIL_INDENT = " ".repeat(6);
 const LONG_LAYOUT = { separator: "\n\n", markerIndent: "" };
 const SHORT_LAYOUT = { separator: "\n", markerIndent: " ".repeat(4) };
 
+function otherPlayer(player: PlayerId): PlayerId {
+  return player === "playerA" ? "playerB" : "playerA";
+}
+
 function otherLabel(player: PlayerId): string {
-  return PLAYER_LABEL[player === "playerA" ? "playerB" : "playerA"];
+  return PLAYER_LABEL[otherPlayer(player)];
 }
 
 function decimal(value: number, digits = 1): string {
@@ -218,8 +222,9 @@ const GAME_POINT_LABEL = ["0", "15", "30", "40"];
 // internal, so the display needs this one.
 const DEUCE_POINTS = 3;
 
-function pair(counts: PerPlayer): string {
-  return `${String(counts.playerA)}:${String(counts.playerB)}`;
+/** Two counts in the order A:B, or with the given player first. */
+function pair(counts: PerPlayer, firstPlayer: PlayerId = "playerA"): string {
+  return `${String(counts[firstPlayer])}:${String(counts[otherPlayer(firstPlayer)])}`;
 }
 
 /** Shows the points of a game: 15:30, Einstand, Vorteil A. */
@@ -242,20 +247,16 @@ function pointsText(score: MatchScore): string {
 }
 
 /**
- * Shows a set result the usual tennis way, always from the view A:B: 6:4, or 7:6 (5) after
- * a tiebreak, where the number in brackets is the tiebreak points of the set's loser
- * (Issue #100; "Satzergebnis" in docs/design/glossar.md).
+ * Shows a set result the usual tennis way, in the order A:B or with the given player first:
+ * 6:4, or 7:6 (5) after a tiebreak, where the number in brackets is the tiebreak points of
+ * the set's loser (Issue #100; "Satzergebnis" in docs/design/glossar.md).
  */
-function setResultText(setResult: SetResult): string {
+function setResultText(setResult: SetResult, firstPlayer: PlayerId = "playerA"): string {
   if (setResult.tiebreak === null) {
-    return pair(setResult.games);
+    return pair(setResult.games, firstPlayer);
   }
-  const loser: PlayerId = setResult.winningPlayer === "playerA" ? "playerB" : "playerA";
-  return `${pair(setResult.games)} (${String(setResult.tiebreak[loser])})`;
-}
-
-function setResultsText(setResults: readonly SetResult[]): string {
-  return setResults.map(setResultText).join(", ");
+  const loser = otherPlayer(setResult.winningPlayer);
+  return `${pair(setResult.games, firstPlayer)} (${String(setResult.tiebreak[loser])})`;
 }
 
 /**
@@ -287,8 +288,11 @@ function markerText(event: MatchEvent, point: LoggedPoint): string | null {
       if (point.result.events.some(({ kind }) => kind === "set")) {
         return `>>> GAME für ${winner} – der Satz ist entschieden`;
       }
-      const base = `>>> GAME für ${winner}: Games ${pair(event.score.games)}`;
-      return event.score.tiebreak === null ? base : `${base} – ein Tiebreak beginnt`;
+      const { games, sets, setResults, tiebreak } = event.score;
+      // From the 2nd set on the games alone do not tell how the match stands.
+      const setsText = setResults.length === 0 ? "" : `, Sätze ${pair(sets)}`;
+      const tiebreakText = tiebreak === null ? "" : " – ein Tiebreak beginnt";
+      return `>>> GAME für ${winner}: Games ${pair(games)}${setsText}${tiebreakText}`;
     }
     case "set":
       return (
@@ -300,9 +304,12 @@ function markerText(event: MatchEvent, point: LoggedPoint): string | null {
     case "setBreak":
       return `--- SATZPAUSE: ${courtHalfText(point.before, point.result.state)} ---`;
     case "match": {
+      // The only line with the winner first instead of A:B (issue #143).
+      const { winningPlayer, score } = event;
+      const results = score.setResults.map((result) => setResultText(result, winningPlayer));
       return (
-        `*** MATCHENDE: ${PLAYER_LABEL[event.winningPlayer]} gewinnt ` +
-        `${pair(event.score.sets)} (${setResultsText(event.score.setResults)}) ***`
+        `*** MATCHENDE: ${PLAYER_LABEL[winningPlayer]} gewinnt ` +
+        `${pair(score.sets, winningPlayer)} (${results.join(", ")}) ***`
       );
     }
   }
@@ -423,11 +430,12 @@ const SERVERS = new Map<string, PlayerId>([
   ["B", "playerB"],
 ]);
 /** Where the log stops: after the first event of this kind. */
-export type LogStop = "point" | "game" | "set";
+export type LogStop = "point" | "game" | "set" | "match";
 const STOPS = new Map<string, LogStop>([
   ["punkt", "point"],
   ["game", "game"],
   ["satz", "set"],
+  ["match", "match"],
 ]);
 const BACKHAND_TYPES = new Map<string, Player["innate"]["backhandType"]>([
   ["einhaendig", "oneHanded"],
@@ -476,7 +484,7 @@ const names = (map: ReadonlyMap<string, unknown>): string => [...map.keys()].joi
 const USAGE = [
   "Aufruf: pnpm tool match-log [Optionen]",
   "  --seed <Zahl>                     Seed des Matches (Standard 1)",
-  "  --bis <Stopp>                     punkt, game oder satz: wo das Protokoll endet (Standard game)",
+  `  --bis <Stopp>                     Ende des Protokolls: ${names(STOPS)} (Standard game)`,
   `  --spieler-a, --spieler-b <Name>   Spielervorlage: ${names(TEMPLATES)} (Standard neutral)`,
   `  --hand-a, --hand-b <Hand>         ${names(HANDS)} (Standard rechts)`,
   "  --attribut-a, --attribut-b <Name>=<Wert>",
