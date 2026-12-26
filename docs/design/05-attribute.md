@@ -3,7 +3,7 @@
 ## Grundsätze
 
 - **Skala:** ganze Zahlen von 1 bis 100. **50 steht für den Durchschnittsprofi**; die ganze Skala beschreibt Profis (Issue #110). In der UI eher als Balken oder Farbstufen statt nackter Zahlen.
-- **Keine toten Werte:** Jedes Attribut hat eine klar benennbare Wirkung in der Simulation. Übergangsweise sind in M2 einige Attribute schon vorhanden, aber noch ohne Wirkung (siehe [Spieler in der Match-Konfiguration](#spieler-in-der-match-konfiguration)).
+- **Keine toten Werte:** Jedes Attribut hat eine klar benennbare Wirkung in der Simulation. Übergangsweise sind bis M7 einige Attribute schon vorhanden, aber noch ohne Wirkung (siehe [Spieler in der Match-Konfiguration](#spieler-in-der-match-konfiguration)).
 - **Kategorien** unterscheiden sich darin, wie sich die Werte verändern.
 
 | Kategorie        | Veränderung                          |
@@ -103,16 +103,16 @@ Der Entwicklermodus ändert daran nichts (siehe [07 Entwickler-Werkzeuge](07-ent
 
 So übergibt der Aufrufer (Oberfläche oder Werkzeug) einen Spieler an die Engine (Issue #110):
 
-- **Umfang:** alle Attribute dieses Dokuments, gruppiert nach den Kategorien technisch, körperlich, angeboren und mental. In M2 noch ohne Wirkung sind Ausdauer, Regeneration und die mentalen Attribute, bis Issue #106 auch Netzspiel.
+- **Umfang:** alle Attribute dieses Dokuments, gruppiert nach den Kategorien technisch, körperlich, angeboren und mental. Bis M7 noch ohne Wirkung sind Ausdauer, Regeneration und die mentalen Attribute, bis Issue #106 auch Netzspiel.
 - **Nur Werte:** Die Engine kennt weder Archetyp noch Namen. Den Namen ordnet der Aufrufer zu.
-- **Tendenzen** gehören vorerst nicht dazu; sie kommen mit M3 (Issue #45).
+- **Tendenzen** gehören vorerst nicht dazu; sie kommen mit M6 (Issue #45).
 - **Prüfung:** Der Match-Start lehnt fehlende und ungültige Werte mit einem Fehler ab. Gültig sind bei den Attributen ganze Zahlen von 1 bis 100, bei der Körpergröße ganze Zentimeter von 160 bis 215. Nichts wird still korrigiert.
 - **Händigkeit** ist eine Pflichtangabe: Die Engine würfelt sie nicht.
 
 ### Archetypen und Standardprofile im MVP
 
 - In der Einstiegsmaske wählt man für jeden Spieler einen von **drei Archetypen**: **Konterspieler**, **Aufschlagriese**, **Künstler** (Profile siehe [Spielertypen](#spielertypen-beispiele)). Danach sind **alle Attribute** beider Spieler weiter anpassbar.
-- **Standard-Paarung:** Konterspieler (eigener Spieler) gegen Aufschlagriese. Beide sind **gleich stark** (gleiches Gesamtniveau, gegensätzliches Profil, nicht identische Werte). Die ersten Werte sind grob gesetzt; angeglichen werden sie mit dem Massentest in M2.2.
+- **Standard-Paarung:** Konterspieler (eigener Spieler) gegen Aufschlagriese. Beide sind **gleich stark** (gleiches Gesamtniveau, gegensätzliches Profil, nicht identische Werte). Die ersten Werte sind grob gesetzt; angeglichen werden sie mit dem Massentest in M5.
 - **Mentale Attribute:** Alle Startwerte sind mittel bzw. neutral. Das Selbstvertrauen ist neutral, das Momentum startet bei 0.
 - **Händigkeit:** Sie ist im MVP ein änderbares Attribut und nicht Teil eines Archetyps. Die Maske würfelt die Standardvorgabe **unabhängig vom Seed**, mit einem kleinen Anteil Linkshänder (siehe [Balancing](balancing.md#archetypen-im-mvp)). Werkzeuge in `tools/` nehmen ohne Angabe einen Rechtshänder, ohne Zufall. Issue #110.
 - **Neutraler Testspieler:** Für Werkzeuge und Tests gibt es zusätzlich einen Spieler mit mittleren Werten. In der Maske steht er nicht zur Auswahl. Issue #110.

@@ -133,7 +133,7 @@ Festgelegt in Issue #42, ergänzt durch Issue #161.
 - **Relativ und absolut:** Welchen Schlag ein Spieler wählt, zählt relativ zum Spieler ([Situationsfilter](#situationsfilter)). Die Ergebnisse rechnen absolut: Ein schwacher Spieler wählt seinen relativ besten Schlag, trifft aber trotzdem schlechter als ein starker.
 - **Zuschläge bei schlechter Ankunft:** Unter einem Grenzwert der Ankunftsqualität (siehe [Balancing](balancing.md#zielwahl), Issue #147) steigen Netzwahrscheinlichkeit und Streuung zusätzlich an, zuerst langsam, dann immer schneller. Am Grenzwert ist der Zuschlag null. Auf die Geschwindigkeit wirkt die Ankunftsqualität nicht.
 - **Risiko** legt den Zielpunkt näher an die Linie (seitlich und an der Grundlinie), macht den Ball schneller und Netzfehler wahrscheinlicher. Auf die Streuung wirkt es nicht direkt.
-- **Energie** ist in den Listen vorgesehen, wirkt in M2 aber neutral (Issue #105).
+- **Energie** ist in den Listen vorgesehen, wirkt bis M7 aber neutral (Issue #105).
 - **Länge des Ballwechsels** ist kein eigener Einfluss (Issue #107). Sie wirkt nur indirekt über die Energie: Sinkt sie im Ballwechsel, werden Fehler wahrscheinlicher und Bälle schwerer erreichbar.
 - **Körpergröße** wirkt ab 190 cm: als Malus auf die Laufgeschwindigkeit und als Bonus auf den Aufschlag (Issue #110, siehe [05 Attribute](05-attribute.md#körpergröße)).
 - **Nicht im Rechenmodell:** mentale Stärke, Druck und Momentum (Issue #38) sowie Konter-Dynamik (Issue #144).
@@ -142,7 +142,7 @@ Gewichte, Kurven und Startwerte stehen im [Balancing](balancing.md#rechenmodell)
 
 ### Zwischenwerte
 
-Jedes Schlag-Ereignis kann ab M2 **optional** die Zwischenwerte seiner Berechnung enthalten (Issue #108). Sie zeigen, warum ein Schlag so ausging, zuerst in den Textprotokollen von M2.1, später im Entwicklermodus (siehe [07 Entwickler-Werkzeuge](07-entwickler-werkzeuge.md)). Am Ergebnis ändern sie nichts.
+Jedes Schlag-Ereignis kann ab M2 **optional** die Zwischenwerte seiner Berechnung enthalten (Issue #108). Sie zeigen, warum ein Schlag so ausging, zuerst in den Textprotokollen von M2, später im Entwicklermodus (siehe [07 Entwickler-Werkzeuge](07-entwickler-werkzeuge.md)). Am Ergebnis ändern sie nichts.
 
 | Schritt                  | Zwischenwerte                                                                                                                          |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
@@ -177,7 +177,7 @@ Ein Punkt endet durch:
 
 Ob ein Fehler erzwungen ist, richtet sich nach der Ankunft, mit der der Spieler zu diesem Schlag kam. Gezählt werden die Schläge ab dem Aufschlag, der ins Spiel kommt; ein fehlerhafter Aufschlag zählt nicht mit. Diese **Schlagzahl** liefert die Engine mit dem Punkt (Issue #172). Ein Punkt mit Doppelfehler hat deshalb keinen Schlag, auch in der Statistik (Issue #149).
 
-**Technische Obergrenze:** Die Zahl der Schläge pro Punkt ist begrenzt (Wert im [Balancing](balancing.md#rechenmodell), Issue #107). Das ist keine Spielregel, sondern eine Absicherung: Wird die Grenze erreicht, meldet die Engine einen Fehler und erfindet kein Punktende, damit die Ursache im Modell sichtbar wird. Im normalen Spiel darf das nicht vorkommen; geprüft wird es mit den Textprotokollen (M2.1) und dem Massentest (M2.2).
+**Technische Obergrenze:** Die Zahl der Schläge pro Punkt ist begrenzt (Wert im [Balancing](balancing.md#rechenmodell), Issue #107). Das ist keine Spielregel, sondern eine Absicherung: Wird die Grenze erreicht, meldet die Engine einen Fehler und erfindet kein Punktende, damit die Ursache im Modell sichtbar wird. Im normalen Spiel darf das nicht vorkommen; geprüft wird es mit den Textprotokollen (M2) und dem Massentest (M5).
 
 ## Situationsfilter
 
@@ -185,7 +185,7 @@ Die Situation schlägt die Tendenz. Festgelegt in Issue #140.
 
 > Gewicht eines Schlagtyps = Schlagmix × Machbarkeit × Eignung
 
-Die Gewichte werden auf 100 % hochgerechnet. Der Filter ist **weich**: Schlagtypen werden allmählich seltener, aber nie ganz unmöglich; es bleibt immer einer übrig. Er gilt für alle Rallyeschläge einschließlich des Returns, nicht für den Aufschlag. Der Aufschlagtyp wird direkt nach dem Aufschlagmix gewürfelt. In M2 kommen beide aus der [Standardtaktik](04-taktik.md#standardtaktik) (Issue #104).
+Die Gewichte werden auf 100 % hochgerechnet. Der Filter ist **weich**: Schlagtypen werden allmählich seltener, aber nie ganz unmöglich; es bleibt immer einer übrig. Er gilt für alle Rallyeschläge einschließlich des Returns, nicht für den Aufschlag. Der Aufschlagtyp wird direkt nach dem Aufschlagmix gewürfelt. Bis M6 kommen beide aus der [Standardtaktik](04-taktik.md#standardtaktik) (Issue #104).
 
 ### Machbarkeit
 
@@ -212,7 +212,7 @@ Die Eignung steuert nur die Wahl. Ob der Gegner den Ball erreicht, ergibt sich a
 ### Nicht Teil des Filters
 
 - **Eigener Spieler am Netz** (Volley, Schmetterball): Issue #106
-- **Netzangriff** bei bequemer Ankunft im Mittelfeld: in M2 neutral (Issue #104), danach über die Tendenz Grundlinie ↔ Netz
+- **Netzangriff** bei bequemer Ankunft im Mittelfeld: bis M6 neutral (Issue #104), danach über die Tendenz Grundlinie ↔ Netz
 
 ## Zielwahl
 
@@ -221,7 +221,7 @@ Die Zielwahl bestimmt den Zielpunkt eines Schlags. Festgelegt in Issue #147. Sie
 ### Seite
 
 - **Zielseite** ist die **linke oder rechte Seite des gegnerischen Felds**, auf der die Vorhand oder Rückhand des Gegners bei mittiger Stellung liegt, nicht seine Körperseite. Steht er weit außen, trifft er den Ball dort eventuell mit der anderen Seite.
-- Die Seite wird **gewürfelt**. Die Taktik verschiebt die Wahrscheinlichkeiten; „ausgewogen“ heißt 50:50, nicht Platzmitte. In M2 gilt immer „ausgewogen“ (Issue #104).
+- Die Seite wird **gewürfelt**. Die Taktik verschiebt die Wahrscheinlichkeiten; „ausgewogen“ heißt 50:50, nicht Platzmitte. Bis M6 gilt immer „ausgewogen“ (Issue #104).
 - **Offenes Feld:** Je weiter der Gegner außen steht, desto öfter geht der Ball auf die freie Seite. Der Einfluss wächst stufenlos, bis der Gegner an der Seitenlinie steht, und bleibt dahinter gleich. Er wird mit der Taktik **malgenommen**, wie beim [Situationsfilter](#situationsfilter): Das Gewicht der freien Seite wächst stufenlos von einfach bis zum Höchstwert an der Seitenlinie (Issue #165). Eine Seite, die die Taktik ausschließt, bleibt ausgeschlossen.
 
 ### Vom Sicherheitsziel zum taktischen Ziel
@@ -280,7 +280,7 @@ Der Aufschlag wird wie ein Schlag aufgelöst, mit **derselben Mechanik** wie ein
 
 Die Taktik legt die Zielseite als **Vorhand oder Rückhand des Gegners** fest. Die Engine rechnet das abhängig von der Aufschlagseite (Einstand/Vorteil) und Händigkeit des Gegners intern in _außen_ oder _durch die Mitte_ um. Bei ausgewogener Zielseite wird 50:50 gewürfelt. Einen Körperaufschlag gibt es vorerst nicht; er wird mit den Tendenzen geklärt (Issue #45).
 
-Das Risiko bestimmt wie in der Rallye den Linienabstand, der Aufschlag hat dafür aber **eigene Werte** (siehe [Balancing](balancing.md#zielwahl)). In M2 hat der 1. Aufschlag mittleres und der 2. Aufschlag sicheres Risiko (Issue #147). Weil die Ankunftsqualität des Aufschlägers immer optimal ist, gibt es beim Aufschlag weder Sicherheitsziel noch Zuschläge.
+Das Risiko bestimmt wie in der Rallye den Linienabstand, der Aufschlag hat dafür aber **eigene Werte** (siehe [Balancing](balancing.md#zielwahl)). Bis M6 hat der 1. Aufschlag mittleres und der 2. Aufschlag sicheres Risiko (Issue #147). Weil die Ankunftsqualität des Aufschlägers immer optimal ist, gibt es beim Aufschlag weder Sicherheitsziel noch Zuschläge.
 
 Die Seite hat **keine eigene Wirkung**, sondern wirkt implizit über die Erreichbarkeit: Zielpunkt und Position des Rückschlägers bestimmen den Laufweg und damit die Ankunft. Ein Aufschlag auf die Rückhandseite kann also einen weiten Weg bedeuten, sodass der Rückschläger den Ball nicht erreicht.
 
@@ -305,4 +305,4 @@ Der Belag ändert die Regelkette der Schlagauflösung nicht, sondern nur die Wer
 
 ## Einfluss von Energie und Momentum
 
-**Energie** wirkt im Rechenmodell auf Streuung, Netz und Laufgeschwindigkeit; in M2 ist sie neutral (Issue #105). Wie **Momentum**, Druck und mentale Stärke wirken, klärt Issue #38. Details: [03 Energie & Momentum](03-energie-momentum.md).
+**Energie** wirkt im Rechenmodell auf Streuung, Netz und Laufgeschwindigkeit; bis M7 ist sie neutral (Issue #105). Wie **Momentum**, Druck und mentale Stärke wirken, klärt Issue #38. Details: [03 Energie & Momentum](03-energie-momentum.md).
