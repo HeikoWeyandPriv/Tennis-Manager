@@ -812,8 +812,9 @@ const PROPERTY_TEST_PARAMETERS = { seed: 42, numRuns: 200 } as const;
 // ADR 0016: a seed is an unsigned 32-bit integer.
 const seedArbitrary = fc.integer({ min: 0, max: 2 ** 32 - 1 });
 const playerArbitrary = fc.constantFrom(A, B);
-// Long enough for several games with long deuces. The Standard match may end within
-// the sequence; the helpers below stop playing then, since `step` never counts beyond the end.
+// Long enough for several games with long deuces. The Standard match may end within the
+// sequence; the helpers above stop then, since only `step` checks for the match end and
+// `countPoint` would count on.
 const MAX_POINTS_PER_SEQUENCE = 300;
 // `size: "max"` lets fast-check use the whole length range; by default it keeps
 // generated arrays short, which would rarely reach several games.
