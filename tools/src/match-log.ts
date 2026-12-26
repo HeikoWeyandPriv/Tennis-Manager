@@ -1,13 +1,15 @@
 // Match log script (Textprotokoll): plays a match with the real point simulation, up to the
-// chosen stop, and prints every point shot by shot as readable German text (issue #172).
+// chosen stop, and prints it as readable German text: every point shot by shot (issue #172),
+// or in one line per point with `--kurz` (issue #174).
 // Like the app it only uses `startMatch` and `step` (ADR 0015).
-//   pnpm tool match-log [--seed N] [--bis punkt|game] [--spieler-a <Vorlage>] ...
+//   pnpm tool match-log [--seed N] [--bis punkt|game|satz] [--spieler-a <Vorlage>] ...
 import { BALANCING, createPlayer, PLAYER_TEMPLATES } from "@tennis-manager/config";
 import type { PlayerTemplate } from "@tennis-manager/config";
 import { STANDARD_SCORING_FORMAT, startMatch, step } from "@tennis-manager/engine";
 import type {
   ArrivalBand,
   Coordinate,
+  CourtHalf,
   Handedness,
   Importance,
   MatchEvent,
@@ -66,6 +68,7 @@ const AREA_LABEL: { readonly [A in NamedArea]: string } = {
   outFar: "Aus weit",
   net: "Netz",
 };
+const COURT_HALF_LABEL: { readonly [H in CourtHalf]: string } = { lower: "unten", upper: "oben" };
 const ARRIVAL_LABEL: { readonly [B in ArrivalBand]: string } = {
   comfortable: "erreicht ihn bequem",
   underPressure: "erreicht ihn unter Druck",
@@ -83,6 +86,9 @@ const ENDING_LABEL: { readonly [E in PointEnding]: string } = {
 const KMH_PER_METER_PER_SECOND = 3.6;
 /** Aligns the details below the text of their shot. */
 const DETAIL_INDENT = " ".repeat(6);
+/** One line per point needs no blank lines in between; the indent sets the markers apart. */
+const LONG_LAYOUT = { separator: "\n\n", markerIndent: "" };
+const SHORT_LAYOUT = { separator: "\n", markerIndent: " ".repeat(4) };
 
 function otherLabel(player: PlayerId): string {
   return PLAYER_LABEL[player === "playerA" ? "playerB" : "playerA"];
@@ -261,8 +267,16 @@ function serviceSideText(score: MatchScore): string {
   return SERVICE_SIDE_LABEL[(playerA + playerB) % 2 === 0 ? "deuce" : "advantage"];
 }
 
+/** Whether the players switch court halves and where A stands then, as the engine says. */
+function courtHalfText(before: MatchState, after: MatchState): string {
+  const half = after.courtHalves.playerA;
+  return half === before.courtHalves.playerA
+    ? "kein Seitenwechsel"
+    : `Seitenwechsel, A jetzt ${COURT_HALF_LABEL[half]}`;
+}
+
 /** The marker line of an event, or `null` for a shot and for the point (they have their own lines). */
-function markerText(event: MatchEvent, endsSet: boolean): string | null {
+function markerText(event: MatchEvent, point: LoggedPoint): string | null {
   switch (event.kind) {
     case "shot":
     case "point":
@@ -270,7 +284,7 @@ function markerText(event: MatchEvent, endsSet: boolean): string | null {
     case "game": {
       const winner = PLAYER_LABEL[event.winningPlayer];
       // After a set-winning game the score already shows the new set at 0:0.
-      if (endsSet) {
+      if (point.result.events.some(({ kind }) => kind === "set")) {
         return `>>> GAME für ${winner} – der Satz ist entschieden`;
       }
       const base = `>>> GAME für ${winner}: Games ${pair(event.score.games)}`;
@@ -282,9 +296,9 @@ function markerText(event: MatchEvent, endsSet: boolean): string | null {
         `Sätze ${pair(event.score.sets)} ===`
       );
     case "changeover":
-      return "--- CHANGEOVER: Seitenwechsel ---";
+      return `--- CHANGEOVER: ${courtHalfText(point.before, point.result.state)} ---`;
     case "setBreak":
-      return "--- SATZPAUSE ---";
+      return `--- SATZPAUSE: ${courtHalfText(point.before, point.result.state)} ---`;
     case "match": {
       return (
         `*** MATCHENDE: ${PLAYER_LABEL[event.winningPlayer]} gewinnt ` +
@@ -316,10 +330,13 @@ function scoreAfterText({ before, result: { state, events } }: LoggedPoint): str
     : "Game";
 }
 
-/** Formats a point: a header, one line per shot with optional details, and the ending. */
+/**
+ * Formats a point: a header, one line per shot with optional details, and the ending.
+ * Without shots the header and the ending share one line.
+ */
 export function formatPoint(
   point: LoggedPoint,
-  { withCoordinates }: { readonly withCoordinates: boolean },
+  { withShots, withCoordinates }: Pick<MatchLogOptions, "withShots" | "withCoordinates">,
 ): string {
   const { number, before, result } = point;
   const shotEvents = result.events.filter((event) => event.kind === "shot");
@@ -343,14 +360,24 @@ export function formatPoint(
 
   const importanceLabel =
     before.score.tiebreak === null ? IMPORTANCE_LABEL : TIEBREAK_IMPORTANCE_LABEL;
-  const lines = [
-    [
-      `Punkt ${String(number)}`,
-      pointsText(before.score),
-      `Aufschlag ${PLAYER_LABEL[before.server]}, ${serviceSideText(before.score)}`,
-      `Wichtigkeit ${String(importance)} (${importanceLabel[importance]})`,
-    ].join(" | "),
-  ];
+  const header = [
+    `Punkt ${String(number)}`,
+    pointsText(before.score),
+    `Aufschlag ${PLAYER_LABEL[before.server]}, ${serviceSideText(before.score)}`,
+    `Wichtigkeit ${String(importance)} (${importanceLabel[importance]})`,
+  ].join(" | ");
+  const ending = `Punkt für ${PLAYER_LABEL[winningPlayer]}: ${ENDING_LABEL[pointEnding]}`;
+  const endingWithCount =
+    // A double fault has no rally to count.
+    pointEnding === "doubleFault"
+      ? ending
+      : `${ending} nach ${String(shotCount)} ${shotCount === 1 ? "Schlag" : "Schlägen"}`;
+  const lastLine = `${endingWithCount} | ${scoreAfterText(point)}`;
+  if (!withShots) {
+    return `${header} | ${lastLine}`;
+  }
+
+  const lines = [header];
   for (const { event, text } of shots) {
     const { opponentArrival, intermediateValues } = event;
     lines.push(
@@ -365,25 +392,18 @@ export function formatPoint(
     ];
     lines.push(...details.map((detail) => `${DETAIL_INDENT}${detail}`));
   }
-  const ending = `Punkt für ${PLAYER_LABEL[winningPlayer]}: ${ENDING_LABEL[pointEnding]}`;
-  const endingWithCount =
-    // A double fault has no rally to count.
-    pointEnding === "doubleFault"
-      ? ending
-      : `${ending} nach ${String(shotCount)} ${shotCount === 1 ? "Schlag" : "Schlägen"}`;
-  lines.push(`${endingWithCount} | ${scoreAfterText(point)}`);
+  lines.push(lastLine);
   return lines.join("\n");
 }
 
 /** Marker lines for everything that ended with the point (game, set, match) or follows it. */
-export function markerLines(events: readonly MatchEvent[], isLastPoint: boolean): string[] {
-  const endsSet = events.some((event) => event.kind === "set");
-  return events.flatMap((event) => {
+export function markerLines(point: LoggedPoint, isLastPoint: boolean): string[] {
+  return point.result.events.flatMap((event) => {
     // The log stops here, so there is no changeover and no set break to show any more.
     if (isLastPoint && (event.kind === "changeover" || event.kind === "setBreak")) {
       return [];
     }
-    const text = markerText(event, endsSet);
+    const text = markerText(event, point);
     return text === null ? [] : [text];
   });
 }
@@ -402,11 +422,12 @@ const SERVERS = new Map<string, PlayerId>([
   ["A", "playerA"],
   ["B", "playerB"],
 ]);
-/** Where the log stops: after the first point or the first game. */
-export type LogStop = "point" | "game";
+/** Where the log stops: after the first event of this kind. */
+export type LogStop = "point" | "game" | "set";
 const STOPS = new Map<string, LogStop>([
   ["punkt", "point"],
   ["game", "game"],
+  ["satz", "set"],
 ]);
 const BACKHAND_TYPES = new Map<string, Player["innate"]["backhandType"]>([
   ["einhaendig", "oneHanded"],
@@ -455,12 +476,13 @@ const names = (map: ReadonlyMap<string, unknown>): string => [...map.keys()].joi
 const USAGE = [
   "Aufruf: pnpm tool match-log [Optionen]",
   "  --seed <Zahl>                     Seed des Matches (Standard 1)",
-  "  --bis <Stopp>                     punkt oder game: wo das Protokoll endet (Standard game)",
+  "  --bis <Stopp>                     punkt, game oder satz: wo das Protokoll endet (Standard game)",
   `  --spieler-a, --spieler-b <Name>   Spielervorlage: ${names(TEMPLATES)} (Standard neutral)`,
   `  --hand-a, --hand-b <Hand>         ${names(HANDS)} (Standard rechts)`,
   "  --attribut-a, --attribut-b <Name>=<Wert>",
   "                                    einzelnes Attribut ändern, mehrfach möglich, z. B. slice=80",
   "  --aufschlaeger <Spieler>          A oder B (Standard: Münzwurf)",
+  "  --kurz                            je Punkt nur eine Zeile, ohne die Schläge",
   "  --koordinaten                     Koordinaten je Schlag zeigen",
   "  --zwischenwerte                   Zwischenwerte je Schlag zeigen",
   `Attribute: ${names(ATTRIBUTES)}, ${BACKHAND_TYPE_ATTRIBUTE} (${names(BACKHAND_TYPES)})`,
@@ -479,11 +501,16 @@ export type MatchLogOptions = {
   /** `null`: the coin toss of the engine decides. */
   readonly firstServer: PlayerId | null;
   readonly stop: LogStop;
+  /** `false`: one line per point. */
+  readonly withShots: boolean;
   readonly withCoordinates: boolean;
   readonly withIntermediateValues: boolean;
 };
 
-const FLAGS = ["--koordinaten", "--zwischenwerte"];
+const SHORT_FLAG = "--kurz";
+/** They add lines to the shots, so they do not go together with the short form. */
+const SHOT_DETAIL_FLAGS = ["--koordinaten", "--zwischenwerte"];
+const FLAGS = [SHORT_FLAG, ...SHOT_DETAIL_FLAGS];
 const REPEATABLE = ["--attribut-a", "--attribut-b"];
 const SINGLE = [
   "--seed",
@@ -542,6 +569,11 @@ export function parseArgs(args: readonly string[]): MatchLogOptions | string {
     index += 1;
   }
 
+  const shotDetailFlag = SHOT_DETAIL_FLAGS.find((flag) => flags.has(flag));
+  if (flags.has(SHORT_FLAG) && shotDetailFlag !== undefined) {
+    return `„${SHORT_FLAG}“ zeigt keine Schläge und geht nicht zusammen mit „${shotDetailFlag}“.`;
+  }
+
   const invalid = (name: string, map: ReadonlyMap<string, unknown>): string =>
     `Ungültiger Wert „${values.get(name)?.[0] ?? ""}“ für „${name}“. Möglich: ${names(map)}.`;
   const choose = <T>(name: string, map: ReadonlyMap<string, T>, fallback: T): T | undefined => {
@@ -594,6 +626,7 @@ export function parseArgs(args: readonly string[]): MatchLogOptions | string {
     players: { playerA, playerB },
     firstServer,
     stop,
+    withShots: !flags.has(SHORT_FLAG),
     withCoordinates: flags.has("--koordinaten"),
     withIntermediateValues: flags.has("--zwischenwerte"),
   };
@@ -607,7 +640,7 @@ function playUntil(initialState: MatchState, options: MatchLogOptions): LoggedPo
   for (;;) {
     const result = step(before, { kind: "playPoint", withIntermediateValues });
     points.push({ number: points.length + 1, before, result });
-    if (stop === "point" || result.events.some((event) => event.kind === "game")) {
+    if (result.events.some((event) => event.kind === stop)) {
       return points;
     }
     before = result.state;
@@ -625,13 +658,16 @@ export function playAndFormat(options: MatchLogOptions): string {
     ...(firstServer === null ? {} : { firstServer }),
   });
   const points = playUntil(initialState, options);
+  const { separator, markerIndent } = options.withShots ? LONG_LAYOUT : SHORT_LAYOUT;
   const blocks = points.flatMap((point) => {
-    const markers = markerLines(point.result.events, point === points.at(-1));
+    const markers = markerLines(point, point === points.at(-1)).map(
+      (marker) => `${markerIndent}${marker}`,
+    );
     return [formatPoint(point, options), ...(markers.length > 0 ? [markers.join("\n")] : [])];
   });
   const header =
     `Match-Seed ${String(seed)} | ` + `Erster Aufschläger: ${PLAYER_LABEL[initialState.server]}`;
-  return [header, ...blocks].join("\n\n");
+  return `${header}\n\n${blocks.join(separator)}`;
 }
 
 export function main(args: string[]): void {

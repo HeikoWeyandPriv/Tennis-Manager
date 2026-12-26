@@ -37,7 +37,7 @@ Die **Match-Konfiguration** ist die vollständige Eingabe, mit der die Engine ei
 
 **Stand der Umsetzung:** Die Engine nimmt alles außer dem Belag an. Er folgt später, die Start-Tendenzen kommen mit M3 (Issue #45).
 
-**Platzhälften:** Spieler A beginnt immer auf der unteren Platzhälfte, Spieler B auf der oberen. Der Münzwurf bestimmt nur den ersten Aufschläger (Issue #175).
+**Platzhälften:** Spieler A beginnt immer auf der unteren Platzhälfte, Spieler B auf der oberen. Der Münzwurf bestimmt nur den ersten Aufschläger (Issue #175). Wann sie die Hälften tauschen, steht unter [Changeover-Rhythmus](#changeover-rhythmus).
 
 Gleiche Match-Konfiguration einschließlich Seed ergibt exakt dasselbe Match, auch denselben Münzwurf. Zur Match-Konfiguration gehört die Händigkeit: Sie folgt nicht aus dem Seed.
 
@@ -67,6 +67,8 @@ Der Rhythmus folgt dem echten Tennis:
 - zusätzlich in jeder Satzpause
 
 Am Satzende gibt es **nur die Satzpause und keinen zusätzlichen Changeover**, auch wenn die Zahl der Games ungerade ist (z. B. 6:3) oder der Satz im Tiebreak endet. Nach dem letzten Satz gibt es keine Satzpause, nur das Matchende. Im nächsten Satz gilt wieder der Rhythmus „nach dem 1. Game, danach alle zwei Games“.
+
+**Seitenwechsel** (Issue #174): Bei jedem Changeover tauschen beide Spieler die Platzhälfte, auch im Tiebreak. In der Satzpause gilt die Regel des echten Tennis: Sie tauschen nur nach einem Satz mit **ungerader Zahl von Games** (z. B. 6:3 oder 7:6; der Tiebreak zählt als ein Game). Nach einem Satz mit gerader Zahl (z. B. 6:4) bleiben sie stehen und tauschen erst nach dem 1. Game des nächsten Satzes. Nach dem Matchende wird nicht mehr getauscht.
 
 Das ergibt pro Satz etwa 5–7 Entscheidungsmomente.
 
