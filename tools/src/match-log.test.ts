@@ -336,6 +336,17 @@ describe("match log: marker lines", () => {
     ]);
   });
 
+  it("shows the sets after a game once a set is over, in the order A:B", () => {
+    const setResult = { winningPlayer: "playerB", games: pair(3, 6), tiebreak: null } as const;
+    const later = { sets: pair(0, 1), setResults: [setResult] };
+    expect(markersOf([game(scoreWith({ games: pair(2, 1), ...later }))], false)).toEqual([
+      ">>> GAME für A: Games 2:1, Sätze 0:1",
+    ]);
+    expect(markersOf([game(scoreWith({ ...tiebreakAt(0, 0), ...later }))], false)).toEqual([
+      ">>> GAME für A: Games 6:6, Sätze 0:1 – ein Tiebreak beginnt",
+    ]);
+  });
+
   it("shows set, set break and match end with the points of the tiebreak loser", () => {
     const first = { winningPlayer: "playerB", games: pair(6, 7), tiebreak: pair(5, 7) } as const;
     const second = { winningPlayer, games: pair(6, 4), tiebreak: null } as const;
@@ -351,7 +362,7 @@ describe("match log: marker lines", () => {
     ]);
   });
 
-  it("names player B as winner of game, set and match, always in the order A:B", () => {
+  it("names player B as winner; only the match end has the winner first instead of A:B", () => {
     const winner = { winningPlayer: "playerB" } as const;
     const first = { ...winner, games: pair(5, 7), tiebreak: null };
     const second = { ...winner, games: pair(6, 7), tiebreak: pair(4, 7) };
@@ -364,7 +375,7 @@ describe("match log: marker lines", () => {
     expect(markersOf(events, true)).toEqual([
       ">>> GAME für B – der Satz ist entschieden",
       "=== SATZ für B: 6:7 (4), Sätze 0:2 ===",
-      "*** MATCHENDE: B gewinnt 0:2 (5:7, 6:7 (4)) ***",
+      "*** MATCHENDE: B gewinnt 2:0 (7:5, 7:6 (4)) ***",
     ]);
   });
 
@@ -513,6 +524,81 @@ describe("match log: whole output", () => {
     expect(beforeChangeover.slice(gamesAt.length)).toEqual(
       tiebreak === null ? [] : [expect.stringMatching(/\| Tiebreak 1:5$/)],
     );
+  });
+
+  // Changes with the balancing values; then choose seeds with such matches again.
+  it.each([
+    { seed: "2", end: "A gewinnt 2:0 (6:4, 6:2)", setBreaks: ["kein Seitenwechsel"] },
+    {
+      seed: "3",
+      end: "A gewinnt 2:1 (6:7 (2), 6:2, 6:4)",
+      setBreaks: ["Seitenwechsel, A jetzt unten", "kein Seitenwechsel"],
+    },
+    { seed: "4", end: "B gewinnt 2:0 (7:6 (6), 6:2)", setBreaks: ["Seitenwechsel, A jetzt oben"] },
+    {
+      seed: "5",
+      end: "B gewinnt 2:1 (7:6 (2), 3:6, 6:4)",
+      setBreaks: ["Seitenwechsel, A jetzt unten", "Seitenwechsel, A jetzt oben"],
+    },
+  ])("prints a whole match on request: $end", ({ seed, end, setBreaks }) => {
+    const lines = playAndFormat(optionsFor("--seed", seed, "--bis", "match")).split("\n");
+    expect(lines.at(-1)).toBe(`*** MATCHENDE: ${end} ***`);
+    expect(lines.filter((line) => line.startsWith("--- SATZPAUSE"))).toEqual(
+      setBreaks.map((text) => `--- SATZPAUSE: ${text} ---`),
+    );
+  });
+
+  it("shows every point, shot and marker of the match the engine plays", () => {
+    const score = ({ playerA, playerB }: { playerA: number; playerB: number }): string =>
+      `${String(playerA)}:${String(playerB)}`;
+    for (let seed = 1; seed <= 10; seed += 1) {
+      const options = optionsFor("--seed", String(seed), "--bis", "match");
+      let state = startMatch({
+        scoringFormat: STANDARD_SCORING_FORMAT,
+        players: options.players,
+        balancing: BALANCING,
+        seed,
+      });
+      // One entry per line of the log that starts something: points, shots and markers.
+      const expected: string[] = [];
+      for (let isOver = false, number = 1; !isOver; number += 1) {
+        expected.push(`Punkt ${String(number)} |`);
+        const { events, state: next } = step(state, { kind: "playPoint" });
+        for (const event of events) {
+          if (event.kind === "shot") {
+            expected.push(`Schlag ${event.hittingPlayer === "playerA" ? "A" : "B"}`);
+          } else if (event.kind === "game" && !events.some(({ kind }) => kind === "set")) {
+            const { games, sets } = event.score;
+            const isFirstSet = sets.playerA + sets.playerB === 0;
+            expected.push(`Games ${score(games)}${isFirstSet ? "" : `, Sätze ${score(sets)}`}`);
+          } else if (event.kind === "set") {
+            expected.push("der Satz ist entschieden", `Sätze ${score(event.score.sets)} ===`);
+          } else if (event.kind === "changeover") {
+            expected.push("CHANGEOVER");
+          } else if (event.kind === "setBreak") {
+            expected.push("SATZPAUSE");
+          } else if (event.kind === "match") {
+            expected.push("MATCHENDE");
+            isOver = true;
+          }
+        }
+        state = next;
+      }
+      const shown = playAndFormat(options)
+        .split("\n")
+        .flatMap((line) => {
+          const shot = /^(?: *\d+)? +(?:[12]\. Aufschlag )?([AB]): /.exec(line);
+          if (shot !== null) {
+            return [`Schlag ${shot[1] ?? ""}`];
+          }
+          const other =
+            /^Punkt \d+ \||Games \d:\d(?:, Sätze \d:\d)?|der Satz ist entschieden|Sätze \d:\d ===|CHANGEOVER|SATZPAUSE|MATCHENDE/.exec(
+              line,
+            );
+          return other === null ? [] : [other[0]];
+        });
+      expect(shown).toEqual(expected);
+    }
   });
 
   it("carries the score through a whole set, in normal games and in the tiebreak", () => {
@@ -709,7 +795,7 @@ describe("match log options", () => {
     expect(optionsFor("--seed", String(seed)).seed).toBe(seed);
   });
 
-  it.each(["punkt", "game", "satz"])(
+  it.each(["punkt", "game", "satz", "match"])(
     "gives the same text up to %s for the same seed and another one for another seed",
     (stop) => {
       const textOf = (seed: string): string =>
@@ -807,7 +893,7 @@ describe("match log options", () => {
     [["--spieler-a", "x"], "Ungültiger Wert „x“ für „--spieler-a“."],
     [["--hand-b", "x"], "Ungültiger Wert „x“ für „--hand-b“."],
     [["--aufschlaeger", "C"], "Ungültiger Wert „C“ für „--aufschlaeger“. Möglich: A, B."],
-    [["--bis", "match"], "Ungültiger Wert „match“ für „--bis“. Möglich: punkt, game, satz."],
+    [["--bis", "ende"], "Ungültiger Wert „ende“ für „--bis“. Möglich: punkt, game, satz, match."],
     [
       ["--kurz", "--koordinaten"],
       "„--kurz“ zeigt keine Schläge und geht nicht zusammen mit „--koordinaten“.",
@@ -873,7 +959,7 @@ describe("match log command", () => {
     expect(error).toHaveBeenLastCalledWith(expect.stringContaining("Aufruf: pnpm tool match-log"));
     const usage = String(error.mock.lastCall?.[0]);
     for (const text of [
-      ...["--seed", "--bis", "punkt, game oder satz", "--spieler-a", "--spieler-b"],
+      ...["--seed", "--bis", "punkt, game, satz oder match", "--spieler-a", "--spieler-b"],
       ...["--hand-a", "--hand-b", "--attribut-a", "--attribut-b", "--aufschlaeger"],
       ...["--kurz", "--koordinaten", "--zwischenwerte"],
     ]) {
