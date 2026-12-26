@@ -516,9 +516,9 @@ type Scenario = {
   readonly winners: readonly PlayerId[];
   readonly checks: readonly PointCheck[];
   /** Number of events per kind over the whole scenario. */
-  readonly eventCounts?: { readonly [kind in MatchEvent["kind"]]?: number };
-  /** The match is over at the end and one more input must be rejected. */
-  readonly rejectsInputAfterMatchEnd?: boolean;
+  readonly eventCounts: { readonly [kind in MatchEvent["kind"]]?: number } & {
+    readonly match: number;
+  };
 };
 
 /** Turns a pattern like "AAAB" into point winners; A is playerA, B is playerB. */
@@ -745,7 +745,6 @@ const MATCH_END: Scenario = {
     },
   ],
   eventCounts: { match: 1, setBreak: 1, set: 2 },
-  rejectsInputAfterMatchEnd: true,
 };
 
 /** The four scenarios, in the order of issue #94. */
@@ -791,17 +790,18 @@ describe.each(SCENARIOS)("Drehbuch $name", (scenario) => {
 
   it("has the expected number of events per kind", () => {
     const kinds = results.flatMap(({ events }) => events.map((event) => event.kind));
-    for (const [kind, count] of Object.entries(scenario.eventCounts ?? {})) {
+    for (const [kind, count] of Object.entries(scenario.eventCounts)) {
       expect(kinds.filter((candidate) => candidate === kind)).toHaveLength(count);
     }
   });
 
-  it("is rejected by the step function exactly when the match is over", () => {
+  it("can be played on by the step function exactly until the match is over", () => {
     const playOn = (): unknown => step(last, { kind: "playPoint" });
-    if (scenario.rejectsInputAfterMatchEnd === true) {
+    if (scenario.eventCounts.match > 0) {
       expect(playOn).toThrow(/match is over/);
+    } else {
+      expect(playOn).not.toThrow();
     }
-    expect(isOver(last)).toBe((scenario.eventCounts?.match ?? 0) > 0);
   });
 });
 

@@ -231,10 +231,21 @@ describe("match log: shots of a point", () => {
 
 describe("match log: header and score of a point", () => {
   it.each([
+    ["playerA", "A", pair(1, 0), "15:0"],
+    ["playerB", "B", pair(0, 1), "0:15"],
+  ] as const)("names the winner %s of the point", (winningPlayer, label, points, text) => {
+    expect(linesOfPoint({ winningPlayer, scoreAfter: { points } }).at(-1)).toBe(
+      `Punkt für ${label}: Winner nach 1 Schlag | ${text}`,
+    );
+  });
+
+  it.each([
     [[0, 0], "0:0", "Einstandseite"],
     [[1, 0], "15:0", "Vorteilseite"],
     [[2, 1], "30:15", "Vorteilseite"],
     [[2, 2], "30:30", "Einstandseite"],
+    [[3, 2], "40:30", "Vorteilseite"],
+    [[2, 3], "30:40", "Vorteilseite"],
     [[0, 3], "0:40", "Vorteilseite"],
     [[3, 3], "Einstand", "Einstandseite"],
     [[4, 3], "Vorteil A", "Vorteilseite"],
@@ -314,7 +325,24 @@ describe("match log: marker lines", () => {
     ]);
   });
 
-  it("shows a changeover only if the log goes on, and nothing for shots and the point", () => {
+  it("names player B as winner of game, set and match, always in the order A:B", () => {
+    const winner = { winningPlayer: "playerB" } as const;
+    const first = { ...winner, games: pair(5, 7), tiebreak: null };
+    const second = { ...winner, games: pair(6, 7), tiebreak: pair(4, 7) };
+    const score = scoreWith({ sets: pair(0, 2), setResults: [first, second] });
+    const events: MatchEvent[] = [
+      { kind: "game", ...winner, score },
+      { kind: "set", ...winner, score, setResult: second },
+      { kind: "match", ...winner, score },
+    ];
+    expect(markerLines(events, true)).toEqual([
+      ">>> GAME für B – der Satz ist entschieden",
+      "=== SATZ für B: 6:7 (4), Sätze 0:2 ===",
+      "*** MATCHENDE: B gewinnt 0:2 (5:7, 6:7 (4)) ***",
+    ]);
+  });
+
+  it("shows a changeover or set break only if the log goes on, nothing for shots and the point", () => {
     const score = scoreWith();
     const point = { kind: "point", winningPlayer, score, importance: 0, shotCount: 1 } as const;
     const events: MatchEvent[] = [
@@ -324,6 +352,7 @@ describe("match log: marker lines", () => {
     ];
     expect(markerLines(events, false)).toEqual(["--- CHANGEOVER: Seitenwechsel ---"]);
     expect(markerLines(events, true)).toEqual([]);
+    expect(markerLines([{ kind: "setBreak", score }], true)).toEqual([]);
   });
 });
 
@@ -387,6 +416,23 @@ describe("match log: whole output", () => {
       expect(after.at(-1)).toBe("Game");
       expect(lines.at(-1)).toMatch(/^>>> GAME für (A: Games 1:0|B: Games 0:1)$/);
     }
+  });
+
+  it("names the side from which the engine really serves", () => {
+    // The log derives the side from the score itself; the contact point shows the real one.
+    // From his own view the server stands right of the center on the deuce side; A stands
+    // below and B above, so the sign of x is turned for B.
+    const seen = new Set<string>();
+    for (let seed = 1; seed <= 20; seed += 1) {
+      const text = playAndFormat(optionsFor("--seed", String(seed), "--koordinaten"));
+      const serves = text.matchAll(/Aufschlag ([AB]), (\S+) \|.*\n.*\n +Kontaktpunkt \((-?)/g);
+      for (const [, server = "", side = "", sign] of serves) {
+        const isRight = (server === "A") === (sign === "");
+        expect(side).toBe(isRight ? "Einstandseite" : "Vorteilseite");
+        seen.add(`${server} ${side}`);
+      }
+    }
+    expect(seen.size).toBe(4);
   });
 
   it("lets the coin toss of the seed choose the first server unless it is given", () => {
@@ -533,6 +579,10 @@ describe("match log with details", () => {
 });
 
 describe("match log options", () => {
+  it.each([0, 4294967295])("accepts the seed %d at the limit", (seed) => {
+    expect(optionsFor("--seed", String(seed)).seed).toBe(seed);
+  });
+
   it("gives the same text for the same seed and another one for another seed", () => {
     expect(playAndFormat(optionsFor("--seed", "7"))).toBe(playAndFormat(optionsFor("--seed", "7")));
     const withoutHeader = (seed: string): string =>
@@ -620,6 +670,8 @@ describe("match log options", () => {
     [["--seed", "--koordinaten"], "Für „--seed“ fehlt der Wert."],
     [["--seed", "1", "--seed", "2"], "„--seed“ ist doppelt angegeben."],
     [["--seed", "1.5"], "Ein Seed muss eine ganze Zahl von 0 bis 4294967295 sein."],
+    [["--seed", "-1"], "Ein Seed muss eine ganze Zahl von 0 bis 4294967295 sein."],
+    [["--seed", "4294967296"], "Ein Seed muss eine ganze Zahl von 0 bis 4294967295 sein."],
     [["--seed", ""], "Ein Seed muss eine ganze Zahl von 0 bis 4294967295 sein."],
     [["--spieler-a", "x"], "Ungültiger Wert „x“ für „--spieler-a“."],
     [["--hand-b", "x"], "Ungültiger Wert „x“ für „--hand-b“."],

@@ -80,8 +80,8 @@ function pointOutcome(state: MatchState, winningPlayer: PlayerId): PointOutcome 
 /**
  * Importance of the next point in `state`: the highest applicable stage.
  * Depends only on the score, the server and the scoring format (tiebreak threshold).
- * The step function calls it with the state before a point, so the result is the
- * importance of the point just played.
+ * `countPoint` calls it with the state before a point, so the result is the importance of
+ * the point just played.
  */
 export function computeImportance(state: MatchState): Importance {
   const { score, scoringFormat, server } = state;
