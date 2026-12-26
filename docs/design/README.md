@@ -31,13 +31,13 @@ Browserbasierter Tennis-Manager. Man steuert die Karriere eines einzelnen Spiele
 
 ## Umsetzungsplan und Definition „MVP spielbar“
 
-Festgelegt in Issue #50.
+Festgelegt in Issue #50, neu geordnet in Issue #182. Leitidee: **erst sehen, dann glaubwürdig machen, dann eingreifen, dann vertiefen.**
 
 **MVP spielbar:** Das MVP berechnet und zeigt ein **vollständiges Match** – Match-Start mit der bereits designten Spielerauswahl (Archetypen und Attribut-Editor, siehe [05 Attribute](05-attribute.md)), Spielen mit Taktik-Reglern am Changeover und Ergebnisbildschirm. **Beide Spieler** sind über dieselbe Maske einstellbar (Standardgegner: Aufschlagriese). **Sound ist nicht Teil des MVP.**
 
-**Reihenfolge:** Die Meilensteine bauen aufeinander auf. Die Reihenfolge M1 → M2.1 → M2.2 → M3 → … → M8 ist eine **Empfehlung**; der Projektinhaber steuert die Abarbeitung und weicht bewusst davon ab, wenn es sinnvoll ist. Der Plan dient dazu, die richtige Reihenfolge einzuhalten und erkennbare Abschnitte zu haben. Jeder Meilenstein hat ein **Abnahme-Issue** mit einer Prüfliste (3 bis 5 prüfbare Punkte), die der Projektinhaber abhakt; sie sperrt den nächsten Meilenstein nicht. „MVP spielbar“ ist erreicht mit M1 bis M7; M8 (Hosting) folgt für Tests.
+**Reihenfolge:** Die Meilensteine bauen aufeinander auf. Die Reihenfolge M1 → M2 → … → M12 ist eine **Empfehlung**; der Projektinhaber steuert die Abarbeitung und weicht bewusst davon ab, wenn es sinnvoll ist. Der Plan dient dazu, die richtige Reihenfolge einzuhalten und erkennbare Abschnitte zu haben. Jeder Meilenstein hat ein **Abnahme-Issue** mit einer Prüfliste (3 bis 5 prüfbare Punkte), die der Projektinhaber abhakt; sie sperrt den nächsten Meilenstein nicht. „MVP spielbar“ ist erreicht mit M1 bis M11; mit M12 wird daraus ein eigenständiges Programm.
 
-**Abnahme-Artefakte:** Jeder Meilenstein liefert etwas, das der Projektinhaber ohne Code lesen kann. Ab M2.1 sind das **einzelne Ballwechsel und Matches als lesbares Textprotokoll**, ab M2.2 zusätzlich ein **Massentest-Bericht** (Skripte in `tools/`, Grundlage ist die Ereignisliste aus [ADR 0012](../architecture/adr/0012-ereignisliste-schnittstelle-engine-darstellung.md)).
+**Abnahme-Artefakte:** Jeder Meilenstein liefert etwas, das der Projektinhaber ohne Code lesen oder ausprobieren kann. Ab M2 sind das **einzelne Ballwechsel und Matches als lesbares Textprotokoll**, ab M3 ein **Match auf dem Bildschirm**, ab M5 zusätzlich ein **Massentest-Bericht** (Skripte in `tools/`, Grundlage ist die Ereignisliste aus [ADR 0012](../architecture/adr/0012-ereignisliste-schnittstelle-engine-darstellung.md)).
 
 **Festlegungen aus der Überprüfung des Plans (Issue #63):**
 
@@ -50,26 +50,59 @@ Festgelegt in Issue #50.
     - _Changeover-Rhythmus:_ nach dem 1. Game, danach alle zwei Games, Satzpause statt Changeover am Satzende, keine Satzpause nach dem letzten Satz
     - _Matchende:_ Matchball im normalen Game und im Tiebreak, Eingabe nach Matchende wird als Fehler abgelehnt
   - Die Engine nahm in M1 nur Zählformat, Seed und optional den ersten Aufschläger an. Den heutigen Stand beschreibt [01 Match-Loop](01-match-loop.md#match-konfiguration).
-- M2 ist in **M2.1** (erste korrekte Simulation in Textform) und **M2.2** (Simulation in möglichst vollständiger Tiefe für das MVP) geteilt (Issue #148).
-- **Zwischenschritte in M2.1 (Issue #172):** einzelner Ballwechsel (#149) → **Aufschlagspiel** (#172) → **Satz** mit Seitenwechsel und Tiebreak (#174) → ganzes **Match** (#143). Alle benutzen dasselbe Werkzeug (`match-log`) und denselben Weg in die Engine; sie unterscheiden sich nur darin, wo das Protokoll endet.
-- M2.2 enthält eine **grobe Plausibilitätsprüfung** mit Zielkorridoren (z. B. Aufschlagquote, Matchlänge, Stärkeverhältnis), damit ein untaugliches Rechenmodell vor M3 auffällt. Das Feinbalancing bleibt M7.
-- M3 enthält die **Statistik-Erfassung** (Engine-Logik); die Anzeige gehört zu M5.
-- M4 wird nur für **Desktop** gebaut und mit **festen, vorgewählten Tendenzen** geprüft; die Einstellbarkeit der Tendenzen folgt in M5. Die Plattform-Entscheidung #47 wird danach geprüft.
-- M5 bleibt ein Meilenstein, intern in Tickets gestaffelt; abgenommen wird am Ende.
-- M7 enthält die Kennzahl **Taktik-Wirksamkeit**: Eine passende Taktik verschiebt das Ergebnis messbar, aber keine Taktik gewinnt immer.
-- **Persistenz im MVP:** Es werden nur Einstellungen gespeichert, kein Match-Spielstand. #49 beschränkt sich auf das Format der Balancing-Werte (M1); die Persistenz der Einstellungen wird in #79 entschieden (M5).
+- **Zwischenschritte in M2 (Issue #172):** einzelner Ballwechsel (#149) → **Aufschlagspiel** (#172) → **Satz** mit Seitenwechsel und Tiebreak (#174) → ganzes **Match** (#143). Alle benutzen dasselbe Werkzeug (`match-log`) und denselben Weg in die Engine; sie unterscheiden sich nur darin, wo das Protokoll endet.
+- M5 enthält eine **grobe Plausibilitätsprüfung** mit Zielkorridoren (z. B. Aufschlagquote, Matchlänge, Stärkeverhältnis), damit ein untaugliches Rechenmodell vor Taktik und Dynamik auffällt. M5 beseitigt nur grobe Schieflagen; nach M6 und M7 läuft der Massentest erneut, das Feinbalancing bleibt M11.
+- M6 enthält die **Statistik-Erfassung** (Engine-Logik) und ihre einfache Anzeige beim Changeover. Den Momentum-Verlauf je Punkt erfasst M7, der Ergebnisbildschirm folgt in M9.
+- M3 bis M8 werden nur für **Desktop** gebaut. Die Plattform-Entscheidung #47 wird mit M6 getroffen, weil dort die ersten Regler entstehen.
+- M9 bleibt ein Meilenstein, intern in Tickets gestaffelt; abgenommen wird am Ende.
+- M11 enthält die Kennzahl **Taktik-Wirksamkeit**: Eine passende Taktik verschiebt das Ergebnis messbar, aber keine Taktik gewinnt immer.
+- **Persistenz im MVP:** Es werden nur Einstellungen gespeichert, kein Match-Spielstand. #49 beschränkt sich auf das Format der Balancing-Werte (M1); die Persistenz der Einstellungen wird in #79 entschieden (M9).
 
-| Meilenstein                          | Inhalt                                                                                                                                                               | Offene Voraussetzungen (Entscheidungen/Aufgaben) |
-| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| M1 Engine-Kern                       | Zählung, Wichtigkeit und Changeover-Auslöser, Zustand, Zufall mit Seed, Test-Punktquelle, Drehbücher, Spielstandverlauf-Skript                                       | – (erledigt)                                     |
-| M2.1 Erste Simulation in Textform    | Schlagauflösung mit Rechenmodell, Koordinaten, Zielpunkt und Situationsfilter; Spielerstruktur; Ballwechsel, Aufschlagspiel, Satz und ganzes Match als Textprotokoll | –                                                |
-| M2.2 Simulation in voller Tiefe      | Volley und Schmetterball, Konter-Dynamik, Massentest, Plausibilitätsprüfung, Gesamtstärke der Archetypen                                                             | #43 (Zielgrößen), #105, #106, #109, #144         |
-| M3 Dynamik                           | Energie, Momentum, Druck, Tendenzen, Statistik-Erfassung                                                                                                             | #38, #44, #45                                    |
-| M4 Match-Darstellung                 | Platz, Ballwechsel, Tempo, Einblendungen (nur Desktop, feste Tendenzen)                                                                                              | #46, #51, #56                                    |
-| M5 Oberfläche (inkl. Spielerauswahl) | Match-Start, Spielerauswahl, Changeover, Ergebnisbildschirm                                                                                                          | #35, #47, #79                                    |
-| M6 Entwicklermodus                   | Wahrscheinlichkeiten und Einflüsse anzeigen                                                                                                                          | –                                                |
-| M7 Balancing                         | Zielgrößen, Feinjustierung, Taktik-Wirksamkeit (braucht M6 und Massentest)                                                                                           | #43                                              |
-| M8 Hosting                           | Auslieferung für Tests                                                                                                                                               | #48                                              |
+**Festlegungen der Neuordnung (Issue #182):**
+
+- **Match früh sichtbar:** Die Darstellung ist geteilt. M3 zeigt ein ganzes Match in schlichter Form, die volle Darstellung folgt in M8, wenn es Energie und Momentum gibt, die sie zeigen soll.
+- **Netzspiel vor dem ersten Balancing:** Das Attribut Netzspiel hat ohne Volley und Schmetterball keine Wirkung. Spielertypen vorher auszugleichen, wäre zum Teil umsonst.
+- **Balancing vor Taktik:** Solange ein Spielertyp fast jedes Match gewinnt, lässt sich die Wirkung von Taktik nicht beurteilen.
+- **Taktik vor Dynamik:** Sie ist der Kern der Spielidee und soll so früh wie möglich ausprobiert werden. Der Changeover-Bildschirm entsteht deshalb schon in M6 in einfacher Form und wird später ausgebaut.
+
+| Meilenstein              | Inhalt                                                                                                                                                               | Was danach möglich ist                                         | Offene Voraussetzungen           |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | -------------------------------- |
+| M1 Engine-Kern           | Zählung, Wichtigkeit und Changeover-Auslöser, Zustand, Zufall mit Seed                                                                                               | –                                                              | – (erledigt)                     |
+| M2 Simulation als Text   | Schlagauflösung mit Rechenmodell, Koordinaten, Zielpunkt und Situationsfilter; Spielerstruktur; Ballwechsel, Aufschlagspiel, Satz und ganzes Match als Textprotokoll | Ein Match als Protokoll lesen                                  | –                                |
+| M3 Match ansehen         | Platz, einfache Figuren, Ball mit Spur, Spielstand, Tempo, Pause; Versuch, das Spiel als Programm zu verpacken                                                       | Ein ganzes Match in der Draufsicht verfolgen                   | #46, #56 (soweit M3 sie braucht) |
+| M4 Netzspiel             | Volley und Schmetterball                                                                                                                                             | Angriffe am Netz sehen                                         | #106                             |
+| M5 Erstes Balancing      | Massentest, Zielgrößen, Plausibilitätsprüfung, Ausgleich der Archetypen                                                                                              | Glaubwürdige Matches zwischen verschiedenen Spielertypen sehen | #43, #109                        |
+| M6 Taktik                | Tendenzen, Regler und Statistik beim Changeover, Konter-Dynamik                                                                                                      | Zum ersten Mal selbst eingreifen                               | #45, #47, #144                   |
+| M7 Dynamik               | Energie, Momentum, Druck                                                                                                                                             | Ermüdung, Lauf und Nervosität spüren                           | #38, #44, #105                   |
+| M8 Volle Darstellung     | Bewegungsphasen der Figuren, Einblendungen, Ansichtsmodi, Beläge, Energie- und Momentum-Anzeige                                                                      | Taktik und Verfassung am Bild ablesen                          | #46, #56 (übrige Punkte)         |
+| M9 Rund ums Match        | Match-Start, Spielerauswahl mit Attribut-Editor, Ergebnisbildschirm, Einstellungen speichern                                                                         | Spieler wählen, Match starten, Ergebnis ansehen                | #35, #79                         |
+| M10 Entwicklermodus      | Wahrscheinlichkeiten und Einflüsse anzeigen                                                                                                                          | Nachsehen, warum ein Punkt so ausging                          | –                                |
+| M11 Feinbalancing        | Feinjustierung mit Taktik und Dynamik, Taktik-Wirksamkeit (braucht M10 und Massentest)                                                                               | Das MVP spielen                                                | –                                |
+| M12 Eigenständiges Spiel | Verpacken als Programm                                                                                                                                               | Das Spiel ohne Entwicklungswerkzeuge starten                   | Issue #183                       |
+
+**M3 im Detail:** Der kürzeste Weg zu einem Match auf dem Bildschirm.
+
+1. **Entscheiden:** Aussehen (#46) und Zeit zwischen den Punkten (#56), nur so weit, wie M3 es braucht.
+2. **Ein Ballwechsel:** Platz, zwei Figuren, Ball mit Spur. Dazu ergänzt die Engine die Laufwege in den Schlag-Ereignissen: Wohin der Schlagende sich erholt, rechnet sie schon, gibt es aber noch nicht aus. Die Darstellung darf es nicht erfinden (ADR 0003).
+3. **Ein ganzes Match:** Spielstand, Weg zum nächsten Punkt, Seitenwechsel, Matchende.
+4. **Bedienung:** Tempo, Pause, neues Match mit neuem Seed.
+5. **Versuch:** Läuft das Match unter Windows auch als Programm im eigenen Fenster flüssig?
+
+Es spielen zwei neutrale Spieler mit der [Standardtaktik](04-taktik.md#standardtaktik). Die Figuren bewegen sich und schwingen beim Treffen kurz; Laufen und Ausholen als eigene Phasen folgen in M8. Menüs, Spielerauswahl und Taktik gehören nicht zu M3.
+
+**Zuordnung alt zu neu:** Issues, Kommentare und Einträge im [Entscheidungslog](entscheidungslog.md) von vor Issue #182 benutzen die alten Nummern.
+
+| Alt                               | Neu                                                                                  |
+| --------------------------------- | ------------------------------------------------------------------------------------ |
+| M1 Engine-Kern                    | M1                                                                                   |
+| M2.1 Erste Simulation in Textform | M2                                                                                   |
+| M2.2 Simulation in voller Tiefe   | M4 (Netzspiel), M5 (Massentest, Archetypen), M6 (Konter-Dynamik)                     |
+| M3 Dynamik                        | M6 (Tendenzen, Statistik-Erfassung), M7 (Energie, Momentum, Druck)                   |
+| M4 Match-Darstellung              | M3 (schlichte Form), M8 (volle Darstellung)                                          |
+| M5 Oberfläche                     | M6 (Changeover mit Reglern und Statistik), M9 (Match-Start, Ergebnis, Einstellungen) |
+| M6 Entwicklermodus                | M10                                                                                  |
+| M7 Balancing                      | M11                                                                                  |
+| M8 Hosting                        | M12                                                                                  |
 
 Stand der Voraussetzungen: Bereits geschlossen und damit keine Voraussetzung mehr sind #7, #9, #11, #14, #15, #34, #42, #51, #104, #107, #108, #110, #111, #139, #140, #145, #147, #155 und #161.
 

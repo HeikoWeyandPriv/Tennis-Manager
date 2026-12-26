@@ -30,12 +30,12 @@ Die **Match-Konfiguration** ist die vollständige Eingabe, mit der die Engine ei
 
 - Zählformat (siehe unten)
 - Belag
-- beide Spieler mit allen Attributen einschließlich Körpergröße, Händigkeit und Rückhandtyp (Aufbau und Prüfung siehe [05 Attribute](05-attribute.md#spieler-in-der-match-konfiguration)); ab M3 auch mit Start-Tendenzen
+- beide Spieler mit allen Attributen einschließlich Körpergröße, Händigkeit und Rückhandtyp (Aufbau und Prüfung siehe [05 Attribute](05-attribute.md#spieler-in-der-match-konfiguration)); ab M6 auch mit Start-Tendenzen
 - Balancing-Werte: Sie gelten für das ganze Match, auch wenn sie sich danach ändern (Issue #175)
 - Seed
 - optional: erster Aufschläger (nur für Tests und Massentests, sonst Münzwurf aus dem Seed)
 
-**Stand der Umsetzung:** Die Engine nimmt alles außer dem Belag an. Er folgt später, die Start-Tendenzen kommen mit M3 (Issue #45).
+**Stand der Umsetzung:** Die Engine nimmt alles außer dem Belag an. Er folgt später, die Start-Tendenzen kommen mit M6 (Issue #45).
 
 **Platzhälften:** Spieler A beginnt immer auf der unteren Platzhälfte, Spieler B auf der oberen. Der Münzwurf bestimmt nur den ersten Aufschläger (Issue #175). Wann sie die Hälften tauschen, steht unter [Changeover-Rhythmus](#changeover-rhythmus).
 

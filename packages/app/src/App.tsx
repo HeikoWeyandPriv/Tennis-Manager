@@ -1,6 +1,6 @@
 import { STANDARD_SCORING_FORMAT } from "@tennis-manager/engine";
 
-/** Placeholder page until the first real UI exists (M5); shows a real engine value. */
+/** Placeholder page until the first real UI exists (M3); shows a real engine value. */
 export function App() {
   const { setsToWin, gamesPerSet, tiebreakPoints } = STANDARD_SCORING_FORMAT;
   return (

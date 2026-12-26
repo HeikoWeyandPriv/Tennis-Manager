@@ -59,7 +59,7 @@ export type Tactics = {
   readonly return: { readonly risk: Risk };
 };
 
-/** All balancing values of the point simulation in M2.1. */
+/** All balancing values of the point simulation. */
 export type Balancing = {
   readonly positions: {
     readonly server: CourtPosition;
@@ -193,6 +193,6 @@ export type Balancing = {
   /** Safeguard against endless rallies, not a rule of the game (issue #107). */
   readonly maxShotsPerPoint: number;
 
-  /** Applies to all players in M2; becomes part of the players in M3 (issue #45). */
+  /** Applies to all players until M6; then it becomes part of the players (issue #45). */
   readonly defaultTactics: Tactics;
 };

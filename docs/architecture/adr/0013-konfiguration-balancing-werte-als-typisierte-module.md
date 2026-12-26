@@ -9,7 +9,7 @@
 
 `CLAUDE.md`, Regel 8, verlangt, Balancing-Werte nicht im Code zu verstreuen. Laut [Übersicht](../overview.md) liegen sie in `config/`, das Verzeichnis existiert noch nicht. Die Engine importiert nichts aus anderen Paketen und nutzt keine Browser-APIs (ADR 0003), die Konfiguration muss ihr also als Daten übergeben werden. Globale Balancing-Werte sind im Entwicklermodus nicht änderbar (siehe [07 Entwickler-Werkzeuge](../../design/07-entwickler-werkzeuge.md)).
 
-Dieser ADR betrifft nur das **Format und das Laden der Balancing-Werte** (M1). Die Persistenz von Einstellungen (Umfang, Formatversion) wird in Issue #79 (M5) entschieden und bleibt unberührt (ADR 0007).
+Dieser ADR betrifft nur das **Format und das Laden der Balancing-Werte** (M1). Die Persistenz von Einstellungen (Umfang, Formatversion) wird in Issue #79 (M9) entschieden und bleibt unberührt (ADR 0007).
 
 ## Betrachtete Optionen
 

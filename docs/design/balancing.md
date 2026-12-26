@@ -1,6 +1,6 @@
 # Balancing
 
-Dieses Dokument sammelt **konkrete Zahlenwerte**. Alle Werte sind **Platzhalter** und werden beim Testen der Simulation angepasst. Die Werte für den Ballwechsel in M2.1 und die Spielervorlagen liegen als typisierte TypeScript-Module in `config/` (zur Laufzeit nicht änderbar, Wertebereiche per Vitest-Tests geprüft; siehe [ADR 0013](../architecture/adr/0013-konfiguration-balancing-werte-als-typisierte-module.md)). Weitere Werte folgen mit ihrer Umsetzung. Dieses Dokument und `config/` werden immer zusammen geändert.
+Dieses Dokument sammelt **konkrete Zahlenwerte**. Alle Werte sind **Platzhalter** und werden beim Testen der Simulation angepasst. Die Werte für den Ballwechsel in M2 und die Spielervorlagen liegen als typisierte TypeScript-Module in `config/` (zur Laufzeit nicht änderbar, Wertebereiche per Vitest-Tests geprüft; siehe [ADR 0013](../architecture/adr/0013-konfiguration-balancing-werte-als-typisierte-module.md)). Weitere Werte folgen mit ihrer Umsetzung. Dieses Dokument und `config/` werden immer zusammen geändert.
 
 Fest entschiedene Maße und Grenzen werden nicht balanciert und stehen als benannte Konstanten in der Engine: Linien, Auslauf, „Aus knapp“, die Grenzen der benannten Bereiche, die Skala der Attribute und der Ankunftsqualität (0 bis 100), die Obergrenze der Fähigkeit und die gültige Körpergröße (Issue #163, Ankunftsqualität Issue #164).
 
@@ -21,7 +21,7 @@ Fest entschiedene Maße und Grenzen werden nicht balanciert und stehen als benan
 
 ## Archetypen im MVP
 
-Grob gesetzte Startwerte (Issue #110). Alles Platzhalter; der Massentest in M2.2 gleicht die Archetypen an (Issue #43). 50 steht für den Durchschnittsprofi. „Neutral“ ist der Testspieler für Werkzeuge und Tests. Profile siehe [05 Attribute](05-attribute.md#spielertypen-beispiele).
+Grob gesetzte Startwerte (Issue #110). Alles Platzhalter; der Massentest in M5 gleicht die Archetypen an (Issue #43). 50 steht für den Durchschnittsprofi. „Neutral“ ist der Testspieler für Werkzeuge und Tests. Profile siehe [05 Attribute](05-attribute.md#spielertypen-beispiele).
 
 | Attribut         | Konterspieler | Aufschlagriese | Künstler  | Neutral    |
 | ---------------- | ------------- | -------------- | --------- | ---------- |
@@ -104,7 +104,7 @@ Startwerte für das Rechenmodell (siehe [02 Punktsimulation](02-punktsimulation.
 | Ballgeschwindigkeit (sicher → aggressiv)      | Power 30→38 m/s · Topspin 22→30 · Slice 18→24 · Lob 12→16 · Stop 10→12 | linear in der Spanne: 50 % Risiko, 50 % Fähigkeit, beide als Prozentwert (Issue #161) |
 | Aufschlaggeschwindigkeit                      | Power 45→55 m/s · Slice 38→46 · Kick 35→42                             | Anfangstempo; Verlauf wie Ballgeschwindigkeit                                         |
 | Faktor Flugzeit Aufschlag                     | 0,8 auf die Aufschlaggeschwindigkeit                                   | der Ball wird unterwegs langsamer (Issue #155)                                        |
-| Laufgeschwindigkeit                           | 3,4 m/s (Schnelligkeit 1) bis 4,6 m/s (100)                            | linear; vor dem Größen-Malus; Energie in M2 neutral (Issue #155)                      |
+| Laufgeschwindigkeit                           | 3,4 m/s (Schnelligkeit 1) bis 4,6 m/s (100)                            | linear; vor dem Größen-Malus; Energie bis M7 neutral (Issue #155)                     |
 | Reaktionszeit                                 | 0,35 s (Spielintelligenz 1) bis 0,15 s (100)                           | linear                                                                                |
 | Optimale Entfernung Vorhand                   | 0,55 × Körpergröße                                                     | 185 cm ≈ 10 dm                                                                        |
 | Optimale Entfernung einhändige Rückhand       | 0,50 × Körpergröße                                                     | 185 cm ≈ 9 dm                                                                         |
@@ -122,7 +122,7 @@ Startwerte für das Rechenmodell (siehe [02 Punktsimulation](02-punktsimulation.
 | Kurve                                         | logistische Funktion                                                   | nur für Netz und Streuung (Issue #161)                                                |
 | Flugprofile: Abstand Aufsetzpunkt → Schlagort | Power 35 dm · Topspin 30 · Slice 20 · Lob 30 · Stop 10 · Aufschlag 66  | in Flugrichtung (Issue #155)                                                          |
 | Slice-Ablenkung                               | 0                                                                      | vorerst ohne Wirkung, Richtung noch zu klären (Issue #161)                            |
-| Obergrenze Schläge pro Punkt                  | 100                                                                    | keine Spielregel; ab M3 erneut prüfen (Issue #107)                                    |
+| Obergrenze Schläge pro Punkt                  | 100                                                                    | keine Spielregel; ab M6 erneut prüfen (Issue #107)                                    |
 
 ### Zielbild des Ballwechsels
 
@@ -143,7 +143,7 @@ Gezählt sind alle Schläge einschließlich Aufschlag und des letzten Fehlers. P
 
 ## Standardtaktik
 
-Neutrale Voreinstellung der Taktik-Regler (siehe [04 Taktik](04-taktik.md#standardtaktik), Issue #104). In M2 gilt sie für alle Spieler. Alles Platzhalter, die über den Massentest (Issue #43) justiert werden.
+Neutrale Voreinstellung der Taktik-Regler (siehe [04 Taktik](04-taktik.md#standardtaktik), Issue #104). Bis M6 gilt sie für alle Spieler. Alles Platzhalter, die über den Massentest (Issue #43) justiert werden.
 
 | Regler                    | Standardwert                                                |
 | ------------------------- | ----------------------------------------------------------- |
