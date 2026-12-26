@@ -9,7 +9,6 @@ export { createRngStreams, nextFloat, nextInt } from "./rng/rng";
 export type { RngDraw, RngPurpose, RngStream, RngStreams } from "./rng/rng";
 
 export { startMatch, step } from "./match/match";
-export type { StepResult } from "./match/match";
 export type { MatchConfig } from "./match/match-config";
 export type {
   ChangeoverEvent,
@@ -19,9 +18,10 @@ export type {
   PointEvent,
   SetBreakEvent,
   SetEvent,
+  StepResult,
 } from "./match/match-event";
 export type { Importance } from "./match/importance";
-export type { MatchInput, PlayPointInput, PointResultInput } from "./match/match-input";
+export type { MatchInput, PlayPointInput } from "./match/match-input";
 export type {
   MatchScore,
   MatchState,
@@ -37,8 +37,6 @@ export type { Balancing, ServeType, ShotType } from "./balancing/balancing";
 export type { BounceResult, Coordinate, CourtHalf, NamedArea, ServiceSide } from "./court/court";
 export type { Handedness, Player } from "./player/player";
 
-export { simulatePoint } from "./point-simulation/simulate-point";
-export type { PointSituation, SimulatedPoint } from "./point-simulation/simulate-point";
 export type { ArrivalBand, ShotSide } from "./point-simulation/arrival";
 export type {
   HitShot,

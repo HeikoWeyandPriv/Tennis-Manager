@@ -1,26 +1,35 @@
-// Point log script: plays a single rally and prints it shot by shot as readable German text,
-// to check the point simulation in single situations (docs/design/README.md, issue #149).
-//   pnpm tool point-log [--seed N] [--spieler-a <Vorlage>] [--attribut-a slice=80] ...
+// Match log script (Textprotokoll): plays a match with the real point simulation, up to the
+// chosen stop, and prints every point shot by shot as readable German text (issue #172).
+// Like the app it only uses `startMatch` and `step` (ADR 0015).
+//   pnpm tool match-log [--seed N] [--bis punkt|game] [--spieler-a <Vorlage>] ...
 import { BALANCING, createPlayer, PLAYER_TEMPLATES } from "@tennis-manager/config";
 import type { PlayerTemplate } from "@tennis-manager/config";
-import { createRngStreams, simulatePoint } from "@tennis-manager/engine";
+import { STANDARD_SCORING_FORMAT, startMatch, step } from "@tennis-manager/engine";
 import type {
   ArrivalBand,
   Coordinate,
   Handedness,
+  Importance,
+  MatchEvent,
+  MatchScore,
+  MatchState,
   NamedArea,
+  PerPlayer,
   Player,
   PlayerId,
   PointEnding,
   ServeType,
   ServiceSide,
+  SetResult,
   ShotEvent,
   ShotIntermediateValues,
   ShotSide,
   ShotType,
-  SimulatedPoint,
+  StepResult,
 } from "@tennis-manager/engine";
-import { INVALID_SEED, isValidSeed, PLAYER_LABEL } from "./log-common.ts";
+
+/** The engine knows no names (ADR 0015); the log calls the players A and B. */
+const PLAYER_LABEL: { readonly [P in PlayerId]: string } = { playerA: "A", playerB: "B" };
 
 const SHOT_TYPE_LABEL: { readonly [T in ShotType]: string } = {
   power: "Power",
@@ -175,25 +184,156 @@ function intermediateValueLines(event: ShotEvent, values: ShotIntermediateValues
   return lines;
 }
 
-/** A serve that ends in the net or out does not count as a shot (issue #149). */
-function isServiceFault({ shot, opponentArrival }: ShotEvent): boolean {
-  return shot.kind === "serve" && opponentArrival === null;
+/**
+ * Names of the importance stages in a normal game, as in the table of
+ * docs/design/01-match-loop.md ("Wichtigkeit"); stages 2 to 5 are glossary terms.
+ */
+const IMPORTANCE_LABEL: { readonly [I in Importance]: string } = {
+  0: "normaler Punkt",
+  1: "Einstand oder 30:30",
+  2: "Spielball",
+  3: "Breakball",
+  4: "Satzball",
+  5: "Matchball",
+};
+
+// A tiebreak is one game, so it has no game point and no break point; stages 2 and 3
+// apply directly (docs/design/01-match-loop.md, "Wichtigkeit"). Stages 0 and 1 do not occur.
+const TIEBREAK_IMPORTANCE_LABEL: { readonly [I in Importance]: string } = {
+  ...IMPORTANCE_LABEL,
+  2: "Tiebreak-Punkt",
+  3: "Tiebreak-Gleichstand",
+};
+
+// Game points 0 to 3 are shown as 0, 15, 30, 40; advantage and deuce are special (ADR 0015).
+const GAME_POINT_LABEL = ["0", "15", "30", "40"];
+// Fixed tennis rule, not a balancing value (code-conventions.md, §4): 3 points (40) each
+// is deuce, see docs/design/01-match-loop.md ("Zählung"). The engine keeps its own copy
+// internal, so the display needs this one.
+const DEUCE_POINTS = 3;
+
+function pair(counts: PerPlayer): string {
+  return `${String(counts.playerA)}:${String(counts.playerB)}`;
+}
+
+/** Shows the points of a game: 15:30, Einstand, Vorteil A. */
+function gamePointsText(points: PerPlayer): string {
+  const { playerA, playerB } = points;
+  if (playerA >= DEUCE_POINTS && playerB >= DEUCE_POINTS) {
+    if (playerA === playerB) {
+      return "Einstand";
+    }
+    return `Vorteil ${playerA > playerB ? "A" : "B"}`;
+  }
+  const label = (count: number): string => GAME_POINT_LABEL[count] ?? String(count);
+  return `${label(playerA)}:${label(playerB)}`;
+}
+
+function pointsText(score: MatchScore): string {
+  return score.tiebreak === null
+    ? gamePointsText(score.points)
+    : `Tiebreak ${pair(score.tiebreak.points)}`;
+}
+
+/**
+ * Shows a set result the usual tennis way, always from the view A:B: 6:4, or 7:6 (5) after
+ * a tiebreak, where the number in brackets is the tiebreak points of the set's loser
+ * (Issue #100; "Satzergebnis" in docs/design/glossar.md).
+ */
+function setResultText(setResult: SetResult): string {
+  if (setResult.tiebreak === null) {
+    return pair(setResult.games);
+  }
+  const loser: PlayerId = setResult.winningPlayer === "playerA" ? "playerB" : "playerA";
+  return `${pair(setResult.games)} (${String(setResult.tiebreak[loser])})`;
+}
+
+function setResultsText(setResults: readonly SetResult[]): string {
+  return setResults.map(setResultText).join(", ");
+}
+
+/**
+ * Side of the next serve: deuce side at an even sum of points in the game or tiebreak
+ * (docs/design/01-match-loop.md, "Aufschlag"). The engine derives it the same way.
+ */
+function serviceSideText(score: MatchScore): string {
+  const { playerA, playerB } = (score.tiebreak ?? score).points;
+  return SERVICE_SIDE_LABEL[(playerA + playerB) % 2 === 0 ? "deuce" : "advantage"];
+}
+
+/** The marker line of an event, or `null` for a shot and for the point (they have their own lines). */
+function markerText(event: MatchEvent, endsSet: boolean): string | null {
+  switch (event.kind) {
+    case "shot":
+    case "point":
+      return null;
+    case "game": {
+      const winner = PLAYER_LABEL[event.winningPlayer];
+      // After a set-winning game the score already shows the new set at 0:0.
+      if (endsSet) {
+        return `>>> GAME für ${winner} – der Satz ist entschieden`;
+      }
+      const base = `>>> GAME für ${winner}: Games ${pair(event.score.games)}`;
+      return event.score.tiebreak === null ? base : `${base} – ein Tiebreak beginnt`;
+    }
+    case "set":
+      return (
+        `=== SATZ für ${PLAYER_LABEL[event.winningPlayer]}: ${setResultText(event.setResult)}, ` +
+        `Sätze ${pair(event.score.sets)} ===`
+      );
+    case "changeover":
+      return "--- CHANGEOVER: Seitenwechsel ---";
+    case "setBreak":
+      return "--- SATZPAUSE ---";
+    case "match": {
+      return (
+        `*** MATCHENDE: ${PLAYER_LABEL[event.winningPlayer]} gewinnt ` +
+        `${pair(event.score.sets)} (${setResultsText(event.score.setResults)}) ***`
+      );
+    }
+  }
+}
+
+/** One played point: its number in the match, the state before it and the step result. */
+export type LoggedPoint = {
+  readonly number: number;
+  readonly before: MatchState;
+  readonly result: StepResult;
+};
+
+/**
+ * The score within the game or tiebreak after the point. The events show the score after
+ * the whole step (ADR 0015), so after a game-ending point it already shows the next game;
+ * the line says "Game" instead and the end of a tiebreak shows its final points.
+ */
+function scoreAfterText({ before, result: { state, events } }: LoggedPoint): string {
+  if (!events.some((event) => event.kind === "game")) {
+    return pointsText(state.score);
+  }
+  const setEvent = events.find((event) => event.kind === "set");
+  return before.score.tiebreak !== null && setEvent && setEvent.setResult.tiebreak !== null
+    ? `Tiebreak ${pair(setEvent.setResult.tiebreak)}`
+    : "Game";
 }
 
 /** Formats a point: a header, one line per shot with optional details, and the ending. */
 export function formatPoint(
-  point: SimulatedPoint,
-  headerLine: string,
+  point: LoggedPoint,
   { withCoordinates }: { readonly withCoordinates: boolean },
 ): string {
-  let shotCount = 0;
-  const shots = point.shotEvents.map((event) => {
-    const isFault = isServiceFault(event);
-    if (!isFault) {
-      shotCount += 1;
-    }
-    const number = isFault ? "" : String(shotCount);
-    return { event, text: `${number.padStart(2)} ${shotText(event)}` };
+  const { number, before, result } = point;
+  const shotEvents = result.events.filter((event) => event.kind === "shot");
+  const pointEvent = result.events.find((event) => event.kind === "point");
+  if (pointEvent === undefined) {
+    throw new Error("Invalid step result: expected a point event.");
+  }
+  const { importance, winningPlayer, pointEnding, shotCount } = pointEvent;
+
+  // The engine counts the shots; faulty serves come first and get no number.
+  const faults = shotEvents.length - shotCount;
+  const shots = shotEvents.map((event, index) => {
+    const shotNumber = index < faults ? "" : String(index - faults + 1);
+    return { event, text: `${shotNumber.padStart(2)} ${shotText(event)}` };
   });
   // Only lines with an arrival have a second column.
   const width = Math.max(
@@ -201,7 +341,16 @@ export function formatPoint(
     ...shots.filter(({ event }) => event.opponentArrival !== null).map(({ text }) => text.length),
   );
 
-  const lines = [headerLine, ""];
+  const importanceLabel =
+    before.score.tiebreak === null ? IMPORTANCE_LABEL : TIEBREAK_IMPORTANCE_LABEL;
+  const lines = [
+    [
+      `Punkt ${String(number)}`,
+      pointsText(before.score),
+      `Aufschlag ${PLAYER_LABEL[before.server]}, ${serviceSideText(before.score)}`,
+      `Wichtigkeit ${String(importance)} (${importanceLabel[importance]})`,
+    ].join(" | "),
+  ];
   for (const { event, text } of shots) {
     const { opponentArrival, intermediateValues } = event;
     lines.push(
@@ -216,15 +365,27 @@ export function formatPoint(
     ];
     lines.push(...details.map((detail) => `${DETAIL_INDENT}${detail}`));
   }
-  const ending = `Punkt für ${PLAYER_LABEL[point.winningPlayer]}: ${ENDING_LABEL[point.pointEnding]}`;
-  lines.push(
-    "",
+  const ending = `Punkt für ${PLAYER_LABEL[winningPlayer]}: ${ENDING_LABEL[pointEnding]}`;
+  const endingWithCount =
     // A double fault has no rally to count.
-    point.pointEnding === "doubleFault"
+    pointEnding === "doubleFault"
       ? ending
-      : `${ending} nach ${String(shotCount)} ${shotCount === 1 ? "Schlag" : "Schlägen"}`,
-  );
+      : `${ending} nach ${String(shotCount)} ${shotCount === 1 ? "Schlag" : "Schlägen"}`;
+  lines.push(`${endingWithCount} | ${scoreAfterText(point)}`);
   return lines.join("\n");
+}
+
+/** Marker lines for everything that ended with the point (game, set, match) or follows it. */
+export function markerLines(events: readonly MatchEvent[], isLastPoint: boolean): string[] {
+  const endsSet = events.some((event) => event.kind === "set");
+  return events.flatMap((event) => {
+    // The log stops here, so there is no changeover and no set break to show any more.
+    if (isLastPoint && (event.kind === "changeover" || event.kind === "setBreak")) {
+      return [];
+    }
+    const text = markerText(event, endsSet);
+    return text === null ? [] : [text];
+  });
 }
 
 const TEMPLATES = new Map<string, PlayerTemplate>([
@@ -241,9 +402,11 @@ const SERVERS = new Map<string, PlayerId>([
   ["A", "playerA"],
   ["B", "playerB"],
 ]);
-const SERVICE_SIDES = new Map<string, ServiceSide>([
-  ["einstand", "deuce"],
-  ["vorteil", "advantage"],
+/** Where the log stops: after the first point or the first game. */
+export type LogStop = "point" | "game";
+const STOPS = new Map<string, LogStop>([
+  ["punkt", "point"],
+  ["game", "game"],
 ]);
 const BACKHAND_TYPES = new Map<string, Player["innate"]["backhandType"]>([
   ["einhaendig", "oneHanded"],
@@ -290,24 +453,32 @@ const BACKHAND_TYPE_ATTRIBUTE = "rueckhandtyp";
 const names = (map: ReadonlyMap<string, unknown>): string => [...map.keys()].join(", ");
 
 const USAGE = [
-  "Aufruf: pnpm tool point-log [Optionen]",
-  "  --seed <Zahl>                     Seed des Ballwechsels (Standard 1)",
+  "Aufruf: pnpm tool match-log [Optionen]",
+  "  --seed <Zahl>                     Seed des Matches (Standard 1)",
+  "  --bis <Stopp>                     punkt oder game: wo das Protokoll endet (Standard game)",
   `  --spieler-a, --spieler-b <Name>   Spielervorlage: ${names(TEMPLATES)} (Standard neutral)`,
   `  --hand-a, --hand-b <Hand>         ${names(HANDS)} (Standard rechts)`,
   "  --attribut-a, --attribut-b <Name>=<Wert>",
   "                                    einzelnes Attribut ändern, mehrfach möglich, z. B. slice=80",
-  "  --aufschlaeger <Spieler>          A oder B (Standard A)",
-  "  --seite <Seite>                   einstand oder vorteil (Standard einstand)",
+  "  --aufschlaeger <Spieler>          A oder B (Standard: Münzwurf)",
   "  --koordinaten                     Koordinaten je Schlag zeigen",
   "  --zwischenwerte                   Zwischenwerte je Schlag zeigen",
   `Attribute: ${names(ATTRIBUTES)}, ${BACKHAND_TYPE_ATTRIBUTE} (${names(BACKHAND_TYPES)})`,
 ].join("\n");
 
-export type PointLogOptions = {
+const INVALID_SEED = "Ein Seed muss eine ganze Zahl von 0 bis 4294967295 sein.";
+
+/** Whether a number is a 32-bit seed (ADR 0016). */
+function isValidSeed(seed: number): boolean {
+  return Number.isInteger(seed) && seed >= 0 && seed <= 0xffffffff;
+}
+
+export type MatchLogOptions = {
   readonly seed: number;
   readonly players: { readonly [P in PlayerId]: Player };
-  readonly server: PlayerId;
-  readonly serviceSide: ServiceSide;
+  /** `null`: the coin toss of the engine decides. */
+  readonly firstServer: PlayerId | null;
+  readonly stop: LogStop;
   readonly withCoordinates: boolean;
   readonly withIntermediateValues: boolean;
 };
@@ -321,7 +492,7 @@ const SINGLE = [
   "--hand-a",
   "--hand-b",
   "--aufschlaeger",
-  "--seite",
+  "--bis",
 ];
 
 /** Applies `name=value`; returns an error text in German if it is invalid. */
@@ -347,7 +518,7 @@ function withAttribute(player: Player, assignment: string): Player | string {
 }
 
 /** Reads the arguments; returns an error text in German if they are invalid. */
-export function parseArgs(args: readonly string[]): PointLogOptions | string {
+export function parseArgs(args: readonly string[]): MatchLogOptions | string {
   const flags = new Set<string>();
   const values = new Map<string, string[]>();
   for (let index = 0; index < args.length; index += 1) {
@@ -410,42 +581,57 @@ export function parseArgs(args: readonly string[]): PointLogOptions | string {
   if (typeof playerB === "string") {
     return playerB;
   }
-  const server = choose("--aufschlaeger", SERVERS, "playerA");
-  if (server === undefined) {
+  const firstServer = choose<PlayerId | null>("--aufschlaeger", SERVERS, null);
+  if (firstServer === undefined) {
     return invalid("--aufschlaeger", SERVERS);
   }
-  const serviceSide = choose("--seite", SERVICE_SIDES, "deuce");
-  if (serviceSide === undefined) {
-    return invalid("--seite", SERVICE_SIDES);
+  const stop = choose("--bis", STOPS, "game");
+  if (stop === undefined) {
+    return invalid("--bis", STOPS);
   }
   return {
     seed,
     players: { playerA, playerB },
-    server,
-    serviceSide,
+    firstServer,
+    stop,
     withCoordinates: flags.has("--koordinaten"),
     withIntermediateValues: flags.has("--zwischenwerte"),
   };
 }
 
-/** Plays the point with the real balancing values and formats it. The server stands below. */
-export function playAndFormat(options: PointLogOptions): string {
-  const { seed, players, server, serviceSide, withIntermediateValues } = options;
-  const point = simulatePoint(
-    {
-      players,
-      server,
-      serverHalf: "lower",
-      serviceSide,
-      rngStreams: createRngStreams(seed),
-      withIntermediateValues,
-    },
-    BALANCING,
-  );
-  const headerLine =
-    `Aufschlag ${PLAYER_LABEL[server]}, ${SERVICE_SIDE_LABEL[serviceSide]} | ` +
-    `Seed ${String(seed)}`;
-  return formatPoint(point, headerLine, options);
+/** Plays points until the stop. The caller holds the state, only the engine changes it. */
+function playUntil(initialState: MatchState, options: MatchLogOptions): LoggedPoint[] {
+  const { stop, withIntermediateValues } = options;
+  const points: LoggedPoint[] = [];
+  let before = initialState;
+  for (;;) {
+    const result = step(before, { kind: "playPoint", withIntermediateValues });
+    points.push({ number: points.length + 1, before, result });
+    if (stop === "point" || result.events.some((event) => event.kind === "game")) {
+      return points;
+    }
+    before = result.state;
+  }
+}
+
+/** Plays the match up to the stop with the real balancing values and formats it. */
+export function playAndFormat(options: MatchLogOptions): string {
+  const { seed, players, firstServer } = options;
+  const initialState = startMatch({
+    scoringFormat: STANDARD_SCORING_FORMAT,
+    players,
+    balancing: BALANCING,
+    seed,
+    ...(firstServer === null ? {} : { firstServer }),
+  });
+  const points = playUntil(initialState, options);
+  const blocks = points.flatMap((point) => {
+    const markers = markerLines(point.result.events, point === points.at(-1));
+    return [formatPoint(point, options), ...(markers.length > 0 ? [markers.join("\n")] : [])];
+  });
+  const header =
+    `Match-Seed ${String(seed)} | ` + `Erster Aufschläger: ${PLAYER_LABEL[initialState.server]}`;
+  return [header, ...blocks].join("\n\n");
 }
 
 export function main(args: string[]): void {

@@ -1,17 +1,20 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { BALANCING, PLAYER_TEMPLATES } from "@tennis-manager/config";
+import { BALANCING, createPlayer, PLAYER_TEMPLATES } from "@tennis-manager/config";
 import type {
   ArrivalBand,
   HitShot,
+  MatchEvent,
+  MatchScore,
+  MatchState,
   NamedArea,
+  PlayerId,
   PointEnding,
   ShotEvent,
   ShotIntermediateValues,
-  SimulatedPoint,
 } from "@tennis-manager/engine";
-import { createRngStreams, simulatePoint } from "@tennis-manager/engine";
-import { formatPoint, main, parseArgs, playAndFormat } from "./point-log.ts";
-import type { PointLogOptions } from "./point-log.ts";
+import { STANDARD_SCORING_FORMAT, startMatch, step } from "@tennis-manager/engine";
+import { formatPoint, main, markerLines, parseArgs, playAndFormat } from "./match-log.ts";
+import type { MatchLogOptions } from "./match-log.ts";
 
 const FIRST_SERVE: HitShot = { kind: "serve", serveType: "power", serveNumber: 1 };
 const SECOND_SERVE: HitShot = { kind: "serve", serveType: "kick", serveNumber: 2 };
@@ -52,21 +55,69 @@ function missed(result: "net" | "outClose" | "outFar", changes: Partial<ShotEven
   });
 }
 
-function linesOf(
-  shotEvents: readonly ShotEvent[],
-  pointEnding: PointEnding = "winner",
-  withCoordinates = false,
-): string[] {
-  const point: SimulatedPoint = {
-    winningPlayer: "playerA",
-    pointEnding,
-    shotEvents,
-    rngStreams: createRngStreams(1),
-  };
-  return formatPoint(point, "Kopf", { withCoordinates }).split("\n");
+const NEUTRAL = createPlayer(PLAYER_TEMPLATES.neutral, "right");
+
+function newMatch(seed = 1): MatchState {
+  return startMatch({
+    scoringFormat: STANDARD_SCORING_FORMAT,
+    players: { playerA: NEUTRAL, playerB: NEUTRAL },
+    balancing: BALANCING,
+    seed,
+    firstServer: "playerA",
+  });
 }
 
-function optionsFor(...args: string[]): PointLogOptions {
+const pair = (playerA: number, playerB: number) => ({ playerA, playerB });
+
+/** The score at the match start with changes. */
+function scoreWith(changes: Partial<MatchScore> = {}): MatchScore {
+  return { ...newMatch().score, ...changes };
+}
+
+/** A tiebreak at the given points, which A served first. */
+function tiebreakAt(playerA: number, playerB: number): Partial<MatchScore> {
+  const points = pair(playerA, playerB);
+  return { games: pair(6, 6), tiebreak: { points, firstServer: "playerA" } };
+}
+
+type GivenPoint = {
+  readonly shotEvents?: readonly ShotEvent[];
+  readonly shotCount?: number;
+  readonly pointEnding?: PointEnding;
+  readonly importance?: 0 | 1 | 2 | 3 | 4 | 5;
+  readonly winningPlayer?: PlayerId;
+  readonly server?: PlayerId;
+  readonly scoreBefore?: Partial<MatchScore>;
+  readonly scoreAfter?: Partial<MatchScore>;
+  readonly laterEvents?: readonly MatchEvent[];
+  readonly withCoordinates?: boolean;
+};
+
+/** Lines of a point with the given content; everything left out is a plain first point. */
+function linesOfPoint(given: GivenPoint): string[] {
+  const { shotEvents = [landed()], shotCount = shotEvents.length, laterEvents = [] } = given;
+  const { pointEnding = "winner", importance = 0, winningPlayer = "playerA" } = given;
+  const state = newMatch();
+  const before = {
+    ...state,
+    server: given.server ?? "playerA",
+    score: scoreWith(given.scoreBefore),
+  };
+  const score = scoreWith(given.scoreAfter ?? { points: pair(1, 0) });
+  const events: MatchEvent[] = [
+    ...shotEvents,
+    { kind: "point", winningPlayer, score, importance, pointEnding, shotCount },
+    ...laterEvents,
+  ];
+  return formatPoint(
+    { number: 7, before, result: { state: { ...state, score }, events } },
+    { withCoordinates: given.withCoordinates ?? false },
+  ).split("\n");
+}
+
+const linesOf = (shotEvents: readonly ShotEvent[]): string[] => linesOfPoint({ shotEvents });
+
+function optionsFor(...args: string[]): MatchLogOptions {
   const options = parseArgs(args);
   if (typeof options === "string") {
     throw new Error(options);
@@ -74,25 +125,7 @@ function optionsFor(...args: string[]): PointLogOptions {
   return options;
 }
 
-describe("point log text", () => {
-  it("prints the agreed example (issue #149)", () => {
-    // Changes with the balancing values; then check the new text and replace it.
-    expect(playAndFormat(optionsFor())).toBe(
-      [
-        "Aufschlag A, Einstandseite | Seed 1",
-        "",
-        "   1. Aufschlag A: Power, 180 km/h, Netz – Fehler",
-        " 1 2. Aufschlag A: Slice, 145 km/h, mittel links | B erreicht ihn knapp",
-        " 2 B: Vorhand Lob, 50 km/h, tief Mitte           | A erreicht ihn bequem",
-        " 3 A: Vorhand Topspin, 94 km/h, tief links       | B erreicht ihn knapp",
-        " 4 B: Vorhand Slice, 76 km/h, tief Mitte         | A erreicht ihn bequem",
-        " 5 A: Vorhand Topspin, 94 km/h, tief rechts      | B erreicht ihn nicht",
-        "",
-        "Punkt für A: Winner nach 5 Schlägen",
-      ].join("\n"),
-    );
-  });
-
+describe("match log: shots of a point", () => {
   it.each([
     ["shortLeft", "kurz links"],
     ["shortCenter", "kurz Mitte"],
@@ -106,14 +139,14 @@ describe("point log text", () => {
   ] as const satisfies readonly (readonly [NamedArea, string])[])(
     "names the area %s",
     (namedArea, text) => {
-      expect(linesOf([landed({ namedArea })])[2]).toBe(
+      expect(linesOf([landed({ namedArea })])[1]).toBe(
         ` 1 A: Vorhand Topspin, 90 km/h, ${text} | B erreicht ihn knapp`,
       );
     },
   );
 
   it("marks a line ball", () => {
-    expect(linesOf([landed({ result: "lineBall" })])[2]).toContain("tief links (Linienball) |");
+    expect(linesOf([landed({ result: "lineBall" })])[1]).toContain("tief links (Linienball) |");
   });
 
   it.each([
@@ -121,7 +154,7 @@ describe("point log text", () => {
     ["outClose", "Aus knapp"],
     ["outFar", "Aus weit"],
   ] as const)("names the error %s", (result, text) => {
-    expect(linesOf([missed(result)])[2]).toBe(` 1 A: Vorhand Topspin, 90 km/h, ${text} – Fehler`);
+    expect(linesOf([missed(result)])[1]).toBe(` 1 A: Vorhand Topspin, 90 km/h, ${text} – Fehler`);
   });
 
   it.each([
@@ -130,8 +163,8 @@ describe("point log text", () => {
     ["barely", "knapp"],
     ["missed", "nicht"],
   ] as const)("describes the arrival %s", (band, text) => {
-    expect(linesOf([landed({}, band)])[2]).toMatch(new RegExp(`\\| B erreicht ihn ${text}$`));
-    expect(linesOf([landed({ hittingPlayer: "playerB" }, band)])[2]).toMatch(
+    expect(linesOf([landed({}, band)])[1]).toMatch(new RegExp(`\\| B erreicht ihn ${text}$`));
+    expect(linesOf([landed({ hittingPlayer: "playerB" }, band)])[1]).toMatch(
       new RegExp(`\\| A erreicht ihn ${text}$`),
     );
   });
@@ -147,7 +180,7 @@ describe("point log text", () => {
   ] as const satisfies readonly (readonly [HitShot, string])[])(
     "names the shot %o",
     (shot, text) => {
-      expect(linesOf([landed({ shot })])[2]).toContain(` 1 ${text}, 90 km/h`);
+      expect(linesOf([landed({ shot })])[1]).toContain(` 1 ${text}, 90 km/h`);
     },
   );
 
@@ -155,34 +188,39 @@ describe("point log text", () => {
     ["winner", "Winner nach 2 Schlägen"],
     ["forcedError", "Erzwungener Fehler nach 2 Schlägen"],
     ["unforcedError", "Unerzwungener Fehler nach 2 Schlägen"],
-  ] as const)("names the ending %s", (ending, text) => {
-    const lines = linesOf([landed({ shot: FIRST_SERVE }), landed()], ending);
-    expect(lines.at(-1)).toBe(`Punkt für A: ${text}`);
+  ] as const)("names the ending %s", (pointEnding, text) => {
+    const shotEvents = [landed({ shot: FIRST_SERVE }), landed()];
+    expect(linesOfPoint({ shotEvents, pointEnding }).at(-1)).toBe(`Punkt für A: ${text} | 15:0`);
   });
 
   it("names an ace", () => {
-    expect(linesOf([landed({ shot: FIRST_SERVE }, "missed")], "ace").at(-1)).toBe(
-      "Punkt für A: Ass nach 1 Schlag",
+    const shotEvents = [landed({ shot: FIRST_SERVE }, "missed")];
+    expect(linesOfPoint({ shotEvents, pointEnding: "ace" }).at(-1)).toBe(
+      "Punkt für A: Ass nach 1 Schlag | 15:0",
     );
   });
 
-  it("does not count faulty serves and names a double fault", () => {
+  it("gives faulty serves no number and names a double fault", () => {
     const fault = missed("net", { shot: FIRST_SERVE });
-    expect(linesOf([fault, missed("outFar", { shot: SECOND_SERVE })], "doubleFault")).toEqual([
-      "Kopf",
-      "",
+    const doubleFault = [fault, missed("outFar", { shot: SECOND_SERVE })];
+    expect(
+      linesOfPoint({ shotEvents: doubleFault, shotCount: 0, pointEnding: "doubleFault" }).slice(1),
+    ).toEqual([
       "   1. Aufschlag A: Power, 90 km/h, Netz – Fehler",
       "   2. Aufschlag A: Kick, 90 km/h, Aus weit – Fehler",
-      "",
-      "Punkt für A: Doppelfehler",
+      "Punkt für A: Doppelfehler | 15:0",
     ]);
-    expect(linesOf([fault, landed({ shot: SECOND_SERVE }), landed()]).at(-1)).toBe(
-      "Punkt für A: Winner nach 2 Schlägen",
-    );
+    const secondServeIn = [fault, landed({ shot: SECOND_SERVE }), landed()];
+    const lines = linesOfPoint({ shotEvents: secondServeIn, shotCount: 2 });
+    expect(lines.slice(1, -1).map((line) => line.slice(0, 5))).toEqual(["   1.", " 1 2.", " 2 A:"]);
+    expect(lines.at(-1)).toBe("Punkt für A: Winner nach 2 Schlägen | 15:0");
   });
 
   it("shows the coordinates that belong to the result", () => {
-    const lines = linesOf([landed(), missed("outClose"), missed("net")], "forcedError", true);
+    const lines = linesOfPoint({
+      shotEvents: [landed(), missed("outClose"), missed("net")],
+      withCoordinates: true,
+    });
     expect(lines.filter((line) => line.startsWith("      "))).toEqual([
       "      Kontaktpunkt (1, -120), Aufsetzpunkt (-20, 100), optimaler Schlagort (-25, 125), Endposition B (-14, 125)",
       "      Kontaktpunkt (1, -120), Aufsetzpunkt (-20, 121), Endposition B (0, 119)",
@@ -191,7 +229,192 @@ describe("point log text", () => {
   });
 });
 
-describe("point log with details", () => {
+describe("match log: header and score of a point", () => {
+  it.each([
+    [[0, 0], "0:0", "Einstandseite"],
+    [[1, 0], "15:0", "Vorteilseite"],
+    [[2, 1], "30:15", "Vorteilseite"],
+    [[2, 2], "30:30", "Einstandseite"],
+    [[0, 3], "0:40", "Vorteilseite"],
+    [[3, 3], "Einstand", "Einstandseite"],
+    [[4, 3], "Vorteil A", "Vorteilseite"],
+    [[3, 4], "Vorteil B", "Vorteilseite"],
+  ] as const)("shows the score %j before the point as %s", ([a, b], text, side) => {
+    const [header] = linesOfPoint({ scoreBefore: { points: pair(a, b) }, server: "playerB" });
+    expect(header).toBe(
+      `Punkt 7 | ${text} | Aufschlag B, ${side} | Wichtigkeit 0 (normaler Punkt)`,
+    );
+  });
+
+  it.each([
+    [1, "Einstand oder 30:30"],
+    [2, "Spielball"],
+    [3, "Breakball"],
+    [4, "Satzball"],
+    [5, "Matchball"],
+  ] as const)("names the importance %d", (importance, text) => {
+    expect(linesOfPoint({ importance })[0]).toMatch(
+      new RegExp(`\\| Wichtigkeit ${String(importance)} \\(${text}\\)$`),
+    );
+  });
+
+  it.each([
+    [2, "Tiebreak-Punkt"],
+    [3, "Tiebreak-Gleichstand"],
+    [4, "Satzball"],
+  ] as const)("names the importance %d in a tiebreak", (importance, text) => {
+    const given = { importance, scoreBefore: tiebreakAt(3, 2), scoreAfter: tiebreakAt(4, 2) };
+    const lines = linesOfPoint(given);
+    expect(lines[0]).toBe(
+      `Punkt 7 | Tiebreak 3:2 | Aufschlag A, Vorteilseite | Wichtigkeit ${String(importance)} (${text})`,
+    );
+    expect(lines.at(-1)).toMatch(/ \| Tiebreak 4:2$/);
+  });
+
+  it("shows Game at the end of a game and the final points at the end of a tiebreak", () => {
+    const game = { kind: "game", winningPlayer: "playerA", score: scoreWith() } as const;
+    expect(linesOfPoint({ laterEvents: [game] }).at(-1)).toMatch(/ \| Game$/);
+    const setResult = {
+      winningPlayer: "playerA",
+      games: pair(7, 6),
+      tiebreak: pair(11, 9),
+    } as const;
+    const set = { kind: "set", winningPlayer: "playerA", score: scoreWith(), setResult } as const;
+    const laterEvents = [game, set];
+    const scoreBefore = tiebreakAt(10, 9);
+    expect(linesOfPoint({ scoreBefore, laterEvents }).at(-1)).toMatch(/ \| Tiebreak 11:9$/);
+  });
+});
+
+describe("match log: marker lines", () => {
+  const winningPlayer = "playerA";
+  const game = (score: MatchScore): MatchEvent => ({ kind: "game", winningPlayer, score });
+
+  it("shows the games after a game, and the start of a tiebreak", () => {
+    expect(markerLines([game(scoreWith({ games: pair(2, 1) }))], false)).toEqual([
+      ">>> GAME für A: Games 2:1",
+    ]);
+    expect(markerLines([game(scoreWith(tiebreakAt(0, 0)))], false)).toEqual([
+      ">>> GAME für A: Games 6:6 – ein Tiebreak beginnt",
+    ]);
+  });
+
+  it("shows set, set break and match end with the points of the tiebreak loser", () => {
+    const first = { winningPlayer: "playerB", games: pair(6, 7), tiebreak: pair(5, 7) } as const;
+    const second = { winningPlayer, games: pair(6, 4), tiebreak: null } as const;
+    const score = scoreWith({ sets: pair(1, 1), setResults: [first, second] });
+    const set: MatchEvent = { kind: "set", winningPlayer, score, setResult: second };
+    expect(markerLines([game(score), set, { kind: "setBreak", score }], false)).toEqual([
+      ">>> GAME für A – der Satz ist entschieden",
+      "=== SATZ für A: 6:4, Sätze 1:1 ===",
+      "--- SATZPAUSE ---",
+    ]);
+    expect(markerLines([{ kind: "match", winningPlayer, score }], true)).toEqual([
+      "*** MATCHENDE: A gewinnt 1:1 (6:7 (5), 6:4) ***",
+    ]);
+  });
+
+  it("shows a changeover only if the log goes on, and nothing for shots and the point", () => {
+    const score = scoreWith();
+    const point = { kind: "point", winningPlayer, score, importance: 0, shotCount: 1 } as const;
+    const events: MatchEvent[] = [
+      landed(),
+      { ...point, pointEnding: "ace" },
+      { kind: "changeover", score },
+    ];
+    expect(markerLines(events, false)).toEqual(["--- CHANGEOVER: Seitenwechsel ---"]);
+    expect(markerLines(events, true)).toEqual([]);
+  });
+});
+
+describe("match log: whole output", () => {
+  it("prints a service game (issue #172)", () => {
+    // Changes with the balancing values; then check the new text and replace it.
+    expect(playAndFormat(optionsFor("--seed", "4", "--aufschlaeger", "A"))).toBe(
+      [
+        "Match-Seed 4 | Erster Aufschläger: A",
+        "",
+        "Punkt 1 | 0:0 | Aufschlag A, Einstandseite | Wichtigkeit 0 (normaler Punkt)",
+        " 1 1. Aufschlag A: Power, 180 km/h, mittel Mitte | B erreicht ihn knapp",
+        " 2 B: Rückhand Slice, 76 km/h, tief Mitte        | A erreicht ihn bequem",
+        " 3 A: Rückhand Lob, 50 km/h, tief links          | B erreicht ihn bequem",
+        " 4 B: Vorhand Topspin, 94 km/h, Netz – Fehler",
+        "Punkt für A: Unerzwungener Fehler nach 4 Schlägen | 15:0",
+        "",
+        "Punkt 2 | 15:0 | Aufschlag A, Vorteilseite | Wichtigkeit 0 (normaler Punkt)",
+        "   1. Aufschlag A: Power, 180 km/h, Aus knapp – Fehler",
+        " 1 2. Aufschlag A: Slice, 145 km/h, mittel Mitte | B erreicht ihn bequem",
+        " 2 B: Vorhand Slice, 76 km/h, tief links         | A erreicht ihn bequem",
+        " 3 A: Vorhand Stop, 40 km/h, kurz links          | B erreicht ihn nicht",
+        "Punkt für A: Winner nach 3 Schlägen | 30:0",
+        "",
+        "Punkt 3 | 30:0 | Aufschlag A, Einstandseite | Wichtigkeit 0 (normaler Punkt)",
+        " 1 1. Aufschlag A: Power, 180 km/h, mittel links | B erreicht ihn knapp",
+        " 2 B: Vorhand Lob, 50 km/h, tief Mitte           | A erreicht ihn bequem",
+        " 3 A: Vorhand Slice, 76 km/h, tief links         | B erreicht ihn bequem",
+        " 4 B: Vorhand Topspin, 94 km/h, tief links       | A erreicht ihn unter Druck",
+        " 5 A: Vorhand Topspin, 94 km/h, tief Mitte       | B erreicht ihn bequem",
+        " 6 B: Vorhand Slice, 76 km/h, tief links         | A erreicht ihn bequem",
+        " 7 A: Vorhand Power, 122 km/h, tief links        | B erreicht ihn nicht",
+        "Punkt für A: Winner nach 7 Schlägen | 40:0",
+        "",
+        "Punkt 4 | 40:0 | Aufschlag A, Vorteilseite | Wichtigkeit 2 (Spielball)",
+        "   1. Aufschlag A: Kick, 139 km/h, Aus knapp – Fehler",
+        " 1 2. Aufschlag A: Kick, 134 km/h, mittel rechts | B erreicht ihn unter Druck",
+        " 2 B: Rückhand Topspin, 94 km/h, tief Mitte      | A erreicht ihn bequem",
+        " 3 A: Rückhand Power, 123 km/h, tief rechts      | B erreicht ihn nicht",
+        "Punkt für A: Winner nach 3 Schlägen | Game",
+        "",
+        ">>> GAME für A: Games 1:0",
+      ].join("\n"),
+    );
+  });
+
+  it("stops after the first point on request, with the same course", () => {
+    const game = playAndFormat(optionsFor("--seed", "4"));
+    const point = playAndFormat(optionsFor("--seed", "4", "--bis", "punkt"));
+    expect(point.match(/^Punkt \d/gm)).toHaveLength(1);
+    expect(point).not.toContain("GAME");
+    expect(game.startsWith(`${point}\n\nPunkt 2 | `)).toBe(true);
+  });
+
+  it("carries the score from point to point and ends with the first game", () => {
+    for (let seed = 1; seed <= 20; seed += 1) {
+      const lines = playAndFormat(optionsFor("--seed", String(seed))).split("\n");
+      const before = lines.filter((line) => /^Punkt \d/.test(line)).map((l) => l.split(" | ")[1]);
+      const after = lines.filter((line) => /^Punkt für/.test(line)).map((l) => l.split(" | ")[1]);
+      expect(before).toEqual(["0:0", ...after.slice(0, -1)]);
+      expect(after.at(-1)).toBe("Game");
+      expect(lines.at(-1)).toMatch(/^>>> GAME für (A: Games 1:0|B: Games 0:1)$/);
+    }
+  });
+
+  it("lets the coin toss of the seed choose the first server unless it is given", () => {
+    const serverOf = (...args: string[]): string | undefined => {
+      const [header, , firstPoint] = playAndFormat(optionsFor(...args, "--bis", "punkt")).split(
+        "\n",
+      );
+      const server = header?.at(-1);
+      expect(firstPoint).toContain(`| Aufschlag ${server ?? ""}, Einstandseite |`);
+      return server;
+    };
+    const seeds = Array.from({ length: 20 }, (_, index) => String(index));
+    for (const seed of seeds) {
+      const { server } = startMatch({
+        scoringFormat: STANDARD_SCORING_FORMAT,
+        players: optionsFor().players,
+        balancing: BALANCING,
+        seed: Number(seed),
+      });
+      expect(serverOf("--seed", seed)).toBe(server === "playerA" ? "A" : "B");
+      expect(serverOf("--seed", seed, "--aufschlaeger", "A")).toBe("A");
+      expect(serverOf("--seed", seed, "--aufschlaeger", "B")).toBe("B");
+    }
+    expect(new Set(seeds.map((seed) => serverOf("--seed", seed))).size).toBe(2);
+  });
+});
+
+describe("match log with details", () => {
   const isDetail = (line: string): boolean => line.startsWith("      ");
   const plain = playAndFormat(optionsFor()).split("\n");
 
@@ -285,7 +508,7 @@ describe("point log with details", () => {
       },
     };
     const lines = linesOf([landed({ flightTime: 5.55, intermediateValues })]);
-    expect(lines.slice(3, -2).map((line) => line.trim())).toEqual([
+    expect(lines.slice(2, -1).map((line) => line.trim())).toEqual([
       "Schlagwahl Power: Schlagmix 11 %, persönlicher Anspruch 11,1, Machbarkeit 11,2 %, Eignung 11,33, Anteil 11,4 %",
       "Schlagwahl Topspin: Schlagmix 12 %, persönlicher Anspruch 12,1, Machbarkeit 12,2 %, Eignung 12,33, Anteil 12,4 %",
       "Schlagwahl Slice: Schlagmix 13 %, persönlicher Anspruch 13,1, Machbarkeit 13,2 %, Eignung 13,33, Anteil 13,4 %",
@@ -303,13 +526,13 @@ describe("point log with details", () => {
   it("shows no shot choice for a serve and no arrival for a fault", () => {
     const lines = playAndFormat(optionsFor("--zwischenwerte")).split("\n");
     const second = lines.findIndex((line) => line.startsWith(" 1 2. Aufschlag"));
-    const ofFault = lines.slice(3, second).join("\n");
+    const ofFault = lines.slice(2, second).join("\n");
     expect(ofFault).toMatch(/Zielwahl/);
     expect(ofFault).not.toMatch(/Schlagwahl|Ankunft B/);
   });
 });
 
-describe("point log options", () => {
+describe("match log options", () => {
   it("gives the same text for the same seed and another one for another seed", () => {
     expect(playAndFormat(optionsFor("--seed", "7"))).toBe(playAndFormat(optionsFor("--seed", "7")));
     const withoutHeader = (seed: string): string =>
@@ -317,12 +540,12 @@ describe("point log options", () => {
     expect(withoutHeader("7")).not.toBe(withoutHeader("8"));
   });
 
-  it("uses two neutral right-handers and the serve of A from the deuce side by default", () => {
+  it("uses two neutral right-handers, the coin toss and one game by default", () => {
     const { players, ...rest } = optionsFor();
     expect(rest).toEqual({
       seed: 1,
-      server: "playerA",
-      serviceSide: "deuce",
+      firstServer: null,
+      stop: "game",
       withCoordinates: false,
       withIntermediateValues: false,
     });
@@ -392,19 +615,6 @@ describe("point log options", () => {
   });
 
   it.each([
-    ["A", "einstand", "Aufschlag A, Einstandseite", / 1\. Aufschlag A: /],
-    ["A", "vorteil", "Aufschlag A, Vorteilseite", / 1\. Aufschlag A: /],
-    ["B", "einstand", "Aufschlag B, Einstandseite", / 1\. Aufschlag B: /],
-    ["B", "vorteil", "Aufschlag B, Vorteilseite", / 1\. Aufschlag B: /],
-  ])("plays the serve of %s from the side %s", (server, side, header, serve) => {
-    const options = optionsFor("--aufschlaeger", server, "--seite", side, "--koordinaten");
-    const lines = playAndFormat(options).split("\n");
-    expect(lines[0]).toBe(`${header} | Seed 1`);
-    expect(lines[2]).toMatch(serve);
-    expect(lines[3]).toContain(`Kontaktpunkt (${side === "einstand" ? "5" : "-5"}, -119)`);
-  });
-
-  it.each([
     [["--unbekannt", "1"], "Unbekannte Option „--unbekannt“."],
     [["--seed"], "Für „--seed“ fehlt der Wert."],
     [["--seed", "--koordinaten"], "Für „--seed“ fehlt der Wert."],
@@ -414,7 +624,8 @@ describe("point log options", () => {
     [["--spieler-a", "x"], "Ungültiger Wert „x“ für „--spieler-a“."],
     [["--hand-b", "x"], "Ungültiger Wert „x“ für „--hand-b“."],
     [["--aufschlaeger", "C"], "Ungültiger Wert „C“ für „--aufschlaeger“. Möglich: A, B."],
-    [["--seite", "x"], "Ungültiger Wert „x“ für „--seite“. Möglich: einstand, vorteil."],
+    [["--bis", "satz"], "Ungültiger Wert „satz“ für „--bis“. Möglich: punkt, game."],
+    [["--seite", "vorteil"], "Unbekannte Option „--seite“."],
     [["--attribut-a", "slice"], "Ungültiges Attribut „slice“"],
     [["--attribut-a", "slice="], "Ungültiges Attribut „slice=“"],
     [["--attribut-b", "tempo=5"], "Unbekanntes Attribut „tempo“."],
@@ -428,29 +639,22 @@ describe("point log options", () => {
 
 describe("many points with the real balancing values", () => {
   it("roughly matches the estimate in docs/design/balancing.md", () => {
-    const { playerA, playerB } = optionsFor().players;
-    const points = 10_000;
+    const minimumPoints = 10_000;
+    let points = 0;
     let shots = 0;
     let shortPoints = 0;
-    let rngStreams = createRngStreams(2026);
-    for (let index = 0; index < points; index += 1) {
-      const point = simulatePoint(
-        {
-          players: { playerA, playerB },
-          server: "playerA",
-          serverHalf: "lower",
-          serviceSide: index % 2 === 0 ? "deuce" : "advantage",
-          rngStreams,
-        },
-        BALANCING,
-      );
-      rngStreams = point.rngStreams;
-      // Faulty serves do not count, so a double fault has no shots (issue #149).
-      const count = point.shotEvents.filter(
-        ({ shot, opponentArrival }) => shot.kind === "rally" || opponentArrival !== null,
-      ).length;
-      shots += count;
-      shortPoints += count <= 4 ? 1 : 0;
+    for (let seed = 1; points < minimumPoints; seed += 1) {
+      let state = newMatch(seed);
+      for (let isOver = false; !isOver;) {
+        const result = step(state, { kind: "playPoint" });
+        const pointEvent = result.events.find((event) => event.kind === "point");
+        const shotCount = pointEvent?.shotCount ?? NaN;
+        points += 1;
+        shots += shotCount;
+        shortPoints += shotCount <= 4 ? 1 : 0;
+        isOver = result.events.some((event) => event.kind === "match");
+        state = result.state;
+      }
     }
     expect(shots / points).toBeGreaterThan(4);
     expect(shots / points).toBeLessThan(4.6);
@@ -459,13 +663,13 @@ describe("many points with the real balancing values", () => {
   });
 });
 
-describe("point log command", () => {
+describe("match log command", () => {
   afterEach(() => {
     vi.restoreAllMocks();
     process.exitCode = undefined;
   });
 
-  it("prints the point", () => {
+  it("prints the log", () => {
     const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
     main(["--seed", "3"]);
     expect(log).toHaveBeenCalledExactlyOnceWith(playAndFormat(optionsFor("--seed", "3")));
@@ -474,8 +678,8 @@ describe("point log command", () => {
 
   it("prints the usage for invalid options and the error of the engine for invalid players", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
-    main(["--seite", "x"]);
-    expect(error).toHaveBeenLastCalledWith(expect.stringContaining("Aufruf: pnpm tool point-log"));
+    main(["--bis", "x"]);
+    expect(error).toHaveBeenLastCalledWith(expect.stringContaining("Aufruf: pnpm tool match-log"));
     expect(process.exitCode).toBe(1);
     process.exitCode = undefined;
     main(["--attribut-a", "slice=101"]);

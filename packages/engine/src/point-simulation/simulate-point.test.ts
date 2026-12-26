@@ -65,7 +65,11 @@ function isIn(event: ShotEvent): boolean {
 describe("simulatePoint: point endings", () => {
   it("is a double fault if both serves end in the net", () => {
     const point = play(1, { ...TEST_BALANCING, net: SURE_NET });
-    expect(point).toMatchObject({ winningPlayer: "playerB", pointEnding: "doubleFault" });
+    expect(point).toMatchObject({
+      winningPlayer: "playerB",
+      pointEnding: "doubleFault",
+      shotCount: 0,
+    });
     expect(point.shotEvents.map(({ shot }) => shot)).toMatchObject([
       { kind: "serve", serveNumber: 1 },
       { kind: "serve", serveNumber: 2 },
@@ -74,7 +78,7 @@ describe("simulatePoint: point endings", () => {
 
   it("is an ace if the receiver does not reach the serve", () => {
     const point = play(1, withRunning(FLAWLESS, 0.01));
-    expect(point).toMatchObject({ winningPlayer: "playerA", pointEnding: "ace" });
+    expect(point).toMatchObject({ winningPlayer: "playerA", pointEnding: "ace", shotCount: 1 });
     expect(point.shotEvents).toHaveLength(1);
     expect(point.shotEvents[0]?.opponentArrival?.arrivalBand).toBe("missed");
   });
@@ -121,6 +125,27 @@ describe("simulatePoint: point endings", () => {
       "unforcedError",
       "winner",
     ]);
+  });
+});
+
+describe("simulatePoint: shot count", () => {
+  it("counts from the serve that comes into play, including the last error", () => {
+    const seen = new Set<string>();
+    for (const seed of SEEDS) {
+      const { shotEvents, pointEnding, shotCount } = play(seed);
+      const first = shotEvents[0];
+      const firstServeIsIn = first !== undefined && isIn(first);
+      if (pointEnding === "doubleFault") {
+        expect(shotCount).toBe(0);
+        continue;
+      }
+      expect(shotCount).toBe(firstServeIsIn ? shotEvents.length : shotEvents.length - 1);
+      seen.add(`${pointEnding} after the ${firstServeIsIn ? "1st" : "2nd"} serve`);
+    }
+    for (const ending of ["winner", "forcedError", "unforcedError"]) {
+      expect(seen).toContain(`${ending} after the 1st serve`);
+      expect(seen).toContain(`${ending} after the 2nd serve`);
+    }
   });
 });
 

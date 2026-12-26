@@ -1,12 +1,14 @@
 /**
- * Match start for the tests of the engine; not exported from the package (issue #175).
- * Tests set only the parts of the configuration they are about.
+ * Match start and given points for the tests of the engine; not exported from the package
+ * (issues #175 and #172). Tests set only the parts they are about.
  */
 import { TEST_BALANCING } from "../balancing/test-balancing";
 import { createTestPlayer } from "../player/test-player";
+import { countPoint } from "./count-point";
 import { startMatch } from "./match";
 import type { MatchConfig } from "./match-config";
-import type { MatchState } from "./match-state";
+import type { StepResult } from "./match-event";
+import type { MatchState, PlayerId } from "./match-state";
 
 type TestMatchConfig = Omit<MatchConfig, "players" | "balancing"> &
   Partial<Pick<MatchConfig, "players" | "balancing">>;
@@ -18,4 +20,21 @@ export function startTestMatch(config: TestMatchConfig): MatchState {
     balancing: TEST_BALANCING,
     ...config,
   });
+}
+
+/** How a given point ended; the counting only passes it on to the point event. */
+export const GIVEN_POINT = { pointEnding: "winner", shotCount: 3 } as const;
+
+/** Counts a point with a given winner, without playing a rally. */
+export function countPointFor(state: MatchState, winningPlayer: PlayerId): StepResult {
+  const { rngStreams } = state;
+  return countPoint(state, { ...GIVEN_POINT, winningPlayer, shotEvents: [], rngStreams });
+}
+
+/** Counts points with the given winners in order and returns the final state. */
+export function countPointsFor(state: MatchState, winningPlayers: readonly PlayerId[]): MatchState {
+  return winningPlayers.reduce(
+    (current, winningPlayer) => countPointFor(current, winningPlayer).state,
+    state,
+  );
 }

@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { serviceSideOf } from "./counting";
-import { step } from "./match";
 import type { MatchState, PlayerId } from "./match-state";
 import { STANDARD_SCORING_FORMAT } from "./scoring-format";
-import { startTestMatch } from "./test-match";
+import { countPointFor, startTestMatch } from "./test-match";
 
 const A: PlayerId = "playerA";
 const B: PlayerId = "playerB";
@@ -17,7 +16,7 @@ function serviceSides(start: MatchState, winningPlayers: readonly PlayerId[]): s
   let state = start;
   const sides: string[] = [serviceSideOf(state.score)];
   for (const winningPlayer of winningPlayers) {
-    state = step(state, { kind: "pointResult", winningPlayer }).state;
+    state = countPointFor(state, winningPlayer).state;
     sides.push(serviceSideOf(state.score));
   }
   return sides;
@@ -57,7 +56,7 @@ describe("serviceSideOf", () => {
     let state = newMatch();
     for (const winningPlayer of Array.from({ length: 12 }, (_, game) => (game % 2 === 0 ? A : B))) {
       for (let point = 0; point < 4; point += 1) {
-        state = step(state, { kind: "pointResult", winningPlayer }).state;
+        state = countPointFor(state, winningPlayer).state;
       }
     }
     expect(state.score.tiebreak).not.toBeNull();

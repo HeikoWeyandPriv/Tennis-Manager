@@ -18,153 +18,151 @@ Konfiguration: [`eslint.config.js`](../../eslint.config.js), [`.prettierrc.json`
 
 Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `PascalCase` (Typ) oder `UPPER_CASE` (Konstante). Die Tabelle nennt die Grundform in `camelCase`. Neue Einträge werden alphabetisch einsortiert, es gibt nur diese eine Tabelle. Neue Einträge stehen auch im Glossar. Bei einzelnen Attributen sowie Schlag- und Aufschlagtypen genügt dort der Sammelbegriff („Attribut“, „Schlagtyp“, „Aufschlagtyp“).
 
-| Glossarbegriff          | Bezeichner             |
-| ----------------------- | ---------------------- |
-| Ankunft                 | `arrival`              |
-| Ankunftsband            | `arrivalBand`          |
-| Ankunftsqualität        | `arrivalQuality`       |
-| Ansichtsmodus           | `viewMode`             |
-| Anspruch                | `shotDemand`           |
-| Archetyp                | `archetype`            |
-| Ass                     | `ace`                  |
-| Attribut                | `attribute`            |
-| Aufschlag               | `serve`                |
-| Aufschläger             | `server`               |
-| Aufschlägerquote        | `serverWinProbability` |
-| Aufschlagfeld           | `serviceBox`           |
-| Aufschlagmix            | `serveMix`             |
-| Aufschlagseite          | `serviceSide`          |
-| Aufschlagtyp            | `serveType`            |
-| Aufsetzpunkt            | `bouncePoint`          |
-| Ausdauer                | `stamina`              |
-| Ausführung              | `execution`            |
-| Auslauf                 | `runOff`               |
-| Ausschwung              | `followThrough`        |
-| Balancing-Werte         | `balancing`            |
-| Benannter Bereich       | `namedArea`            |
-| Belag                   | `surface`              |
-| Breakball               | `breakPoint`           |
-| Changeover              | `changeover`           |
-| Doppelfehler            | `doubleFault`          |
-| Drehbuch                | `scenario`             |
-| Eignung                 | `suitability`          |
-| Eingabe                 | `input`                |
-| Einstand                | `deuce`                |
-| Endposition             | `endPosition`          |
-| Energie                 | `energy`               |
-| Entwickler-Werkzeuge    | `developerTools`       |
-| Entwicklermodus         | `developerMode`        |
-| Ereignis (ADR 0012)     | `event`                |
-| Ergebnisbildschirm      | `resultScreen`         |
-| Erholungsposition       | `recoveryPosition`     |
-| Erster Aufschläger      | `firstServer`          |
-| Erzwungener Fehler      | `forcedError`          |
-| Fähigkeit               | `skill`                |
-| Flugprofil              | `flightProfile`        |
-| Flugzeit                | `flightTime`           |
-| Game                    | `game`                 |
-| Games pro Satz          | `gamesPerSet`          |
-| Gelaufene Strecke       | `distanceCovered`      |
-| Geschwindigkeit         | `ballSpeed`            |
-| Geschwindigkeitsregler  | `speedControl`         |
-| Gewinner                | `winningPlayer`        |
-| Gewinnsätze             | `setsToWin`            |
-| Händigkeit              | `handedness`           |
-| Kick-Aufschlag          | `kickServe`            |
-| Kontaktpunkt            | `contactPoint`         |
-| Koordinate              | `coordinate`           |
-| Körpergröße             | `height`               |
-| Laufgeschwindigkeit     | `runningSpeed`         |
-| Linienabstand           | `lineMargin`           |
-| Linienball              | `lineBall`             |
-| Lob                     | `lob`                  |
-| Machbarkeit             | `feasibility`          |
-| Match-Konfiguration     | `matchConfig`          |
-| Match-Start             | `matchStart`           |
-| Match-Zustand           | `matchState`           |
-| Matchball               | `matchPoint`           |
-| Mentale Stärke          | `mentalStrength`       |
-| Momentum                | `momentum`             |
-| Münzwurf                | `coinToss`             |
-| Nächsten Punkt spielen  | `playPoint`            |
-| Netzspiel               | `netPlay`              |
-| Netzstelle              | `netSpot`              |
-| Neutraler Testspieler   | `neutral`              |
-| Nummer des Aufschlags   | `serveNumber`          |
-| Offenes Feld            | `openCourt`            |
-| Optimale Entfernung     | `optimalDistance`      |
-| Optimaler Schlagort     | `optimalHitPoint`      |
-| Persönlicher Anspruch   | `personalShotDemand`   |
-| Platzhälfte             | `courtHalf`            |
-| Power                   | `power`                |
-| Power-Aufschlag         | `powerServe`           |
-| Punkt (Spielstand)      | `point`                |
-| Punkt simulieren        | `simulatePoint`        |
-| Punktende               | `pointEnding`          |
-| Punktergebnis           | `pointResult`          |
-| Punktsimulation         | `pointSimulation`      |
-| Rallye                  | `rally`                |
-| Reaktionszeit           | `reactionTime`         |
-| Regeneration            | `regeneration`         |
-| Return                  | `return`               |
-| Risiko                  | `risk`                 |
-| Rückhand                | `backhand`             |
-| Rückhandtyp             | `backhandType`         |
-| Rückschläger            | `receiver`             |
-| Satz                    | `set`                  |
-| Satzball                | `setPoint`             |
-| Satzergebnis            | `setResult`            |
-| Satzpause               | `setBreak`             |
-| Schlag                  | `shot`                 |
-| Schlag-Ereignis         | `shotEvent`            |
-| Schlagauflösung         | `shotResolution`       |
-| Schlagender Spieler     | `hittingPlayer`        |
-| Schlagmix               | `shotMix`              |
-| Schlagseite             | `shotSide`             |
-| Schlagtyp               | `shotType`             |
-| Schlagwahl              | `shotChoice`           |
-| Schnelligkeit           | `quickness`            |
-| Schritt-Funktion        | `step`                 |
-| Seed                    | `seed`                 |
-| Selbstvertrauen         | `confidence`           |
-| Sicherheitsziel         | `safeTarget`           |
-| Situationsfilter        | `situationFilter`      |
-| Slice                   | `slice`                |
-| Slice-Aufschlag         | `sliceServe`           |
-| Spielball               | `gamePoint`            |
-| Spieler                 | `player`               |
-| Spielerposition         | `playerPosition`       |
-| Spielervorlage          | `playerTemplate`       |
-| Spielintelligenz        | `gameIntelligence`     |
-| Spielstand              | `score`                |
-| Spielstandverlauf       | `scoreLog`             |
-| Spielzustand (ADR 0003) | `gameState`            |
-| Stop                    | `dropShot`             |
-| Streuung                | `scatter`              |
-| Taktik                  | `tactics`              |
-| Teilstrom               | `rngStream`            |
-| Test-Punktquelle        | `pointSource`          |
-| Standardtaktik          | `defaultTactics`       |
-| Tendenz                 | `tendency`             |
-| Tiebreak                | `tiebreak`             |
-| Tiebreak-Punkte         | `tiebreakPoints`       |
-| Topspin                 | `topspin`              |
-| Übergabe                | `handover`             |
-| Unerzwungener Fehler    | `unforcedError`        |
-| Verbleibende Abweichung | `remainingDeviation`   |
-| Vorhand                 | `forehand`             |
-| Vorteil                 | `advantage`            |
-| Wichtigkeit             | `importance`           |
-| Winner                  | `winner`               |
-| Zählformat              | `scoringFormat`        |
-| Zeitreserve             | `timeReserve`          |
-| Zielposition            | `targetPosition`       |
-| Zielpunkt               | `targetPoint`          |
-| Zielseite               | `targetSide`           |
-| Zielwahl                | `targetChoice`         |
-| Zuschlag                | `surcharge`            |
-| Zwischenwerte           | `intermediateValues`   |
-| Zufallsgenerator        | `rng`                  |
+| Glossarbegriff          | Bezeichner           |
+| ----------------------- | -------------------- |
+| Ankunft                 | `arrival`            |
+| Ankunftsband            | `arrivalBand`        |
+| Ankunftsqualität        | `arrivalQuality`     |
+| Ansichtsmodus           | `viewMode`           |
+| Anspruch                | `shotDemand`         |
+| Archetyp                | `archetype`          |
+| Ass                     | `ace`                |
+| Attribut                | `attribute`          |
+| Aufschlag               | `serve`              |
+| Aufschläger             | `server`             |
+| Aufschlagfeld           | `serviceBox`         |
+| Aufschlagmix            | `serveMix`           |
+| Aufschlagseite          | `serviceSide`        |
+| Aufschlagtyp            | `serveType`          |
+| Aufsetzpunkt            | `bouncePoint`        |
+| Ausdauer                | `stamina`            |
+| Ausführung              | `execution`          |
+| Auslauf                 | `runOff`             |
+| Ausschwung              | `followThrough`      |
+| Balancing-Werte         | `balancing`          |
+| Benannter Bereich       | `namedArea`          |
+| Belag                   | `surface`            |
+| Breakball               | `breakPoint`         |
+| Changeover              | `changeover`         |
+| Doppelfehler            | `doubleFault`        |
+| Drehbuch                | `scenario`           |
+| Eignung                 | `suitability`        |
+| Eingabe                 | `input`              |
+| Einstand                | `deuce`              |
+| Endposition             | `endPosition`        |
+| Energie                 | `energy`             |
+| Entwickler-Werkzeuge    | `developerTools`     |
+| Entwicklermodus         | `developerMode`      |
+| Ereignis (ADR 0012)     | `event`              |
+| Ergebnisbildschirm      | `resultScreen`       |
+| Erholungsposition       | `recoveryPosition`   |
+| Erster Aufschläger      | `firstServer`        |
+| Erzwungener Fehler      | `forcedError`        |
+| Fähigkeit               | `skill`              |
+| Flugprofil              | `flightProfile`      |
+| Flugzeit                | `flightTime`         |
+| Game                    | `game`               |
+| Games pro Satz          | `gamesPerSet`        |
+| Gelaufene Strecke       | `distanceCovered`    |
+| Geschwindigkeit         | `ballSpeed`          |
+| Geschwindigkeitsregler  | `speedControl`       |
+| Gewinner                | `winningPlayer`      |
+| Gewinnsätze             | `setsToWin`          |
+| Händigkeit              | `handedness`         |
+| Kick-Aufschlag          | `kickServe`          |
+| Kontaktpunkt            | `contactPoint`       |
+| Koordinate              | `coordinate`         |
+| Körpergröße             | `height`             |
+| Laufgeschwindigkeit     | `runningSpeed`       |
+| Linienabstand           | `lineMargin`         |
+| Linienball              | `lineBall`           |
+| Lob                     | `lob`                |
+| Machbarkeit             | `feasibility`        |
+| Match-Konfiguration     | `matchConfig`        |
+| Match-Start             | `matchStart`         |
+| Match-Zustand           | `matchState`         |
+| Matchball               | `matchPoint`         |
+| Mentale Stärke          | `mentalStrength`     |
+| Momentum                | `momentum`           |
+| Münzwurf                | `coinToss`           |
+| Nächsten Punkt spielen  | `playPoint`          |
+| Netzspiel               | `netPlay`            |
+| Netzstelle              | `netSpot`            |
+| Neutraler Testspieler   | `neutral`            |
+| Nummer des Aufschlags   | `serveNumber`        |
+| Offenes Feld            | `openCourt`          |
+| Optimale Entfernung     | `optimalDistance`    |
+| Optimaler Schlagort     | `optimalHitPoint`    |
+| Persönlicher Anspruch   | `personalShotDemand` |
+| Platzhälfte             | `courtHalf`          |
+| Power                   | `power`              |
+| Power-Aufschlag         | `powerServe`         |
+| Punkt (Spielstand)      | `point`              |
+| Punkt simulieren        | `simulatePoint`      |
+| Punktende               | `pointEnding`        |
+| Punktsimulation         | `pointSimulation`    |
+| Rallye                  | `rally`              |
+| Reaktionszeit           | `reactionTime`       |
+| Regeneration            | `regeneration`       |
+| Return                  | `return`             |
+| Risiko                  | `risk`               |
+| Rückhand                | `backhand`           |
+| Rückhandtyp             | `backhandType`       |
+| Rückschläger            | `receiver`           |
+| Satz                    | `set`                |
+| Satzball                | `setPoint`           |
+| Satzergebnis            | `setResult`          |
+| Satzpause               | `setBreak`           |
+| Schlag                  | `shot`               |
+| Schlag-Ereignis         | `shotEvent`          |
+| Schlagauflösung         | `shotResolution`     |
+| Schlagender Spieler     | `hittingPlayer`      |
+| Schlagmix               | `shotMix`            |
+| Schlagseite             | `shotSide`           |
+| Schlagtyp               | `shotType`           |
+| Schlagwahl              | `shotChoice`         |
+| Schlagzahl              | `shotCount`          |
+| Schnelligkeit           | `quickness`          |
+| Schritt-Funktion        | `step`               |
+| Seed                    | `seed`               |
+| Selbstvertrauen         | `confidence`         |
+| Sicherheitsziel         | `safeTarget`         |
+| Situationsfilter        | `situationFilter`    |
+| Slice                   | `slice`              |
+| Slice-Aufschlag         | `sliceServe`         |
+| Spielball               | `gamePoint`          |
+| Spieler                 | `player`             |
+| Spielerposition         | `playerPosition`     |
+| Spielervorlage          | `playerTemplate`     |
+| Spielintelligenz        | `gameIntelligence`   |
+| Spielstand              | `score`              |
+| Spielzustand (ADR 0003) | `gameState`          |
+| Stop                    | `dropShot`           |
+| Streuung                | `scatter`            |
+| Taktik                  | `tactics`            |
+| Teilstrom               | `rngStream`          |
+| Standardtaktik          | `defaultTactics`     |
+| Tendenz                 | `tendency`           |
+| Textprotokoll           | `matchLog`           |
+| Tiebreak                | `tiebreak`           |
+| Tiebreak-Punkte         | `tiebreakPoints`     |
+| Topspin                 | `topspin`            |
+| Übergabe                | `handover`           |
+| Unerzwungener Fehler    | `unforcedError`      |
+| Verbleibende Abweichung | `remainingDeviation` |
+| Vorhand                 | `forehand`           |
+| Vorteil                 | `advantage`          |
+| Wichtigkeit             | `importance`         |
+| Winner                  | `winner`             |
+| Zählformat              | `scoringFormat`      |
+| Zeitreserve             | `timeReserve`        |
+| Zielposition            | `targetPosition`     |
+| Zielpunkt               | `targetPoint`        |
+| Zielseite               | `targetSide`         |
+| Zielwahl                | `targetChoice`       |
+| Zuschlag                | `surcharge`          |
+| Zwischenwerte           | `intermediateValues` |
+| Zufallsgenerator        | `rng`                |
 
 Ergänzung für Werte, die im Glossar als Aufzählung stehen (z. B. Schlagtypen, benannte Bereiche, Archetypen, Beläge): String-Literale in `camelCase`, englisch, z. B. `"topspin"`, `"slice"`, `"deepLeft"` (tief links), `"outClose"` (Aus knapp), `"outFar"` (Aus weit), `counterpuncher` (Konterspieler), `bigServer` (Aufschlagriese), `artist` (Künstler), `"deuce"` und `"advantage"` (Aufschlagseite), `"clay"`, `"grass"`, `"hardCourt"`. Neue Werte werden im Glossar oder im betroffenen Design-Dokument ergänzt, bevor sie im Code stehen.
 
