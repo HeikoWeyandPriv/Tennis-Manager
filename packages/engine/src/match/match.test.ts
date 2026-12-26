@@ -1,6 +1,7 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { TEST_BALANCING } from "../balancing/test-balancing";
+import type { Player } from "../player/player";
 import { createTestPlayer } from "../player/test-player";
 import { simulatePoint } from "../point-simulation/simulate-point";
 import { createRngStreams, nextInt } from "../rng/rng";
@@ -231,8 +232,28 @@ describe("match start: players, balancing values and court halves", () => {
     expect(balancing.net).not.toBe(TEST_BALANCING.net);
   });
 
+  // Every value differs from all others, so that a mixed-up attribute is noticed.
+  const DISTINCT_PLAYER: Player = {
+    technical: {
+      forehand: 11,
+      backhand: 12,
+      power: 13,
+      topspin: 14,
+      slice: 15,
+      dropShot: 16,
+      lob: 17,
+      netPlay: 18,
+      powerServe: 19,
+      kickServe: 20,
+      sliceServe: 21,
+    },
+    physical: { stamina: 22, quickness: 23, regeneration: 24 },
+    innate: { handedness: "left", height: 201, backhandType: "oneHanded", gameIntelligence: 25 },
+    mental: { mentalStrength: 26, confidence: 27 },
+  };
+
   it.each([A, B])("holds a copy of player %s without unknown fields", (id) => {
-    const player = PLAYERS[id];
+    const player = DISTINCT_PLAYER;
     const extended = {
       name: "Someone",
       technical: { ...player.technical, volley: 70 },
@@ -243,7 +264,7 @@ describe("match start: players, balancing values and court halves", () => {
     const copy = start({ players: { ...PLAYERS, [id]: extended } }).players[id];
     expect(copy).toEqual(player);
     // Also without unknown fields nothing may be shared with the caller.
-    const plainCopy = start({ players: PLAYERS }).players[id];
+    const plainCopy = start({ players: { ...PLAYERS, [id]: player } }).players[id];
     expect(plainCopy).not.toBe(player);
     for (const group of ["technical", "physical", "innate", "mental"] as const) {
       expect(plainCopy[group]).not.toBe(player[group]);
