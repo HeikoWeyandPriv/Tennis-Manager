@@ -103,7 +103,7 @@ Der Aufschläger steht immer auf der unteren Platzhälfte. Koordinaten sind abso
 
 ## Test-Punktquelle
 
-`tools/src/point-source.ts` ist ein Platzhalter, kein Teil der Engine. Sie zieht mit dem Teilstrom `pointSimulation` des Zufallsgenerators der Engine (ADR 0016) und einem eigenen Seed, wer den nächsten Punkt gewinnt, und gibt der Engine von außen die Eingabe „Punktergebnis“. Die Aufschlägerquote ist ein Parameter des Skripts und steht nicht in `config/`. Mit M2 entfällt die Punktquelle.
+`tools/src/point-source.ts` ist ein Platzhalter, kein Teil der Engine. Sie zieht mit dem Teilstrom `pointSimulation` des Zufallsgenerators der Engine (ADR 0016) und einem eigenen Seed, wer den nächsten Punkt gewinnt, und gibt der Engine von außen die Eingabe „Punktergebnis“. Die Aufschlägerquote ist ein Parameter des Skripts und steht nicht in `config/`. Mit Issue #172 entfällt die Punktquelle.
 
 ## `example`
 

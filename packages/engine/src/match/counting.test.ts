@@ -23,7 +23,23 @@ function serviceSides(start: MatchState, winningPlayers: readonly PlayerId[]): s
   return sides;
 }
 
+/** Every score within a game (4 is the advantage), written out by service side. */
+const GAME_SCORES = {
+  deuce: ["0:0", "1:1", "2:0", "0:2", "2:2", "3:1", "1:3", "3:3"],
+  advantage: ["1:0", "0:1", "2:1", "1:2", "3:0", "0:3", "3:2", "2:3", "4:3", "3:4"],
+} as const;
+
 describe("serviceSideOf", () => {
+  it.each([
+    ...GAME_SCORES.deuce.map((points) => ({ points, side: "deuce" })),
+    ...GAME_SCORES.advantage.map((points) => ({ points, side: "advantage" })),
+  ])("is the $side side at $points", ({ points, side }) => {
+    const [playerA, playerB] = points.split(":").map(Number);
+    const { score } = newMatch();
+    const at = { ...score, points: { playerA: playerA!, playerB: playerB! } };
+    expect(serviceSideOf(at)).toBe(side);
+  });
+
   it("starts on the deuce side and changes after every point, also at deuce and advantage", () => {
     // 3:3, advantage A, deuce, advantage B, deuce, advantage A.
     const sides = serviceSides(newMatch(), [A, A, A, B, B, B, A, B, B, A, A]);

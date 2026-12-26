@@ -224,23 +224,30 @@ describe("match start: players, balancing values and court halves", () => {
   const start = (changes: Partial<Parameters<typeof startTestMatch>[0]> = {}): MatchState =>
     startTestMatch({ scoringFormat: STANDARD_SCORING_FORMAT, seed: 1, ...changes });
 
-  it("holds copies of both players and the balancing values", () => {
-    const state = start({ players: PLAYERS });
-    expect(state.players).toEqual(PLAYERS);
-    expect(state.players.playerA).not.toBe(PLAYER_A);
-    expect(state.players.playerA.technical).not.toBe(PLAYER_A.technical);
-    expect(state.balancing).toEqual(TEST_BALANCING);
-    expect(state.balancing).not.toBe(TEST_BALANCING);
-    expect(state.balancing.net).not.toBe(TEST_BALANCING.net);
+  it("holds copies of the balancing values", () => {
+    const { balancing } = start();
+    expect(balancing).toEqual(TEST_BALANCING);
+    expect(balancing).not.toBe(TEST_BALANCING);
+    expect(balancing.net).not.toBe(TEST_BALANCING.net);
   });
 
-  it("does not take over unknown fields of a player", () => {
-    const named = {
-      ...PLAYER_A,
+  it.each([A, B])("holds a copy of player %s without unknown fields", (id) => {
+    const player = PLAYERS[id];
+    const extended = {
       name: "Someone",
-      technical: { ...PLAYER_A.technical, volley: 70 },
+      technical: { ...player.technical, volley: 70 },
+      physical: { ...player.physical, weight: 80 },
+      innate: { ...player.innate, birthplace: "Somewhere" },
+      mental: { ...player.mental, mood: 60 },
     };
-    expect(start({ players: { playerA: named, playerB: PLAYER_B } }).players).toEqual(PLAYERS);
+    const copy = start({ players: { ...PLAYERS, [id]: extended } }).players[id];
+    expect(copy).toEqual(player);
+    // Also without unknown fields nothing may be shared with the caller.
+    const plainCopy = start({ players: PLAYERS }).players[id];
+    expect(plainCopy).not.toBe(player);
+    for (const group of ["technical", "physical", "innate", "mental"] as const) {
+      expect(plainCopy[group]).not.toBe(player[group]);
+    }
   });
 
   it.each([A, B])("rejects a missing or invalid player %s", (id) => {
@@ -288,31 +295,47 @@ describe("playing the next point", () => {
     return results;
   }
 
+  const A_BELOW = { playerA: "lower", playerB: "upper" } as const;
+  const A_ABOVE = { playerA: "upper", playerB: "lower" } as const;
+
   it.each([
-    { server: A, serverHalf: "lower" as const },
-    { server: B, serverHalf: "upper" as const },
-  ])("plays the simulated point of the state and counts it, server $server", (entry) => {
-    for (const seed of SEEDS) {
-      // The second point: other service side and streams that are already in use.
-      const state = step(start(seed, entry.server), { kind: "playPoint" }).state;
-      const expected = simulatePoint(
-        { ...entry, players: PLAYERS, serviceSide: "advantage", rngStreams: state.rngStreams },
-        TEST_BALANCING,
-      );
-      const { state: next, events } = step(state, { kind: "playPoint" });
-      expect(events.slice(0, -1)).toEqual(expected.shotEvents);
-      expect(events.at(-1)).toEqual({
-        kind: "point",
-        winningPlayer: expected.winningPlayer,
-        pointEnding: expected.pointEnding,
-        score: next.score,
-        importance: IMPORTANCE.normal,
-      });
-      const counted = step(state, { kind: "pointResult", winningPlayer: expected.winningPlayer });
-      expect(next).toEqual({ ...counted.state, rngStreams: expected.rngStreams });
-      expect(next.rngStreams.pointSimulation).not.toEqual(state.rngStreams.pointSimulation);
-    }
-  });
+    { server: A, courtHalves: A_BELOW, serverHalf: "lower" as const },
+    { server: B, courtHalves: A_BELOW, serverHalf: "upper" as const },
+    { server: A, courtHalves: A_ABOVE, serverHalf: "upper" as const },
+    { server: B, courtHalves: A_ABOVE, serverHalf: "lower" as const },
+  ])(
+    "plays and counts the simulated points of a game: $server serves from the $serverHalf half",
+    ({ server, courtHalves, serverHalf }) => {
+      for (const seed of SEEDS) {
+        // The halves are set directly, as they will be after a changeover (issue #174).
+        let state: MatchState = { ...start(seed, server), courtHalves };
+        for (let point = 0; state.server === server; point += 1) {
+          const expected = simulatePoint(
+            {
+              players: PLAYERS,
+              server,
+              serverHalf,
+              serviceSide: point % 2 === 0 ? "deuce" : "advantage",
+              rngStreams: state.rngStreams,
+            },
+            TEST_BALANCING,
+          );
+          const { winningPlayer, pointEnding, shotEvents, rngStreams } = expected;
+          const counted = step(state, { kind: "pointResult", winningPlayer });
+          const [pointEvent, ...laterEvents] = counted.events;
+          const result = step(state, { kind: "playPoint" });
+          expect(result.events).toEqual([
+            ...shotEvents,
+            { ...pointEvent, pointEnding },
+            ...laterEvents,
+          ]);
+          expect(result.state).toEqual({ ...counted.state, rngStreams });
+          expect(rngStreams.pointSimulation).not.toEqual(state.rngStreams.pointSimulation);
+          state = result.state;
+        }
+      }
+    },
+  );
 
   it("plays a service game to its end, the same for the same seed", () => {
     for (const seed of SEEDS) {

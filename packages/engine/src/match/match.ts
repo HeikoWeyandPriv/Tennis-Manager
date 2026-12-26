@@ -47,7 +47,7 @@ const TIEBREAK_POINTS_PER_CHANGEOVER = 6;
 type Resolution = { readonly state: MatchState; readonly laterEvents: readonly MatchEvent[] };
 
 /** A point before it is counted, played by the engine or given from outside. */
-type PlayedPoint = {
+type UncountedPoint = {
   readonly winningPlayer: PlayerId;
   readonly pointEnding: PointEnding | null;
   readonly shotEvents: readonly ShotEvent[];
@@ -67,8 +67,8 @@ function readPlayers(players: MatchConfig["players"]): MatchState["players"] {
 }
 
 /**
- * Copies the balancing values for the match state. Their completeness and ranges are
- * checked by the compiler and the tests of the configuration, not here (ADR 0013).
+ * Copies the balancing values for the match state. Only a missing object is rejected: the
+ * compiler ensures completeness, the tests of the configuration check ranges (ADR 0013).
  */
 function readBalancing(balancing: Balancing): Balancing {
   const raw: unknown = balancing;
@@ -152,7 +152,7 @@ function assertValidInput(input: unknown): void {
 }
 
 /** Plays the next point, or takes its given winner; nothing is counted yet. */
-function resolveInput(state: MatchState, input: MatchInput): PlayedPoint {
+function resolveInput(state: MatchState, input: MatchInput): UncountedPoint {
   if (input.kind === "pointResult") {
     return {
       winningPlayer: input.winningPlayer,

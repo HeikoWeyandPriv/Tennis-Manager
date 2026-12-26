@@ -4,7 +4,8 @@
  */
 
 // The lists are the single source: types and validation are derived from them, so an
-// attribute cannot be added to one and forgotten in the other.
+// attribute cannot be added to one and forgotten in the other. Only `copyPlayer` names them
+// again; the compiler reports an attribute missing there.
 const TECHNICAL_ATTRIBUTES = [
   "forehand",
   "backhand",
