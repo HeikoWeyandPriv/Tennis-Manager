@@ -90,8 +90,12 @@ const DETAIL_INDENT = " ".repeat(6);
 const LONG_LAYOUT = { separator: "\n\n", markerIndent: "" };
 const SHORT_LAYOUT = { separator: "\n", markerIndent: " ".repeat(4) };
 
+function otherPlayer(player: PlayerId): PlayerId {
+  return player === "playerA" ? "playerB" : "playerA";
+}
+
 function otherLabel(player: PlayerId): string {
-  return PLAYER_LABEL[player === "playerA" ? "playerB" : "playerA"];
+  return PLAYER_LABEL[otherPlayer(player)];
 }
 
 function decimal(value: number, digits = 1): string {
@@ -220,8 +224,7 @@ const DEUCE_POINTS = 3;
 
 /** Two counts in the order A:B, or with the given player first. */
 function pair(counts: PerPlayer, firstPlayer: PlayerId = "playerA"): string {
-  const secondPlayer: PlayerId = firstPlayer === "playerA" ? "playerB" : "playerA";
-  return `${String(counts[firstPlayer])}:${String(counts[secondPlayer])}`;
+  return `${String(counts[firstPlayer])}:${String(counts[otherPlayer(firstPlayer)])}`;
 }
 
 /** Shows the points of a game: 15:30, Einstand, Vorteil A. */
@@ -245,14 +248,14 @@ function pointsText(score: MatchScore): string {
 
 /**
  * Shows a set result the usual tennis way, in the order A:B or with the given player first:
- * 6:4, or 7:6 (5) after a tiebreak, where the number in brackets is the tiebreak points of the set's loser
- * (Issue #100; "Satzergebnis" in docs/design/glossar.md).
+ * 6:4, or 7:6 (5) after a tiebreak, where the number in brackets is the tiebreak points of
+ * the set's loser (Issue #100; "Satzergebnis" in docs/design/glossar.md).
  */
 function setResultText(setResult: SetResult, firstPlayer: PlayerId = "playerA"): string {
   if (setResult.tiebreak === null) {
     return pair(setResult.games, firstPlayer);
   }
-  const loser: PlayerId = setResult.winningPlayer === "playerA" ? "playerB" : "playerA";
+  const loser = otherPlayer(setResult.winningPlayer);
   return `${pair(setResult.games, firstPlayer)} (${String(setResult.tiebreak[loser])})`;
 }
 
@@ -481,7 +484,7 @@ const names = (map: ReadonlyMap<string, unknown>): string => [...map.keys()].joi
 const USAGE = [
   "Aufruf: pnpm tool match-log [Optionen]",
   "  --seed <Zahl>                     Seed des Matches (Standard 1)",
-  "  --bis <Stopp>                     punkt, game, satz oder match: Ende des Protokolls (Standard game)",
+  `  --bis <Stopp>                     Ende des Protokolls: ${names(STOPS)} (Standard game)`,
   `  --spieler-a, --spieler-b <Name>   Spielervorlage: ${names(TEMPLATES)} (Standard neutral)`,
   `  --hand-a, --hand-b <Hand>         ${names(HANDS)} (Standard rechts)`,
   "  --attribut-a, --attribut-b <Name>=<Wert>",

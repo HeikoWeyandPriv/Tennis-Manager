@@ -110,6 +110,12 @@ pnpm tool match-log --seed 5 --bis match --kurz
 ```
 
 ```
+Match-Seed 5 | Erster Aufschläger: A
+
+Punkt 1 | 0:0 | Aufschlag A, Einstandseite | Wichtigkeit 0 (normaler Punkt) | Punkt für B: Erzwungener Fehler nach 5 Schlägen | 0:15
+
+...
+
     >>> GAME für B – der Satz ist entschieden
     === SATZ für B: 6:7 (2), Sätze 0:1 ===
     --- SATZPAUSE: Seitenwechsel, A jetzt unten ---
@@ -130,9 +136,9 @@ Punkt 200 | 0:40 | Aufschlag B, Vorteilseite | Wichtigkeit 5 (Matchball) | Punkt
 ```
 
 - **Punktnummern** laufen über das ganze Match durch.
-- **Game:** Sobald ein Satz beendet ist, nennt die Zeile auch den Stand in Sätzen.
+- **Game:** Sobald ein Satz beendet ist, nennt die Zeile auch den Stand in Sätzen. Beim Game, das den Satz entscheidet, steht er erst in der folgenden Zeile zum Satz.
 - **Satzpause:** Die Zeile sagt, ob die Spieler die Platzhälfte tauschen. Das tun sie nur nach einem Satz mit ungerader Zahl von Games.
-- **Matchende:** Nur diese letzte Zeile ist aus Sicht des Siegers geschrieben, auch die Satzergebnisse in der Klammer. Überall sonst steht Spieler A vor Spieler B. Im Beispiel endet der dritte Satz deshalb in seiner eigenen Zeile 4:6 und in der letzten Zeile 6:4.
+- **Matchende:** Nur diese letzte Zeile ist aus Sicht des Gewinners geschrieben, auch die Satzergebnisse in der Klammer. Überall sonst steht Spieler A vor Spieler B. Im Beispiel endet der dritte Satz deshalb in seiner eigenen Zeile 4:6 und in der letzten Zeile 6:4.
 
 ### Koordinaten und Ausgabe
 
