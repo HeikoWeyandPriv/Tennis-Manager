@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { STANDARD_SCORING_FORMAT, step } from "@tennis-manager/engine";
-import type { MatchConfig, PlayerId } from "@tennis-manager/engine";
+import type { PlayerId } from "@tennis-manager/engine";
 import { playMatch } from "./match-play.ts";
 import { createPointSource } from "./point-source.ts";
 import { formatMatch, formatRandomMatch, formatScenario } from "./score-log.ts";
@@ -10,7 +10,7 @@ const SERVER_RATE = 0.65;
 
 function randomMatch(matchSeed: number, pointSourceSeed: number, rate: number) {
   const source = createPointSource(pointSourceSeed, rate);
-  const config: MatchConfig = { scoringFormat: STANDARD_SCORING_FORMAT, seed: matchSeed };
+  const config = { scoringFormat: STANDARD_SCORING_FORMAT, seed: matchSeed };
   return playMatch(config, (state) => source.next(state.server));
 }
 

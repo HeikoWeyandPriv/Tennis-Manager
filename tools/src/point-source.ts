@@ -1,6 +1,6 @@
 // Test point source (Test-Punktquelle) for M1: a stand-in that gives the engine the input
 // "point result" from outside. It is a helper in tools/, not part of the engine, and goes
-// away with M2 (docs/design/README.md, "M1-Präzisierungen (Issue #94)").
+// away with issue #172 (docs/design/README.md, "M1-Präzisierungen (Issue #94)").
 import { createRngStreams, nextFloat } from "@tennis-manager/engine";
 import type { PlayerId, RngStream } from "@tennis-manager/engine";
 

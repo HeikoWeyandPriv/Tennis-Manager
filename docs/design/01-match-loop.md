@@ -20,6 +20,7 @@ Aufschlag:
 
 - Den **ersten Aufschläger** bestimmt immer ein **Münzwurf**, den die Engine einmal beim Match-Start aus dem Seed zieht (kein `Math.random`, siehe [ADR 0003](../architecture/adr/0003-trennung-engine-oberflaeche-darstellung.md)). Im MVP kann der Spieler ihn nicht wählen. Für Tests und Massentests kann die Match-Konfiguration den ersten Aufschläger zusätzlich vorgeben; diese Vorgabe ist nur eine Eingabe der Engine und nicht in der Oberfläche sichtbar. Die spätere Wahl von Aufschlag oder Return durch den Gewinner des Münzwurfs ist Issue #86.
 - Der Aufschlag wechselt nach jedem Game.
+- Jedes Game und jeder Tiebreak beginnt auf der **Einstandseite**. Danach wechselt die Aufschlagseite nach jedem Punkt, auch bei Einstand und Vorteil.
 - Im Tiebreak schlägt ein Spieler den ersten Punkt auf, danach wechselt der Aufschlag alle zwei Punkte.
 - Im folgenden Satz schlägt der Spieler auf, der im Tiebreak zuerst zurückgeschlagen hat.
 
@@ -30,12 +31,15 @@ Die **Match-Konfiguration** ist die vollständige Eingabe, mit der die Engine ei
 - Zählformat (siehe unten)
 - Belag
 - beide Spieler mit allen Attributen einschließlich Körpergröße, Händigkeit und Rückhandtyp (Aufbau und Prüfung siehe [05 Attribute](05-attribute.md#spieler-in-der-match-konfiguration)); ab M3 auch mit Start-Tendenzen
+- Balancing-Werte: Sie gelten für das ganze Match, auch wenn sie sich danach ändern (Issue #175)
 - Seed
 - optional: erster Aufschläger (nur für Tests und Massentests, sonst Münzwurf aus dem Seed)
 
-**Hinweis zu M1:** Die M1-Engine nimmt nur **Zählformat, Seed und optional den ersten Aufschläger** an. Die Spieler kommen mit M2 dazu (Struktur entschieden in Issue #110), ihre Start-Tendenzen mit M3 (Issue #45). Auch der Belag folgt später.
+**Stand der Umsetzung:** Die Engine nimmt alles außer dem Belag an. Er folgt später, die Start-Tendenzen kommen mit M3 (Issue #45).
 
-Gleiche Match-Konfiguration und gleicher Seed ergeben exakt dasselbe Match, auch denselben Münzwurf. Zur Match-Konfiguration gehört die Händigkeit: Sie folgt nicht aus dem Seed.
+**Platzhälften:** Spieler A beginnt immer auf der unteren Platzhälfte, Spieler B auf der oberen. Der Münzwurf bestimmt nur den ersten Aufschläger (Issue #175).
+
+Gleiche Match-Konfiguration einschließlich Seed ergibt exakt dasselbe Match, auch denselben Münzwurf. Zur Match-Konfiguration gehört die Händigkeit: Sie folgt nicht aus dem Seed.
 
 ### Zählformat
 

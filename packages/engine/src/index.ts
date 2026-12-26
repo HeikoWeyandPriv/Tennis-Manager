@@ -21,7 +21,7 @@ export type {
   SetEvent,
 } from "./match/match-event";
 export type { Importance } from "./match/importance";
-export type { MatchInput, PointResultInput } from "./match/match-input";
+export type { MatchInput, PlayPointInput, PointResultInput } from "./match/match-input";
 export type {
   MatchScore,
   MatchState,

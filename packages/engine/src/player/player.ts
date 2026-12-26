@@ -4,7 +4,8 @@
  */
 
 // The lists are the single source: types and validation are derived from them, so an
-// attribute cannot be added to one and forgotten in the other.
+// attribute cannot be added to one and forgotten in the other. Only `copyPlayer` names them
+// again; the compiler reports an attribute missing there.
 const TECHNICAL_ATTRIBUTES = [
   "forehand",
   "backhand",
@@ -111,4 +112,38 @@ export function assertValidPlayer(player: unknown): void {
   assertOneOf("innate.handedness", field("handedness"), HANDEDNESS_VALUES);
   assertIntegerInRange("innate.height", field("height"), MIN_HEIGHT, MAX_HEIGHT);
   assertOneOf("innate.backhandType", field("backhandType"), BACKHAND_TYPES);
+}
+
+/**
+ * Copies a player with the known attributes only, so that additional fields of the caller,
+ * e.g. a name, never get into the match state (docs/design/05-attribute.md).
+ */
+export function copyPlayer({ technical, physical, innate, mental }: Player): Player {
+  return {
+    technical: {
+      forehand: technical.forehand,
+      backhand: technical.backhand,
+      power: technical.power,
+      topspin: technical.topspin,
+      slice: technical.slice,
+      dropShot: technical.dropShot,
+      lob: technical.lob,
+      netPlay: technical.netPlay,
+      powerServe: technical.powerServe,
+      kickServe: technical.kickServe,
+      sliceServe: technical.sliceServe,
+    },
+    physical: {
+      stamina: physical.stamina,
+      quickness: physical.quickness,
+      regeneration: physical.regeneration,
+    },
+    innate: {
+      handedness: innate.handedness,
+      height: innate.height,
+      backhandType: innate.backhandType,
+      gameIntelligence: innate.gameIntelligence,
+    },
+    mental: { mentalStrength: mental.mentalStrength, confidence: mental.confidence },
+  };
 }

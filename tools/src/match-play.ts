@@ -1,5 +1,6 @@
 // Plays a match through the engine's step function with points from outside.
 // Shared by the score log script and the tests (docs/design/README.md, Issue #94).
+import { BALANCING, createPlayer, PLAYER_TEMPLATES } from "@tennis-manager/config";
 import { startMatch, step } from "@tennis-manager/engine";
 import type { MatchConfig, MatchState, PlayerId, StepResult } from "@tennis-manager/engine";
 
@@ -15,9 +16,15 @@ export type PlayedPoint = {
   readonly result: StepResult;
 };
 
+/**
+ * Configuration of a match whose points come from outside. The players and the balancing
+ * values have no effect then, so neutral players are added here (until issue #172).
+ */
+export type GivenPointsConfig = Omit<MatchConfig, "players" | "balancing">;
+
 /** A match played through the step function. */
 export type PlayedMatch = {
-  readonly config: MatchConfig;
+  readonly config: GivenPointsConfig;
   readonly initialState: MatchState;
   readonly points: readonly PlayedPoint[];
   readonly finalState: MatchState;
@@ -31,10 +38,15 @@ const MAX_POINTS = 10_000;
  * Playing also stops after the match end event, so no input after the end is sent.
  */
 export function playMatch(
-  config: MatchConfig,
+  config: GivenPointsConfig,
   chooseWinner: (state: MatchState, number: number) => PlayerId | null,
 ): PlayedMatch {
-  const initialState = startMatch(config);
+  const neutral = createPlayer(PLAYER_TEMPLATES.neutral, "right");
+  const initialState = startMatch({
+    ...config,
+    players: { playerA: neutral, playerB: neutral },
+    balancing: BALANCING,
+  });
   const points: PlayedPoint[] = [];
   let state = initialState;
   for (let number = 1; number <= MAX_POINTS; number += 1) {
@@ -59,7 +71,7 @@ export function playMatch(
 }
 
 /** Plays a fixed sequence of point winners (a scenario, "Drehbuch"). */
-export function playPoints(config: MatchConfig, winners: readonly PlayerId[]): PlayedMatch {
+export function playPoints(config: GivenPointsConfig, winners: readonly PlayerId[]): PlayedMatch {
   return playMatch(config, (_state, number) => winners[number - 1] ?? null);
 }
 

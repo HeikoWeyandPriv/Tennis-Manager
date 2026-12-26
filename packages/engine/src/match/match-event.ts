@@ -1,11 +1,12 @@
 /**
  * Events of the step function (ADR 0015, ADR 0012), told apart by `kind`.
  */
+import type { PointEnding, ShotEvent } from "../point-simulation/shot-event";
 import type { Importance } from "./importance";
 import type { MatchScore, PlayerId, SetResult } from "./match-state";
 
-// Every event of a step carries the same score: the one after the whole step is
-// resolved, i.e. the score of the new state (ADR 0015, supplements from #97 and #98).
+// Every event of a step except the shots carries the same score: the one after the whole
+// step is resolved, i.e. the score of the new state (ADR 0015, supplements from #97 and #98).
 
 /** Event: a point was played. */
 export type PointEvent = {
@@ -14,6 +15,8 @@ export type PointEvent = {
   readonly score: MatchScore;
   /** Importance of the played point (not of the next one), ADR 0015. */
   readonly importance: Importance;
+  /** `null` if the point was not played but given by the input "pointResult"; goes with #172. */
+  readonly pointEnding: PointEnding | null;
 };
 
 /** Event: a game ended (a tiebreak counts as one game). */
@@ -55,7 +58,7 @@ export type SetBreakEvent = {
 
 /**
  * All events of the step function, in the order
- * point -> game -> set -> changeover or setBreak, or match (ADR 0015).
+ * shots -> point -> game -> set -> changeover or setBreak, or match (ADR 0015).
  */
 export type MatchEvent =
-  PointEvent | GameEvent | SetEvent | ChangeoverEvent | SetBreakEvent | MatchEndEvent;
+  ShotEvent | PointEvent | GameEvent | SetEvent | ChangeoverEvent | SetBreakEvent | MatchEndEvent;

@@ -60,8 +60,8 @@ Beide sind Workspace-Pakete (ADR 0004) und werden von `pnpm typecheck`, `pnpm li
 
 ## Datenfluss
 
-1. Die Oberfläche übergibt der Engine den aktuellen **Spielzustand** und eine **Eingabe** (z. B. geänderte Tendenzen, „nächsten Punkt spielen“). Es gibt eine Schritt-Funktion; die Eingabeart steht im Feld `kind`, ungültige Eingaben werden als Fehler abgelehnt (ADR 0015). Einen einzelnen Punkt ohne Match spielt `simulatePoint` (Issue #149).
-2. Die Engine liefert den **neuen Spielzustand** und **Ereignisse** (z. B. die Schläge eines Punkts).
+1. Die Oberfläche übergibt der Engine den aktuellen **Spielzustand** und eine **Eingabe** („Nächsten Punkt spielen“). Es gibt eine Schritt-Funktion; die Eingabeart steht im Feld `kind`, ungültige Eingaben werden als Fehler abgelehnt (ADR 0015). Den Zustand hält der Aufrufer (Oberfläche oder Werkzeug); er enthält alles zum Weiterspielen, auch Spieler und Balancing-Werte. Einen einzelnen Punkt ohne Match spielt `simulatePoint` (Issue #149).
+2. Die Engine liefert den **neuen Spielzustand** und **Ereignisse** (die Schläge des Punkts, dann Punkt, Game, Satz usw.).
 3. Die Match-Darstellung animiert die Ereignisse; die Oberfläche zeigt den neuen Zustand.
 4. Die Persistenz speichert den Spielzustand bei Bedarf.
 
@@ -70,7 +70,7 @@ Beide sind Workspace-Pakete (ADR 0004) und werden von `pnpm typecheck`, `pnpm li
 - Die Engine ist **deterministisch**: Zufall nur über den Zufallsgenerator mit Seed (Teilströme je Zweck, ADR 0016), dessen Zustand Teil des Spielzustands ist; die Oberfläche erzeugt den Start-Seed.
 - Der Spielzustand ist **reine, serialisierbare Daten**.
 - Die Darstellung **erfindet nichts**, sie visualisiert nur Engine-Ereignisse.
-- Keine Spiellogik in React-Komponenten, Stores oder der Darstellung.
+- Keine Spiellogik in React-Komponenten, Stores oder der Darstellung: Alles, was auf dem Feld passiert, berechnet die Engine. Wann der nächste Punkt gespielt wird und wann die Taktik geändert werden darf, entscheidet die Oberfläche (ADR 0003).
 
 ## Code-Konventionen
 

@@ -86,9 +86,10 @@ function setResultsText(setResults: readonly SetResult[]): string {
   return setResults.map(setResultText).join(", ");
 }
 
-/** The marker line of an event, or `null` for the point event (it has its own line). */
+/** The marker line of an event, or `null` for a shot and for the point (it has its own line). */
 function markerText(event: MatchEvent, endsSet: boolean): string | null {
   switch (event.kind) {
+    case "shot":
     case "point":
       return null;
     case "game": {
