@@ -2,7 +2,7 @@
 
 - **Status:** angenommen
 - **Datum:** 2026-10-28
-- **Issue:** #2, präzisiert durch #175
+- **Issue:** #2, präzisiert durch #175, ergänzt durch #188
 
 ## Kontext
 
@@ -23,7 +23,7 @@ Die gesamte Spiellogik liegt in einer **eigenständigen Engine**:
 - **Schnittstelle:** Die Engine erhält einen Zustand und Eingaben und liefert einen neuen Zustand und Ereignisse. Sie hält keinen versteckten Zustand.
 - **Spielzustand als reine Daten:** vollständig als JSON serialisierbar (keine Klasseninstanzen mit Verhalten, keine Funktionen, keine zyklischen Referenzen).
 - **Deterministisch:** Zufall nur über einen eigenen Zufallsgenerator mit Seed, dessen Zustand Teil des Spielzustands ist. Gleicher Zustand und gleiche Eingaben ergeben immer dasselbe Ergebnis. `Math.random`, Systemzeit und ähnliche Quellen sind in der Engine verboten.
-- **Ereignisse für die Darstellung:** Die Engine liefert pro Punkt eine Abfolge von Ereignissen (Schläge mit Typ, Ergebnis und Koordinaten; seit Issue #51 Koordinaten statt Zielzonen, Felder siehe ADR 0012). Die Darstellung animiert ausschließlich diese Ereignisse und erfindet nichts hinzu.
+- **Ereignisse für die Darstellung:** Die Engine liefert pro Punkt eine Abfolge von Ereignissen (Schläge mit Typ, Ergebnis und Koordinaten; seit Issue #51 Koordinaten statt Zielzonen, Felder siehe ADR 0012). Die Darstellung animiert ausschließlich diese Ereignisse und erfindet nichts hinzu. **Einzige Ausnahme (Ergänzung aus #188):** Nach dem Punktende darf sie den Ball kurz geradeaus ausrollen lassen; ein Netzball bleibt liegen. Das ist reine Optik und ändert weder Marker noch Spielstand oder Ergebnis (`docs/design/06-darstellung.md`).
 - **Balancing-Werte** werden der Engine als Konfiguration übergeben und nicht im Code festgelegt. Ein Match bekommt sie beim Match-Start und führt sie in seinem Zustand mit (ADR 0015); die Engine merkt sie sich nicht global.
 
 ## Begründung

@@ -13,11 +13,13 @@ Fest entschiedene Maße und Grenzen werden nicht balanciert und stehen als benan
 
 ## Animationstempo
 
-| Parameter            | Platzhalter             | Anmerkung                                                                                             |
-| -------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------- |
-| Reglerstufen         | 1x, 1,25x, 1,5x, 2x, 4x | Startwerte (entschieden, Issue #14); 1x entspricht etwa der realen Geschwindigkeit eines Ballwechsels |
-| Standardstufe        | 1x                      | Start jedes Matches; Stufe gilt im MVP nur pro Match                                                  |
-| Richtwert Matchdauer | keiner                  | bewusst kein Zeitziel; gegebenenfalls später aus gemessener Spielzeit des Prototyps ableiten          |
+| Parameter              | Platzhalter             | Anmerkung                                                                                             |
+| ---------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------- |
+| Reglerstufen (ab M8)   | 1x, 1,25x, 1,5x, 2x, 4x | Startwerte (entschieden, Issue #14); 1x entspricht etwa der realen Geschwindigkeit eines Ballwechsels |
+| Standardstufe          | 1x                      | Start jedes Matches; Stufe gilt im MVP nur pro Match                                                  |
+| Tempo des Vorspulens   | 4x                      | entschieden (Issue #188); gilt auch für Schlussbild und Einblendungen                                 |
+| Dauer des Schlussbilds | 2 s                     | Startwert bei 1x (Issue #188); gilt nur beim Durchlaufen und Vorspulen                                |
+| Richtwert Matchdauer   | keiner                  | bewusst kein Zeitziel; gegebenenfalls später aus gemessener Spielzeit des Prototyps ableiten          |
 
 ## Archetypen im MVP
 
