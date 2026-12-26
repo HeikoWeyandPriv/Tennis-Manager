@@ -8,102 +8,67 @@ pnpm tool <name> [Argumente]
 
 Die Skripte laufen mit `tsx`, damit sie die Engine laden können (ADR 0017). Voraussetzung: `pnpm install`. Nach einem Branch-Wechsel oder Merge erneut ausführen: Kommt eine Abhängigkeit dazu, bricht das Werkzeug sonst mit `ERR_MODULE_NOT_FOUND` ab.
 
-## `score-log` – Spielstandverlauf für die Abnahme von M1
+## `match-log` – Textprotokoll
 
-Gibt ein Match als lesbaren deutschen Text aus. Pro Punkt steht eine Zeile in der Reihenfolge Punkt | Aufschläger | Wichtigkeit (Stufe und Bezeichnung, z. B. „Breakball“) | Gewinner des Punkts | Spielstand im Aufschlagspiel oder Tiebreak nach dem Punkt:
-
-```
-Punkt  15 | Aufschläger B | Wichtigkeit 1 (Einstand oder 30:30) | Punkt für A | Vorteil A
-Punkt  16 | Aufschläger B | Wichtigkeit 3 (Breakball) | Punkt für A | Game
-    >>> GAME für A: Games 2:0
-```
-
-Beendet der Punkt ein Game, steht dort „Game“; im Tiebreak steht „Tiebreak 3:2“, am Ende des Tiebreaks dessen Endstand. Games im Satz und Sätze im Match stehen nur in den eingerückten Markierungszeilen, also wenn sie sich ändern. Game, Satz, Tiebreak-Beginn, Changeover, Satzpause und Matchende stehen als eigene Markierungszeilen dazwischen.
-
-Die Wichtigkeit gilt für den gespielten Punkt, also für den Stand vor ihm. Ein Tiebreak ist ein Game und hat daher keinen Spielball und keinen Breakball (`docs/design/01-match-loop.md`, „Wichtigkeit“). Dort heißt Stufe 2 „Tiebreak-Punkt“ und Stufe 3 „Tiebreak-Gleichstand“.
-
-Satzergebnisse stehen immer aus Sicht A:B, nach einem Tiebreak mit den Tiebreak-Punkten des Satzverlierers in Klammern, z. B. `6:4, 7:6 (5)` oder `6:7 (5)`. Die Schlusszeile nennt so alle Satzergebnisse (`Endstand nach 154 Punkten: 5:7, 6:7 (4)`). Läuft das Match noch, nennt sie auch den Aufschläger des nächsten Punkts.
-
-### Zufälliges Beispielmatch
+Spielt ein Match mit der echten Punktsimulation und den Balancing-Werten aus `config/` und gibt es Punkt für Punkt und Schlag für Schlag als deutschen Text aus. Zurzeit endet das Protokoll nach einem Punkt oder nach einem Aufschlagspiel; Satz (#174) und ganzes Match (#143) folgen.
 
 ```
-pnpm tool score-log --match-seed 1 --punktquelle-seed 1 --aufschlaeger-quote 65
-```
-
-Spielt ein vollständiges Standard-Match (2 Gewinnsätze, 6 Games, Tiebreak bis 7).
-
-| Option                        | Bedeutung                                                                                     | Standard |
-| ----------------------------- | --------------------------------------------------------------------------------------------- | -------- |
-| `--match-seed <Zahl>`         | Seed des Matches (Münzwurf um den ersten Aufschlag)                                           | 1        |
-| `--punktquelle-seed <Zahl>`   | Seed der Test-Punktquelle (die Punkte)                                                        | 1        |
-| `--aufschlaeger-quote <Zahl>` | Wahrscheinlichkeit in Prozent, dass der Aufschläger den Punkt gewinnt (größer 0, kleiner 100) | 65       |
-
-Seeds sind ganze Zahlen von 0 bis 4294967295. Gleiche Seeds und gleiche Quote ergeben immer dieselbe Ausgabe.
-
-### Drehbücher
-
-Vier feste Punktfolgen (Daten in `tools/src/scenarios.ts`), die zugleich automatische Tests sind (`scenarios.test.ts`):
-
-```
-pnpm tool score-log --liste
-pnpm tool score-log --drehbuch game-und-satz
-pnpm tool score-log --drehbuch tiebreak
-pnpm tool score-log --drehbuch changeover-rhythmus
-pnpm tool score-log --drehbuch matchende
-```
-
-Im Drehbuch `matchende` wird nach dem Matchende noch eine Eingabe gesendet; die Ausgabe zeigt die Fehlermeldung der Engine.
-
-## `point-log` – einzelner Ballwechsel für die Abnahme von M2.1
-
-Spielt einen einzelnen Punkt mit der echten Punktsimulation und den Balancing-Werten aus `config/` und gibt ihn Schlag für Schlag als deutschen Text aus:
-
-```
-pnpm tool point-log --seed 1
+pnpm tool match-log --seed 4 --aufschlaeger A
 ```
 
 ```
-Aufschlag A, Einstandseite | Seed 1
+Match-Seed 4 | Erster Aufschläger: A
 
-   1. Aufschlag A: Power, 180 km/h, Netz – Fehler
- 1 2. Aufschlag A: Slice, 145 km/h, mittel links | B erreicht ihn knapp
- 2 B: Vorhand Lob, 50 km/h, tief Mitte           | A erreicht ihn bequem
- 3 A: Vorhand Topspin, 94 km/h, tief links       | B erreicht ihn knapp
- 4 B: Vorhand Slice, 76 km/h, tief Mitte         | A erreicht ihn bequem
- 5 A: Vorhand Topspin, 94 km/h, tief rechts      | B erreicht ihn nicht
+Punkt 1 | 0:0 | Aufschlag A, Einstandseite | Wichtigkeit 0 (normaler Punkt)
+ 1 1. Aufschlag A: Power, 180 km/h, mittel Mitte | B erreicht ihn knapp
+ 2 B: Rückhand Slice, 76 km/h, tief Mitte        | A erreicht ihn bequem
+ 3 A: Rückhand Lob, 50 km/h, tief links          | B erreicht ihn bequem
+ 4 B: Vorhand Topspin, 94 km/h, Netz – Fehler
+Punkt für A: Unerzwungener Fehler nach 4 Schlägen | 15:0
 
-Punkt für A: Winner nach 5 Schlägen
+...
+
+Punkt 4 | 40:0 | Aufschlag A, Vorteilseite | Wichtigkeit 2 (Spielball)
+   1. Aufschlag A: Kick, 139 km/h, Aus knapp – Fehler
+ 1 2. Aufschlag A: Kick, 134 km/h, mittel rechts | B erreicht ihn unter Druck
+ 2 B: Rückhand Topspin, 94 km/h, tief Mitte      | A erreicht ihn bequem
+ 3 A: Rückhand Power, 123 km/h, tief rechts      | B erreicht ihn nicht
+Punkt für A: Winner nach 3 Schlägen | Game
+
+>>> GAME für A: Games 1:0
 ```
+
+**Kopfzeile eines Punkts:** Nummer | Spielstand vor dem Punkt | Aufschläger und Aufschlagseite | Wichtigkeit (Stufe und Bezeichnung). Der Spielstand steht immer in der Reihenfolge A:B, auch wenn B aufschlägt. Die Wichtigkeit gilt für den Punkt, der gerade gespielt wird (`docs/design/01-match-loop.md`, „Wichtigkeit“).
+
+**Schläge:**
 
 - **Links vom Strich** steht der Schlag: Nummer, Spieler, Schlagseite und Schlagtyp, Geschwindigkeit und wohin er gespielt hat, aus seiner Sicht. Trifft der Ball genau die Linie, steht dort „(Linienball)“.
 - **Rechts vom Strich** steht, wie der Gegner diesen Ball erreicht. Mit dieser Ankunft spielt er den nächsten Schlag.
 - **Fehler** sind Netz, Aus knapp und Aus weit. Ein fehlerhafter Aufschlag hat keine Nummer, weil er nicht als Schlag zählt; ein Doppelfehler hat deshalb gar keinen Schlag.
 - Ein Fehler ist **unerzwungen**, wenn der Spieler den Ball davor bequem erreicht hat, sonst **erzwungen**.
 
-| Option                                       | Bedeutung                                                                     | Standard   |
-| -------------------------------------------- | ----------------------------------------------------------------------------- | ---------- |
-| `--seed <Zahl>`                              | Seed des Ballwechsels, ganze Zahl von 0 bis 4294967295                        | 1          |
-| `--spieler-a <Name>`, `--spieler-b <Name>`   | Spielervorlage: `neutral`, `konterspieler`, `aufschlagriese` oder `kuenstler` | `neutral`  |
-| `--hand-a <Hand>`, `--hand-b <Hand>`         | `rechts` oder `links`                                                         | `rechts`   |
-| `--attribut-a <Name>=<Wert>`, `--attribut-b` | ändert ein Attribut der Vorlage; mehrfach möglich                             | –          |
-| `--aufschlaeger <Spieler>`                   | `A` oder `B`                                                                  | `A`        |
-| `--seite <Seite>`                            | Aufschlagseite: `einstand` oder `vorteil`                                     | `einstand` |
-| `--koordinaten`                              | zeigt unter jedem Schlag die Koordinaten in Dezimetern                        | aus        |
-| `--zwischenwerte`                            | zeigt unter jedem Schlag, wie er berechnet wurde                              | aus        |
+**Letzte Zeile eines Punkts:** Gewinner, Punktende, Schlagzahl und Spielstand danach. Beendet der Punkt das Aufschlagspiel, steht dort „Game“, und eine eigene Zeile nennt den Gewinner und die Games.
+
+| Option                                       | Bedeutung                                                                                            | Standard              |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------- | --------------------- |
+| `--seed <Zahl>`                              | Seed des Matches, ganze Zahl von 0 bis 4294967295                                                    | 1                     |
+| `--bis <Stopp>`                              | wo das Protokoll endet: `punkt` (nach dem ersten Punkt) oder `game` (nach dem ersten Aufschlagspiel) | `game`                |
+| `--spieler-a <Name>`, `--spieler-b <Name>`   | Spielervorlage: `neutral`, `konterspieler`, `aufschlagriese` oder `kuenstler`                        | `neutral`             |
+| `--hand-a <Hand>`, `--hand-b <Hand>`         | `rechts` oder `links`                                                                                | `rechts`              |
+| `--attribut-a <Name>=<Wert>`, `--attribut-b` | ändert ein Attribut der Vorlage; mehrfach möglich                                                    | –                     |
+| `--aufschlaeger <Spieler>`                   | erster Aufschläger: `A` oder `B`                                                                     | Münzwurf aus dem Seed |
+| `--koordinaten`                              | zeigt unter jedem Schlag die Koordinaten in Dezimetern                                               | aus                   |
+| `--zwischenwerte`                            | zeigt unter jedem Schlag, wie er berechnet wurde                                                     | aus                   |
 
 Attribute: `vorhand`, `rueckhand`, `power`, `topspin`, `slice`, `stop`, `lob`, `netzspiel`, `power-aufschlag`, `kick-aufschlag`, `slice-aufschlag`, `ausdauer`, `schnelligkeit`, `regeneration`, `koerpergroesse` (in cm), `spielintelligenz`, `mentale-staerke`, `selbstvertrauen` und `rueckhandtyp` (`einhaendig` oder `beidhaendig`).
 
-Beispiel: Ein Aufschlagriese mit gutem Slice schlägt gegen einen linkshändigen Künstler von der Vorteilseite auf.
+Beispiel: nur der erste Punkt, ein Aufschlagriese mit gutem Slice schlägt gegen einen linkshändigen Künstler auf.
 
 ```
-pnpm tool point-log --seed 3 --spieler-a aufschlagriese --attribut-a slice=80 --spieler-b kuenstler --hand-b links --seite vorteil --zwischenwerte
+pnpm tool match-log --seed 3 --bis punkt --aufschlaeger A --spieler-a aufschlagriese --attribut-a slice=80 --spieler-b kuenstler --hand-b links --zwischenwerte
 ```
 
-Der Aufschläger steht immer auf der unteren Platzhälfte. Koordinaten sind absolut zum Platz, die Bereiche sind aus Sicht des Schlagenden benannt (`docs/design/02-punktsimulation.md`, „Koordinatensystem“ und „Zwischenwerte“). Gleiche Optionen und gleiche Balancing-Werte ergeben immer dieselbe Ausgabe. Ungültige Attributwerte lehnt die Engine mit einer englischen Meldung ab.
-
-## Test-Punktquelle
-
-`tools/src/point-source.ts` ist ein Platzhalter, kein Teil der Engine. Sie zieht mit dem Teilstrom `pointSimulation` des Zufallsgenerators der Engine (ADR 0016) und einem eigenen Seed, wer den nächsten Punkt gewinnt, und gibt der Engine von außen die Eingabe „Punktergebnis“. Die Aufschlägerquote ist ein Parameter des Skripts und steht nicht in `config/`. Mit Issue #172 entfällt die Punktquelle.
+Spieler A beginnt auf der unteren Platzhälfte, Spieler B auf der oberen. Koordinaten sind absolut zum Platz, die Bereiche sind aus Sicht des Schlagenden benannt (`docs/design/02-punktsimulation.md`, „Koordinatensystem“ und „Zwischenwerte“). Gleiche Optionen und gleiche Balancing-Werte ergeben immer dieselbe Ausgabe. Ungültige Attributwerte lehnt die Engine mit einer englischen Meldung ab.
 
 ## `example`
 

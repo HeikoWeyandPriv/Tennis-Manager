@@ -1,5 +1,6 @@
 /**
- * Counting rules shared by the step function and the importance calculation.
+ * Counting rules shared by `countPoint` and the importance calculation, and the service side
+ * for `step`.
  * See docs/design/01-match-loop.md ("Zählung").
  */
 import type { ServiceSide } from "../court/court";

@@ -3,7 +3,7 @@
  */
 import type { PointEnding, ShotEvent } from "../point-simulation/shot-event";
 import type { Importance } from "./importance";
-import type { MatchScore, PlayerId, SetResult } from "./match-state";
+import type { MatchScore, MatchState, PlayerId, SetResult } from "./match-state";
 
 // Every event of a step except the shots carries the same score: the one after the whole
 // step is resolved, i.e. the score of the new state (ADR 0015, supplements from #97 and #98).
@@ -15,8 +15,12 @@ export type PointEvent = {
   readonly score: MatchScore;
   /** Importance of the played point (not of the next one), ADR 0015. */
   readonly importance: Importance;
-  /** `null` if the point was not played but given by the input "pointResult"; goes with #172. */
-  readonly pointEnding: PointEnding | null;
+  readonly pointEnding: PointEnding;
+  /**
+   * Shots of the point from the serve that comes into play, including the last error. A
+   * faulty serve does not count, so a double fault has 0 (docs/design/02-punktsimulation.md).
+   */
+  readonly shotCount: number;
 };
 
 /** Event: a game ended (a tiebreak counts as one game). */
@@ -62,3 +66,6 @@ export type SetBreakEvent = {
  */
 export type MatchEvent =
   ShotEvent | PointEvent | GameEvent | SetEvent | ChangeoverEvent | SetBreakEvent | MatchEndEvent;
+
+/** Result of one step: the new state and the events in order (ADR 0015). */
+export type StepResult = { readonly state: MatchState; readonly events: readonly MatchEvent[] };

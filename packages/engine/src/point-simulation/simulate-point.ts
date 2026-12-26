@@ -55,6 +55,8 @@ export type SimulatedPoint = {
   readonly winningPlayer: PlayerId;
   readonly pointEnding: PointEnding;
   readonly shotEvents: readonly ShotEvent[];
+  /** Shots from the serve that comes into play; a faulty serve does not count. */
+  readonly shotCount: number;
   readonly rngStreams: RngStreams;
 };
 
@@ -380,10 +382,15 @@ export function simulatePoint(situation: PointSituation, balancing: Balancing): 
 
   let last = serve(1, firstServe, rngStreams);
   const shotEvents: ShotEvent[] = [last.event];
-  const endWith = (winningPlayer: PlayerId, pointEnding: PointEnding): SimulatedPoint => ({
+  const endWith = (
+    winningPlayer: PlayerId,
+    pointEnding: PointEnding,
+    shotCount: number,
+  ): SimulatedPoint => ({
     winningPlayer,
     pointEnding,
     shotEvents,
+    shotCount,
     rngStreams: last.rngStreams,
   });
   if (!hasLanded(last)) {
@@ -391,7 +398,7 @@ export function simulatePoint(situation: PointSituation, balancing: Balancing): 
     shotEvents.push(last.event);
   }
   if (!hasLanded(last)) {
-    return endWith(otherPlayer(server), "doubleFault");
+    return endWith(otherPlayer(server), "doubleFault", 0);
   }
 
   // The serve in the box is shot 1; a fault before it does not count (issue #149).
@@ -401,7 +408,7 @@ export function simulatePoint(situation: PointSituation, balancing: Balancing): 
     const { hittingPlayer } = landed.event;
     const { arrivalQuality } = landed.approach.arrival;
     if (arrivalQuality === 0) {
-      return endWith(hittingPlayer, isServe ? "ace" : "winner");
+      return endWith(hittingPlayer, isServe ? "ace" : "winner", shotCount);
     }
     if (shotCount === balancing.maxShotsPerPoint) {
       break;
@@ -412,7 +419,8 @@ export function simulatePoint(situation: PointSituation, balancing: Balancing): 
     if (!hasLanded(last)) {
       // The kind of error depends on how the player had reached the ball he then missed.
       const isUnforced = arrivalBand(arrivalQuality, balancing) === "comfortable";
-      return endWith(hittingPlayer, isUnforced ? "unforcedError" : "forcedError");
+      // The missed ball counts as a shot too.
+      return endWith(hittingPlayer, isUnforced ? "unforcedError" : "forcedError", shotCount + 1);
     }
     landed = last;
   }

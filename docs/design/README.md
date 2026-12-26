@@ -41,16 +41,17 @@ Festgelegt in Issue #50.
 
 **Festlegungen aus der Überprüfung des Plans (Issue #63):**
 
-- M1 enthält zusätzlich die **Wichtigkeit von Punkten** und die **Auslöser für Changeover und Satzpause** (beides folgt allein aus dem Spielstand), eine **Test-Punktquelle** (Platzhalter) und ein **Skript, das ein Beispielmatch als lesbaren Spielstandverlauf ausgibt**. Das Zählformat bleibt bei den drei dokumentierten Parametern; weitere reale Formate folgen später. Alle sieben Voraussetzungen von M1 sind vor dem ersten M1-Code abgeschlossen (Issue #73).
-- **M1-Präzisierungen (Issue #94):**
-  - Die **Test-Punktquelle** ist ein Hilfsprogramm in `tools/` und kein Teil der Engine. Sie nutzt den Zufallsgenerator der Engine mit einem eigenen Seed und gibt der Engine von außen die Eingabe „Punktergebnis“. Der Aufschläger gewinnt einen Punkt mit einer einstellbaren Wahrscheinlichkeit (Vorschlag 65 %); das ist ein Parameter des Skripts, kein Balancing-Wert und steht nicht in `config/`. Sie entfällt mit Issue #172, zusammen mit der Eingabe „Punktergebnis“.
-  - **Abnahme über feste Punktfolgen („Drehbücher“)** zusätzlich zu einem zufälligen Beispielmatch, jeweils als automatischer Test und als lesbare Ausgabe des Spielstandverlauf-Skripts:
+- M1 enthält zusätzlich die **Wichtigkeit von Punkten** und die **Auslöser für Changeover und Satzpause** (beides folgt allein aus dem Spielstand), eine **Test-Punktquelle** (Platzhalter) und ein **Skript, das ein Beispielmatch als lesbaren Spielstandverlauf ausgibt**. Beide sind mit Issue #172 durch das Textprotokoll abgelöst. Das Zählformat bleibt bei den drei dokumentierten Parametern; weitere reale Formate folgen später. Alle sieben Voraussetzungen von M1 sind vor dem ersten M1-Code abgeschlossen (Issue #73).
+- **M1-Präzisierungen (Issue #94), Stand der Abnahme von M1:**
+  - Die **Test-Punktquelle** war ein Hilfsprogramm in `tools/` und kein Teil der Engine. Sie zog mit einem eigenen Seed den Gewinner jedes Punkts. Mit Issue #172 ist sie entfallen, zusammen mit der Eingabe „Punktergebnis“.
+  - **Abnahme über feste Punktfolgen („Drehbücher“)** zusätzlich zu einem zufälligen Beispielmatch, jeweils als automatischer Test. Die lesbare Ausgabe der Drehbücher ist mit Issue #172 entfallen; als Tests der Zählung bleiben sie:
     - _Game und Satz:_ Einstand und Vorteil mehrfach hin und her, Break, Satz 7:5, Satzball beim Rückschläger
     - _Tiebreak:_ Aufschlagwechsel alle zwei Punkte, Changeover nach 6 Punkten, Gleichstand 7:7 und darüber, Aufschläger im folgenden Satz
     - _Changeover-Rhythmus:_ nach dem 1. Game, danach alle zwei Games, Satzpause statt Changeover am Satzende, keine Satzpause nach dem letzten Satz
     - _Matchende:_ Matchball im normalen Game und im Tiebreak, Eingabe nach Matchende wird als Fehler abgelehnt
   - Die Engine nahm in M1 nur Zählformat, Seed und optional den ersten Aufschläger an. Den heutigen Stand beschreibt [01 Match-Loop](01-match-loop.md#match-konfiguration).
 - M2 ist in **M2.1** (erste korrekte Simulation in Textform) und **M2.2** (Simulation in möglichst vollständiger Tiefe für das MVP) geteilt (Issue #148).
+- **Zwischenschritte in M2.1 (Issue #172):** einzelner Ballwechsel (#149) → **Aufschlagspiel** (#172) → **Satz** mit Seitenwechsel und Tiebreak (#174) → ganzes **Match** (#143). Alle benutzen dasselbe Werkzeug (`match-log`) und denselben Weg in die Engine; sie unterscheiden sich nur darin, wo das Protokoll endet.
 - M2.2 enthält eine **grobe Plausibilitätsprüfung** mit Zielkorridoren (z. B. Aufschlagquote, Matchlänge, Stärkeverhältnis), damit ein untaugliches Rechenmodell vor M3 auffällt. Das Feinbalancing bleibt M7.
 - M3 enthält die **Statistik-Erfassung** (Engine-Logik); die Anzeige gehört zu M5.
 - M4 wird nur für **Desktop** gebaut und mit **festen, vorgewählten Tendenzen** geprüft; die Einstellbarkeit der Tendenzen folgt in M5. Die Plattform-Entscheidung #47 wird danach geprüft.
@@ -58,17 +59,17 @@ Festgelegt in Issue #50.
 - M7 enthält die Kennzahl **Taktik-Wirksamkeit**: Eine passende Taktik verschiebt das Ergebnis messbar, aber keine Taktik gewinnt immer.
 - **Persistenz im MVP:** Es werden nur Einstellungen gespeichert, kein Match-Spielstand. #49 beschränkt sich auf das Format der Balancing-Werte (M1); die Persistenz der Einstellungen wird in #79 entschieden (M5).
 
-| Meilenstein                          | Inhalt                                                                                                                                                   | Offene Voraussetzungen (Entscheidungen/Aufgaben) |
-| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| M1 Engine-Kern                       | Zählung, Wichtigkeit und Changeover-Auslöser, Zustand, Zufall mit Seed, Test-Punktquelle, Drehbücher, Spielstandverlauf-Skript                           | – (erledigt)                                     |
-| M2.1 Erste Simulation in Textform    | Schlagauflösung mit Rechenmodell, Koordinaten, Zielpunkt und Situationsfilter; Spielerstruktur; einzelner Ballwechsel und ganzes Match als Textprotokoll | –                                                |
-| M2.2 Simulation in voller Tiefe      | Volley und Schmetterball, Konter-Dynamik, Massentest, Plausibilitätsprüfung, Gesamtstärke der Archetypen                                                 | #43 (Zielgrößen), #105, #106, #109, #144         |
-| M3 Dynamik                           | Energie, Momentum, Druck, Tendenzen, Statistik-Erfassung                                                                                                 | #38, #44, #45                                    |
-| M4 Match-Darstellung                 | Platz, Ballwechsel, Tempo, Einblendungen (nur Desktop, feste Tendenzen)                                                                                  | #46, #51, #56                                    |
-| M5 Oberfläche (inkl. Spielerauswahl) | Match-Start, Spielerauswahl, Changeover, Ergebnisbildschirm                                                                                              | #35, #47, #79                                    |
-| M6 Entwicklermodus                   | Wahrscheinlichkeiten und Einflüsse anzeigen                                                                                                              | –                                                |
-| M7 Balancing                         | Zielgrößen, Feinjustierung, Taktik-Wirksamkeit (braucht M6 und Massentest)                                                                               | #43                                              |
-| M8 Hosting                           | Auslieferung für Tests                                                                                                                                   | #48                                              |
+| Meilenstein                          | Inhalt                                                                                                                                                               | Offene Voraussetzungen (Entscheidungen/Aufgaben) |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| M1 Engine-Kern                       | Zählung, Wichtigkeit und Changeover-Auslöser, Zustand, Zufall mit Seed, Test-Punktquelle, Drehbücher, Spielstandverlauf-Skript                                       | – (erledigt)                                     |
+| M2.1 Erste Simulation in Textform    | Schlagauflösung mit Rechenmodell, Koordinaten, Zielpunkt und Situationsfilter; Spielerstruktur; Ballwechsel, Aufschlagspiel, Satz und ganzes Match als Textprotokoll | –                                                |
+| M2.2 Simulation in voller Tiefe      | Volley und Schmetterball, Konter-Dynamik, Massentest, Plausibilitätsprüfung, Gesamtstärke der Archetypen                                                             | #43 (Zielgrößen), #105, #106, #109, #144         |
+| M3 Dynamik                           | Energie, Momentum, Druck, Tendenzen, Statistik-Erfassung                                                                                                             | #38, #44, #45                                    |
+| M4 Match-Darstellung                 | Platz, Ballwechsel, Tempo, Einblendungen (nur Desktop, feste Tendenzen)                                                                                              | #46, #51, #56                                    |
+| M5 Oberfläche (inkl. Spielerauswahl) | Match-Start, Spielerauswahl, Changeover, Ergebnisbildschirm                                                                                                          | #35, #47, #79                                    |
+| M6 Entwicklermodus                   | Wahrscheinlichkeiten und Einflüsse anzeigen                                                                                                                          | –                                                |
+| M7 Balancing                         | Zielgrößen, Feinjustierung, Taktik-Wirksamkeit (braucht M6 und Massentest)                                                                                           | #43                                              |
+| M8 Hosting                           | Auslieferung für Tests                                                                                                                                               | #48                                              |
 
 Stand der Voraussetzungen: Bereits geschlossen und damit keine Voraussetzung mehr sind #7, #9, #11, #14, #15, #34, #42, #51, #104, #107, #108, #110, #111, #139, #140, #145, #147, #155 und #161.
 
