@@ -223,7 +223,7 @@ describe("playing the next point", () => {
     "plays and counts the simulated points of a game: $server serves from the $serverHalf half",
     ({ server, courtHalves, serverHalf }) => {
       for (const seed of SEEDS) {
-        // The halves are set directly, as they will be after a changeover (issue #174).
+        // The halves are set directly, so that one game covers every combination.
         let state: MatchState = { ...start(seed, server), courtHalves };
         for (let point = 0; state.server === server; point += 1) {
           const expected = simulatePoint(
@@ -252,6 +252,57 @@ describe("playing the next point", () => {
       }
     },
   );
+
+  it("lets the right player serve from the right place over whole matches", () => {
+    // Everything expected is counted here from the number of games and tiebreak points alone.
+    const seen = new Set<string>();
+    for (const seed of SEEDS) {
+      const firstServer = seed % 2 === 0 ? A : B;
+      let state = start(seed, firstServer);
+      let gamesInMatch = 0;
+      let gamesInSet = 0;
+      let pointsInGame = 0;
+      let isABelowAtSetStart = true;
+      for (let isOver = false; !isOver;) {
+        const isTiebreak = gamesInSet === 12;
+        const serveTurns = gamesInMatch + (isTiebreak ? Math.floor((pointsInGame + 1) / 2) : 0);
+        const server = (serveTurns % 2 === 0) === (firstServer === A) ? A : B;
+        const switches =
+          Math.ceil(gamesInSet / 2) + (isTiebreak ? Math.floor(pointsInGame / 6) : 0);
+        const isABelow: boolean = isABelowAtSetStart === (switches % 2 === 0);
+        const isServerBelow = isABelow === (server === A);
+        // Seen by the server the deuce side is on the right; above the net that is x < 0.
+        const isDeuceSide = pointsInGame % 2 === 0;
+
+        const { events, state: next } = step(state, { kind: "playPoint" });
+        const [serve] = events;
+        if (serve?.kind !== "shot") {
+          throw new Error("Expected the serve as first event.");
+        }
+        expect(serve.hittingPlayer).toBe(server);
+        expect(serve.contactPoint.y < 0).toBe(isServerBelow);
+        expect(serve.contactPoint.x > 0).toBe(isServerBelow === isDeuceSide);
+        seen.add([isTiebreak, server, isServerBelow, isDeuceSide].join());
+
+        const kinds = events.map((event) => event.kind);
+        pointsInGame += 1;
+        if (kinds.includes("game")) {
+          gamesInMatch += 1;
+          gamesInSet += 1;
+          pointsInGame = 0;
+        }
+        if (kinds.includes("set")) {
+          // After an odd number of games the players switch in the set break.
+          isABelowAtSetStart = isTiebreak ? !isABelow : isABelow === (gamesInSet % 2 === 0);
+          gamesInSet = 0;
+        }
+        isOver = kinds.includes("match");
+        state = next;
+      }
+    }
+    // Every combination occurred, in normal games and in tiebreaks.
+    expect(seen.size).toBe(16);
+  });
 
   it("plays a service game to its end, the same for the same seed", () => {
     for (const seed of SEEDS) {

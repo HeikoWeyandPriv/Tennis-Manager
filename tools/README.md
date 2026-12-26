@@ -10,7 +10,7 @@ Die Skripte laufen mit `tsx`, damit sie die Engine laden können (ADR 0017). Vor
 
 ## `match-log` – Textprotokoll
 
-Spielt ein Match mit der echten Punktsimulation und den Balancing-Werten aus `config/` und gibt es Punkt für Punkt und Schlag für Schlag als deutschen Text aus. Zurzeit endet das Protokoll nach einem Punkt oder nach einem Aufschlagspiel; Satz (#174) und ganzes Match (#143) folgen.
+Spielt ein Match mit der echten Punktsimulation und den Balancing-Werten aus `config/` und gibt es Punkt für Punkt und Schlag für Schlag als deutschen Text aus. Zurzeit endet das Protokoll nach einem Punkt, nach einem Aufschlagspiel oder nach einem Satz; das ganze Match (#143) folgt.
 
 ```
 pnpm tool match-log --seed 4 --aufschlaeger A
@@ -49,16 +49,17 @@ Punkt für A: Winner nach 3 Schlägen | Game
 
 **Letzte Zeile eines Punkts:** Gewinner, Punktende, Schlagzahl und Spielstand danach. Beendet der Punkt das Aufschlagspiel, steht dort „Game“, und eine eigene Zeile nennt den Gewinner und die Games.
 
-| Option                                       | Bedeutung                                                                                            | Standard              |
-| -------------------------------------------- | ---------------------------------------------------------------------------------------------------- | --------------------- |
-| `--seed <Zahl>`                              | Seed des Matches, ganze Zahl von 0 bis 4294967295                                                    | 1                     |
-| `--bis <Stopp>`                              | wo das Protokoll endet: `punkt` (nach dem ersten Punkt) oder `game` (nach dem ersten Aufschlagspiel) | `game`                |
-| `--spieler-a <Name>`, `--spieler-b <Name>`   | Spielervorlage: `neutral`, `konterspieler`, `aufschlagriese` oder `kuenstler`                        | `neutral`             |
-| `--hand-a <Hand>`, `--hand-b <Hand>`         | `rechts` oder `links`                                                                                | `rechts`              |
-| `--attribut-a <Name>=<Wert>`, `--attribut-b` | ändert ein Attribut der Vorlage; mehrfach möglich                                                    | –                     |
-| `--aufschlaeger <Spieler>`                   | erster Aufschläger: `A` oder `B`                                                                     | Münzwurf aus dem Seed |
-| `--koordinaten`                              | zeigt unter jedem Schlag die Koordinaten in Dezimetern                                               | aus                   |
-| `--zwischenwerte`                            | zeigt unter jedem Schlag, wie er berechnet wurde                                                     | aus                   |
+| Option                                       | Bedeutung                                                                                                                           | Standard              |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| `--seed <Zahl>`                              | Seed des Matches, ganze Zahl von 0 bis 4294967295                                                                                   | 1                     |
+| `--bis <Stopp>`                              | wo das Protokoll endet: `punkt` (nach dem ersten Punkt), `game` (nach dem ersten Aufschlagspiel) oder `satz` (nach dem ersten Satz) | `game`                |
+| `--spieler-a <Name>`, `--spieler-b <Name>`   | Spielervorlage: `neutral`, `konterspieler`, `aufschlagriese` oder `kuenstler`                                                       | `neutral`             |
+| `--hand-a <Hand>`, `--hand-b <Hand>`         | `rechts` oder `links`                                                                                                               | `rechts`              |
+| `--attribut-a <Name>=<Wert>`, `--attribut-b` | ändert ein Attribut der Vorlage; mehrfach möglich                                                                                   | –                     |
+| `--aufschlaeger <Spieler>`                   | erster Aufschläger: `A` oder `B`                                                                                                    | Münzwurf aus dem Seed |
+| `--kurz`                                     | zeigt je Punkt nur eine Zeile, ohne die Schläge; nicht zusammen mit `--koordinaten` oder `--zwischenwerte`                          | aus                   |
+| `--koordinaten`                              | zeigt unter jedem Schlag die Koordinaten in Dezimetern                                                                              | aus                   |
+| `--zwischenwerte`                            | zeigt unter jedem Schlag, wie er berechnet wurde                                                                                    | aus                   |
 
 Attribute: `vorhand`, `rueckhand`, `power`, `topspin`, `slice`, `stop`, `lob`, `netzspiel`, `power-aufschlag`, `kick-aufschlag`, `slice-aufschlag`, `ausdauer`, `schnelligkeit`, `regeneration`, `koerpergroesse` (in cm), `spielintelligenz`, `mentale-staerke`, `selbstvertrauen` und `rueckhandtyp` (`einhaendig` oder `beidhaendig`).
 
@@ -67,6 +68,40 @@ Beispiel: nur der erste Punkt, ein Aufschlagriese mit gutem Slice schlägt gegen
 ```
 pnpm tool match-log --seed 3 --bis punkt --aufschlaeger A --spieler-a aufschlagriese --attribut-a slice=80 --spieler-b kuenstler --hand-b links --zwischenwerte
 ```
+
+### Ein ganzer Satz
+
+Mit allen Schlägen hat ein Satz rund 500 Zeilen. `--kurz` zeigt je Punkt nur Kopfzeile und Ergebnis in einer Zeile:
+
+```
+pnpm tool match-log --seed 3 --bis satz --kurz
+```
+
+```
+Match-Seed 3 | Erster Aufschläger: A
+
+Punkt 1 | 0:0 | Aufschlag A, Einstandseite | Wichtigkeit 0 (normaler Punkt) | Punkt für B: Doppelfehler | 0:15
+
+...
+
+    >>> GAME für B: Games 6:6 – ein Tiebreak beginnt
+Punkt 88 | Tiebreak 0:0 | Aufschlag A, Einstandseite | Wichtigkeit 2 (Tiebreak-Punkt) | Punkt für B: Winner nach 2 Schlägen | Tiebreak 0:1
+Punkt 89 | Tiebreak 0:1 | Aufschlag B, Vorteilseite | Wichtigkeit 2 (Tiebreak-Punkt) | Punkt für B: Winner nach 3 Schlägen | Tiebreak 0:2
+
+...
+
+Punkt 93 | Tiebreak 1:4 | Aufschlag B, Vorteilseite | Wichtigkeit 2 (Tiebreak-Punkt) | Punkt für B: Winner nach 5 Schlägen | Tiebreak 1:5
+    --- CHANGEOVER: Seitenwechsel, A jetzt oben ---
+Punkt 94 | Tiebreak 1:5 | Aufschlag B, Einstandseite | Wichtigkeit 2 (Tiebreak-Punkt) | Punkt für B: Winner nach 5 Schlägen | Tiebreak 1:6
+Punkt 95 | Tiebreak 1:6 | Aufschlag A, Vorteilseite | Wichtigkeit 4 (Satzball) | Punkt für A: Erzwungener Fehler nach 2 Schlägen | Tiebreak 2:6
+Punkt 96 | Tiebreak 2:6 | Aufschlag A, Einstandseite | Wichtigkeit 4 (Satzball) | Punkt für B: Winner nach 2 Schlägen | Tiebreak 2:7
+    >>> GAME für B – der Satz ist entschieden
+    === SATZ für B: 6:7 (2), Sätze 0:1 ===
+```
+
+**Markierungen:** Game (mit Hinweis, wenn ein Tiebreak beginnt), Changeover und Satz. Beim Changeover tauschen die Spieler die Platzhälfte; die Zeile nennt, wo Spieler A danach steht („unten“ oder „oben“). Endet das Protokoll mit einem Game, zeigt es den folgenden Changeover nicht mehr, ebenso wenig die Satzpause nach dem Satz.
+
+### Koordinaten und Ausgabe
 
 Spieler A beginnt auf der unteren Platzhälfte, Spieler B auf der oberen. Koordinaten sind absolut zum Platz, die Bereiche sind aus Sicht des Schlagenden benannt (`docs/design/02-punktsimulation.md`, „Koordinatensystem“ und „Zwischenwerte“). Gleiche Optionen und gleiche Balancing-Werte ergeben immer dieselbe Ausgabe. Ungültige Attributwerte lehnt die Engine mit einer englischen Meldung ab.
 

@@ -44,14 +44,20 @@ function nextTiebreakServer(tiebreak: TiebreakScore): PlayerId {
   return turn % PLAYER_IDS.length === 0 ? tiebreak.firstServer : otherPlayer(tiebreak.firstServer);
 }
 
+/** Both players move to the other court half (docs/design/01-match-loop.md, "Changeover-Rhythmus"). */
+function withSwitchedCourtHalves(state: MatchState): MatchState {
+  const { playerA, playerB } = state.courtHalves;
+  return { ...state, courtHalves: { playerA: playerB, playerB: playerA } };
+}
+
 /** A point that did not end the game; in a tiebreak a changeover follows every 6 points. */
 function pointOnly(state: MatchState, score: MatchScore, server: PlayerId): Resolution {
   const changeover =
     score.tiebreak !== null && total(score.tiebreak.points) % TIEBREAK_POINTS_PER_CHANGEOVER === 0;
-  return {
-    state: { ...state, score, server },
-    laterEvents: changeover ? [{ kind: "changeover", score }] : [],
-  };
+  const next: MatchState = { ...state, score, server };
+  return changeover
+    ? { state: withSwitchedCourtHalves(next), laterEvents: [{ kind: "changeover", score }] }
+    : { state: next, laterEvents: [] };
 }
 
 /**
@@ -70,6 +76,9 @@ function finishGame(
   const { gamesPerSet, setsToWin } = state.scoringFormat;
   const games = increment(state.score.games, winningPlayer);
   const setWon = tiebreakPoints !== null || hasWon(games, winningPlayer, gamesPerSet, SET_LEAD);
+  // The players switch court halves after the 1st game of a set, then every two games. At the set end
+  // the same rhythm decides whether they switch in the set break (issue #174).
+  const switchesCourtHalves = (total(games) - 1) % GAMES_PER_CHANGEOVER === 0;
 
   if (!setWon) {
     const startsTiebreak = games.playerA === gamesPerSet && games.playerB === gamesPerSet;
@@ -79,12 +88,14 @@ function finishGame(
       games,
       tiebreak: startsTiebreak ? { points: zeroPerPlayer(), firstServer: nextServer } : null,
     };
-    // After the 1st game of a set, then every two games (the tiebreak start is game 12: none).
-    const laterEvents: MatchEvent[] = [{ kind: "game", winningPlayer, score }];
-    if ((total(games) - 1) % GAMES_PER_CHANGEOVER === 0) {
-      laterEvents.push({ kind: "changeover", score });
-    }
-    return { state: { ...state, score, server: nextServer }, laterEvents };
+    const next: MatchState = { ...state, score, server: nextServer };
+    const gameEvent: MatchEvent = { kind: "game", winningPlayer, score };
+    return switchesCourtHalves
+      ? {
+          state: withSwitchedCourtHalves(next),
+          laterEvents: [gameEvent, { kind: "changeover", score }],
+        }
+      : { state: next, laterEvents: [gameEvent] };
   }
 
   const setResult: SetResult = { winningPlayer, games, tiebreak: tiebreakPoints };
@@ -98,8 +109,9 @@ function finishGame(
   };
   // The set break replaces the changeover at the set end; after the last set only the match ends.
   const matchOver = sets[winningPlayer] >= setsToWin;
+  const next: MatchState = { ...state, score, server: nextServer };
   return {
-    state: { ...state, score, server: nextServer },
+    state: switchesCourtHalves && !matchOver ? withSwitchedCourtHalves(next) : next,
     laterEvents: [
       { kind: "game", winningPlayer, score },
       { kind: "set", winningPlayer, score, setResult },

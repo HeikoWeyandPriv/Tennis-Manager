@@ -468,6 +468,93 @@ describe("changeover and set break", () => {
   });
 });
 
+describe("court halves", () => {
+  const BELOW = "lower";
+  const ABOVE = "upper";
+
+  /** Half of A; fails if both players stand on the same half. */
+  function halfOfA({ courtHalves }: MatchState): string {
+    expect(new Set(Object.values(courtHalves))).toEqual(new Set([BELOW, ABOVE]));
+    return courtHalves.playerA;
+  }
+
+  it.each([A, B])("switch after games 1, 3, 5, ... of a set, first server %s", (firstServer) => {
+    let state = newMatch(firstServer);
+    const halves = [halfOfA(state)];
+    for (const winner of alternatingWinners(6, 6)) {
+      state = winGames(state, winner, 1);
+      halves.push(halfOfA(state));
+    }
+    // Before game 1, 2, 3, ... and before the tiebreak.
+    expect(halves).toEqual([
+      ...[BELOW, ABOVE, ABOVE, BELOW, BELOW, ABOVE, ABOVE],
+      ...[BELOW, BELOW, ABOVE, ABOVE, BELOW, BELOW],
+    ]);
+  });
+
+  it("stay the same within a game", () => {
+    const state = winGames(newMatch(), B, 1);
+    for (const { courtHalves } of playAll(state, [A, B, A, B, A, B, A, B])) {
+      expect(courtHalves).toEqual({ playerA: ABOVE, playerB: BELOW });
+    }
+  });
+
+  it("switch after every 6 tiebreak points", () => {
+    const level = playGames(newMatch(), alternatingWinners(6, 6));
+    const halves = playAll(level, alternatingWinners(7, 6)).map(halfOfA);
+    expect(halves).toEqual([
+      ...Array<string>(6).fill(BELOW),
+      ...Array<string>(6).fill(ABOVE),
+      ...[BELOW, BELOW],
+    ]);
+  });
+
+  it.each<{ games: [number, number]; before: string; after: string }>([
+    { games: [6, 0], before: ABOVE, after: ABOVE },
+    { games: [6, 1], before: ABOVE, after: BELOW },
+    { games: [0, 6], before: ABOVE, after: ABOVE },
+    { games: [6, 2], before: BELOW, after: BELOW },
+    { games: [3, 6], before: BELOW, after: ABOVE },
+    { games: [6, 4], before: ABOVE, after: ABOVE },
+    { games: [7, 5], before: BELOW, after: BELOW },
+  ])(
+    "switch in the set break only after an odd number of games: $games",
+    ({ games: [a, b], before, after }) => {
+      const winner = a > b ? A : B;
+      const shared = Math.min(a, b);
+      const lead = Array<PlayerId>(Math.abs(a - b) - 1).fill(winner);
+      const lastGame = playGames(newMatch(), [...alternatingWinners(shared, shared), ...lead]);
+      expect(halfOfA(lastGame)).toBe(before);
+      const newSet = winGames(lastGame, winner, 1);
+      expect(newSet.score.setResults).toEqual([setResult(winner, [a, b])]);
+      expect(halfOfA(newSet)).toBe(after);
+      // The rhythm starts again: in any case they switch after the 1st game of the new set.
+      expect(halfOfA(winGames(newSet, winner, 1))).not.toBe(after);
+    },
+  );
+
+  it.each<{ tiebreak: [number, number]; before: string }>([
+    { tiebreak: [7, 3], before: ABOVE },
+    { tiebreak: [7, 5], before: ABOVE },
+    { tiebreak: [8, 6], before: BELOW },
+  ])("switch once after a tiebreak set, tiebreak $tiebreak", ({ tiebreak: [a, b], before }) => {
+    const level = playGames(newMatch(), alternatingWinners(6, 6));
+    const lastPoint = tiebreakUntil(level, a - 1, b);
+    expect(halfOfA(lastPoint)).toBe(before);
+    const newSet = countPointFor(lastPoint, A).state;
+    expect(newSet.score.setResults).toEqual([setResult(A, [7, 6], [a, b])]);
+    expect(halfOfA(newSet)).not.toBe(before);
+  });
+
+  it("stay the same at the match end, also after an odd number of games", () => {
+    const lastGame = playGames(winGames(newMatch(), A, 6), alternatingWinners(5, 3));
+    const matchPoint = countPointsFor(lastGame, [A, A, A]);
+    const over = countPointFor(matchPoint, A);
+    expect(eventKinds(over)).toContain("match");
+    expect(over.state.courtHalves).toEqual(matchPoint.courtHalves);
+  });
+});
+
 describe("importance in the state", () => {
   it("is 0 (normal) at the match start", () => {
     expect(newMatch(A).importance).toBe(IMPORTANCE.normal);
