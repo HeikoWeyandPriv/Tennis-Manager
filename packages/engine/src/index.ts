@@ -5,8 +5,8 @@
  * Rules: see ADR 0003 (no browser APIs, deterministic, serializable state).
  */
 
-export { createRngStreams, nextFloat, nextInt } from "./rng/rng";
-export type { RngDraw, RngPurpose, RngStream, RngStreams } from "./rng/rng";
+// Part of the match state; the random number generator itself is internal (ADR 0016).
+export type { RngStreams } from "./rng/rng";
 
 export { startMatch, step } from "./match/match";
 export type { MatchConfig } from "./match/match-config";
