@@ -2,11 +2,16 @@
  * Match start and step function.
  * See docs/design/01-match-loop.md (counting, serve), ADR 0015 and ADR 0016.
  */
-import { createRngStreams, nextInt } from "../rng/rng";
+import type { Balancing } from "../balancing/balancing";
+import { assertValidPlayer, copyPlayer } from "../player/player";
+import type { PointEnding, ShotEvent } from "../point-simulation/shot-event";
+import { simulatePoint } from "../point-simulation/simulate-point";
+import { createRngStreams, nextInt, type RngStreams } from "../rng/rng";
 import {
   hasWon,
   increment,
   pointsAfterPoint,
+  serviceSideOf,
   SET_LEAD,
   TIEBREAK_LEAD,
   TIEBREAK_POINTS_PER_SERVE,
@@ -41,6 +46,40 @@ const TIEBREAK_POINTS_PER_CHANGEOVER = 6;
  */
 type Resolution = { readonly state: MatchState; readonly laterEvents: readonly MatchEvent[] };
 
+/** A point before it is counted, played by the engine or given from outside. */
+type PlayedPoint = {
+  readonly winningPlayer: PlayerId;
+  readonly pointEnding: PointEnding | null;
+  readonly shotEvents: readonly ShotEvent[];
+  readonly rngStreams: RngStreams;
+};
+
+/** Checks both players and copies them for the match state. */
+function readPlayers(players: MatchConfig["players"]): MatchState["players"] {
+  const raw: unknown = players;
+  if (typeof raw !== "object" || raw === null) {
+    throw new Error(`Invalid players ${String(raw)}: expected an object with both players.`);
+  }
+  for (const id of PLAYER_IDS) {
+    assertValidPlayer(players[id]);
+  }
+  return { playerA: copyPlayer(players.playerA), playerB: copyPlayer(players.playerB) };
+}
+
+/**
+ * Copies the balancing values for the match state. Their completeness and ranges are
+ * checked by the compiler and the tests of the configuration, not here (ADR 0013).
+ */
+function readBalancing(balancing: Balancing): Balancing {
+  const raw: unknown = balancing;
+  if (typeof raw !== "object" || raw === null) {
+    throw new Error(`Invalid balancing values ${String(raw)}: expected an object.`);
+  }
+  // Plain data like the whole state (ADR 0003), so JSON copies it completely.
+  const copy: Balancing = JSON.parse(JSON.stringify(balancing));
+  return copy;
+}
+
 /**
  * Starts a match. Throws on an invalid configuration, then no state exists.
  * Without a given first server, the coin toss is drawn once from the match-start stream.
@@ -51,6 +90,8 @@ export function startMatch(config: MatchConfig): MatchState {
     throw new Error(`Invalid match configuration ${String(raw)}: expected an object.`);
   }
   assertValidScoringFormat(config.scoringFormat);
+  const players = readPlayers(config.players);
+  const balancing = readBalancing(config.balancing);
   if (config.firstServer !== undefined && !isPlayerId(config.firstServer)) {
     throw new Error(`Invalid first server ${String(config.firstServer)}: expected a known player.`);
   }
@@ -67,6 +108,8 @@ export function startMatch(config: MatchConfig): MatchState {
   return {
     // Copied so that the state never shares objects with the caller.
     scoringFormat: { ...config.scoringFormat },
+    players,
+    balancing,
     score: {
       points: zeroPerPlayer(),
       games: zeroPerPlayer(),
@@ -75,18 +118,30 @@ export function startMatch(config: MatchConfig): MatchState {
       setResults: [],
     },
     server,
+    // Fixed start, independent of the coin toss (docs/design/01-match-loop.md, "Match-Konfiguration").
+    courtHalves: { playerA: "lower", playerB: "upper" },
     importance: IMPORTANCE.normal,
     rngStreams: { ...rngStreams, matchStart },
   };
 }
 
-/** Validates an input that may come from JSON and returns the winning player. */
-function readPointResult(input: unknown): PlayerId {
+/** Throws unless the input is valid; takes `unknown` because it may come from JSON. */
+function assertValidInput(input: unknown): void {
   if (typeof input !== "object" || input === null || !("kind" in input)) {
     throw new Error("Invalid input: expected an object with the field 'kind'.");
   }
+  if (input.kind === "playPoint") {
+    const flag: unknown =
+      "withIntermediateValues" in input ? input.withIntermediateValues : undefined;
+    if (flag !== undefined && typeof flag !== "boolean") {
+      throw new Error(`Invalid withIntermediateValues ${String(flag)}: expected a boolean.`);
+    }
+    return;
+  }
   if (input.kind !== "pointResult") {
-    throw new Error(`Unknown input kind ${String(input.kind)}: expected 'pointResult'.`);
+    throw new Error(
+      `Unknown input kind ${String(input.kind)}: expected 'playPoint' or 'pointResult'.`,
+    );
   }
   const winningPlayer: unknown = "winningPlayer" in input ? input.winningPlayer : undefined;
   if (!isPlayerId(winningPlayer)) {
@@ -94,7 +149,29 @@ function readPointResult(input: unknown): PlayerId {
       `Unknown player ${String(winningPlayer)}: expected one of ${PLAYER_IDS.join(", ")}.`,
     );
   }
-  return winningPlayer;
+}
+
+/** Plays the next point, or takes its given winner; nothing is counted yet. */
+function resolveInput(state: MatchState, input: MatchInput): PlayedPoint {
+  if (input.kind === "pointResult") {
+    return {
+      winningPlayer: input.winningPlayer,
+      pointEnding: null,
+      shotEvents: [],
+      rngStreams: state.rngStreams,
+    };
+  }
+  return simulatePoint(
+    {
+      players: state.players,
+      server: state.server,
+      serverHalf: state.courtHalves[state.server],
+      serviceSide: serviceSideOf(state.score),
+      rngStreams: state.rngStreams,
+      withIntermediateValues: input.withIntermediateValues === true,
+    },
+    state.balancing,
+  );
 }
 
 /** True once a player has won the sets needed for the match (docs/design/01-match-loop.md). */
@@ -199,13 +276,14 @@ function resolveTiebreakPoint(
 }
 
 /**
- * Applies one input. Returns the new state and the events in the order point, game,
- * set, changeover or set break, or match; the old state stays unchanged. Throws on an
- * invalid input, also any input after the match end: it is a programming error of the
- * caller (ADR 0015, code-conventions.md §3).
+ * Applies one input. Returns the new state and the events in the order shots,
+ * point, game, set, changeover or set break, or match; the old state stays unchanged.
+ * Throws on an invalid input, also any input after the match end: it is a programming error
+ * of the caller (ADR 0015, code-conventions.md §3). Also throws if the rally does not end
+ * (see `simulatePoint`).
  */
 export function step(state: MatchState, input: MatchInput): StepResult {
-  const winningPlayer = readPointResult(input);
+  assertValidInput(input);
   if (isMatchOver(state)) {
     const { sets } = state.score;
     throw new Error(
@@ -213,6 +291,7 @@ export function step(state: MatchState, input: MatchInput): StepResult {
         `(sets to win: ${String(state.scoringFormat.setsToWin)}); no further input is accepted.`,
     );
   }
+  const { winningPlayer, pointEnding, shotEvents, rngStreams } = resolveInput(state, input);
   // The importance belongs to the point just played, so it is taken from the score before it.
   const importance = computeImportance(state);
   const { tiebreak } = state.score;
@@ -220,11 +299,12 @@ export function step(state: MatchState, input: MatchInput): StepResult {
     tiebreak === null
       ? resolveGamePoint(state, winningPlayer)
       : resolveTiebreakPoint(state, tiebreak, winningPlayer);
-  const next: MatchState = { ...resolution.state, importance };
+  const next: MatchState = { ...resolution.state, rngStreams, importance };
   return {
     state: next,
     events: [
-      { kind: "point", winningPlayer, score: next.score, importance },
+      ...shotEvents,
+      { kind: "point", winningPlayer, score: next.score, importance, pointEnding },
       ...resolution.laterEvents,
     ],
   };

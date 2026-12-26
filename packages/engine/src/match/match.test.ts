@@ -1,19 +1,23 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { TEST_BALANCING } from "../balancing/test-balancing";
+import { createTestPlayer } from "../player/test-player";
+import { simulatePoint } from "../point-simulation/simulate-point";
 import { createRngStreams, nextInt } from "../rng/rng";
 import type { StepResult } from "./match";
 import type { MatchEvent } from "./match-event";
 import { computeImportance, IMPORTANCE } from "./importance";
-import { startMatch, step } from "./match";
+import { step } from "./match";
 import type { MatchScore, MatchState, PlayerId, SetResult } from "./match-state";
 import type { ScoringFormat } from "./scoring-format";
 import { STANDARD_SCORING_FORMAT } from "./scoring-format";
+import { startTestMatch } from "./test-match";
 
 const A: PlayerId = "playerA";
 const B: PlayerId = "playerB";
 
 function newMatch(firstServer: PlayerId = A): MatchState {
-  return startMatch({ scoringFormat: STANDARD_SCORING_FORMAT, seed: 1, firstServer });
+  return startTestMatch({ scoringFormat: STANDARD_SCORING_FORMAT, seed: 1, firstServer });
 }
 
 /** Plays the given winning players in order and returns the final state. */
@@ -115,6 +119,11 @@ const ONE_SET_FOUR_GAMES_FORMAT: ScoringFormat = {
   tiebreakPoints: 5,
 };
 
+/** Score of an event; shots carry none. */
+function eventScore(event: MatchEvent | undefined): MatchScore | null {
+  return event === undefined || event.kind === "shot" ? null : event.score;
+}
+
 function eventKinds(result: StepResult): MatchEvent["kind"][] {
   return result.events.map((event) => event.kind);
 }
@@ -133,21 +142,22 @@ describe("scoring format", () => {
     { setsToWin: 2, gamesPerSet: 6, tiebreakPoints: Number.POSITIVE_INFINITY },
     { setsToWin: -1, gamesPerSet: 6, tiebreakPoints: 7 },
   ])("rejects an invalid format at match start: %o", (scoringFormat) => {
-    expect(() => startMatch({ scoringFormat, seed: 1 })).toThrow(/Invalid scoring format/);
+    expect(() => startTestMatch({ scoringFormat, seed: 1 })).toThrow(/Invalid scoring format/);
   });
 
   it("rejects a missing parameter or a missing format", () => {
+    const incomplete = { setsToWin: 2, gamesPerSet: 6 };
     // @ts-expect-error -- tiebreakPoints is missing on purpose (configuration from JSON)
-    expect(() => startMatch({ scoringFormat: { setsToWin: 2, gamesPerSet: 6 }, seed: 1 })).toThrow(
-      /tiebreakPoints/,
-    );
+    expect(() => startTestMatch({ scoringFormat: incomplete, seed: 1 })).toThrow(/tiebreakPoints/);
     // @ts-expect-error -- null on purpose (configuration from JSON)
-    expect(() => startMatch({ scoringFormat: null, seed: 1 })).toThrow(/Invalid scoring format/);
+    expect(() => startTestMatch({ scoringFormat: null, seed: 1 })).toThrow(
+      /Invalid scoring format/,
+    );
   });
 
   it("accepts the minimum values", () => {
     const scoringFormat = { setsToWin: 1, gamesPerSet: 1, tiebreakPoints: 3 };
-    expect(() => startMatch({ scoringFormat, seed: 1 })).not.toThrow();
+    expect(() => startTestMatch({ scoringFormat, seed: 1 })).not.toThrow();
   });
 });
 
@@ -156,7 +166,7 @@ describe("match start", () => {
     const seed = 42;
     const streams = createRngStreams(seed);
     const coinToss = nextInt(streams.matchStart, 0, 1);
-    const state = startMatch({ scoringFormat: STANDARD_SCORING_FORMAT, seed });
+    const state = startTestMatch({ scoringFormat: STANDARD_SCORING_FORMAT, seed });
     expect(state.server).toBe(coinToss.value === 0 ? A : B);
     expect(state.rngStreams).toEqual({ ...streams, matchStart: coinToss.rngStream });
   });
@@ -164,7 +174,7 @@ describe("match start", () => {
   it("covers both players as first server across seeds", () => {
     const servers = new Set<PlayerId>();
     for (let seed = 0; seed < 50; seed += 1) {
-      servers.add(startMatch({ scoringFormat: STANDARD_SCORING_FORMAT, seed }).server);
+      servers.add(startTestMatch({ scoringFormat: STANDARD_SCORING_FORMAT, seed }).server);
     }
     expect(servers).toEqual(new Set([A, B]));
   });
@@ -172,7 +182,7 @@ describe("match start", () => {
   it("does not draw when the first server is given", () => {
     const seed = 7;
     for (const firstServer of [A, B]) {
-      const state = startMatch({ scoringFormat: STANDARD_SCORING_FORMAT, seed, firstServer });
+      const state = startTestMatch({ scoringFormat: STANDARD_SCORING_FORMAT, seed, firstServer });
       expect(state.server).toBe(firstServer);
       expect(state.rngStreams).toEqual(createRngStreams(seed));
     }
@@ -185,8 +195,10 @@ describe("match start", () => {
       firstServer: "playerC",
     };
     // @ts-expect-error -- unknown player on purpose (configuration from JSON)
-    expect(() => startMatch(unknownServer)).toThrow(/first server/);
-    expect(() => startMatch({ scoringFormat: STANDARD_SCORING_FORMAT, seed: -1 })).toThrow(/seed/);
+    expect(() => startTestMatch(unknownServer)).toThrow(/first server/);
+    expect(() => startTestMatch({ scoringFormat: STANDARD_SCORING_FORMAT, seed: -1 })).toThrow(
+      /seed/,
+    );
   });
 
   it("starts at 0:0 and keeps the state JSON-serializable", () => {
@@ -197,11 +209,173 @@ describe("match start", () => {
 
   it("shares no objects between states or with the configuration", () => {
     const scoringFormat = { setsToWin: 2, gamesPerSet: 6, tiebreakPoints: 7 };
-    const first = startMatch({ scoringFormat, seed: 3 });
-    const second = startMatch({ scoringFormat, seed: 3 });
+    const first = startTestMatch({ scoringFormat, seed: 3 });
+    const second = startTestMatch({ scoringFormat, seed: 3 });
     expect(first.score.points).not.toBe(first.score.games);
     expect(first.score.points).not.toBe(second.score.points);
     expect(first.scoringFormat).not.toBe(scoringFormat);
+  });
+});
+
+describe("match start: players, balancing values and court halves", () => {
+  const PLAYER_A = createTestPlayer({ technical: { forehand: 80 } });
+  const PLAYER_B = createTestPlayer({ innate: { handedness: "left" } });
+  const PLAYERS = { playerA: PLAYER_A, playerB: PLAYER_B };
+  const start = (changes: Partial<Parameters<typeof startTestMatch>[0]> = {}): MatchState =>
+    startTestMatch({ scoringFormat: STANDARD_SCORING_FORMAT, seed: 1, ...changes });
+
+  it("holds copies of both players and the balancing values", () => {
+    const state = start({ players: PLAYERS });
+    expect(state.players).toEqual(PLAYERS);
+    expect(state.players.playerA).not.toBe(PLAYER_A);
+    expect(state.players.playerA.technical).not.toBe(PLAYER_A.technical);
+    expect(state.balancing).toEqual(TEST_BALANCING);
+    expect(state.balancing).not.toBe(TEST_BALANCING);
+    expect(state.balancing.net).not.toBe(TEST_BALANCING.net);
+  });
+
+  it("does not take over unknown fields of a player", () => {
+    const named = {
+      ...PLAYER_A,
+      name: "Someone",
+      technical: { ...PLAYER_A.technical, volley: 70 },
+    };
+    expect(start({ players: { playerA: named, playerB: PLAYER_B } }).players).toEqual(PLAYERS);
+  });
+
+  it.each([A, B])("rejects a missing or invalid player %s", (id) => {
+    const missing = { ...PLAYERS, [id]: undefined };
+    expect(() => start({ players: missing })).toThrow(/Invalid player undefined/);
+    const invalid = { ...PLAYERS, [id]: createTestPlayer({ technical: { slice: 101 } }) };
+    expect(() => start({ players: invalid })).toThrow(/technical\.slice is 101/);
+  });
+
+  it.each([undefined, null])("rejects %s instead of players or balancing values", (value) => {
+    // @ts-expect-error -- missing on purpose (configuration from JSON)
+    expect(() => start({ players: value })).toThrow(/Invalid players/);
+    // @ts-expect-error -- missing on purpose (configuration from JSON)
+    expect(() => start({ balancing: value })).toThrow(/Invalid balancing values/);
+  });
+
+  it.each([A, B])("starts with player A below, also if %s serves first", (firstServer) => {
+    expect(start({ firstServer }).courtHalves).toEqual({ playerA: "lower", playerB: "upper" });
+  });
+});
+
+describe("playing the next point", () => {
+  const PLAYERS = {
+    playerA: createTestPlayer({ technical: { powerServe: 90 } }),
+    playerB: createTestPlayer({ innate: { handedness: "left" } }),
+  };
+  const start = (seed: number, firstServer: PlayerId = A): MatchState =>
+    startTestMatch({
+      scoringFormat: STANDARD_SCORING_FORMAT,
+      players: PLAYERS,
+      seed,
+      firstServer,
+    });
+  const SEEDS = Array.from({ length: 20 }, (_, seed) => seed);
+
+  /** Plays points with "playPoint" until the first game is over. */
+  function playGame(seed: number): StepResult[] {
+    const results: StepResult[] = [];
+    let state = start(seed);
+    while (state.score.games.playerA + state.score.games.playerB === 0) {
+      const result = step(state, { kind: "playPoint" });
+      results.push(result);
+      state = result.state;
+    }
+    return results;
+  }
+
+  it.each([
+    { server: A, serverHalf: "lower" as const },
+    { server: B, serverHalf: "upper" as const },
+  ])("plays the simulated point of the state and counts it, server $server", (entry) => {
+    for (const seed of SEEDS) {
+      // The second point: other service side and streams that are already in use.
+      const state = step(start(seed, entry.server), { kind: "playPoint" }).state;
+      const expected = simulatePoint(
+        { ...entry, players: PLAYERS, serviceSide: "advantage", rngStreams: state.rngStreams },
+        TEST_BALANCING,
+      );
+      const { state: next, events } = step(state, { kind: "playPoint" });
+      expect(events.slice(0, -1)).toEqual(expected.shotEvents);
+      expect(events.at(-1)).toEqual({
+        kind: "point",
+        winningPlayer: expected.winningPlayer,
+        pointEnding: expected.pointEnding,
+        score: next.score,
+        importance: IMPORTANCE.normal,
+      });
+      const counted = step(state, { kind: "pointResult", winningPlayer: expected.winningPlayer });
+      expect(next).toEqual({ ...counted.state, rngStreams: expected.rngStreams });
+      expect(next.rngStreams.pointSimulation).not.toEqual(state.rngStreams.pointSimulation);
+    }
+  });
+
+  it("plays a service game to its end, the same for the same seed", () => {
+    for (const seed of SEEDS) {
+      const game = playGame(seed);
+      expect(game.length).toBeGreaterThanOrEqual(4);
+      const last = game.at(-1)!;
+      const afterShots = last.events.filter((event) => event.kind !== "shot");
+      expect(afterShots.map((event) => event.kind)).toEqual(["point", "game", "changeover"]);
+      expect(last.events[0]?.kind).toBe("shot");
+      expect(last.state.server).toBe(B);
+      expect(playGame(seed)).toEqual(game);
+    }
+    expect(playGame(1)).not.toEqual(playGame(2));
+  });
+
+  it("keeps the state JSON-serializable and plays on from a reloaded state", () => {
+    const { state } = step(start(5), { kind: "playPoint" });
+    const reloaded: MatchState = JSON.parse(JSON.stringify(state));
+    expect(reloaded).toEqual(state);
+    expect(step(reloaded, { kind: "playPoint" })).toEqual(step(state, { kind: "playPoint" }));
+  });
+
+  it("adds the intermediate values only on request, with the same course", () => {
+    const plain = step(start(5), { kind: "playPoint" });
+    const detailed = step(start(5), { kind: "playPoint", withIntermediateValues: true });
+    const valuesOf = (result: StepResult): boolean[] =>
+      result.events.flatMap((event) =>
+        event.kind === "shot" ? [event.intermediateValues !== null] : [],
+      );
+    expect(valuesOf(plain).some(Boolean)).toBe(false);
+    expect(valuesOf(detailed).every(Boolean)).toBe(true);
+    expect(detailed.state).toEqual(plain.state);
+  });
+
+  it("rejects a value for the intermediate values that is not a boolean", () => {
+    // @ts-expect-error -- string on purpose (input from JSON)
+    expect(() => step(start(1), { kind: "playPoint", withIntermediateValues: "true" })).toThrow(
+      /withIntermediateValues true: expected a boolean/,
+    );
+  });
+
+  it("throws after the match end and at the highest number of shots; the state stays", () => {
+    const over = play(start(1), Array<PlayerId>(48).fill(A));
+    // One shot is never enough for a rally, so some point must reach the limit.
+    const endless = startTestMatch({
+      scoringFormat: STANDARD_SCORING_FORMAT,
+      seed: 1,
+      balancing: { ...TEST_BALANCING, maxShotsPerPoint: 1 },
+    });
+    const playOn = (state: MatchState): void => {
+      let current = state;
+      for (let point = 0; point < 20; point += 1) {
+        const before = JSON.stringify(current);
+        try {
+          current = step(current, { kind: "playPoint" }).state;
+        } catch (error) {
+          expect(JSON.stringify(current)).toBe(before);
+          throw error;
+        }
+      }
+    };
+    expect(() => playOn(over)).toThrow(/match is over at sets 2:0/);
+    expect(() => playOn(endless)).toThrow(/did not end within 1 shots/);
   });
 });
 
@@ -247,6 +421,7 @@ describe("game counting", () => {
         winningPlayer: B,
         score: result.state.score,
         importance: IMPORTANCE.breakPoint,
+        pointEnding: null,
       },
       { kind: "game", winningPlayer: B, score: result.state.score },
       { kind: "changeover", score: result.state.score },
@@ -277,6 +452,7 @@ describe("events", () => {
         winningPlayer: B,
         score: { ...scoreOf([0, 0]), points: points(0, 1) },
         importance: IMPORTANCE.normal,
+        pointEnding: null,
       },
     ]);
   });
@@ -286,7 +462,13 @@ describe("events", () => {
     const { events } = step(state, { kind: "pointResult", winningPlayer: A });
     const scoreAfterGame = scoreOf([1, 0]);
     expect(events).toEqual([
-      { kind: "point", winningPlayer: A, score: scoreAfterGame, importance: IMPORTANCE.gamePoint },
+      {
+        kind: "point",
+        winningPlayer: A,
+        score: scoreAfterGame,
+        importance: IMPORTANCE.gamePoint,
+        pointEnding: null,
+      },
       { kind: "game", winningPlayer: A, score: scoreAfterGame },
       { kind: "changeover", score: scoreAfterGame },
     ]);
@@ -304,7 +486,7 @@ describe("step function", () => {
   it("gives identical results for the same seed and inputs, different for another seed", () => {
     const winningPlayers: PlayerId[] = [A, B, B, A, A, A, B, A, B, B, B, B];
     const run = (seed: number): MatchState =>
-      play(startMatch({ scoringFormat: STANDARD_SCORING_FORMAT, seed }), winningPlayers);
+      play(startTestMatch({ scoringFormat: STANDARD_SCORING_FORMAT, seed }), winningPlayers);
     expect(run(99)).toEqual(run(99));
     expect(run(99).rngStreams).not.toEqual(run(100).rngStreams);
   });
@@ -353,7 +535,13 @@ describe("set counting", () => {
     const scoreAfterSet = scoreOf([0, 0], [1, 0], [setResult(A, [6, 4])]);
     expect(result.state.score).toEqual(scoreAfterSet);
     expect(result.events).toEqual([
-      { kind: "point", winningPlayer: A, score: scoreAfterSet, importance: IMPORTANCE.setPoint },
+      {
+        kind: "point",
+        winningPlayer: A,
+        score: scoreAfterSet,
+        importance: IMPORTANCE.setPoint,
+        pointEnding: null,
+      },
       { kind: "game", winningPlayer: A, score: scoreAfterSet },
       { kind: "set", winningPlayer: A, score: scoreAfterSet, setResult: setResult(A, [6, 4]) },
       { kind: "setBreak", score: scoreAfterSet },
@@ -385,7 +573,7 @@ describe("tiebreak", () => {
     expect(lastGame.state.score.tiebreak).toEqual(tiebreak);
     expect(lastGame.state.server).toBe(A);
     for (const event of lastGame.events) {
-      expect(event.score.tiebreak).toEqual(tiebreak);
+      expect(eventScore(event)?.tiebreak).toEqual(tiebreak);
     }
   });
 
@@ -465,7 +653,7 @@ describe("match end", () => {
     const result = step(play(beforeEnd, [A, A, A]), { kind: "pointResult", winningPlayer: A });
     const finalScore = scoreOf([0, 0], [2, 0], [setResult(A, [6, 0]), setResult(A, [6, 0])]);
     expect(eventKinds(result)).toEqual(["point", "game", "set", "match"]);
-    expect(result.events.map((event) => event.score)).toEqual(Array(4).fill(finalScore));
+    expect(result.events.map(eventScore)).toEqual(Array(4).fill(finalScore));
     expect(result.events[3]).toEqual({ kind: "match", winningPlayer: A, score: finalScore });
   });
 
@@ -498,7 +686,7 @@ describe("match end", () => {
 
 describe("another scoring format", () => {
   const start = (): MatchState =>
-    startMatch({ scoringFormat: ONE_SET_FOUR_GAMES_FORMAT, seed: 1, firstServer: A });
+    startTestMatch({ scoringFormat: ONE_SET_FOUR_GAMES_FORMAT, seed: 1, firstServer: A });
 
   it("wins a set with 4 games and a two-game lead, the match with 1 set", () => {
     const state = playGames(start(), alternatingWinners(3, 0));
@@ -588,6 +776,7 @@ describe("changeover and set break", () => {
         winningPlayer: A,
         score: result.state.score,
         importance: IMPORTANCE.gamePoint,
+        pointEnding: null,
       },
       { kind: "game", winningPlayer: A, score: result.state.score },
       { kind: "changeover", score: result.state.score },
@@ -629,7 +818,7 @@ const ADVANTAGE_POINTS = 4;
 const DEUCE_POINTS = 3;
 
 function startWithSeed(seed: number): MatchState {
-  return startMatch({ scoringFormat: STANDARD_SCORING_FORMAT, seed });
+  return startTestMatch({ scoringFormat: STANDARD_SCORING_FORMAT, seed });
 }
 
 describe("properties", () => {
@@ -645,7 +834,7 @@ describe("properties", () => {
         formatArbitrary,
         pointSequenceArbitrary,
         (seed, scoringFormat, winningPlayers) => {
-          let state = startMatch({ scoringFormat, seed });
+          let state = startTestMatch({ scoringFormat, seed });
           for (const winningPlayer of winningPlayers) {
             if (isOver(state)) {
               break;
@@ -715,7 +904,10 @@ describe("properties", () => {
     let runsWithMatchEnd = 0;
     fc.assert(
       fc.property(seedArbitrary, longSequenceArbitrary, (seed, winningPlayers) => {
-        const states = playAll(startMatch({ scoringFormat: smallFormat, seed }), winningPlayers);
+        const states = playAll(
+          startTestMatch({ scoringFormat: smallFormat, seed }),
+          winningPlayers,
+        );
         if (states.some(({ score }) => score.tiebreak !== null)) {
           runsWithTiebreak += 1;
         }

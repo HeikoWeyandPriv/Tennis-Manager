@@ -2,7 +2,7 @@
 
 - **Status:** angenommen
 - **Datum:** 2026-10-28
-- **Issue:** #2
+- **Issue:** #2, präzisiert durch #175
 
 ## Kontext
 
@@ -18,12 +18,13 @@ Das Design verlangt, dass die Punktsimulation Ergebnisse in Zonen und Zuständen
 Die gesamte Spiellogik liegt in einer **eigenständigen Engine**:
 
 - **Umfang:** Punktsimulation, Match-Loop, Energie, Momentum, gegnerische KI, später die Karriere (Kalender, Training, Turniere, Ranking).
+- **Grenze zwischen Engine und Oberfläche (Präzisierung aus #175):** Alles, was **auf dem Feld passiert**, berechnet die Engine, nie die Oberfläche: Schläge, Punkte, Zählung, Positionen und die Wirkung der Taktik. Andere Aspekte eines Matches gehören in die Oberfläche, z. B. **wann** der nächste Punkt gespielt wird und **wann** der Spieler seine Taktik ändern darf. Werkzeuge in `tools/` stehen dabei an der Stelle der Oberfläche.
 - **Keine Abhängigkeiten** zu Browser-APIs, Oberfläche oder Darstellung.
 - **Schnittstelle:** Die Engine erhält einen Zustand und Eingaben und liefert einen neuen Zustand und Ereignisse. Sie hält keinen versteckten Zustand.
 - **Spielzustand als reine Daten:** vollständig als JSON serialisierbar (keine Klasseninstanzen mit Verhalten, keine Funktionen, keine zyklischen Referenzen).
 - **Deterministisch:** Zufall nur über einen eigenen Zufallsgenerator mit Seed, dessen Zustand Teil des Spielzustands ist. Gleicher Zustand und gleiche Eingaben ergeben immer dasselbe Ergebnis. `Math.random`, Systemzeit und ähnliche Quellen sind in der Engine verboten.
 - **Ereignisse für die Darstellung:** Die Engine liefert pro Punkt eine Abfolge von Ereignissen (Schläge mit Typ, Ergebnis und Koordinaten; seit Issue #51 Koordinaten statt Zielzonen, Felder siehe ADR 0012). Die Darstellung animiert ausschließlich diese Ereignisse und erfindet nichts hinzu.
-- **Balancing-Werte** werden der Engine als Konfiguration übergeben und nicht im Code festgelegt.
+- **Balancing-Werte** werden der Engine als Konfiguration übergeben und nicht im Code festgelegt. Ein Match bekommt sie beim Match-Start und führt sie in seinem Zustand mit (ADR 0015); die Engine merkt sie sich nicht global.
 
 ## Begründung
 

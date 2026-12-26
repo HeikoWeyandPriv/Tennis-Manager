@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { computeImportance, IMPORTANCE } from "./importance";
 import type { Importance } from "./importance";
-import { startMatch } from "./match";
 import type { MatchState, PerPlayer, PlayerId } from "./match-state";
 import type { ScoringFormat } from "./scoring-format";
 import { STANDARD_SCORING_FORMAT } from "./scoring-format";
+import { startTestMatch } from "./test-match";
 
 const A: PlayerId = "playerA";
 
@@ -22,7 +22,7 @@ type Position = {
 /** A state at the given score; the state is plain data, so tests can set it directly. */
 function stateAt(position: Position): MatchState {
   const server = position.server ?? A;
-  const base = startMatch({
+  const base = startTestMatch({
     scoringFormat: position.scoringFormat ?? STANDARD_SCORING_FORMAT,
     seed: 1,
     firstServer: server,

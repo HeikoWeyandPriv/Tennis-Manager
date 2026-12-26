@@ -53,7 +53,7 @@ Architektur-Kernregeln (ADR 0003, ADR 0019):
 - Die Engine importiert nichts aus anderen Paketen und nutzt keine Browser-APIs.
 - Die Engine ist deterministisch: kein `Math.random`, keine Systemzeit – nur der Zufallsgenerator mit Seed aus dem Spielzustand.
 - Der Spielzustand ist reine, serialisierbare Daten.
-- Keine Spiellogik in React-Komponenten, Stores oder der Match-Darstellung.
+- Keine Spiellogik in React-Komponenten, Stores oder der Match-Darstellung: Was auf dem Feld passiert, berechnet nur die Engine. Wann der nächste Punkt gespielt wird und wann die Taktik geändert werden darf, entscheidet die Oberfläche.
 - Die Anwendung kommuniziert nie mit dem Internet oder mit LLMs: keine Netzwerkzugriffe zur Laufzeit, keine externen Ressourcen, keine KI-Dienste, keine Abhängigkeit mit Netzwerkzugriff zur Laufzeit (ADR 0019). Entwicklungswerkzeuge sind davon getrennt.
 
 Code-Konventionen, Kernregeln (Details im Konventionsdokument):
