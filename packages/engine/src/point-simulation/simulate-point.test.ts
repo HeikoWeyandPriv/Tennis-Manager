@@ -514,7 +514,7 @@ describe("simulatePoint: calculation of every shot", () => {
             resolveArrival(
               {
                 ...runner,
-                optimalHitPoint: place,
+                contactPoint: place,
                 flightTime: flightTime(contactPoint, place, event.ballSpeed, kind, B),
               },
               B,

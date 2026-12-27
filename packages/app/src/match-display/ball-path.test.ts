@@ -23,6 +23,7 @@ describe("ballPath", () => {
     const { bounceShare, positionAt } = ballPath(serveIntoNet());
     expect(bounceShare).toBeNull();
     expect(positionAt(1).position).toEqual({ x: 0, y: 0 });
+    expect(positionAt(1).height).toBeCloseTo(BALL_HEIGHT.net, 10);
   });
 
   it("ends at the volley point without a bounce, as high as a ball that is hit", () => {
@@ -32,7 +33,9 @@ describe("ballPath", () => {
       { x: 0, y: 40 },
     ]);
     expect(bounceShare).toBeNull();
-    expect(positionAt(0.5).position).toEqual({ x: 0, y: -40 });
+    const middle = positionAt(0.5);
+    expect(middle.position).toEqual({ x: 0, y: -40 });
+    expect(middle.height).toBeCloseTo(BALL_HEIGHT.contact + BALL_HEIGHT.arc.topspin, 10);
     expect(positionAt(1)).toEqual({ position: { x: 0, y: 40 }, height: BALL_HEIGHT.contact });
   });
 

@@ -345,7 +345,7 @@ Startwerte für das Netzspiel (siehe [02 Punktsimulation](02-punktsimulation.md#
 | 25 %                        | 7,9 %             | 13                         | 3,4 %                     | 47 %                                          |
 | 50 %                        | 12,8 %            | 21                         | 5,6 %                     | 49 %                                          |
 
-Netzspiel 80 gegen 20 bei sonst gleichen Spielern bringt 54 % der Matches bei 5 % Häufigkeit und 67 % bei 50 %.
+Netzspiel 80 gegen 20 bei sonst gleichen Spielern bringt rund 53 % der Matches bei 5 % Häufigkeit, kaum mehr als der Zufall, und rund 65 % bei 50 % (je drei Läufe mit 600 Matches).
 
 ## Belag
 

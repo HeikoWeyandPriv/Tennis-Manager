@@ -42,7 +42,9 @@ export type RallyShotSituation = {
 };
 
 /** A player about to hit a volley. Its type is certain, so nothing about his skills counts. */
-export type VolleySituation = Omit<RallyShotSituation, "player" | "shotSide">;
+export type VolleySituation = Omit<RallyShotSituation, "player" | "shotSide" | "tactics"> & {
+  readonly tactics: Pick<Tactics["rally"], "targetSide" | "risk">;
+};
 
 /** A player about to serve. */
 export type ServeSituation = {

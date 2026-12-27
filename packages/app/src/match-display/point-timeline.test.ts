@@ -137,7 +137,7 @@ describe("sceneAt", () => {
     expect(bounced.bounceMarks).toEqual([{ position: { x: 0, y: 60 }, opacity: 1 }]);
   });
 
-  it("draws no mark for a ball that is volleyed, and the volley in its own color", () => {
+  it("draws no mark for a ball that is volleyed, and its trail only to the volley point", () => {
     const volley = {
       ...RETURN_WINNER,
       shot: { kind: "rally", shotType: "volley", shotSide: "backhand" },

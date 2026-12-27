@@ -122,6 +122,14 @@ describe("chooseRallyShot", () => {
     }
   });
 
+  it("uses the depth of the volley and no other shot type", () => {
+    const { targetChoice } = TEST_BALANCING;
+    const safeTargetDepth = { ...targetChoice.safeTargetDepth, volley: 70 };
+    const balancing = { ...TEST_BALANCING, targetChoice: { ...targetChoice, safeTargetDepth } };
+    const choice = chooseVolley({ ...SITUATION, arrivalQuality: 0 }, START, balancing);
+    expect(choice.targetPoint).toEqual({ x: 0, y: 70 });
+  });
+
   it("passes on half, shot side, arrival and the handedness of the opponent", () => {
     // Everything is the other way round than above: upper half, backhand, left-handed
     // opponent, who stands on his forehand side near the net.

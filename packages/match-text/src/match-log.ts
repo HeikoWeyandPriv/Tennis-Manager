@@ -394,10 +394,11 @@ function shortShotLine({ event, shotNumber, hasArrived }: ShownShot): string {
 
 /** Everything up to the column with the arrival; the target only once the ball is there. */
 function fullShotText({ event, shotNumber, hasArrived }: ShownShot): string {
-  const { shot, ballSpeed, namedArea, result } = event;
+  const { shot, ballSpeed, namedArea, result, hasBounced } = event;
   const side = shot.kind === "serve" ? "" : `${SHOT_SIDE_LABEL[shot.shotSide]} `;
   const text = `${shotNumber} ${hitterText(event)}: ${side}${shotTypeText(event)}, ${kmh(ballSpeed)}`;
-  const lineBall = result === "lineBall" ? " (Linienball)" : "";
+  // A ball that is volleyed only would have touched the line.
+  const lineBall = result === "lineBall" && hasBounced ? " (Linienball)" : "";
   return hasArrived ? `${text}, ${AREA_LABEL[namedArea]}${lineBall}` : text;
 }
 

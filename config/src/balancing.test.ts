@@ -85,7 +85,7 @@ describe("balancing values", () => {
   it("leaves a piece of the flight in which a lob can be volleyed", () => {
     expect(volley.minDistanceBeforeBounce).toBeGreaterThan(0);
     expect(volley.maxLobDistanceBeforeBounce).toBeGreaterThan(volley.minDistanceBeforeBounce);
-    // Otherwise a lob could be volleyed right at the net, far below its top.
+    // Rough upper limit: a lob comes down only at the end of its flight.
     expect(volley.maxLobDistanceBeforeBounce).toBeLessThan(SERVICE_LINE);
   });
 

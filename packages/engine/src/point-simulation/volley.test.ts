@@ -58,7 +58,7 @@ describe("bestVolley", () => {
   });
 
   it("takes the place with the most time among those with the best quality", () => {
-    // From 100 to 64 dm he reaches every ball with quality 100.
+    // From 19 to 90 dm he reaches the ball with quality 100.
     const volley = bestVolley(BALL, runnerAt(60), BALANCING);
     expect(volley?.volleyPoint.y).toBe(60);
     expect(volley?.arrival.arrivalQuality).toBe(100);
@@ -66,8 +66,7 @@ describe("bestVolley", () => {
     expect(volley?.arrival.timeReserve).toBeCloseTo(190 / 120, 10);
   });
 
-  it("prefers a better arrival to more time", () => {
-    // A fast ball, 40 dm beside him: he cuts it off as late as allowed to win time.
+  it("meets a fast ball beside him as late as allowed to win time", () => {
     const fast = { ...BALL, ballSpeed: 24 };
     const runner = { ...runnerAt(90), position: { x: 49, y: 90 } };
     const volley = bestVolley(fast, runner, BALANCING);
@@ -75,6 +74,17 @@ describe("bestVolley", () => {
     expect(volley?.volleyPoint).toEqual({ x: 0, y: 90 });
     expect(volley?.arrival.timeReserve).toBeCloseTo(reserve(90), 10);
     expect(volley?.arrival.arrivalQuality).toBeCloseTo(40 + (60 * reserve(90)) / 0.4, 10);
+  });
+
+  it("goes where he reaches the ball at all if he is late everywhere", () => {
+    // The ball needs 178 / 240 s to y = 48, he covers 37.1 of the 38.8 dm to his place there.
+    const fast = { ...BALL, ballSpeed: 24 };
+    const runner = { ...runnerAt(40), position: { x: 47, y: 40 } };
+    const volley = bestVolley(fast, runner, BALANCING);
+    const missing = Math.hypot(38, 8) - (50 * 178) / 240;
+    expect(volley?.volleyPoint).toEqual({ x: 0, y: 48 });
+    expect(volley?.arrival.timeReserve).toBe(0);
+    expect(volley?.arrival.arrivalQuality).toBeCloseTo(40 * (1 - missing / 3), 10);
   });
 
   it("can play a lob only in the last piece of its flight", () => {
@@ -120,7 +130,7 @@ describe("volleyInsteadOf", () => {
   /** An arrival after the bounce with this quality. */
   const afterBounceWith = (arrivalQuality: number): Arrival => ({
     ...resolveArrival(
-      { ...runnerAt(119), optimalHitPoint: { x: 0, y: 140 }, flightTime: 2.25 },
+      { ...runnerAt(119), contactPoint: { x: 0, y: 140 }, flightTime: 2.25 },
       BALANCING,
     ),
     arrivalQuality,

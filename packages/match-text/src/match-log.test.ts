@@ -152,6 +152,8 @@ describe("match log: shots of a point", () => {
 
   it("marks a line ball", () => {
     expect(linesOf([landed({ result: "lineBall" })])[1]).toContain("tief links (Linienball) |");
+    const volleyed = landed({ result: "lineBall", hasBounced: false });
+    expect(linesOf([volleyed])[1]).not.toContain("Linienball");
   });
 
   it.each([

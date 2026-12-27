@@ -372,6 +372,7 @@ describe("MatchDisplay", () => {
       ["Volley", TRAIL_COLORS.volley],
     ] as const;
     expect(items).toHaveLength(expected.length);
+    expect(new Set(expected.map(([, color]) => color)).size).toBe(expected.length);
     for (const [index, [label, color]] of expected.entries()) {
       expect(items[index]).toHaveTextContent(label);
       expect(items[index]?.querySelector(".trail-sample")).toHaveStyle({ backgroundColor: color });

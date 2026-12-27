@@ -4,7 +4,12 @@
  */
 import type { Balancing, ShotType } from "../balancing/balancing";
 import { distanceBetween, toCourtPoint, type Coordinate } from "../court/court";
-import { resolveArrival, type Arrival, type ArrivalSituation } from "./arrival";
+import {
+  MAX_ARRIVAL_QUALITY,
+  resolveArrival,
+  type Arrival,
+  type ArrivalSituation,
+} from "./arrival";
 import { flightTime } from "./ball-flight";
 
 /** The ball of a rally shot that lands in the field. */
@@ -67,7 +72,7 @@ export function bestVolley(
     }
     const time = flightTime(start, volleyPoint, ballSpeed, shotType, balancing);
     const arrival = resolveArrival(
-      { ...runner, optimalHitPoint: volleyPoint, flightTime: time },
+      { ...runner, contactPoint: volleyPoint, flightTime: time },
       balancing,
     );
     if (best === null || isBetter(arrival, best.arrival)) {
@@ -84,6 +89,10 @@ export function volleyInsteadOf(
   runner: Runner,
   balancing: VolleyBalancing,
 ): Volley | null {
+  // Nothing can be better, so the search is saved; it takes most of the time of a match.
+  if (afterBounce.arrivalQuality === MAX_ARRIVAL_QUALITY) {
+    return null;
+  }
   const volley = bestVolley(ball, runner, balancing);
   return volley !== null && volley.arrival.arrivalQuality > afterBounce.arrivalQuality
     ? volley

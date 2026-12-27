@@ -252,7 +252,7 @@ function followBall(
   };
   const timeAfterBounce = timeTo(hitPoint);
   const afterBounce = resolveArrival(
-    { ...runner, optimalHitPoint: hitPoint, flightTime: timeAfterBounce },
+    { ...runner, contactPoint: hitPoint, flightTime: timeAfterBounce },
     balancing,
   );
   // By the rules of tennis a serve has to bounce, so the return is never a volley.

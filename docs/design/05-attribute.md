@@ -36,7 +36,7 @@ Ein **starker Returnspieler** ergibt sich aus vorhandenen Attributen (Issue #145
 
 ### Kombination von Seite und Schlagtyp
 
-Die Ausführung eines Rallyeschlags nutzt einen **kombinierten Wert aus Seite und Schlagtyp**.
+Die Ausführung eines Schlags aus dem Schlagmix nutzt einen **kombinierten Wert aus Seite und Schlagtyp**. Volley und Schmetterball nutzen allein das Netzspiel (siehe [02](02-punktsimulation.md#volley-und-schmetterball)).
 
 > Beispiel: Vorhand 80 und Slice 40 ergeben einen Vorhand-Slice von etwa 60.
 

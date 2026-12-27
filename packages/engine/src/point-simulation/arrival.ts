@@ -31,8 +31,8 @@ export type ArrivalSituation = {
   readonly player: Player;
   readonly courtHalf: CourtHalf;
   readonly position: Coordinate;
-  /** Contact point he runs for: after the bounce, or the volley point. */
-  readonly optimalHitPoint: Coordinate;
+  /** Where he wants to meet the ball: the optimal hit point or the volley point. */
+  readonly contactPoint: Coordinate;
   /** Seconds until the ball reaches it. */
   readonly flightTime: number;
 };
@@ -64,12 +64,11 @@ export type Arrival = {
  */
 export function shotSide(
   position: Coordinate,
-  optimalHitPoint: Coordinate,
+  contactPoint: Coordinate,
   courtHalf: CourtHalf,
   handedness: Handedness,
 ): ShotSide {
-  const toTheRight =
-    toPlayerView(optimalHitPoint, courtHalf).x - toPlayerView(position, courtHalf).x;
+  const toTheRight = toPlayerView(contactPoint, courtHalf).x - toPlayerView(position, courtHalf).x;
   const toForehandSide = handedness === "right" ? toTheRight : -toTheRight;
   return toForehandSide >= 0 ? "forehand" : "backhand";
 }
@@ -90,12 +89,12 @@ export function optimalDistance(
 
 /** Position next to the contact point, with the ball on the side the player hits on. */
 function targetPosition(
-  { player, courtHalf, optimalHitPoint }: ArrivalSituation,
+  { player, courtHalf, contactPoint }: ArrivalSituation,
   side: ShotSide,
   distance: number,
 ): Coordinate {
   const ballOnTheRight = (side === "forehand") === (player.innate.handedness === "right");
-  const contact = toPlayerView(optimalHitPoint, courtHalf);
+  const contact = toPlayerView(contactPoint, courtHalf);
   const x = ballOnTheRight ? contact.x - distance : contact.x + distance;
   return toPlayerView({ x, y: contact.y }, courtHalf);
 }
@@ -131,8 +130,8 @@ export function resolveArrival(
   situation: ArrivalSituation,
   balancing: Pick<Balancing, "arrival" | "movement" | "tallPlayer">,
 ): Arrival {
-  const { player, courtHalf, position, optimalHitPoint, flightTime } = situation;
-  const side = shotSide(position, optimalHitPoint, courtHalf, player.innate.handedness);
+  const { player, courtHalf, position, contactPoint, flightTime } = situation;
+  const side = shotSide(position, contactPoint, courtHalf, player.innate.handedness);
   const sideDistance = optimalDistance(player, side, balancing);
   const target = targetPosition(situation, side, sideDistance);
 
