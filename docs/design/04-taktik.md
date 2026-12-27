@@ -8,7 +8,7 @@ Tendenzen werden vor dem Match eingestellt und können bei jedem Changeover ange
 
 Die Standardtaktik ist eine neutrale Voreinstellung aller Regler (Issue #104, Werte im [Balancing](balancing.md#standardtaktik)): ein realistischer Schlagmix und Aufschlagmix, ausgewogene Zielseite, mittleres Risiko (beim 2. Aufschlag sicher) und gelegentliche Netzangriffe (Issue #106).
 
-**Bis M6 gilt sie fest für alle Spieler.** Sie steht in der Konfiguration und gehört noch nicht zu den Spielern in der Match-Konfiguration. Einstellbar werden die Regler ab M6; wie Tendenzen dort aussehen, klärt Issue #45.
+**Bis M6 gilt sie fest für alle Spieler.** Ausnahme ist der Massentest: Er setzt schon in M5 ein eigenes Risiko je Spieler, das von dessen Fähigkeit abhängt (Issue #43). Sie steht in der Konfiguration und gehört noch nicht zu den Spielern in der Match-Konfiguration. Einstellbar werden die Regler ab M6; wie Tendenzen dort aussehen, klärt Issue #45.
 
 ## Übersicht
 
@@ -50,6 +50,8 @@ Bestimmt, wie oft der Spieler nach einem kurzen Ball ans Netz vorrückt (siehe [
 **sicher ← → aggressiv**
 
 Bestimmt, **wie nah an die Linien und wie hart** innerhalb des gewählten Schlagtyps gespielt wird. Ein riskanter Topspin landet tiefer und linienäher, ein sicherer mittiger. Zielseite, Schlagtyp und Risiko bestimmen zusammen den **Zielpunkt** (Koordinate, siehe [Zielwahl](02-punktsimulation.md#zielwahl)); Risiko heißt, wie nah der Zielpunkt an der Linie liegt. Je schlechter die Ankunft, desto weniger bestimmt die Taktik das Ziel.
+
+**Risiko und Fähigkeit** (Issue #43): Schwächere Spieler streuen stärker. Mit hohem Risiko schlagen sie deshalb oft ins Aus, mit niedrigem Risiko spielen sie kürzer und geben dem Gegner die Möglichkeit, weiter im Feld zu schlagen. Beim eigenen Spieler folgt die Schlagtiefe aus dem eingestellten Risiko. CPU-Spieler berücksichtigen ihre eigene Fähigkeit, wenn sie ihr Risiko wählen (Ausarbeitung in Issue #45).
 
 ## Aufschlag
 
@@ -94,6 +96,10 @@ Jede Tendenz hat Vor- und Nachteile:
 | Viele Netzangriffe   | Punkte schneller beenden       | Energie, anfällig für Lob und Passierschlag            |
 | Hohes Risiko         | Mehr Winner, Asse              | Mehr Fehler und Doppelfehler                           |
 | Einseitige Zielseite | Schwäche des Gegners ausnutzen | Berechenbar; die gegnerische KI stellt sich darauf ein |
+
+## Wie stark Taktik wirken soll
+
+Die richtige Taktik gibt einen spürbaren Vorteil und einem schwächeren Spieler überhaupt erst eine Chance. Sie macht aus einem klar unterlegenen Spieler aber keinen Favoriten. Kein Schlagmix aus nur einem Schlagtyp ist die beste Lösung. Zielwerte: [Balancing](balancing.md#designziele), geprüft ab M6 (Issue #43).
 
 ## Zusammenspiel mit Attributen
 

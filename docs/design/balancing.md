@@ -28,7 +28,7 @@ Reine Anzeigewerte: Sie ändern nie das Ergebnis und liegen deshalb in der App (
 
 ## Archetypen im MVP
 
-Grob gesetzte Startwerte (Issue #110). Alles Platzhalter; der Massentest in M5 gleicht die Archetypen an (Issue #43). 50 steht für den Durchschnittsprofi. „Neutral“ ist der Testspieler für Werkzeuge und Tests. Profile siehe [05 Attribute](05-attribute.md#spielertypen-beispiele).
+Grob gesetzte Startwerte (Issue #110). Alles Platzhalter; der Massentest in M5 gleicht die Archetypen an (Issue #43). 50 steht für den Durchschnittsprofi, etwa Weltranglistenplatz 200 (Issue #43). „Neutral“ ist der Testspieler für Werkzeuge und Tests. Profile siehe [05 Attribute](05-attribute.md#spielertypen-beispiele).
 
 | Attribut         | Konterspieler | Aufschlagriese | Künstler  | Neutral    |
 | ---------------- | ------------- | -------------- | --------- | ---------- |
@@ -134,7 +134,7 @@ Startwerte für das Rechenmodell (siehe [02 Punktsimulation](02-punktsimulation.
 
 ### Zielbild des Ballwechsels
 
-Entschieden in Issue #155: **möglichst real**. Bei zwei Durchschnittsprofis etwa 4 Schläge im Schnitt und rund zwei Drittel der Punkte nach höchstens 4 Schlägen. Auch die Art der Punktenden gehört zum Zielbild; Vergleichszahlen und Feinabstimmung folgen mit dem Massentest (Issue #43).
+Entschieden in Issue #155: **möglichst real**. Im Schnitt **4,7 Schläge** auf Hartplatz, auf jedem Niveau etwa gleich (Issue #43, ersetzt etwa 4 Schläge). Auch die Art der Punktenden und die Schlagtiefe gehören zum Zielbild. Alle Vergleichszahlen: [Zielgrößen](#zielgrößen).
 
 **Überschlagssimulation** mit den Startwerten: zwei Durchschnittsprofis, mittleres Risiko. Beide spielen die [Standardtaktik](#standardtaktik).
 
@@ -150,6 +150,101 @@ Gerechnet vor Issue #190 mit der Aufschlagposition 119 dm. Mit 125 dm gibt es we
 | Ankunft bequem / unter Druck / knapp / nicht erreicht | 41 / 26 / 17 / 16 % |
 
 Gezählt sind alle Schläge einschließlich Aufschlag und des letzten Fehlers. Protokoll und Statistik zählen fehlerhafte Aufschläge nicht, ein Doppelfehler hat also keinen Schlag (Issue #149).
+
+## Zielgrößen
+
+Vergleichswerte für den Massentest (entschieden, Issue #43). Ein Match soll sich von der ITF-Ebene (etwa Weltranglistenplatz 1000) bis zur Spitze realistisch anfühlen. Siegquoten, Ballwechsel und Unterschiede der Ebenen sind gleichrangig. Es gelten vorerst nur Werte der **Herren** auf **Hartplatz**.
+
+Die Richtwerte gelten vorerst und werden mit dem Auswerteskript bestätigt, sobald es im Repository liegt. Rohdaten kommen nicht ins Repository.
+
+### Toleranzen
+
+| Kennzahl                   | Getroffen          | Warnung ab         |
+| -------------------------- | ------------------ | ------------------ |
+| Siegquoten                 | ±5 Prozentpunkte   | ±15 Prozentpunkte  |
+| Aufschlag- und Punktquoten | ±3 Prozentpunkte   | ±9 Prozentpunkte   |
+| Asse, Doppelfehler         | ±1,5 Prozentpunkte | ±4,5 Prozentpunkte |
+| Punktenden, Schlagtiefe    | ±5 Prozentpunkte   | ±15 Prozentpunkte  |
+| Länge der Ballwechsel      | ±0,5 Schläge       | ±1,5 Schläge       |
+
+### Siegquoten nach Rang
+
+Anteil der Matches, die der besser platzierte Spieler gewinnt (zwei Gewinnsätze, ohne Aufgaben):
+
+| Besserer Rang | Schlechterer Rang | Siegquote |
+| ------------- | ----------------- | --------- |
+| 1–10          | 11–50             | 74 %      |
+| 1–10          | 51–100            | 79 %      |
+| 1–10          | 101–200           | 81 %      |
+| 11–50         | 51–100            | 62 %      |
+| 11–50         | 101–200           | 67 %      |
+| 51–100        | 101–200           | 59 %      |
+| 51–100        | 201–300           | 69 %      |
+| 51–100        | 301–500           | 76 %      |
+| 101–200       | 201–300           | 61 %      |
+| 101–200       | 301–500           | 67 %      |
+| 101–200       | 501–1000          | 78 %      |
+| 201–300       | 301–500           | 60 %      |
+| 201–300       | 501–1000          | 73 %      |
+| 301–500       | 501–1000          | 66 %      |
+| 301–500       | über 1000         | 83 %      |
+| 501–1000      | über 1000         | 71 %      |
+
+Geprüft werden nur Paarungen, die in echt üblich sind. Extreme Paarungen, z. B. Top 10 gegen Rang 1000, werden nicht geprüft.
+
+### Aufschlag nach Rang
+
+| Rang      | 1. Aufschlag im Feld | 2. Aufschlag im Feld | Punkte nach 1. Aufschlag | Punkte nach 2. Aufschlag |
+| --------- | -------------------- | -------------------- | ------------------------ | ------------------------ |
+| 1–10      | 63 %                 | 91 %                 | 76 %                     | 54 %                     |
+| 11–50     | 62 %                 | 90 %                 | 74 %                     | 51 %                     |
+| 51–100    | 61 %                 | 90 %                 | 72 %                     | 51 %                     |
+| 101–200   | 61 %                 | 90 %                 | 72 %                     | 51 %                     |
+| 201–300   | 61 %                 | 90 %                 | 71 %                     | 50 %                     |
+| 301–500   | 61 %                 | 89 %                 | 70 %                     | 50 %                     |
+| 501–1000  | 62 %                 | 89 %                 | 69 %                     | 49 %                     |
+| über 1000 | 61 %                 | 87 %                 | 65 %                     | 46 %                     |
+
+### Ebenen
+
+| Kennzahl                       | ITF    | Challenger | ATP    |
+| ------------------------------ | ------ | ---------- | ------ |
+| Punkte bei eigenem Aufschlag   | 59,8 % | 62,4 %     | 64,3 % |
+| Gehaltene Aufschlagspiele      | 72 %   | 77 %       | 80 %   |
+| Asse je Aufschlagpunkt         | 5,0 %  | 7,3 %      | 8,9 %  |
+| Doppelfehler je Aufschlagpunkt | 4,4 %  | 4,3 %      | 3,8 %  |
+| Punkte je Match                | 134    | 143        | 147    |
+
+### Ballwechsel
+
+Für die ITF-Ebene gelten die Challenger-Werte als Näherung, weil es dort fast keine Daten gibt. Die Werte unten stammen fast nur von der ATP-Ebene.
+
+| Kennzahl                         | Richtwert      | Anmerkung                                                                                                          |
+| -------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Schläge im Schnitt               | 4,7            | auf jedem Niveau etwa gleich; ein Doppelfehler zählt in den Daten als 1 Schlag, in der Engine als 0                |
+| Punkte nach höchstens 4 Schlägen | 62 %           |                                                                                                                    |
+| Winner einschließlich Asse       | 31 %           |                                                                                                                    |
+| Erzwungene / unerzwungene Fehler | 33 % / 32 %    |                                                                                                                    |
+| Punkte mit Netzangriff           | 24 %           |                                                                                                                    |
+| Stopps, die direkt Winner sind   | 21 %           | Issue #198                                                                                                         |
+| Tiefe der Returns im Feld        | 25 / 44 / 31 % | im Aufschlagfeld / dahinter bis 91,5 dm vom Netz / bis zur Grundlinie; für die übrigen Schläge gibt es keine Daten |
+
+### Designziele
+
+Diese Werte folgen nicht aus den Daten, sondern sind Vorgaben des Designs:
+
+| Ziel                                                                              | Wert                                        | Geprüft in |
+| --------------------------------------------------------------------------------- | ------------------------------------------- | ---------- |
+| Archetypen gegeneinander („gleich stark“, Issue #109)                             | je Paarung 40 bis 60 % Siege                | M5         |
+| Passende gegen neutrale Taktik, gleich starke Spieler                             | etwa 60 % Siege                             | M6         |
+| Außenseiter, der mit neutraler Taktik 10 % gewinnt                                | mit der besten Taktik höchstens 15 bis 20 % | M6         |
+| Schlagmix aus nur einem Schlagtyp gegen die Standardtaktik, gleich starke Spieler | höchstens 45 % Siege                        | M6         |
+
+### Quellen
+
+- Matches und Ränge (2015 bis Mitte 2026): Jeff Sackmann / Tennis Abstract, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), über eine [Archivkopie](https://github.com/Aneeshers/tennis-sackmann-archive). Aufschlagwerte der ITF-Ebene erst ab etwa 2025. Eigene Auswertung.
+- Ballwechsel: [Match Charting Project](https://github.com/JeffSackmann/tennis_MatchChartingProject), CC BY-NC-SA 4.0, eigene Auswertung. Freiwillige haben die Matches ausgewählt und erfasst.
+- Die Lizenz erlaubt nur nicht-kommerzielle Nutzung. Vor einem Verkauf des Spiels müssen passende Daten erworben werden.
 
 ## Standardtaktik
 
