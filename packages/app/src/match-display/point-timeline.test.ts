@@ -9,7 +9,14 @@ import {
   type PointTimeline,
 } from "./point-timeline";
 import { playMatch } from "./test-match";
-import { RECEIVER_POSITION, SERVER_POSITION, serveIn, serveIntoNet, serveOut } from "./test-shots";
+import {
+  RECEIVER_POSITION,
+  SERVER_POSITION,
+  serveIn,
+  serveIntoNet,
+  serveOut,
+  volleyed,
+} from "./test-shots";
 
 function timelineOf(...shotEvents: ShotEvent[]): PointTimeline {
   return createPointTimeline({
@@ -27,7 +34,7 @@ const RETURN_WINNER = serveIn({
   contactPoint: { x: 0, y: 120 },
   flightTime: 1,
   bouncePoint: { x: 0, y: -90 },
-  opponentArrival: { optimalHitPoint: { x: 0, y: -110 }, arrivalBand: "missed" },
+  opponentArrival: { optimalHitPoint: { x: 0, y: -110 }, volleyPoint: null, arrivalBand: "missed" },
   movements: {
     playerA: { from: SERVER_POSITION, to: { x: 20, y: -120 }, startTime: 0.2, endTime: 1 },
     playerB: { from: { x: 10, y: 120 }, to: { x: 5, y: 120 }, startTime: 0.5, endTime: 1 },
@@ -128,6 +135,22 @@ describe("sceneAt", () => {
     const bounced = sceneAt(timeline, READY_TIME + 2);
     expect(bounced.trails[0]?.points).toEqual([SERVER_POSITION, { x: 0, y: 60 }, { x: 0, y: 120 }]);
     expect(bounced.bounceMarks).toEqual([{ position: { x: 0, y: 60 }, opacity: 1 }]);
+  });
+
+  it("draws no mark for a ball that is volleyed, and the volley in its own color", () => {
+    const volley = {
+      ...RETURN_WINNER,
+      shot: { kind: "rally", shotType: "volley", shotSide: "backhand" },
+      contactPoint: { x: 0, y: 40 },
+    } as const;
+    const timeline = timelineOf(volleyed(), volley);
+    for (const time of [1, 1.9, 2.1]) {
+      expect(sceneAt(timeline, time).bounceMarks).toEqual([]);
+    }
+    expect(sceneAt(timeline, 2.1).trails).toMatchObject([
+      { shotType: "topspin", points: [SERVER_POSITION, { x: 0, y: 40 }] },
+      { shotType: "volley" },
+    ]);
   });
 
   it("lets earlier trails fade, but not the last one", () => {

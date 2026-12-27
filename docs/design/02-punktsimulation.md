@@ -167,7 +167,7 @@ Dazu kommen Spieler, Schlagtyp und Schlagseite (beim Aufschlag Aufschlagtyp und 
 - **Laufwege:** Für beide Spieler nennt das Ereignis, wie sie sich bewegen, solange dieser Ball unterwegs ist (Issue #189): Start, Ziel sowie Beginn und Ende des Laufs in Sekunden ab dem Schlag. Der Schlagende läuft nach dem Ausschwung zur Erholungsposition oder zur Netzposition, der Gegner nach der Reaktionszeit zum Ball. Bei Ausball und Netzball stehen beide.
 - **Ausball:** Es gibt einen Aufsetzpunkt, aber keinen optimalen Schlagort. Die Endposition des Gegners ist seine aktuelle Position.
 - **Netzball:** Die Engine liefert die Netzstelle, an der der Ball hängen bleibt.
-- **Volleypunkt:** Er kommt mit dem Volley dazu (Issue #201).
+- **Volleypunkt:** Das Ereignis nennt ihn nur, wenn der Gegner diesen Ball wirklich aus der Luft spielt (Issue #201). Der optimale Schlagort steht weiter daneben; der nächste Schlag startet dann am Volleypunkt.
 - **Flugzeit:** Sie reicht bis zum optimalen Schlagort, bei einem Ball aus der Luft bis zum Volleypunkt, beim Ausball bis zum Aufsetzpunkt und beim Netzball bis zur Netzstelle.
 
 ### Punktende
@@ -196,7 +196,7 @@ Die Gewichte werden auf 100 % hochgerechnet. Der Filter ist **weich**: Schlagtyp
 Die Machbarkeit sagt, wie gut ein Schlagtyp zur **Ankunftsqualität** passt:
 
 1. **Anspruch:** Jeder Schlagtyp hat einen festen Anspruch an die Ankunftsqualität. Er steht im [Balancing](balancing.md#situationsfilter) und gilt für alle Spieler gleich. Slice und Lob sind anspruchslos, Power und Stop anspruchsvoll.
-2. **Eigener Durchschnitt:** Mittelwert der Fähigkeiten des Spielers in allen fünf Schlagtypen auf der Seite, auf der er den Ball spielt. „Fähigkeit“ ist derselbe Wert wie in der [Ausführung](#3-ausführung).
+2. **Eigener Durchschnitt:** Mittelwert der Fähigkeiten des Spielers in allen fünf Schlagtypen des Schlagmix auf der Seite, auf der er den Ball spielt. „Fähigkeit“ ist derselbe Wert wie in der [Ausführung](#3-ausführung).
 3. **Persönlicher Anspruch** = Anspruch − (Fähigkeit − eigener Durchschnitt). Was ein Spieler relativ gut beherrscht, spielt er auch bei schlechterer Ankunft.
 4. **Machbarkeit** = 1 / (1 + e^(−(Ankunftsqualität − persönlicher Anspruch) / Breite)). Das ist die logistische Kurve des [Rechenmodells](#rechenmodell). Liegt die Ankunftsqualität genau auf dem persönlichen Anspruch, ergibt sie 50 %.
 
@@ -277,7 +277,7 @@ Die Chance auf den Netzangriff hat drei Einflüsse:
 >
 > Chance = Grundchance + (1 − Grundchance) × Nähe zum Netz (0 bis 1)
 
-- **Laufen:** Ausschwung und Laufgeschwindigkeit sind dieselben wie sonst. Ein Lauf reicht von der Grundlinie nicht bis ans Netz; der Spieler rückt über mehrere Schläge vor. Das gelingt erst mit dem Volley (Issue #201): Bis dahin muss er für den nächsten Ball meist wieder hinter die Grundlinie zurück.
+- **Laufen:** Ausschwung und Laufgeschwindigkeit sind dieselben wie sonst. Ein Lauf reicht von der Grundlinie nicht bis ans Netz; der Spieler rückt über mehrere Schläge vor. Dabei hilft der Volley, denn für einen Ball aus der Luft muss er nicht zurück.
 - **Zurück zur Grundlinie:** Muss er einen Ball weit hinten spielen, zum Beispiel einen Lob, fällt der Einfluss der Position weg, und er läuft meist zur Grundlinie.
 - **Nach dem eigenen Aufschlag** läuft er bis M6 immer zur Grundlinie (kein Serve-and-Volley).
 
@@ -285,10 +285,12 @@ Die Chance auf den Netzangriff hat drei Einflüsse:
 
 Umgesetzt mit Issue #201.
 
-Ein Ball, der im Feld landet, hat drei Punkte: **Volleypunkt**, Aufsetzpunkt und optimalen Schlagort. Der Volleypunkt ist die Stelle der Flugbahn zwischen Netz und Aufsetzpunkt, an der **dieser Spieler** den Ball am besten erreicht. Er hängt also vom Ball und von der Position des Spielers ab.
+Ein Ball, der im Feld landet, hat drei Punkte: **Volleypunkt**, Aufsetzpunkt und optimalen Schlagort. Der Volleypunkt ist die Stelle der Flugbahn zwischen Netz und Aufsetzpunkt, an der **dieser Spieler** den Ball mit der höchsten Ankunftsqualität erreicht. Bei gleicher Ankunftsqualität zählt die größte Zeitreserve. Er hängt also vom Ball und von der Position des Spielers ab.
 
 - **Mindestabstand:** Der Volleypunkt liegt ein Stück vor dem Aufsetzpunkt. Kurz vor dem Aufsetzen ist der Ball für einen Volley zu tief; ohne diese Grenze würden auch Spieler an der Grundlinie ständig vollieren.
-- **Wahl:** Jeder Spieler nimmt den Ball dort, wo er ihn besser erreicht, am Volleypunkt oder am optimalen Schlagort. Die [Ankunft](#1-ankunft) wird an beiden Stellen gleich berechnet.
+- **Lob:** Er ist aus der Luft nur im letzten Stück vor diesem Mindestabstand spielbar. Vorher fliegt er zu hoch. Weil die Engine keine Ballhöhe kennt, würde ein Spieler am Netz sonst jeden Lob bequem erreichen.
+- **Wahl:** Jeder Spieler nimmt den Ball dort, wo er ihn besser erreicht, am Volleypunkt oder am optimalen Schlagort. Erreicht er ihn an beiden Stellen gleich gut, lässt er ihn aufsetzen. Die [Ankunft](#1-ankunft) wird an beiden Stellen gleich berechnet.
+- **Return:** Er ist nie ein Volley, denn ein Aufschlag muss nach den Tennisregeln aufsetzen.
 - **Ausbälle** lässt er immer durch.
 
 ### Volley und Schmetterball
@@ -298,6 +300,7 @@ Ein Ball, der im Feld landet, hat drei Punkte: **Volleypunkt**, Aufsetzpunkt und
 | **Schmetterball** | Jeder Lob, der aus der Luft gespielt wird | schnellster Schlag der Rallye |
 | **Volley**        | Jeder andere Ball aus der Luft            | verkürzt die Zeit des Gegners |
 
+- **Bis Issue #202** wird auch ein Lob aus der Luft als Volley gespielt.
 - **Ausführung:** wie bei jedem Rallyeschlag, mit dem Attribut Netzspiel als Fähigkeit.
 - **Ziel:** Es gilt die [Zielwahl](#zielwahl) mit offenem Feld und Risiko. Geschwindigkeit, Tiefe und Flugprofil haben eigene Werte.
 

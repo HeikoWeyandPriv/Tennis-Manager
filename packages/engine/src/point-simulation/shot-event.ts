@@ -27,14 +27,17 @@ export type HitShot =
 
 /** How the opponent reaches a ball that landed in the field. */
 export type OpponentArrival = {
-  /** Contact point at which he would hit the ball best; the next shot starts here. */
+  /** Contact point at which he would hit the ball best after its bounce. */
   readonly optimalHitPoint: Coordinate;
+  /** Where he takes the ball out of the air, or `null` if he lets it bounce (issue #201). */
+  readonly volleyPoint: Coordinate | null;
+  /** At the place where he plays the ball; the next shot starts there. */
   readonly arrivalBand: ArrivalBand;
 };
 
 /** Everything behind a shot, to see why it went that way (issue #108). */
 export type ShotIntermediateValues = {
-  /** Values per shot type; `null` for a serve, whose type is drawn from the serve mix. */
+  /** Values per shot type; `null` for a serve and a volley, which the shot mix does not decide. */
   readonly shotChoice: ValuesPerShotType | null;
   readonly targetChoice: Target & {
     readonly targetSide: TargetSide;
@@ -54,13 +57,13 @@ export type ShotEvent = {
   readonly contactPoint: Coordinate;
   /** Meters per second, for display; the initial speed for a serve. */
   readonly ballSpeed: number;
-  /** Seconds until the optimal hit point, the bounce point (out) or the net spot. */
+  /** Seconds until the opponent plays the ball, the bounce point (out) or the net spot. */
   readonly flightTime: number;
   readonly result: BounceResult;
   readonly namedArea: NamedArea;
-  /** `null` for a net ball. */
+  /** `null` for a net ball. If the opponent volleys, where the ball would have bounced. */
   readonly bouncePoint: Coordinate | null;
-  /** False for a net ball. Every other ball bounces until there are volleys (issue #106). */
+  /** False for a net ball and for a ball that the opponent takes out of the air. */
   readonly hasBounced: boolean;
   /** Where a net ball gets stuck, otherwise `null`. */
   readonly netSpot: Coordinate | null;

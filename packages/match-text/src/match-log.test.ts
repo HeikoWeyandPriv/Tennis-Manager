@@ -44,7 +44,7 @@ function landed(changes: Partial<ShotEvent> = {}, arrivalBand: ArrivalBand = "ba
     bouncePoint: { x: -20, y: 100 },
     hasBounced: true,
     netSpot: null,
-    opponentArrival: { optimalHitPoint: { x: -25, y: 125 }, arrivalBand },
+    opponentArrival: { optimalHitPoint: { x: -25, y: 125 }, volleyPoint: null, arrivalBand },
     movements: { playerA: standingAt({ x: 1, y: -120 }), playerB: standingAt({ x: -14, y: 125 }) },
     intermediateValues: null,
     ...changes,
@@ -219,6 +219,30 @@ describe("match log: shots of a point", () => {
     const lines = linesOfPoint({ shotEvents: secondServeIn, shotCount: 2 });
     expect(lines.slice(1, -1).map((line) => line.slice(0, 5))).toEqual(["   1.", " 1 2.", " 2 A:"]);
     expect(lines.at(-1)).toBe("Punkt für A: Winner nach 2 Schlägen | 15:0");
+  });
+
+  it("names a volley and the place where the ball before it is taken out of the air", () => {
+    const lines = linesOfPoint({
+      shotEvents: [
+        landed({
+          hasBounced: false,
+          opponentArrival: {
+            optimalHitPoint: { x: -25, y: 125 },
+            volleyPoint: { x: -14, y: 70 },
+            arrivalBand: "comfortable",
+          },
+        }),
+        missed("net", {
+          hittingPlayer: "playerB",
+          shot: { kind: "rally", shotType: "volley", shotSide: "backhand" },
+        }),
+      ],
+      withCoordinates: true,
+    });
+    expect(lines[2]).toMatch(
+      /^ +Kontaktpunkt \(1, -120\), Volleypunkt \(-14, 70\), Aufsetzpunkt \(-20, 100\), /,
+    );
+    expect(lines[3]).toBe(" 2 B: Rückhand Volley, 90 km/h, Netz – Fehler");
   });
 
   it("shows the coordinates that belong to the result", () => {

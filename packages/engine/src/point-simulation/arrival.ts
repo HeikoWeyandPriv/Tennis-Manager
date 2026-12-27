@@ -31,8 +31,9 @@ export type ArrivalSituation = {
   readonly player: Player;
   readonly courtHalf: CourtHalf;
   readonly position: Coordinate;
+  /** Contact point he runs for: after the bounce, or the volley point. */
   readonly optimalHitPoint: Coordinate;
-  /** Seconds until the ball reaches the optimal hit point. */
+  /** Seconds until the ball reaches it. */
   readonly flightTime: number;
 };
 

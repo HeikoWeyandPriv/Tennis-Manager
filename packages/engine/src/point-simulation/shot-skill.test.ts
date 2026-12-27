@@ -16,6 +16,7 @@ const TECHNICAL = {
   slice: 40,
   dropShot: 30,
   lob: 20,
+  netPlay: 10,
   powerServe: 90,
   kickServe: 60,
   sliceServe: 70,
@@ -41,6 +42,10 @@ describe("rallySkill", () => {
     ["backhand", "twoHanded", "slice", 52],
     ["backhand", "twoHanded", "dropShot", 48],
     ["backhand", "twoHanded", "lob", 44],
+    // Only the attribute for the net play, without side and bonus.
+    ["forehand", "oneHanded", "volley", 10],
+    ["backhand", "oneHanded", "volley", 10],
+    ["backhand", "twoHanded", "volley", 10],
   ] as const)("%s, %s backhand, %s: %s", (side, backhandType, shotType, expected) => {
     const player = createTestPlayer({ technical: TECHNICAL, innate: { backhandType } });
     expect(rallySkill(player, side, shotType, BALANCING)).toBeCloseTo(expected, 10);

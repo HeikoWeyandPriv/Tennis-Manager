@@ -24,6 +24,7 @@ export const BALANCING: Balancing = {
       slice: { atLowest: 18, atHighest: 24 },
       dropShot: { atLowest: 10, atHighest: 12 },
       lob: { atLowest: 12, atHighest: 16 },
+      volley: { atLowest: 18, atHighest: 26 },
     },
     serve: {
       power: { atLowest: 45, atHighest: 55 },
@@ -35,7 +36,7 @@ export const BALANCING: Balancing = {
     serveFlightTimeFactor: 0.8,
   },
   flightProfile: {
-    rally: { power: 35, topspin: 30, slice: 20, dropShot: 10, lob: 30 },
+    rally: { power: 35, topspin: 30, slice: 20, dropShot: 10, lob: 30, volley: 20 },
     serve: 66,
   },
   movement: {
@@ -78,7 +79,7 @@ export const BALANCING: Balancing = {
       serve: { safe: 10, medium: 4 },
     },
     dropShotTacticalDepth: 25,
-    safeTargetDepth: { power: 91, topspin: 91, slice: 91, dropShot: 50, lob: 91 },
+    safeTargetDepth: { power: 91, topspin: 91, slice: 91, dropShot: 50, lob: 91, volley: 91 },
     depthTransition: { from: 0, to: 50 },
     sideTransition: { from: 40, to: 90 },
     openCourtMaxProbability: 0.8,
@@ -87,6 +88,7 @@ export const BALANCING: Balancing = {
     arrivalQualityCurve: { center: 75, width: 8 },
     closeness: { from: 119, to: 64 },
   },
+  volley: { minDistanceBeforeBounce: 20, maxLobDistanceBeforeBounce: 30 },
   maxShotsPerPoint: 100,
   defaultTactics: {
     rally: {

@@ -5,7 +5,7 @@ import { flightTime, optimalHitPoint, type FlightKind } from "./ball-flight";
 // Own test values, independent of `config/` (ADR 0008).
 const BALANCING = {
   flightProfile: {
-    rally: { power: 35, topspin: 30, slice: 20, dropShot: 10, lob: 25 },
+    rally: { power: 35, topspin: 30, slice: 20, dropShot: 10, lob: 25, volley: 15 },
     serve: 65,
   },
   ballSpeed: {
@@ -15,6 +15,7 @@ const BALANCING = {
       slice: { atLowest: 18, atHighest: 24 },
       dropShot: { atLowest: 10, atHighest: 12 },
       lob: { atLowest: 12, atHighest: 16 },
+      volley: { atLowest: 20, atHighest: 28 },
     },
     serve: {
       power: { atLowest: 45, atHighest: 55 },
@@ -34,6 +35,7 @@ describe("optimalHitPoint", () => {
     ["slice", 110],
     ["dropShot", 100],
     ["lob", 115],
+    ["volley", 105],
     ["serve", 155],
   ])("%s straight ahead continues to y = %i", (kind, y) => {
     expect(optimalHitPoint({ x: 0, y: -110 }, { x: 0, y: 90 }, kind, BALANCING)).toEqual({
@@ -77,7 +79,15 @@ describe("optimalHitPoint for random balls", () => {
       fc.property(
         fc.record({ x, y: fc.integer({ min: -183, max: -1 }) }),
         fc.record({ x, y: fc.integer({ min: 1, max: 183 }) }),
-        fc.constantFrom<FlightKind>("power", "topspin", "slice", "dropShot", "lob", "serve"),
+        fc.constantFrom<FlightKind>(
+          "power",
+          "topspin",
+          "slice",
+          "dropShot",
+          "lob",
+          "volley",
+          "serve",
+        ),
         (start, bouncePoint, kind) => {
           const turn = (point: { x: number; y: number }) => ({ x: -point.x + 0, y: -point.y });
           const hitPoint = optimalHitPoint(start, bouncePoint, kind, BALANCING);

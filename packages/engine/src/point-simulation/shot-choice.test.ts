@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { TEST_BALANCING } from "../balancing/test-balancing";
 import { createTestPlayer } from "../player/test-player";
 import { createRngStreams, nextFloat, type RngStream } from "../rng/rng";
-import { chooseRallyShot, chooseServe } from "./shot-choice";
+import { chooseRallyShot, chooseServe, chooseVolley } from "./shot-choice";
 import { filterShotTypes } from "./situation-filter";
 
 const DRAWS = 20000;
@@ -107,6 +107,18 @@ describe("chooseRallyShot", () => {
       const choice = choose(rngStream);
       expect(["power", "topspin"].includes(choice.shotType)).toBe(first.value < upToTopspin);
       expect(choice.targetSide === "forehand").toBe(second.value < sides.forehand);
+    }
+  });
+
+  it("draws only the side of a volley and never lets the shot mix decide", () => {
+    for (const rngStream of successiveStreams(50)) {
+      const draw = nextFloat(rngStream);
+      const choice = chooseVolley(SITUATION, rngStream, TEST_BALANCING);
+      expect(choice.shotType).toBe("volley");
+      expect(choice.rngStream).toEqual(draw.rngStream);
+      const sides = choice.targetSideProbabilities;
+      expect(choice.targetSide === "forehand").toBe(draw.value < sides.forehand);
+      expect(sides).toEqual(choose(rngStream).targetSideProbabilities);
     }
   });
 

@@ -8,8 +8,11 @@
  * A frequency from the tactics is a single whole percentage.
  */
 
-/** Shot type of the rally (Schlagtyp). */
-export type ShotType = "power" | "topspin" | "slice" | "dropShot" | "lob";
+/** Shot type of the shot mix (Schlagmix): a player chooses it from his tactics. */
+export type ShotMixType = "power" | "topspin" | "slice" | "dropShot" | "lob";
+
+/** Shot type of the rally (Schlagtyp). A volley follows only from the situation. */
+export type ShotType = ShotMixType | "volley";
 
 /** Serve type (Aufschlagtyp). */
 export type ServeType = "power" | "kick" | "slice";
@@ -51,7 +54,7 @@ export type ServeTactics = {
 /** Tactics settings (docs/design/04-taktik.md). */
 export type Tactics = {
   readonly rally: {
-    readonly shotMix: { readonly [T in ShotType]: number };
+    readonly shotMix: { readonly [T in ShotMixType]: number };
     readonly targetSide: TargetSideMix;
     readonly risk: Risk;
     /** Frequency of net attacks; the arrival quality decides how much of it applies. */
@@ -165,7 +168,7 @@ export type Balancing = {
 
   readonly situationFilter: {
     /** Arrival quality at which the feasibility is 50 %. */
-    readonly shotDemand: { readonly [T in ShotType]: number };
+    readonly shotDemand: { readonly [T in ShotMixType]: number };
     readonly feasibilityCurveWidth: number;
     readonly suitability: {
       /**
@@ -202,6 +205,14 @@ export type Balancing = {
     readonly arrivalQualityCurve: Curve;
     /** Distance from the net: no influence up to `from`, always to the net from `to` on. */
     readonly closeness: Transition;
+  };
+
+  /** Where on its way a ball can be taken out of the air, in decimeters before its bounce. */
+  readonly volley: {
+    /** Any later the ball is too low. */
+    readonly minDistanceBeforeBounce: number;
+    /** Any earlier a lob is too high; the other shots have no such limit. */
+    readonly maxLobDistanceBeforeBounce: number;
   };
 
   /** Safeguard against endless rallies, not a rule of the game (issue #107). */

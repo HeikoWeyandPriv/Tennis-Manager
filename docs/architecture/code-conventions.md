@@ -133,6 +133,7 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Schlagmix               | `shotMix`            |
 | Schlagseite             | `shotSide`           |
 | Schlagtyp               | `shotType`           |
+| Schlagtyp des Schlagmix | `shotMixType`        |
 | Schlagwahl              | `shotChoice`         |
 | Schlagzahl              | `shotCount`          |
 | Schlussbild             | `finalPicture`       |
