@@ -1,7 +1,7 @@
 /** What the browser tests share: opening the match, collecting problems, checking the result. */
 import { expect, type Page } from "@playwright/test";
 import { finalScoreText } from "@tennis-manager/match-text";
-import { playNextPoint, startNeutralMatch } from "../src/match-display/played-point";
+import { playMatch } from "../src/match-display/test-match";
 
 /**
  * Opens the build and returns the list of errors, which grows while the page is used. It also
@@ -23,11 +23,11 @@ export async function openMatch(page: Page): Promise<readonly string[]> {
 
 /** Plays the match with the engine alone and returns its final score. */
 function resultOfEngine(seed: number): string {
-  let point = playNextPoint(startNeutralMatch(seed));
-  while (point.matchWinner === null) {
-    point = playNextPoint(point.state);
+  const { state, matchWinningPlayer } = playMatch(seed).at(-1) ?? {};
+  if (state === undefined || !matchWinningPlayer) {
+    throw new Error("The match has no result.");
   }
-  return finalScoreText(point.matchWinner, point.state.score);
+  return finalScoreText(matchWinningPlayer, state.score);
 }
 
 /** Waits for the final score and compares it with the engine for the seed next to it. */

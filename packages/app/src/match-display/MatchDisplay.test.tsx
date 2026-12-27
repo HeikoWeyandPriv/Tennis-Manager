@@ -1,13 +1,14 @@
-import type { MatchState, PlayerId } from "@tennis-manager/engine";
+import type { MatchState } from "@tennis-manager/engine";
 import { finalScoreText, playerSetGamesText } from "@tennis-manager/match-text";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { TRAIL_COLORS } from "./colors";
+import { PLAYER_COLORS, TRAIL_COLORS } from "./colors";
 import { createCourtView, type CourtView } from "./court-view";
 import { MatchDisplay } from "./MatchDisplay";
 import type * as PlayedPointModule from "./played-point";
-import { playNextPoint, startNeutralMatch } from "./played-point";
+import { playNextPoint } from "./played-point";
 import type { Scene } from "./point-timeline";
+import { playMatch } from "./test-match";
 
 // jsdom has no WebGL; the scenes handed to the picture are what counts here.
 vi.mock("./court-view", () => ({ createCourtView: vi.fn() }));
@@ -57,25 +58,28 @@ const scoreRow = (player: string): (string | null)[] =>
     .flatMap((row) => within(row).getAllByRole("cell"))
     .map((cell) => cell.textContent);
 
+const PLAYERS = [
+  ["playerA", "Spieler A"],
+  ["playerB", "Spieler B"],
+] as const;
+
 const columns = (): (string | null)[] =>
   screen.getAllByRole("columnheader").map((header) => header.textContent);
 
 /** State of the match after its first set. */
-function setEnd(seed: number): MatchState {
-  let point = playNextPoint(startNeutralMatch(seed));
-  while (!point.endsSet) {
-    point = playNextPoint(point.state);
-  }
-  return point.state;
-}
+const setEnd = (seed: number): MatchState =>
+  playMatch(seed).find(({ state }) => state.score.setResults.length === 1)!.state;
 
-function finalState(seed: number): { state: MatchState; winner: PlayerId } {
-  let point = playNextPoint(startNeutralMatch(seed));
-  while (point.matchWinner === null) {
-    point = playNextPoint(point.state);
-  }
-  return { state: point.state, winner: point.matchWinner };
-}
+const finalText = (seed: number): string => {
+  const { state, matchWinningPlayer } = playMatch(seed).at(-1)!;
+  return finalScoreText(matchWinningPlayer!, state.score);
+};
+
+const chooseSeed = (seed: number): void => {
+  fireEvent.change(screen.getByRole("textbox", { name: "Seed" }), {
+    target: { value: String(seed) },
+  });
+};
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame", "performance"] });
@@ -103,7 +107,13 @@ describe("MatchDisplay", () => {
     expect(button("Durchlaufen")).toBeEnabled();
     expect(button("Punkt für Punkt")).toBeEnabled();
     expect(screen.queryByRole("button", { name: "Pause" })).toBeNull();
-    expect(scoreRow("Spieler A")).toEqual(["0", "0"]);
+    for (const [player, name] of PLAYERS) {
+      expect(scoreRow(name)).toEqual(["0", "0"]);
+      const header = screen.getByRole("rowheader", { name: new RegExp(name) });
+      expect(header.querySelector(".shirt")).toHaveStyle({
+        backgroundColor: PLAYER_COLORS[player].shirt,
+      });
+    }
     expect(columns()).toEqual(["Spieler", "Punkte", "Satz 1"]);
   });
 
@@ -170,13 +180,15 @@ describe("MatchDisplay", () => {
       await pass(1000);
     }
     expect(columns()).toEqual(["Spieler", "Punkte", "Satz 1", "Satz 2"]);
-    const { score } = setEnd(SEED);
-    expect(scoreRow("Spieler A")).toEqual([
-      "0",
-      playerSetGamesText(score.setResults[0]!, "playerA"),
-      "0",
-    ]);
-    expect(screen.getAllByRole("img", { name: "Aufschlag" })).toHaveLength(1);
+    const { score, server } = setEnd(SEED);
+    for (const [player, name] of PLAYERS) {
+      const [result] = score.setResults;
+      expect(scoreRow(name)).toEqual(["0", playerSetGamesText(result!, player), "0"]);
+      const header = within(screen.getByRole("rowheader", { name: new RegExp(name) }));
+      expect(header.queryAllByRole("img", { name: "Aufschlag" })).toHaveLength(
+        player === server ? 1 : 0,
+      );
+    }
     expect(button("Nächster Punkt")).toBeEnabled();
   });
 
@@ -186,6 +198,13 @@ describe("MatchDisplay", () => {
     while (screen.queryByText("Seitenwechsel") === null) {
       await pass(500);
     }
+    expect(screen.queryByText("Satzpause")).toBeNull();
+    // The first change of ends follows the first game, so the two players differ.
+    const { games } = playMatch(SEED).find(({ endsGame }) => endsGame)!.state.score;
+    expect(games.playerA).not.toBe(games.playerB);
+    for (const [player, name] of PLAYERS) {
+      expect(scoreRow(name)).toEqual(["0", String(games[player])]);
+    }
     const shown = scenes.length;
     const halves = scenes.at(-1)?.players.playerA.courtHalf;
     click("Überspringen");
@@ -193,6 +212,33 @@ describe("MatchDisplay", () => {
     expect(screen.queryByText("Seitenwechsel")).toBeNull();
     expect(scenes.length).toBeGreaterThan(shown);
     expect(scenes.at(-1)?.players.playerA.courtHalf).not.toBe(halves);
+  });
+
+  it("announces a set break, here without a change of ends", async () => {
+    // Its first set ends after 10 games; changes with the balancing values.
+    const EVEN_SET_SEED = 3;
+    await renderMatch();
+    chooseSeed(EVEN_SET_SEED);
+    click("Durchlaufen");
+    click("Satz");
+    while (screen.queryByText("Satzpause") === null) {
+      await pass(500);
+    }
+    expect(columns()).toContain("Satz 2");
+    expect(screen.queryByText("Seitenwechsel")).toBeNull();
+  });
+
+  it("shows the last final picture freely before the final score covers it", async () => {
+    await renderMatch();
+    click("Durchlaufen");
+    click("Match");
+    while (columns().includes("Punkte")) {
+      await pass(100);
+    }
+    expect(screen.queryByRole("region", { name: "Endstand" })).toBeNull();
+    expect(columns()).toHaveLength(1 + playMatch(SEED).at(-1)!.state.score.setResults.length);
+    await pass(1000);
+    expect(screen.getByRole("region", { name: "Endstand" })).toBeInTheDocument();
   });
 
   it("jumps to the final score and back to the start of the same or a new match", async () => {
@@ -205,13 +251,13 @@ describe("MatchDisplay", () => {
     await pass(LONGER_THAN_A_POINT);
     expect(scenes).toHaveLength(shown + 1);
 
-    const { state, winner } = finalState(SEED);
+    const { score } = playMatch(SEED).at(-1)!.state;
     const result = screen.getByRole("region", { name: "Endstand" });
-    expect(result).toHaveTextContent(finalScoreText(winner, state.score));
+    expect(result).toHaveTextContent(finalText(SEED));
     expect(result).toHaveTextContent(`Seed ${String(SEED)}`);
     expect(columns()).toEqual([
       "Spieler",
-      ...state.score.setResults.map((_, n) => `Satz ${String(n + 1)}`),
+      ...score.setResults.map((_, n) => `Satz ${String(n + 1)}`),
     ]);
     expect(screen.queryByRole("button", { name: "Pause" })).toBeNull();
 
@@ -249,14 +295,13 @@ describe("MatchDisplay", () => {
     expect(button("Durchlaufen")).toBeDisabled();
 
     const OTHER_SEED = 279;
-    fireEvent.change(field, { target: { value: String(OTHER_SEED) } });
+    chooseSeed(OTHER_SEED);
     expect(screen.queryByRole("alert")).toBeNull();
     click("Durchlaufen");
     expect(screen.queryByRole("textbox", { name: "Seed" })).toBeNull();
     click("Sofort zum Ergebnis");
-    const { state, winner } = finalState(OTHER_SEED);
     const result = screen.getByRole("region", { name: "Endstand" });
-    expect(result).toHaveTextContent(finalScoreText(winner, state.score));
+    expect(result).toHaveTextContent(finalText(OTHER_SEED));
     expect(result).toHaveTextContent(`Seed ${String(OTHER_SEED)}`);
 
     click("Gleiches Match");
@@ -308,6 +353,22 @@ describe("MatchDisplay", () => {
     );
     expect(scenes.at(-1)).toEqual(lastPicture);
     expect(screen.queryByRole("button", { name: "Nächster Punkt" })).toBeNull();
+    expect(button("Neues Match")).toBeEnabled();
+  });
+
+  it("takes the notice away if the point after it cannot be played", async () => {
+    await renderMatch();
+    click("Durchlaufen");
+    while (screen.queryByText("Seitenwechsel") === null) {
+      await pass(500);
+    }
+    vi.mocked(playNextPoint).mockImplementationOnce(() => {
+      throw new Error("engine error");
+    });
+    click("Überspringen");
+    expect(screen.getByRole("alert")).toBeInTheDocument();
+    expect(screen.queryByText("Seitenwechsel")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Überspringen" })).toBeNull();
     expect(button("Neues Match")).toBeEnabled();
   });
 

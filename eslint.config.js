@@ -13,7 +13,7 @@ const ENUM_SYNTAX = {
     'No enum declarations: use string union types (code conventions, section "Typisierung").',
 };
 
-// No network access at runtime in engine and app (ADR 0019; Issue #129).
+// No network access at runtime in engine, match-text and app (ADR 0019; Issue #129).
 // Purpose: stop network calls from being added casually while developing. Only the
 // direct use is caught (`fetch(...)`, not `window.fetch(...)` or a computed import);
 // the Content Security Policy of the build is the actual block (code conventions §6).
@@ -174,7 +174,7 @@ export default tseslint.config(
     rules: { "@typescript-eslint/no-non-null-assertion": "off" },
   },
 
-  // No console output in engine and app; `tools/` may use it
+  // No console output in engine, match-text and app; `tools/` may use it
   {
     files: ["packages/*/src/**/*.{ts,tsx}"],
     rules: { "no-console": "error" },

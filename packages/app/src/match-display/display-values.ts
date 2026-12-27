@@ -11,6 +11,9 @@ export const READY_TIME = 1;
 /** How long the final picture of a point stays before the next one (Schlussbild). */
 export const FINAL_PICTURE_TIME = 2;
 
+/** The final picture of the last point stays free for a moment before the final score covers it. */
+export const LAST_FINAL_PICTURE_TIME = 1;
+
 /** How long the notice for a changeover or a set break stays, unless it is skipped. */
 export const BREAK_NOTICE_TIME = 4;
 

@@ -1,4 +1,4 @@
-// Checks the runtime dependencies of engine and app against an approved list
+// Checks the runtime dependencies of engine, match-text and app against an approved list
 // (ADR 0019; Issue #129): no dependency that accesses the network at runtime.
 // Runs as part of `pnpm lint`: `pnpm tool check-dependencies`.
 // How a new dependency is checked and added: docs/architecture/code-conventions.md §6.

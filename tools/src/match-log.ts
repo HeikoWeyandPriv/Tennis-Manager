@@ -11,6 +11,8 @@ import {
   PLAYER_LABEL,
   pointsText,
   setResultText,
+  INVALID_SEED_TEXT,
+  parseSeed,
 } from "@tennis-manager/match-text";
 import { STANDARD_SCORING_FORMAT, startMatch, step } from "@tennis-manager/engine";
 import type {
@@ -35,7 +37,6 @@ import type {
   StepResult,
 } from "@tennis-manager/engine";
 
-/** The engine knows no names (ADR 0015); the log calls the players A and B. */
 const SHOT_TYPE_LABEL: { readonly [T in ShotType]: string } = {
   power: "Power",
   topspin: "Topspin",
@@ -449,13 +450,6 @@ const USAGE = [
   `Attribute: ${names(ATTRIBUTES)}, ${BACKHAND_TYPE_ATTRIBUTE} (${names(BACKHAND_TYPES)})`,
 ].join("\n");
 
-const INVALID_SEED = "Ein Seed muss eine ganze Zahl von 0 bis 4294967295 sein.";
-
-/** Whether a number is a 32-bit seed (ADR 0016). */
-function isValidSeed(seed: number): boolean {
-  return Number.isInteger(seed) && seed >= 0 && seed <= 0xffffffff;
-}
-
 export type MatchLogOptions = {
   readonly seed: number;
   readonly players: { readonly [P in PlayerId]: Player };
@@ -561,10 +555,9 @@ export function parseArgs(args: readonly string[]): MatchLogOptions | string {
     return player;
   };
 
-  const seedText = values.get("--seed")?.[0] ?? "1";
-  const seed = seedText.trim() === "" ? NaN : Number(seedText);
-  if (!isValidSeed(seed)) {
-    return INVALID_SEED;
+  const seed = parseSeed(values.get("--seed")?.[0] ?? "1");
+  if (seed === null) {
+    return INVALID_SEED_TEXT;
   }
   const playerA = readPlayer("a");
   if (typeof playerA === "string") {

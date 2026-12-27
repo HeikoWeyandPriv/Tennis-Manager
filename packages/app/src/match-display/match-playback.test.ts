@@ -1,20 +1,18 @@
+import type { MatchScore } from "@tennis-manager/engine";
 import { describe, expect, it } from "vitest";
-import { BREAK_NOTICE_TIME, FAST_FORWARD_SPEED, FINAL_PICTURE_TIME } from "./display-values";
+import {
+  BREAK_NOTICE_TIME,
+  FAST_FORWARD_SPEED,
+  FINAL_PICTURE_TIME,
+  LAST_FINAL_PICTURE_TIME,
+} from "./display-values";
 import * as playback from "./match-playback";
 import type { FastForwardTarget, MatchPlayback, PlaybackMode } from "./match-playback";
-import { playNextPoint, startNeutralMatch, type PlayedPoint } from "./played-point";
+import { startNeutralMatch, type PlayedPoint } from "./played-point";
+import { playMatch } from "./test-match";
 
 const FRAME = 1 / 60;
 const MODES: readonly PlaybackMode[] = ["continuous", "pointByPoint"];
-
-/** The points of a match as the engine plays them, without any display. */
-function playMatch(seed: number): PlayedPoint[] {
-  const points = [playNextPoint(startNeutralMatch(seed))];
-  while (points.at(-1)!.matchWinner === null) {
-    points.push(playNextPoint(points.at(-1)!.state));
-  }
-  return points;
-}
 
 const started = (seed: number, mode: PlaybackMode = "continuous"): MatchPlayback =>
   playback.start(playback.createPlayback(seed), mode);
@@ -72,7 +70,7 @@ const finalPicture = (seed: number, mode: PlaybackMode, hasBreak: boolean): Matc
 describe("start", () => {
   it("shows the first point and waits, however long it takes", () => {
     const ready = playback.createPlayback(1);
-    expect(ready.stage).toEqual({ kind: "ready" });
+    expect(ready.stage).toEqual({ kind: "startScreen" });
     expect(playback.advance(ready, 1000)).toBe(ready);
     expect(ready.point?.before).toEqual(startNeutralMatch(1));
   });
@@ -157,6 +155,18 @@ describe("times", () => {
     expect(next.point?.before).toEqual(notice.point!.state);
   });
 
+  it.each(MODES)("shows the last final picture for a moment, then the result (%s)", (mode) => {
+    let last = playback.fastForwardTo(started(1, mode), "match");
+    last = advanceUntil(
+      last,
+      (current) => isIn("finalPicture")(current) && playback.isMatchOver(current),
+    );
+    expect(last.fastForward).toBeNull();
+    expect(playback.isWaitingForNextPoint(last)).toBe(false);
+    expect(playback.shownScore(last)?.score).toEqual(playMatch(1).at(-1)?.state.score);
+    expect(secondsUntil(last, isIn("matchEnd"))).toBeCloseTo(LAST_FINAL_PICTURE_TIME, 1);
+  });
+
   it("does all of it faster while fast-forwarding", () => {
     const first = playback.fastForwardTo(started(1), "match");
     expect(secondsUntil(first, isIn("finalPicture"))).toBeCloseTo(
@@ -180,6 +190,13 @@ describe("fast-forward", () => {
   // Needs a tiebreak; changes with the balancing values.
   const TIEBREAK_SEED = 2;
   const points = playMatch(TIEBREAK_SEED);
+  // Counted from the scores, so the tests do not rely on what they check.
+  const setsPlayed = ({ setResults }: MatchScore): number => setResults.length;
+  const gamesPlayed = ({ games, setResults }: MatchScore): number =>
+    [games, ...setResults.map((result) => result.games)].reduce(
+      (sum, { playerA, playerB }) => sum + playerA + playerB,
+      0,
+    );
 
   it("has a match with a tiebreak to test with", () => {
     expect(points.some(({ before }) => before.score.tiebreak !== null)).toBe(true);
@@ -190,10 +207,10 @@ describe("fast-forward", () => {
       (["game", "set"] as const).map((target): [PlaybackMode, FastForwardTarget] => [mode, target]),
     ),
   )("in the mode %s stops at the end of every %s and goes back to the mode", (mode, target) => {
-    const expected = points.filter(
-      ({ endsGame, endsSet, matchWinner }) =>
-        matchWinner === null && (target === "game" ? endsGame : endsSet),
-    );
+    const count = target === "game" ? gamesPlayed : setsPlayed;
+    const expected = points
+      .slice(0, -1)
+      .filter(({ before, state }) => count(state.score) > count(before.score));
     let current = started(TIEBREAK_SEED, mode);
     for (const point of expected) {
       current = playback.fastForwardTo(current, target);
@@ -203,8 +220,9 @@ describe("fast-forward", () => {
       expect(current.mode).toBe(mode);
       expect(playback.isWaitingForNextPoint(current)).toBe(mode === "pointByPoint");
     }
-    current = playback.fastForwardTo(current, target);
-    expect(advanceUntil(current, isIn("matchEnd")).fastForward).toBeNull();
+    const last = advanceUntil(playback.fastForwardTo(current, target), playback.isMatchOver);
+    expect(last.point?.state).toEqual(points.at(-1)?.state);
+    expect(last.fastForward).toBeNull();
   });
 
   it("shows every point on the way", () => {
@@ -228,11 +246,27 @@ describe("fast-forward", () => {
     expect(playback.isWaitingForNextPoint(advanceUntil(next, isIn("finalPicture")))).toBe(true);
   });
 
+  it("goes on at once from a picture that waits for the next point", () => {
+    const waiting = finalPicture(1, "pointByPoint", false);
+    const next = playback.advance(playback.fastForwardTo(waiting, "match"), FRAME);
+    expect(next.stage.kind).toBe("rally");
+  });
+
+  it("keeps its speed when the mode changes, which counts from the target on", () => {
+    const fast = playback.fastForwardTo(started(TIEBREAK_SEED), "game");
+    const changed = playback.setMode(fast, "pointByPoint");
+    const reached = advanceUntil(changed, ({ fastForward }) => fastForward === null);
+    expect(gamesPlayed(reached.point!.state.score)).toBe(1);
+    expect(playback.isWaitingForNextPoint(reached)).toBe(true);
+  });
+
   it("can change its target", () => {
     const toMatch = playback.fastForwardTo(started(TIEBREAK_SEED), "match");
     const toGame = playback.fastForwardTo(playback.advance(toMatch, 1), "game");
     const reached = advanceUntil(toGame, ({ fastForward }) => fastForward === null);
-    expect(reached.point?.state).toEqual(points.find(({ endsGame }) => endsGame)?.state);
+    expect(reached.point?.state).toEqual(
+      points.find(({ state }) => gamesPlayed(state.score) === 1)?.state,
+    );
   });
 });
 
@@ -254,10 +288,39 @@ describe("pause", () => {
     expect(playback.setPaused(waiting, true)).toBe(waiting);
   });
 
-  it("ends with the request for the next point", () => {
+  it("ends when a change of the mode makes the match wait, and does not come back", () => {
     const paused = playback.setPaused(finalPicture(1, "continuous", false), true);
-    const next = playback.requestNextPoint(playback.setMode(paused, "pointByPoint"));
-    expect(next).toMatchObject({ isPaused: false, stage: { kind: "rally" } });
+    const waiting = playback.setMode(paused, "pointByPoint");
+    expect(waiting.isPaused).toBe(false);
+    expect(playback.isWaitingForNextPoint(waiting)).toBe(true);
+    const next = playback.advance(playback.setMode(waiting, "continuous"), FRAME);
+    expect(next.stage.kind).toBe("rally");
+  });
+
+  it("ends when the end of fast-forward makes the match wait", () => {
+    const fast = playback.fastForwardTo(finalPicture(1, "pointByPoint", false), "match");
+    const waiting = playback.cancelFastForward(playback.setPaused(fast, true));
+    expect(playback.isWaitingForNextPoint(waiting)).toBe(true);
+    expect(waiting.isPaused).toBe(false);
+  });
+
+  it("stays when the mode changes or fast-forward ends in a rally", () => {
+    const paused = playback.setPaused(playback.fastForwardTo(rally, "match"), true);
+    expect(playback.cancelFastForward(paused).isPaused).toBe(true);
+    expect(playback.setMode(paused, "pointByPoint").isPaused).toBe(true);
+  });
+
+  it.each([
+    ["fast-forward", rally, (now: MatchPlayback) => playback.fastForwardTo(now, "set")],
+    ["the jump to the result", rally, playback.skipToResult],
+    [
+      "skipping the notice",
+      advanceUntil(finalPicture(1, "continuous", true), isIn("breakNotice")),
+      playback.skipBreakNotice,
+    ],
+  ])("ends with %s", (_name, current, request) => {
+    const next = request(playback.setPaused(current, true));
+    expect(next.isPaused).toBe(false);
   });
 });
 
@@ -265,12 +328,12 @@ describe("shownScore", () => {
   it("counts a point only when it is over", () => {
     const ready = playback.createPlayback(1);
     const [first] = playMatch(1);
-    expect(playback.shownScore(ready)?.score).toEqual(first!.before.score);
-    const almost = playback.advance(started(1), first!.timeline.duration - 0.01);
-    expect(playback.shownScore(almost)?.score).toEqual(first!.before.score);
+    expect(playback.shownScore(ready)?.score).toEqual(first.before.score);
+    const almost = playback.advance(started(1), first.timeline.duration - 0.01);
+    expect(playback.shownScore(almost)?.score).toEqual(first.before.score);
     const over = playback.advance(almost, 0.02);
-    expect(playback.shownScore(over)?.score).toEqual(first!.state.score);
-    expect(first!.state.score).not.toEqual(first!.before.score);
+    expect(playback.shownScore(over)?.score).toEqual(first.state.score);
+    expect(first.state.score).not.toEqual(first.before.score);
   });
 });
 

@@ -24,10 +24,10 @@ describe("createMatchStore", () => {
     store.actions.skipToResult();
     expect(store.getState().stage.kind).toBe("matchEnd");
     store.actions.prepareSameMatch();
-    expect(store.getState()).toMatchObject({ seed: 7, stage: { kind: "ready" } });
+    expect(store.getState()).toMatchObject({ seed: 7, stage: { kind: "startScreen" } });
     expect(store.getState().point?.state).toEqual(first.point?.state);
     store.actions.prepareNewMatch();
-    expect(store.getState()).toMatchObject({ seed: 8, stage: { kind: "ready" } });
+    expect(store.getState()).toMatchObject({ seed: 8, stage: { kind: "startScreen" } });
   });
 
   it.each([

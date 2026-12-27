@@ -1,6 +1,12 @@
 /** Plays a match point by point with the engine and prepares each point for the display. */
 import { BALANCING, createPlayer, PLAYER_TEMPLATES } from "@tennis-manager/config";
-import { STANDARD_SCORING_FORMAT, startMatch, step, type MatchState } from "@tennis-manager/engine";
+import {
+  STANDARD_SCORING_FORMAT,
+  startMatch,
+  step,
+  type MatchState,
+  type PlayerId,
+} from "@tennis-manager/engine";
 import { createPointTimeline, type PointTimeline } from "./point-timeline";
 
 /** Why the match rests after a point and whether the players switch court halves. */
@@ -19,7 +25,7 @@ export type PlayedPoint = {
   readonly endsGame: boolean;
   readonly endsSet: boolean;
   /** `null` while the match goes on. */
-  readonly matchWinner: "playerA" | "playerB" | null;
+  readonly matchWinningPlayer: PlayerId | null;
   /** `null` if the next point follows directly. */
   readonly matchBreak: MatchBreak | null;
 };
@@ -52,7 +58,7 @@ export function playNextPoint(before: MatchState): PlayedPoint {
     state,
     endsGame: events.some(({ kind }) => kind === "game"),
     endsSet: events.some(({ kind }) => kind === "set"),
-    matchWinner: events.find((event) => event.kind === "match")?.winningPlayer ?? null,
+    matchWinningPlayer: events.find((event) => event.kind === "match")?.winningPlayer ?? null,
     matchBreak:
       rest === undefined
         ? null

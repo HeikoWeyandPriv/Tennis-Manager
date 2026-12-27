@@ -8,3 +8,4 @@ export {
   pointsText,
   setResultText,
 } from "./score-text";
+export { INVALID_SEED_TEXT, parseSeed } from "./seed-text";

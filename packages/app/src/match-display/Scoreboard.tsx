@@ -2,7 +2,7 @@ import { PLAYER_LABEL, playerPointsText, playerSetGamesText } from "@tennis-mana
 import type { PlayerId } from "@tennis-manager/engine";
 import { useStore } from "zustand";
 import { PLAYER_COLORS } from "./colors";
-import { shownScore } from "./match-playback";
+import { isMatchOver, shownScore } from "./match-playback";
 import type { MatchStore } from "./match-store";
 
 const PLAYERS: readonly PlayerId[] = ["playerA", "playerB"];
@@ -10,7 +10,7 @@ const PLAYERS: readonly PlayerId[] = ["playerA", "playerB"];
 /** Points first, then the games of every set; a point counts only when it is over on the court. */
 export function Scoreboard({ store }: { readonly store: MatchStore }) {
   const shown = useStore(store, shownScore);
-  const isOver = useStore(store, ({ stage }) => stage.kind === "matchEnd");
+  const isOver = useStore(store, isMatchOver);
   if (shown === null) {
     return null;
   }

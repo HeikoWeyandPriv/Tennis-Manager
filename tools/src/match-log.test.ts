@@ -919,6 +919,7 @@ describe("match log options", () => {
     [["--seed", "1.5"], "Ein Seed muss eine ganze Zahl von 0 bis 4294967295 sein."],
     [["--seed", "-1"], "Ein Seed muss eine ganze Zahl von 0 bis 4294967295 sein."],
     [["--seed", "4294967296"], "Ein Seed muss eine ganze Zahl von 0 bis 4294967295 sein."],
+    [["--seed", "1e3"], "Ein Seed muss eine ganze Zahl von 0 bis 4294967295 sein."],
     [["--seed", ""], "Ein Seed muss eine ganze Zahl von 0 bis 4294967295 sein."],
     [["--spieler-a", "x"], "Ungültiger Wert „x“ für „--spieler-a“."],
     [["--hand-b", "x"], "Ungültiger Wert „x“ für „--hand-b“."],

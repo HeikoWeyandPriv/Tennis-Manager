@@ -5,7 +5,12 @@
  * happens on the court comes from the engine only; nothing here changes it (ADR 0003).
  */
 import type { MatchScore, PlayerId } from "@tennis-manager/engine";
-import { BREAK_NOTICE_TIME, FAST_FORWARD_SPEED, FINAL_PICTURE_TIME } from "./display-values";
+import {
+  BREAK_NOTICE_TIME,
+  FAST_FORWARD_SPEED,
+  FINAL_PICTURE_TIME,
+  LAST_FINAL_PICTURE_TIME,
+} from "./display-values";
 import { playNextPoint, startNeutralMatch, type PlayedPoint } from "./played-point";
 
 /** Whether the next point follows by itself (Durchlaufen) or on request (Punkt für Punkt). */
@@ -20,7 +25,7 @@ export type FastForwardTarget = "game" | "set" | "match";
  * `finalPicture`: the point is over (Schlussbild). `breakNotice`: changeover or set break.
  */
 export type PlaybackStage =
-  | { readonly kind: "ready" }
+  | { readonly kind: "startScreen" }
   | { readonly kind: "rally"; readonly time: number }
   | { readonly kind: "finalPicture"; readonly time: number }
   | { readonly kind: "breakNotice"; readonly time: number }
@@ -55,7 +60,7 @@ export function createPlayback(seed: number): MatchPlayback {
   const empty: MatchPlayback = {
     seed,
     point: null,
-    stage: { kind: "ready" },
+    stage: { kind: "startScreen" },
     mode: "continuous",
     fastForward: null,
     isPaused: false,
@@ -69,14 +74,24 @@ export function createPlayback(seed: number): MatchPlayback {
 
 /** The match is started and neither over nor stopped by an error. */
 export function isRunning({ stage, error }: MatchPlayback): boolean {
-  return stage.kind !== "ready" && stage.kind !== "matchEnd" && error === null;
+  return stage.kind !== "startScreen" && stage.kind !== "matchEnd" && error === null;
 }
 
-/** The final picture stays until the next point is requested. */
+/** The last point has been played and counted; the final score follows or is shown. */
+export function isMatchOver({ point, stage }: MatchPlayback): boolean {
+  return (
+    point !== null &&
+    point.matchWinningPlayer !== null &&
+    (stage.kind === "finalPicture" || stage.kind === "matchEnd")
+  );
+}
+
+/** The final picture stays until the next point is requested; after the last one there is none. */
 export function isWaitingForNextPoint(playback: MatchPlayback): boolean {
   return (
     isRunning(playback) &&
     playback.stage.kind === "finalPicture" &&
+    !isMatchOver(playback) &&
     playback.mode === "pointByPoint" &&
     playback.fastForward === null
   );
@@ -90,18 +105,18 @@ export function shownScore({ point, stage }: MatchPlayback): {
   if (point === null) {
     return null;
   }
-  return stage.kind === "ready" || stage.kind === "rally" ? point.before : point.state;
+  return stage.kind === "startScreen" || stage.kind === "rally" ? point.before : point.state;
 }
 
 /** Another match, as long as this one has not been started. */
 export function chooseSeed(playback: MatchPlayback, seed: number): MatchPlayback {
-  return playback.stage.kind === "ready" && seed !== playback.seed
+  return playback.stage.kind === "startScreen" && seed !== playback.seed
     ? createPlayback(seed)
     : playback;
 }
 
 export function start(playback: MatchPlayback, mode: PlaybackMode): MatchPlayback {
-  return playback.stage.kind === "ready" && playback.error === null
+  return playback.stage.kind === "startScreen" && playback.error === null
     ? { ...playback, mode, stage: RALLY_START }
     : playback;
 }
@@ -115,20 +130,24 @@ function playPoint(playback: MatchPlayback, { state }: PlayedPoint): MatchPlayba
 }
 
 function reachesTarget(target: FastForwardTarget | null, point: PlayedPoint): boolean {
-  return (target === "game" && point.endsGame) || (target === "set" && point.endsSet);
+  return (
+    point.matchWinningPlayer !== null ||
+    (target === "game" && point.endsGame) ||
+    (target === "set" && point.endsSet)
+  );
 }
 
-/** The rally is over: end of the match or final picture, and maybe the end of fast-forward. */
+/** The rally is over: final picture, and maybe the end of fast-forward. */
 function finishRally(playback: MatchPlayback, point: PlayedPoint): MatchPlayback {
-  if (point.matchWinner !== null) {
-    return { ...playback, stage: { kind: "matchEnd" }, fastForward: null };
-  }
   const fastForward = reachesTarget(playback.fastForward, point) ? null : playback.fastForward;
   return { ...playback, stage: { kind: "finalPicture", time: 0 }, fastForward };
 }
 
-/** After the final picture: the notice of a break if there is one, or the next point. */
+/** After the final picture: the final score, the notice of a break, or the next point. */
 function leaveFinalPicture(playback: MatchPlayback, point: PlayedPoint): MatchPlayback {
+  if (point.matchWinningPlayer !== null) {
+    return { ...playback, stage: { kind: "matchEnd" }, fastForward: null };
+  }
   return point.matchBreak === null
     ? playPoint(playback, point)
     : { ...playback, stage: { kind: "breakNotice", time: 0 } };
@@ -140,7 +159,7 @@ function stageEnd(
   point: PlayedPoint,
 ): { readonly duration: number; readonly next: () => MatchPlayback } | null {
   switch (playback.stage.kind) {
-    case "ready":
+    case "startScreen":
     case "matchEnd":
       return null;
     case "rally":
@@ -148,7 +167,10 @@ function stageEnd(
     case "finalPicture":
       return isWaitingForNextPoint(playback)
         ? null
-        : { duration: FINAL_PICTURE_TIME, next: () => leaveFinalPicture(playback, point) };
+        : {
+            duration: isMatchOver(playback) ? LAST_FINAL_PICTURE_TIME : FINAL_PICTURE_TIME,
+            next: () => leaveFinalPicture(playback, point),
+          };
     case "breakNotice":
       return { duration: BREAK_NOTICE_TIME, next: () => playPoint(playback, point) };
   }
@@ -180,10 +202,17 @@ function withoutWaiting(playback: MatchPlayback): MatchPlayback {
     : playback;
 }
 
+/** There is no pause while the match waits for the next point anyway. */
+function withoutIdlePause(playback: MatchPlayback): MatchPlayback {
+  return playback.isPaused && isWaitingForNextPoint(playback)
+    ? { ...playback, isPaused: false }
+    : playback;
+}
+
 /** Plays the next point in the mode "pointByPoint"; a break is announced first. */
 export function requestNextPoint(playback: MatchPlayback): MatchPlayback {
   return playback.point !== null && isWaitingForNextPoint(playback)
-    ? leaveFinalPicture({ ...playback, isPaused: false }, playback.point)
+    ? leaveFinalPicture(playback, playback.point)
     : playback;
 }
 
@@ -191,7 +220,7 @@ export function setMode(playback: MatchPlayback, mode: PlaybackMode): MatchPlayb
   if (!isRunning(playback) || mode === playback.mode) {
     return playback;
   }
-  return { ...withoutWaiting(playback), mode };
+  return withoutIdlePause({ ...withoutWaiting(playback), mode });
 }
 
 /** Starts fast-forward or changes its target; also ends a pause. */
@@ -202,7 +231,9 @@ export function fastForwardTo(playback: MatchPlayback, target: FastForwardTarget
 }
 
 export function cancelFastForward(playback: MatchPlayback): MatchPlayback {
-  return playback.fastForward === null ? playback : { ...playback, fastForward: null };
+  return playback.fastForward === null
+    ? playback
+    : withoutIdlePause({ ...playback, fastForward: null });
 }
 
 export function setPaused(playback: MatchPlayback, isPaused: boolean): MatchPlayback {
@@ -225,7 +256,7 @@ export function skipToResult(playback: MatchPlayback): MatchPlayback {
   }
   return withEngineError(playback, () => {
     let last = point;
-    while (last.matchWinner === null) {
+    while (last.matchWinningPlayer === null) {
       last = playNextPoint(last.state);
     }
     return {

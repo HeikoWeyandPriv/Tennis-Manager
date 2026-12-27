@@ -21,6 +21,7 @@ Reine Anzeigewerte: Sie ändern nie das Ergebnis und liegen deshalb in der App (
 | Standardstufe               | 1x                      | Start jedes Matches; Stufe gilt im MVP nur pro Match                                                  |
 | Tempo des Vorspulens        | 4x                      | entschieden (Issue #188); gilt auch für Schlussbild und Einblendungen                                 |
 | Dauer des Schlussbilds      | 2 s                     | Startwert bei 1x (Issue #188); gilt nur beim Durchlaufen und Vorspulen                                |
+| Schlussbild am Matchende    | 1 s                     | entschieden (Issue #190); nach dem letzten Punkt, bevor der Endstand erscheint, in beiden Ablaufmodi  |
 | Dauer der Pauseneinblendung | 4 s                     | Startwert bei 1x (Issue #190); bei Seitenwechsel und Satzpause, überspringbar                         |
 | Pause vor dem Aufschlag     | 1 s                     | Startwert bei 1x (Issue #189); vor jedem Aufschlag, auch vor dem zweiten                              |
 | Richtwert Matchdauer        | keiner                  | bewusst kein Zeitziel; gegebenenfalls später aus gemessener Spielzeit des Prototyps ableiten          |
@@ -136,6 +137,8 @@ Startwerte für das Rechenmodell (siehe [02 Punktsimulation](02-punktsimulation.
 Entschieden in Issue #155: **möglichst real**. Bei zwei Durchschnittsprofis etwa 4 Schläge im Schnitt und rund zwei Drittel der Punkte nach höchstens 4 Schlägen. Auch die Art der Punktenden gehört zum Zielbild; Vergleichszahlen und Feinabstimmung folgen mit dem Massentest (Issue #43).
 
 **Überschlagssimulation** mit den Startwerten: zwei Durchschnittsprofis, mittleres Risiko. Beide spielen die [Standardtaktik](#standardtaktik).
+
+Gerechnet vor Issue #190 mit der Aufschlagposition 119 dm. Mit 125 dm gibt es weniger Asse: In je 600 Testmatches mit neutralen Spielern sank ihr Anteil von 8,0 auf 5,4 %, die Schläge im Schnitt stiegen von 4,5 auf 4,6. Neue Werte folgen mit dem Massentest (Issue #43).
 
 | Kennzahl                                              | Wert                |
 | ----------------------------------------------------- | ------------------- |

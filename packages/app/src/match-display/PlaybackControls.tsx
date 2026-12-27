@@ -1,3 +1,4 @@
+import { INVALID_SEED_TEXT, parseSeed } from "@tennis-manager/match-text";
 import { useState } from "react";
 import { useStore } from "zustand";
 import {
@@ -7,7 +8,6 @@ import {
   type PlaybackMode,
 } from "./match-playback";
 import type { MatchStore } from "./match-store";
-import { parseSeed } from "./seed";
 
 const MODES: readonly { readonly mode: PlaybackMode; readonly label: string }[] = [
   { mode: "continuous", label: "Durchlaufen" },
@@ -27,7 +27,7 @@ type PlaybackControlsProps = {
 
 /** The buttons for the current stage: start, watch, fast-forward (docs/design/01-match-loop.md). */
 export function PlaybackControls({ store, canStart }: PlaybackControlsProps) {
-  const isReady = useStore(store, ({ stage }) => stage.kind === "ready");
+  const isOnStartScreen = useStore(store, ({ stage }) => stage.kind === "startScreen");
   const hasFailed = useStore(store, ({ error }) => error !== null);
   const isMatchRunning = useStore(store, isRunning);
   const { actions } = store;
@@ -42,7 +42,7 @@ export function PlaybackControls({ store, canStart }: PlaybackControlsProps) {
       </div>
     );
   }
-  if (isReady) {
+  if (isOnStartScreen) {
     return <StartControls store={store} canStart={canStart} />;
   }
   return isMatchRunning ? <RunningControls store={store} /> : null;
@@ -75,7 +75,7 @@ function StartControls({ store, canStart }: PlaybackControlsProps) {
       </label>
       {!isValidSeed && (
         <p id="seed-problem" role="alert">
-          Ein Seed muss eine ganze Zahl von 0 bis 4294967295 sein.
+          {INVALID_SEED_TEXT}
         </p>
       )}
       <div className="buttons">

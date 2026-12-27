@@ -20,7 +20,8 @@ function showPlayback(view: CourtView, { point, stage }: MatchPlayback): void {
     return;
   }
   const { timeline } = point;
-  const time = stage.kind === "rally" ? stage.time : stage.kind === "ready" ? 0 : timeline.duration;
+  const time =
+    stage.kind === "rally" ? stage.time : stage.kind === "startScreen" ? 0 : timeline.duration;
   view.show(sceneAt(timeline, time));
 }
 

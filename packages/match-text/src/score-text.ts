@@ -42,7 +42,9 @@ export function pointsText({ points, tiebreak }: MatchScore): string {
   }
   const { playerA, playerB } = points;
   if (playerA >= DEUCE_POINTS && playerB >= DEUCE_POINTS) {
-    return playerA === playerB ? "Einstand" : `Vorteil ${playerA > playerB ? "A" : "B"}`;
+    return playerA === playerB
+      ? "Einstand"
+      : `Vorteil ${PLAYER_LABEL[playerA > playerB ? "playerA" : "playerB"]}`;
   }
   return `${gamePointsOf(points, "playerA")}:${gamePointsOf(points, "playerB")}`;
 }

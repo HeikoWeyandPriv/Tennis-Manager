@@ -38,21 +38,22 @@ Alle Befehle werden im Wurzelverzeichnis ausgeführt.
 | ------------------- | ----------------------------------------------------------------------- |
 | `pnpm dev`          | Startet die App im Entwicklungsserver                                   |
 | `pnpm build`        | Baut die App als statische Dateien (`packages/app/dist`)                |
-| `pnpm test`         | Führt alle Tests aus                                                    |
+| `pnpm test`         | Führt alle Tests außer dem Browsertest aus                              |
 | `pnpm test:e2e`     | Spielt den Build im Browser durch (vorher `pnpm build`, braucht Chrome) |
 | `pnpm typecheck`    | Prüft die Typen aller Pakete                                            |
 | `pnpm lint`         | Prüft den Code mit ESLint                                               |
 | `pnpm format`       | Formatiert alle Dateien mit Prettier                                    |
 | `pnpm format:check` | Prüft die Formatierung, ohne zu ändern                                  |
 
-Die CI führt bei jedem Pull Request Formatierung, Typprüfung, Lint, Tests und Build aus.
+Die CI führt bei jedem Pull Request Formatierung, Typprüfung, Lint, Tests, Build und den Browsertest aus.
 
 ### Pakete
 
-| Paket             | Inhalt                                                                        |
-| ----------------- | ----------------------------------------------------------------------------- |
-| `packages/engine` | Spiellogik – reines TypeScript, ohne Browser-APIs, deterministisch (ADR 0003) |
-| `packages/app`    | Oberfläche mit React und Vite                                                 |
+| Paket                 | Inhalt                                                                        |
+| --------------------- | ----------------------------------------------------------------------------- |
+| `packages/engine`     | Spiellogik – reines TypeScript, ohne Browser-APIs, deterministisch (ADR 0003) |
+| `packages/match-text` | Deutsche Texte zum Match, gemeinsam für App und Werkzeuge (ADR 0020)          |
+| `packages/app`        | Oberfläche mit React und Vite                                                 |
 
 ## Arbeitsweise
 

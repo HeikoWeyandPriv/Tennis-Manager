@@ -20,7 +20,7 @@ Spielstand und Endstand sollen in der Anwendung so aussehen wie im Textprotokoll
 - Texte zu einem Match, die Anwendung und Werkzeuge gemeinsam brauchen, liegen im Workspace-Paket **`packages/match-text`** (`@tennis-manager/match-text`).
 - Es importiert aus der Engine **nur Typen** (per ESLint geprüft, wie `config/`) und nichts anderes aus dem Workspace. Es enthält keine Spiellogik, keine Browser-APIs und keine Ausgabe.
 - `app` und `tools` dürfen es benutzen, `engine` und `config` nicht.
-- Umfang jetzt: Spielstand und Endstand. #194 zieht den Rest des Textprotokolls nach.
+- Umfang jetzt: Spielstand und Endstand, dazu das Lesen eines eingegebenen Seeds mit seiner Fehlermeldung. #194 zieht den Rest des Textprotokolls nach.
 
 ## Begründung
 

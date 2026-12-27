@@ -46,7 +46,7 @@ Gearbeitet wird interaktiv: Der Projektinhaber ruft die Skills auf (ADR 0018). J
 
 ## Technik
 
-TypeScript (strikt) · pnpm-Workspace (`packages/engine`, `packages/app`) · React + Vite + Zustand · PixiJS · IndexedDB über Dexie · Vitest, fast-check, Playwright · statisch, ohne Backend. Details und Begründungen: `docs/architecture/overview.md`.
+TypeScript (strikt) · pnpm-Workspace (`packages/engine`, `packages/match-text`, `packages/app`) · React + Vite + Zustand · PixiJS · IndexedDB über Dexie · Vitest, fast-check, Playwright · statisch, ohne Backend. Details und Begründungen: `docs/architecture/overview.md`.
 
 Architektur-Kernregeln (ADR 0003, ADR 0019):
 
