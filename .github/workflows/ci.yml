@@ -46,3 +46,6 @@ jobs:
 
       - name: Build ohne Netzwerkzugriffe prüfen
         run: pnpm tool check-build-offline
+
+      - name: Browsertest
+        run: pnpm test:e2e
