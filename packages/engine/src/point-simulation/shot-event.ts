@@ -67,8 +67,8 @@ export type ShotEvent = {
   /** `null` if the ball did not land in the field. */
   readonly opponentArrival: OpponentArrival | null;
   /**
-   * How both players move until the ball arrives: the hitting player recovers, the opponent
-   * runs to the ball. Both stay put if the ball did not land in the field.
+   * How both players move until the ball arrives: the hitting player recovers or runs
+   * to the net, the opponent runs to the ball. Both stay put if the ball did not land in the field.
    */
   readonly movements: { readonly [P in PlayerId]: PlayerMovement };
   /** `null` unless requested. */

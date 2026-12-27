@@ -2,7 +2,7 @@
 
 - **Status:** angenommen
 - **Datum:** 2026-12-19
-- **Issue:** #75, ergänzt durch #106, #110, #165, #177 und #190
+- **Issue:** #75, ergänzt durch #110, #165, #177, #190 und #200
 - **Offene Klärung:** – (Neustart mit gleichem oder neuem Seed: #35)
 
 ## Kontext
@@ -26,7 +26,7 @@ Option B.
 - **Reproduzierbarkeit:** Gleicher Seed, gleiche Eingaben **und gleiche Balancing-Werte** ergeben einen identischen Ablauf. Ändern sich Balancing-Werte, ändert sich das Ergebnis; das ist gewollt. Determinismus-Tests nutzen eigene Test-Konfigurationen (ADR 0008).
 - **Engine-intern (Ergänzung aus #177):** Der Zufallsgenerator gehört nicht zur öffentlichen Schnittstelle der Engine. App und Werkzeuge übergeben nur den Start-Seed an `startMatch` und ziehen keine Zufallswerte aus den Teilströmen (ADR 0015). Öffentlich ist nur der Typ `RngStreams`, weil er Teil des Match-Zustands ist.
 - **Ziehungen je Schlag (Ergänzung aus #165):** Aus dem Strom der Punktsimulation kommen in dieser Reihenfolge Schlagtyp (oder Aufschlagtyp), Zielseite und Netz ja/nein, je eine Ziehung. Aus dem Strom der Aufsetzpunkte kommt die Streuung, zwei Ziehungen, nur wenn der Ball nicht am Netz scheitert.
-- **Ziehung für den Netzangriff (Ergänzung aus #106):** Ob ein Spieler nach einem kurzen Ball angreift, ist eine weitere Ziehung aus dem Strom der Punktsimulation. Es gibt sie nur, wenn ein Angriff möglich ist und die Häufigkeit über null liegt. Ihren Platz in der Reihenfolge legt der Plan der Umsetzung fest.
+- **Ziehung für den Netzangriff (Ergänzung aus #200):** Ob ein Spieler nach seinem Schlag ans Netz läuft, ist eine Ziehung aus dem Strom der Punktsimulation. Sie ist die letzte des Schlags, nach Netz ja/nein. Es gibt sie bei jedem Rallyeschlag, der im Feld landet, unabhängig von der Höhe der Chance, und nie beim Aufschlag.
 - **Grenze der Reproduzierbarkeit (Ergänzung aus #165):** Die Kurven der Punktsimulation nutzen `Math.exp`, `Math.log`, `Math.cos` und ähnliche Funktionen. Verschiedene JavaScript-Umgebungen können dabei in der letzten Nachkommastelle abweichen. Ein Seed könnte dadurch sehr selten zu einem anderen Verlauf führen. In derselben Umgebung bleibt der Ablauf identisch. Für M2 wird das hingenommen.
 - **Händigkeit nicht aus dem Seed (Ergänzung aus #110):** Die Engine würfelt die Händigkeit nicht, sie ist eine Pflichtangabe der Match-Konfiguration. Die Oberfläche würfelt die Standardvorgabe unabhängig vom Seed; Werkzeuge nehmen ohne Angabe einen Rechtshänder. Es gibt dafür keinen Teilstrom. Um ein Match zu wiederholen, braucht es neben dem Seed deshalb auch dieselbe Händigkeit (Teil der „gleichen Eingaben“).
 - **Seed-Eingabe und -Anzeige:** Die Seed-Eingabe gibt es **nur im Entwicklermodus** (`docs/design/07-entwickler-werkzeuge.md`). Ohne Entwicklermodus erzeugt die Oberfläche den Seed selbst, und der Spieler ändert ihn nicht. **Ergänzung aus #190:** Bis es Menüs gibt (M9), lässt sich der Seed auch ohne Entwicklermodus auf dem Startbild ändern.

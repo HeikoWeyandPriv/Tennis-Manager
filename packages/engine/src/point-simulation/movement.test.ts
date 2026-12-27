@@ -15,6 +15,7 @@ const BALANCING = {
     server: { distanceFromCenter: 5, distanceFromNet: 119 },
     receiver: { distanceFromCenter: 28, distanceFromNet: 130 },
     recovery: { distanceFromCenter: 4, distanceFromNet: 110 },
+    net: { distanceFromCenter: 0, distanceFromNet: 30 },
   },
 };
 
@@ -61,6 +62,7 @@ describe("recoveryMovement", () => {
     courtHalf: "lower",
     position: { x: 34, y: -150 },
     ownShot: "rally",
+    isNetAttack: false,
   } as const;
 
   it.each([
@@ -92,6 +94,17 @@ describe("recoveryMovement", () => {
     expect(movement.endTime).toBeCloseTo(endTime, 10);
   });
 
+  it.each([
+    // 50 dm per second after the same follow-through as in a recovery.
+    ["during the follow-through", 0.5, { x: 0, y: -120 }],
+    ["on the way", 1.1, { x: 0, y: -90 }],
+    ["long after arrival", 5, { x: 0, y: -30 }],
+  ])("runs to the net position in a net attack: %s", (_name, seconds, expected) => {
+    const position = { x: 0, y: -120 };
+    const attack = { ...SITUATION, position, isNetAttack: true, timeUntilOpponentHits: seconds };
+    expect(recoveryMovement(attack, BALANCING).to).toEqual(expected);
+  });
+
   it("starts later after a serve", () => {
     // 1.3 s minus 0.8 s follow-through: halfway, like a rally shot after 1 s.
     expect(
@@ -121,6 +134,7 @@ describe("recoveryMovement", () => {
           const shared = {
             player: createTestPlayer({ physical: { quickness } }),
             ownShot: "rally",
+            isNetAttack: false,
             timeUntilOpponentHits,
           } as const;
           const lower = recoveryMovement(

@@ -98,30 +98,34 @@ export type RecoverySituation = {
   /** Where he stood when he hit the ball. */
   readonly position: Coordinate;
   readonly ownShot: "rally" | "serve";
+  /** He runs to the net position instead of the recovery position. */
+  readonly isNetAttack: boolean;
   /** Seconds between his shot and the shot of the opponent. */
   readonly timeUntilOpponentHits: number;
 };
 
 /**
  * How a player moves until the opponent hits the ball: after the follow-through he runs
- * towards the recovery position and stops there at the latest.
+ * towards the recovery position, or in a net attack towards the net position, and stops
+ * there at the latest.
  */
 export function recoveryMovement(
   situation: RecoverySituation,
   balancing: Pick<Balancing, "movement" | "positions" | "tallPlayer">,
 ): PlayerMovement {
-  const { player, courtHalf, position, ownShot, timeUntilOpponentHits } = situation;
-  const { distanceFromCenter, distanceFromNet } = balancing.positions.recovery;
-  const recoveryPosition = toPlayerView({ x: distanceFromCenter, y: -distanceFromNet }, courtHalf);
+  const { player, courtHalf, position, ownShot, isNetAttack, timeUntilOpponentHits } = situation;
+  const { distanceFromCenter, distanceFromNet } =
+    balancing.positions[isNetAttack ? "net" : "recovery"];
+  const destination = toPlayerView({ x: distanceFromCenter, y: -distanceFromNet }, courtHalf);
   const startTime = balancing.movement.followThrough[ownShot];
   const speed = runningSpeed(player, balancing);
   const distance = Math.min(
-    distanceBetween(position, recoveryPosition),
+    distanceBetween(position, destination),
     runningDistance(speed, timeUntilOpponentHits - startTime),
   );
   return movementOfRun({
     from: position,
-    to: toCourtPoint(moveTowards(position, recoveryPosition, distance)),
+    to: toCourtPoint(moveTowards(position, destination, distance)),
     startTime,
     distance,
     speed,

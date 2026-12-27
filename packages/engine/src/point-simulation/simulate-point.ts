@@ -17,11 +17,12 @@ import {
 } from "../court/court";
 import { isPlayerId, otherPlayer, type PlayerId } from "../match/match-state";
 import { assertValidPlayer, type Player } from "../player/player";
-import type { RngStreams } from "../rng/rng";
+import type { RngStream, RngStreams } from "../rng/rng";
 import { arrivalBand, MAX_ARRIVAL_QUALITY, resolveArrival, type Arrival } from "./arrival";
 import { flightTime, optimalHitPoint } from "./ball-flight";
 import { executeShot, type BallEnd, type ExecutionInput } from "./execution";
 import { movementOfRun, recoveryMovement, standingStill } from "./movement";
+import { drawNetAttack } from "./net-attack";
 import {
   chooseRallyShot,
   chooseServe,
@@ -119,15 +120,20 @@ function startingPositions(context: PointContext): Positions {
   return { playerA: positionOf("playerA"), playerB: positionOf("playerB") };
 }
 
-/** The opponent races for a ball in the field while the hitting player recovers. */
+/** The opponent races for a ball in the field while the hitting player recovers or attacks. */
 function approachBall(
   prepared: PreparedShot,
   optimalHitPoint: Coordinate,
   time: number,
   positions: Positions,
+  rngStream: RngStream,
   context: PointContext,
-): { readonly approach: Approach; readonly movements: ShotEvent["movements"] } {
-  const { hittingPlayer, shot } = prepared;
+): {
+  readonly approach: Approach;
+  readonly movements: ShotEvent["movements"];
+  readonly rngStream: RngStream;
+} {
+  const { hittingPlayer, shot, executionInput } = prepared;
   const { players, balancing } = context;
   const opponent = otherPlayer(hittingPlayer);
   const arrival = resolveArrival(
@@ -148,12 +154,26 @@ function approachBall(
     speed: arrival.runningSpeed,
     flightTime: time,
   });
+  // After a serve he always recovers: serve and volley follows with M6 (issue #106).
+  const decision =
+    shot.kind === "serve"
+      ? { isNetAttack: false, rngStream }
+      : drawNetAttack(
+          {
+            netAttackPercentage: balancing.defaultTactics.rally.netAttackPercentage,
+            arrivalQuality: executionInput.arrivalQuality,
+            distanceFromNet: Math.abs(positions[hittingPlayer].y),
+          },
+          rngStream,
+          balancing,
+        );
   const recovery = recoveryMovement(
     {
       player: players[hittingPlayer],
       courtHalf: halfOf(hittingPlayer, context),
       position: positions[hittingPlayer],
       ownShot: shot.kind,
+      isNetAttack: decision.isNetAttack,
       timeUntilOpponentHits: time,
     },
     balancing,
@@ -164,6 +184,7 @@ function approachBall(
       hittingPlayer === "playerA"
         ? { playerA: recovery, playerB: run }
         : { playerA: run, playerB: recovery },
+    rngStream: decision.rngStream,
   };
 }
 
@@ -173,8 +194,9 @@ function followBall(
   ballEnd: BallEnd,
   ballSpeed: number,
   positions: Positions,
+  rngStream: RngStream,
   context: PointContext,
-): Pick<ShotOutcome, "approach"> & { readonly path: BallPath } {
+): Pick<ShotOutcome, "approach"> & { readonly path: BallPath; readonly rngStream: RngStream } {
   const { hittingPlayer, shot, contactPoint, field } = prepared;
   const { balancing } = context;
   const flightKind = shot.kind === "serve" ? "serve" : shot.shotType;
@@ -201,6 +223,7 @@ function followBall(
         flightTime: timeTo(netSpot),
       },
       approach: null,
+      rngStream,
     };
   }
 
@@ -214,14 +237,16 @@ function followBall(
   };
   if (landing.result !== "in" && landing.result !== "lineBall") {
     const path = { ...landing, ...unplayed, flightTime: timeTo(bouncePoint) };
-    return { path, approach: null };
+    return { path, approach: null, rngStream };
   }
 
   const hitPoint = optimalHitPoint(contactPoint, bouncePoint, flightKind, balancing);
   const time = timeTo(hitPoint);
-  const { approach, movements } = approachBall(prepared, hitPoint, time, positions, context);
+  const raced = approachBall(prepared, hitPoint, time, positions, rngStream, context);
+  const { approach, movements } = raced;
   return {
     approach,
+    rngStream: raced.rngStream,
     path: {
       ...landing,
       flightTime: time,
@@ -254,7 +279,14 @@ function resolveShot(
   );
   const { ballEnd, model } = execution;
   const ballSpeed = model.ballSpeed.result;
-  const followed = followBall(prepared, ballEnd, ballSpeed, positions, context);
+  const followed = followBall(
+    prepared,
+    ballEnd,
+    ballSpeed,
+    positions,
+    execution.rngStreams.pointSimulation,
+    context,
+  );
   const intermediateValues: ShotIntermediateValues = {
     shotChoice: "valuesPerShotType" in choice ? choice.valuesPerShotType : null,
     targetChoice: {
@@ -278,7 +310,7 @@ function resolveShot(
       intermediateValues: context.withIntermediateValues === true ? intermediateValues : null,
     },
     approach: followed.approach,
-    rngStreams: execution.rngStreams,
+    rngStreams: { ...execution.rngStreams, pointSimulation: followed.rngStream },
   };
 }
 

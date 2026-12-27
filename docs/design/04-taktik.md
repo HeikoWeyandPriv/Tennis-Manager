@@ -43,7 +43,7 @@ Bestimmt, auf welche Seite des Gegners bevorzugt gespielt wird. Berücksichtigt 
 
 **Grundlinie halten ← → Netzangriffe**
 
-Bestimmt, wie oft der Spieler nach einem kurzen Ball ans Netz vorrückt (siehe [Netzspiel](02-punktsimulation.md#netzspiel)).
+Bestimmt, wie oft der Spieler nach einem eigenen Schlag ans Netz vorrückt. Wie gut er den Ball erreicht hat und wo er steht, zählt mit (siehe [Netzangriff](02-punktsimulation.md#netzangriff)).
 
 ### Risiko
 

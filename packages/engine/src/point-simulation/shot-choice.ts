@@ -27,8 +27,11 @@ export type RallyShotSituation = {
   readonly arrivalQuality: number;
   readonly opponentHandedness: Handedness;
   readonly opponentPosition: Coordinate;
-  /** For the first shot after the serve with the risk of the return. */
-  readonly tactics: Tactics["rally"];
+  /**
+   * For the first shot after the serve with the risk of the return. Whether he runs to the
+   * net is decided after the shot.
+   */
+  readonly tactics: Omit<Tactics["rally"], "netAttackPercentage">;
 };
 
 /** A player about to serve. */
