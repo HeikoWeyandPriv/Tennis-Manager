@@ -1,23 +1,31 @@
 import { useEffect, useRef, useState } from "react";
 import { createCourtView, type CourtView } from "./court-view";
-import { sceneAt, type PointTimeline } from "./point-timeline";
+import type { MatchPlayback } from "./match-playback";
+import type { MatchStore } from "./match-store";
+import { sceneAt } from "./point-timeline";
 
 const MILLISECONDS_PER_SECOND = 1000;
 /** After a longer gap, e.g. in a hidden tab, the picture goes on instead of jumping ahead. */
 const MAX_FRAME_TIME = 0.1;
 
 type MatchCanvasProps = {
-  readonly timeline: PointTimeline;
-  /** `false` shows the first picture of the timeline and waits. */
-  readonly isPlaying: boolean;
-  /** Called once when the final picture is reached. */
-  readonly onFinished: () => void;
+  readonly store: MatchStore;
   /** Called once if the browser cannot draw the court; the message is shown here. */
   readonly onUnavailable: () => void;
 };
 
-/** Plays the timeline of a point in real time. */
-export function MatchCanvas({ timeline, isPlaying, onFinished, onUnavailable }: MatchCanvasProps) {
+/** Draws what the playback shows right now; every stage after the rally keeps its last picture. */
+function showPlayback(view: CourtView, { point, stage }: MatchPlayback): void {
+  if (point === null) {
+    return;
+  }
+  const { timeline } = point;
+  const time = stage.kind === "rally" ? stage.time : stage.kind === "ready" ? 0 : timeline.duration;
+  view.show(sceneAt(timeline, time));
+}
+
+/** Shows the court and lets the time of the match pass with every frame. */
+export function MatchCanvas({ store, onUnavailable }: MatchCanvasProps) {
   const host = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<CourtView | null>(null);
   const [error, setError] = useState<Error | null>(null);
@@ -52,21 +60,17 @@ export function MatchCanvas({ timeline, isPlaying, onFinished, onUnavailable }: 
     if (view === null) {
       return undefined;
     }
-    view.show(sceneAt(timeline, 0));
-    if (!isPlaying) {
-      return undefined;
-    }
-    let time = 0;
     let lastFrame: number | null = null;
+    let lastShown: MatchPlayback | null = null;
     let request = 0;
     const showFrame = (now: number): void => {
       const passed = lastFrame === null ? 0 : (now - lastFrame) / MILLISECONDS_PER_SECOND;
       lastFrame = now;
-      time += Math.min(passed, MAX_FRAME_TIME);
-      view.show(sceneAt(timeline, time));
-      if (time >= timeline.duration) {
-        onFinished();
-        return;
+      store.actions.advance(Math.min(passed, MAX_FRAME_TIME));
+      const current = store.getState();
+      if (current !== lastShown) {
+        lastShown = current;
+        showPlayback(view, current);
       }
       request = requestAnimationFrame(showFrame);
     };
@@ -74,7 +78,7 @@ export function MatchCanvas({ timeline, isPlaying, onFinished, onUnavailable }: 
     return () => {
       cancelAnimationFrame(request);
     };
-  }, [view, timeline, isPlaying, onFinished]);
+  }, [view, store]);
 
   if (error !== null) {
     return (

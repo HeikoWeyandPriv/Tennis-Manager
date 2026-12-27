@@ -20,8 +20,112 @@ body {
   border-radius: 16px;
 }
 
+.court-area {
+  position: relative;
+  align-self: flex-start;
+}
+
+.court-overlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  box-sizing: border-box;
+  width: 88%;
+  padding: 1rem;
+  border: 3px solid currentColor;
+  border-radius: 16px;
+  background: var(--button-color);
+  text-align: center;
+  transform: translate(-50%, -50%);
+}
+
+.court-overlay .headline {
+  margin: 0 0 0.5rem;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.court-overlay .buttons {
+  justify-content: center;
+}
+
 .match-display aside {
-  width: 16rem;
+  width: 25rem;
+}
+
+.match-display h2,
+.match-display legend {
+  margin: 1.2rem 0 0.4rem;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.match-display fieldset {
+  margin: 1rem 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.match-display fieldset label {
+  margin-right: 1rem;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.scoreboard {
+  width: 100%;
+  margin-bottom: 1rem;
+  border-collapse: collapse;
+}
+
+.scoreboard caption {
+  margin-bottom: 0.4rem;
+  font-weight: 700;
+  text-align: left;
+}
+
+.scoreboard th,
+.scoreboard td {
+  padding: 0.35rem 0.4rem;
+  border-bottom: 1.5px solid currentColor;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.scoreboard thead th {
+  font-size: 0.8rem;
+}
+
+.scoreboard th:first-child {
+  text-align: left;
+}
+
+.scoreboard tbody td {
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.scoreboard .points {
+  width: 4rem;
+  font-weight: 700;
+}
+
+.shirt {
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  margin-right: 0.4rem;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+
+.server {
+  margin-left: 0.4rem;
 }
 
 .match-display h1 {
@@ -29,7 +133,7 @@ body {
 }
 
 .match-display button {
-  padding: 0.6rem 1.2rem;
+  padding: 0.5rem 0.9rem;
   border: 2px solid currentColor;
   border-radius: 10px;
   background: var(--button-color);
@@ -39,14 +143,13 @@ body {
   cursor: pointer;
 }
 
+.match-display button[aria-pressed="true"] {
+  background: var(--pressed-color);
+}
+
 .match-display button:disabled {
   opacity: 0.45;
   cursor: default;
-}
-
-.trail-legend h2 {
-  margin-top: 2rem;
-  font-size: 1rem;
 }
 
 .trail-legend ul {

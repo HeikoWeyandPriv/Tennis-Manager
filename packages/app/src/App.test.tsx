@@ -11,6 +11,6 @@ describe("App", () => {
   it("shows the match", () => {
     render(<App />);
     expect(screen.getByRole("heading", { name: "Tennis Manager" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Nächster Punkt" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Durchlaufen" })).toBeInTheDocument();
   });
 });

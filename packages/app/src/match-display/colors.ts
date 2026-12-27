@@ -19,6 +19,7 @@ export const COLORS = {
   racketStrings: "#FFFFFF",
   page: "#FBFAF6",
   button: "#FFFFFF",
+  pressedButton: "#F7D774",
 } as const;
 
 export const PLAYER_COLORS: { readonly [P in PlayerId]: ShirtColors } = {
