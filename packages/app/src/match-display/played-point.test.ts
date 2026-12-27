@@ -9,7 +9,7 @@ function playMatch(seed: number): { point: PlayedPoint; before: MatchState }[] {
   for (;;) {
     const point = playNextPoint(before);
     points.push({ point, before });
-    if (point.isMatchOver) {
+    if (point.matchWinner !== null) {
       return points;
     }
     before = point.state;
