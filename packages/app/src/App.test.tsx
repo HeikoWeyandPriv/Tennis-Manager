@@ -1,15 +1,16 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { App } from "./App";
 
+// jsdom has no WebGL.
+vi.mock("./match-display/court-view", () => ({
+  createCourtView: () => new Promise(() => undefined),
+}));
+
 describe("App", () => {
-  it("shows the title and the standard scoring format from the engine", () => {
+  it("shows the match", () => {
     render(<App />);
     expect(screen.getByRole("heading", { name: "Tennis Manager" })).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        "Zählformat Standard: 2 Gewinnsätze, 6 Games pro Satz, Tiebreak bis 7 Punkte",
-      ),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Nächster Punkt" })).toBeInTheDocument();
   });
 });

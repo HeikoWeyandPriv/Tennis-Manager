@@ -21,7 +21,7 @@ import type { RngStreams } from "../rng/rng";
 import { arrivalBand, MAX_ARRIVAL_QUALITY, resolveArrival, type Arrival } from "./arrival";
 import { flightTime, optimalHitPoint } from "./ball-flight";
 import { executeShot, type BallEnd, type ExecutionInput } from "./execution";
-import { positionAfterRecovery } from "./movement";
+import { movementOfRun, recoveryMovement, standingStill } from "./movement";
 import {
   chooseRallyShot,
   chooseServe,
@@ -82,7 +82,6 @@ type Approach = { readonly arrival: Arrival; readonly optimalHitPoint: Coordinat
 type ShotOutcome = {
   readonly event: ShotEvent;
   readonly approach: Approach | null;
-  readonly positions: Positions;
   readonly rngStreams: RngStreams;
 };
 
@@ -94,10 +93,10 @@ type BallPath = Pick<
   ShotEvent,
   | "bouncePoint"
   | "flightTime"
+  | "movements"
   | "namedArea"
   | "netSpot"
   | "opponentArrival"
-  | "opponentEndPosition"
   | "result"
 >;
 
@@ -127,7 +126,7 @@ function approachBall(
   time: number,
   positions: Positions,
   context: PointContext,
-): { readonly approach: Approach; readonly positions: Positions } {
+): { readonly approach: Approach; readonly movements: ShotEvent["movements"] } {
   const { hittingPlayer, shot } = prepared;
   const { players, balancing } = context;
   const opponent = otherPlayer(hittingPlayer);
@@ -141,7 +140,15 @@ function approachBall(
     },
     balancing,
   );
-  const recovered = positionAfterRecovery(
+  const run = movementOfRun({
+    from: positions[opponent],
+    to: arrival.endPosition,
+    startTime: arrival.reactionTime,
+    distance: arrival.distanceCovered,
+    speed: arrival.runningSpeed,
+    flightTime: time,
+  });
+  const recovery = recoveryMovement(
     {
       player: players[hittingPlayer],
       courtHalf: halfOf(hittingPlayer, context),
@@ -153,10 +160,10 @@ function approachBall(
   );
   return {
     approach: { arrival, optimalHitPoint },
-    positions:
+    movements:
       hittingPlayer === "playerA"
-        ? { playerA: recovered, playerB: arrival.endPosition }
-        : { playerA: arrival.endPosition, playerB: recovered },
+        ? { playerA: recovery, playerB: run }
+        : { playerA: run, playerB: recovery },
   };
 }
 
@@ -167,16 +174,19 @@ function followBall(
   ballSpeed: number,
   positions: Positions,
   context: PointContext,
-): Pick<ShotOutcome, "approach" | "positions"> & { readonly path: BallPath } {
+): Pick<ShotOutcome, "approach"> & { readonly path: BallPath } {
   const { hittingPlayer, shot, contactPoint, field } = prepared;
   const { balancing } = context;
   const flightKind = shot.kind === "serve" ? "serve" : shot.shotType;
   const timeTo = (end: Coordinate): number =>
     flightTime(contactPoint, end, ballSpeed, flightKind, balancing);
-  // The opponent stays where he is if there is nothing to reach.
+  // Both players stay where they are if there is nothing to reach.
   const unplayed = {
     opponentArrival: null,
-    opponentEndPosition: positions[otherPlayer(hittingPlayer)],
+    movements: {
+      playerA: standingStill(positions.playerA),
+      playerB: standingStill(positions.playerB),
+    },
   };
 
   if (ballEnd.kind === "net") {
@@ -191,7 +201,6 @@ function followBall(
         flightTime: timeTo(netSpot),
       },
       approach: null,
-      positions,
     };
   }
 
@@ -205,23 +214,22 @@ function followBall(
   };
   if (landing.result !== "in" && landing.result !== "lineBall") {
     const path = { ...landing, ...unplayed, flightTime: timeTo(bouncePoint) };
-    return { path, approach: null, positions };
+    return { path, approach: null };
   }
 
   const hitPoint = optimalHitPoint(contactPoint, bouncePoint, flightKind, balancing);
   const time = timeTo(hitPoint);
-  const approached = approachBall(prepared, hitPoint, time, positions, context);
-  const { arrivalQuality, endPosition } = approached.approach.arrival;
+  const { approach, movements } = approachBall(prepared, hitPoint, time, positions, context);
   return {
-    ...approached,
+    approach,
     path: {
       ...landing,
       flightTime: time,
       opponentArrival: {
         optimalHitPoint: hitPoint,
-        arrivalBand: arrivalBand(arrivalQuality, balancing),
+        arrivalBand: arrivalBand(approach.arrival.arrivalQuality, balancing),
       },
-      opponentEndPosition: endPosition,
+      movements,
     },
   };
 }
@@ -270,7 +278,6 @@ function resolveShot(
       intermediateValues: context.withIntermediateValues === true ? intermediateValues : null,
     },
     approach: followed.approach,
-    positions: followed.positions,
     rngStreams: execution.rngStreams,
   };
 }
@@ -333,7 +340,7 @@ function prepareRallyShot(
       shotSide,
       arrivalQuality,
       opponentHandedness: players[opponent].innate.handedness,
-      opponentPosition: previous.positions[opponent],
+      opponentPosition: previous.event.movements[opponent].to,
       tactics: { ...rally, risk },
     },
     previous.rngStreams.pointSimulation,
@@ -414,7 +421,9 @@ export function simulatePoint(situation: PointSituation, balancing: Balancing): 
       break;
     }
     const prepared = prepareRallyShot(landed, isServe, context);
-    last = resolveShot(prepared, landed.positions, landed.rngStreams, context);
+    const { playerA, playerB } = landed.event.movements;
+    const positions = { playerA: playerA.to, playerB: playerB.to };
+    last = resolveShot(prepared, positions, landed.rngStreams, context);
     shotEvents.push(last.event);
     if (!hasLanded(last)) {
       // The kind of error depends on how the player had reached the ball he then missed.

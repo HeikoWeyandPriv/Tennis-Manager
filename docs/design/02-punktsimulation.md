@@ -158,10 +158,11 @@ Die Engine liefert pro Punkt eine Ereignisliste, Schlag für Schlag. Schnittstel
 1. **Position des Schlägers** beim Schlag: der Kontaktpunkt, von dem der Ball startet
 2. **Aufsetzpunkt** mit dem Merkmal „aufgesetzt ja/nein“
 3. **optimaler Schlagort** für den Gegner
-4. **Endposition des Gegners**: seine Position beim Eintreffen des Balls, bei jeder Ankunft (Issue #161). Erreicht er die Zielposition rechtzeitig, steht er dort, sonst dort, wie weit er gekommen ist
+4. **Endposition des Gegners** als Ziel seines Laufwegs: seine Position beim Eintreffen des Balls, bei jeder Ankunft (Issue #161). Erreicht er die Zielposition rechtzeitig, steht er dort, sonst dort, wie weit er gekommen ist
 
 Dazu kommen Spieler, Schlagtyp und Schlagseite (beim Aufschlag Aufschlagtyp und Nummer des Aufschlags), das **Ergebnis** (im Feld, Linienball, Aus knapp, Aus weit, Netz), der **benannte Bereich** und das **Band der Ankunft**. Es ist die Ankunft des **Gegners bei diesem Ball**; wie der Schlagende zum Ball kam, steht im Ereignis davor (Issue #149). Jeder Aufschlagversuch ist ein eigenes Ereignis.
 
+- **Laufwege:** Für beide Spieler nennt das Ereignis, wie sie sich bewegen, solange dieser Ball unterwegs ist (Issue #189): Start, Ziel sowie Beginn und Ende des Laufs in Sekunden ab dem Schlag. Der Schlagende läuft nach dem Ausschwung zur Erholungsposition, der Gegner nach der Reaktionszeit zum Ball. Bei Ausball und Netzball stehen beide.
 - **Ausball:** Es gibt einen Aufsetzpunkt, aber keinen optimalen Schlagort. Die Endposition des Gegners ist seine aktuelle Position.
 - **Netzball:** Die Engine liefert die Netzstelle, an der der Ball hängen bleibt.
 - **Flugzeit:** Sie reicht bis zum optimalen Schlagort, beim Ausball bis zum Aufsetzpunkt und beim Netzball bis zur Netzstelle.

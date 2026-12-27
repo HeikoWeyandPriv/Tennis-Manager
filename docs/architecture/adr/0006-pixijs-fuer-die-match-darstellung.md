@@ -2,7 +2,7 @@
 
 - **Status:** angenommen
 - **Datum:** 2026-10-28
-- **Issue:** #2
+- **Issue:** #2, ergänzt durch #189
 
 ## Kontext
 
@@ -27,4 +27,6 @@ PixiJS liefert genau die benötigten Werkzeuge, ohne die Anwendung steuern zu wo
 
 - Die Darstellung ist ein eigener Bereich innerhalb von `app` und animiert ausschließlich die Ereignisse der Engine (ADR 0003).
 - Die Darstellung kennt Ansichtsmodus und Geschwindigkeit, verändert aber nie den Spielzustand.
+- **Content-Security-Policy (Ergänzung aus #189):** PixiJS erzeugt sonst zur Laufzeit Code, was die Policy des Builds sperrt (ADR 0019); ohne Gegenmaßnahme startet die Darstellung im Build nicht. Deshalb lädt sie zuerst das Modul `pixi.js/unsafe-eval`, das trotz seines Namens **ohne** erzeugten Code auskommt. Die Policy bleibt unverändert.
+- **Nichts nachladen (Ergänzung aus #189):** Die `Assets`-Schnittstelle von PixiJS wird nicht benutzt; alles wird aus Formen gezeichnet (ADR 0019).
 - Die Darstellung enthält keine Spiellogik; sie darf aus den Koordinaten der Engine (seit Issue #51 statt Zielzonen) nur Bildschirmkoordinaten und Animationspfade ableiten.

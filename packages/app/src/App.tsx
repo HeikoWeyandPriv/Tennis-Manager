@@ -1,15 +1,6 @@
-import { STANDARD_SCORING_FORMAT } from "@tennis-manager/engine";
+import { MatchDisplay } from "./match-display/MatchDisplay";
 
-/** Placeholder page until the first real UI exists (M3); shows a real engine value. */
+/** The application: until there are menus (M9) it shows the match only. */
 export function App() {
-  const { setsToWin, gamesPerSet, tiebreakPoints } = STANDARD_SCORING_FORMAT;
-  return (
-    <main>
-      <h1>Tennis Manager</h1>
-      <p>
-        Zählformat Standard: {setsToWin} Gewinnsätze, {gamesPerSet} Games pro Satz, Tiebreak bis{" "}
-        {tiebreakPoints} Punkte
-      </p>
-    </main>
-  );
+  return <MatchDisplay />;
 }

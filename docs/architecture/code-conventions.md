@@ -39,6 +39,7 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Ausführung              | `execution`          |
 | Auslauf                 | `runOff`             |
 | Ausschwung              | `followThrough`      |
+| Ballspur                | `trail`              |
 | Balancing-Werte         | `balancing`          |
 | Benannter Bereich       | `namedArea`          |
 | Belag                   | `surface`            |
@@ -74,6 +75,7 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Koordinate              | `coordinate`         |
 | Körpergröße             | `height`             |
 | Laufgeschwindigkeit     | `runningSpeed`       |
+| Laufweg                 | `movement`           |
 | Linienabstand           | `lineMargin`         |
 | Linienball              | `lineBall`           |
 | Lob                     | `lob`                |
