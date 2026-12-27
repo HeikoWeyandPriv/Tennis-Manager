@@ -20,7 +20,7 @@ describe("playNextPoint", () => {
 
   it("knows from the score when a set break or a changeover follows", () => {
     const total = ({ playerA, playerB }: PerPlayer): number => playerA + playerB;
-    // Seed 3 ends its first set after 10 games, seed 1 after a tiebreak.
+    // Seed 3 ends its first set after 10 games, seed 1 after 9; seed 1 also has a tiebreak.
     const points = [...playMatch(1), ...playMatch(3)];
     for (const { before, state, matchBreak, matchWinningPlayer } of points) {
       const { games, tiebreak, setResults } = state.score;

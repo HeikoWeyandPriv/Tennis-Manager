@@ -78,7 +78,6 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Kontaktpunkt            | `contactPoint`       |
 | Koordinate              | `coordinate`         |
 | Körpergröße             | `height`             |
-| Kurzer Ball             | `shortBall`          |
 | Laufgeschwindigkeit     | `runningSpeed`       |
 | Laufweg                 | `movement`           |
 | Linienabstand           | `lineMargin`         |

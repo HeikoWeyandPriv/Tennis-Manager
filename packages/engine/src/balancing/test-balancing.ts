@@ -13,6 +13,7 @@ export const TEST_BALANCING: Balancing = {
     server: { distanceFromCenter: 5, distanceFromNet: 119 },
     receiver: { distanceFromCenter: 28, distanceFromNet: 130 },
     recovery: { distanceFromCenter: 0, distanceFromNet: 119 },
+    net: { distanceFromCenter: 0, distanceFromNet: 30 },
   },
   skill: { sideWeight: 0.5, backhandTypeBonus: 5 },
   tallPlayer: { fromHeightCm: 190, runningSpeedLossPerCm: 0.004, serveSkillBonusPerCm: 0.5 },
@@ -83,12 +84,17 @@ export const TEST_BALANCING: Balancing = {
     sideTransition: { from: 40, to: 90 },
     openCourtMaxProbability: 0.8,
   },
+  netAttack: {
+    arrivalQualityCurve: { center: 75, width: 8 },
+    closeness: { from: 119, to: 64 },
+  },
   maxShotsPerPoint: 100,
   defaultTactics: {
     rally: {
       shotMix: { power: 20, topspin: 55, slice: 17, dropShot: 3, lob: 5 },
       targetSide: BALANCED,
       risk: "medium",
+      netAttackPercentage: 5,
     },
     firstServe: {
       serveMix: { power: 50, kick: 25, slice: 25 },

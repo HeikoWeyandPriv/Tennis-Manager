@@ -5,6 +5,7 @@
  *
  * Units: decimeters, seconds, meters per second. Fields in centimeters say so in their name.
  * Probabilities and weights run from 0 to 1, mixes are whole percentages that add up to 100.
+ * A frequency from the tactics is a single whole percentage.
  */
 
 /** Shot type of the rally (Schlagtyp). */
@@ -25,7 +26,7 @@ export type Span = { readonly atLowest: number; readonly atHighest: number };
 /** Logistic curve: input with the middle result, and how gradual the change around it is. */
 export type Curve = { readonly center: number; readonly width: number };
 
-/** Range of the arrival quality in which a target moves from the safe to the tactical one. */
+/** Range of an input in which an effect grows from none (`from`) to full (`to`). */
 export type Transition = { readonly from: number; readonly to: number };
 
 /** Position of a player, as distances so that it holds for both halves and both sides. */
@@ -47,12 +48,14 @@ export type ServeTactics = {
   readonly risk: ServeRisk;
 };
 
-/** Tactics settings (docs/design/04-taktik.md). Net attacks follow with issue #106. */
+/** Tactics settings (docs/design/04-taktik.md). */
 export type Tactics = {
   readonly rally: {
     readonly shotMix: { readonly [T in ShotType]: number };
     readonly targetSide: TargetSideMix;
     readonly risk: Risk;
+    /** Frequency of net attacks; the arrival quality decides how much of it applies. */
+    readonly netAttackPercentage: number;
   };
   readonly firstServe: ServeTactics;
   readonly secondServe: ServeTactics;
@@ -65,6 +68,8 @@ export type Balancing = {
     readonly server: CourtPosition;
     readonly receiver: CourtPosition;
     readonly recovery: CourtPosition;
+    /** Where a player runs in a net attack instead of recovering. */
+    readonly net: CourtPosition;
   };
 
   /** Skill of a shot, combined from side and shot type. */
@@ -181,6 +186,7 @@ export type Balancing = {
     /** Only the drop shot has its own depth; for the others the line margin decides. */
     readonly dropShotTacticalDepth: number;
     readonly safeTargetDepth: { readonly [T in ShotType]: number };
+    /** By arrival quality, from the safe to the tactical target. */
     readonly depthTransition: Transition;
     readonly sideTransition: Transition;
     /**
@@ -188,6 +194,14 @@ export type Balancing = {
      * at 1 the free side would be certain as soon as he leaves the center.
      */
     readonly openCourtMaxProbability: number;
+  };
+
+  /** When a player runs to the net after his own rally shot (issue #200). */
+  readonly netAttack: {
+    /** Share of the frequency from the tactics that applies at an arrival quality. */
+    readonly arrivalQualityCurve: Curve;
+    /** Distance from the net: no influence up to `from`, always to the net from `to` on. */
+    readonly closeness: Transition;
   };
 
   /** Safeguard against endless rallies, not a rule of the game (issue #107). */

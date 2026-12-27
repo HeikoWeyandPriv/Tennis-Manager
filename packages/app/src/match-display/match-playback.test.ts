@@ -199,7 +199,7 @@ describe("times", () => {
 
 describe("fast-forward", () => {
   // Needs a tiebreak; changes with the balancing values.
-  const TIEBREAK_SEED = 2;
+  const TIEBREAK_SEED = 6;
   const points = playMatch(TIEBREAK_SEED);
   // Counted from the scores, so the tests do not rely on what they check.
   const setsPlayed = ({ setResults }: MatchScore): number => setResults.length;

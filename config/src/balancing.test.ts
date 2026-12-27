@@ -17,6 +17,7 @@ const {
   poorArrival,
   situationFilter,
   targetChoice,
+  netAttack,
   maxShotsPerPoint,
   defaultTactics,
 } = BALANCING;
@@ -64,6 +65,20 @@ describe("balancing values", () => {
   it("receiver and recovery position lie behind the service line", () => {
     expect(positions.receiver.distanceFromNet).toBeGreaterThan(SERVICE_LINE);
     expect(positions.recovery.distanceFromNet).toBeGreaterThan(SERVICE_LINE);
+  });
+
+  it("net position lies between net and service line", () => {
+    expect(positions.net.distanceFromNet).toBeLessThan(SERVICE_LINE);
+  });
+
+  it("net attacks get more likely from the baseline to the net", () => {
+    expectBetween(defaultTactics.rally.netAttackPercentage, 0, 100);
+    expect(Number.isInteger(defaultTactics.rally.netAttackPercentage)).toBe(true);
+    expectBetween(netAttack.arrivalQualityCurve.center, 0, 100);
+    const { from, to } = netAttack.closeness;
+    expect(from).toBeLessThanOrEqual(BASELINE);
+    expect(to).toBeLessThan(from);
+    expect(to).toBeGreaterThanOrEqual(positions.net.distanceFromNet);
   });
 
   it("server stands behind the baseline within the sidelines", () => {
@@ -178,6 +193,7 @@ describe("balancing values", () => {
   it.each([
     ["scatter", scatter.curve.width],
     ["net", net.curve.width],
+    ["net attack", netAttack.arrivalQualityCurve.width],
     ["feasibility", situationFilter.feasibilityCurveWidth],
     ["drop shot suitability", situationFilter.suitability.dropShotDistanceScale],
   ])("curve width of %s is not 0, the formulas divide by it", (_name, width) => {

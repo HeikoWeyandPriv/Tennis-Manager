@@ -7,7 +7,7 @@ test.use({ launchOptions: { args: ["--disable-gpu", "--disable-3d-apis"] } });
 /** Milliseconds of the match in every picture; short enough to see every shot being hit. */
 const FRAME_TIME = 50;
 /** The first point of this match has 14 shots; changes with the balancing values. */
-const LONG_RALLY_SEED = 9;
+const LONG_RALLY_SEED = 137;
 
 const entries = (page: Page) => page.getByRole("list", { name: "Gespielte Punkte" });
 
@@ -120,7 +120,7 @@ test("no line of a point is wrapped in the short form", async ({ page }) => {
   await openMatch(page);
   await page.getByRole("button", { name: "Textprotokoll einblenden" }).click();
   // Matches with tiebreaks and three sets.
-  for (const seed of [13, 15, 38]) {
+  for (const seed of [9, 12, 19]) {
     await chooseSeed(page, seed);
     await page.getByRole("button", { name: "Durchlaufen" }).click();
     await page.getByRole("button", { name: "Sofort zum Ergebnis" }).click();
