@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import * as playedPoint from "./played-point";
-import { createMatchStore, randomSeed } from "./match-store";
+import { createMatchStore } from "./match-store";
 
 // The real engine, but single calls can be made to fail.
 vi.mock("./played-point", async (importOriginal) => {
@@ -56,15 +56,5 @@ describe("createMatchStore", () => {
     expect(store.getState()).toBe(failed);
     store.actions.prepareNewMatch();
     expect(store.getState().error).toBeNull();
-  });
-});
-
-describe("randomSeed", () => {
-  it("is a different whole number of 32 bits each time", () => {
-    const seeds = Array.from({ length: 20 }, randomSeed);
-    expect(new Set(seeds).size).toBeGreaterThan(1);
-    for (const seed of seeds) {
-      expect(Number.isInteger(seed) && seed >= 0 && seed < 2 ** 32).toBe(true);
-    }
   });
 });

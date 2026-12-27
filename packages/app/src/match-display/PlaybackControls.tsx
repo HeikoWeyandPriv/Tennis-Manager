@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useStore } from "zustand";
 import {
   isRunning,
@@ -6,6 +7,7 @@ import {
   type PlaybackMode,
 } from "./match-playback";
 import type { MatchStore } from "./match-store";
+import { parseSeed } from "./seed";
 
 const MODES: readonly { readonly mode: PlaybackMode; readonly label: string }[] = [
   { mode: "continuous", label: "Durchlaufen" },
@@ -41,27 +43,57 @@ export function PlaybackControls({ store, canStart }: PlaybackControlsProps) {
     );
   }
   if (isReady) {
-    return (
-      <section aria-labelledby="start-title">
-        <h2 id="start-title">Match starten</h2>
-        <div className="buttons">
-          {MODES.map(({ mode, label }) => (
-            <button
-              key={mode}
-              type="button"
-              disabled={!canStart}
-              onClick={() => {
-                actions.start(mode);
-              }}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      </section>
-    );
+    return <StartControls store={store} canStart={canStart} />;
   }
   return isMatchRunning ? <RunningControls store={store} /> : null;
+}
+
+/** Seed and mode of the next match. A random seed is filled in and can be replaced. */
+function StartControls({ store, canStart }: PlaybackControlsProps) {
+  const [seedText, setSeedText] = useState(() => String(store.getState().seed));
+  const isValidSeed = parseSeed(seedText) !== null;
+  const { actions } = store;
+  return (
+    <section aria-labelledby="start-title">
+      <h2 id="start-title">Match starten</h2>
+      <label className="seed">
+        Seed
+        <input
+          type="text"
+          inputMode="numeric"
+          value={seedText}
+          aria-invalid={!isValidSeed}
+          aria-describedby={isValidSeed ? undefined : "seed-problem"}
+          onChange={({ target }) => {
+            setSeedText(target.value);
+            const seed = parseSeed(target.value);
+            if (seed !== null) {
+              actions.chooseSeed(seed);
+            }
+          }}
+        />
+      </label>
+      {!isValidSeed && (
+        <p id="seed-problem" role="alert">
+          Ein Seed muss eine ganze Zahl von 0 bis 4294967295 sein.
+        </p>
+      )}
+      <div className="buttons">
+        {MODES.map(({ mode, label }) => (
+          <button
+            key={mode}
+            type="button"
+            disabled={!canStart || !isValidSeed}
+            onClick={() => {
+              actions.start(mode);
+            }}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+    </section>
+  );
 }
 
 function RunningControls({ store }: { readonly store: MatchStore }) {

@@ -42,7 +42,7 @@ Festgelegt in Issue #188. M3 zeigt ein ganzes Match in schlichter Form; die voll
 - **Aufsetzpunkt** und **Höhe über Ballgröße** wie unter [Darstellung eines Ballwechsels](#darstellung-eines-ballwechsels).
 - **Ballhöhe:** Die Engine kennt keine Höhe. Die Darstellung hat deshalb je Schlagtyp ein festes Profil für die Größe des Balls (Issue #189). Zusätzlich rückt ein **Schatten** umso weiter vom Ball weg, je höher er fliegt.
 - **Marker** liegen über den Figuren, damit ein Ausball neben einem Spieler erkennbar bleibt.
-- **Spielstand** immer sichtbar, als Tabelle neben dem Platz: je Spieler eine Zeile mit Trikotfarbe, Zeichen für den Aufschläger, Ergebnissen beendeter Sätze, Sätzen, Games und Punkten. Bei Einstand steht 40 bei beiden, bei Vorteil „Vorteil“ (Issue #190). Nach dem Matchende bleiben nur die Sätze stehen. Er springt erst nach dem Punktende um. Über dem Platz wird er in M3 nicht zusätzlich eingeblendet.
+- **Spielstand** immer sichtbar, als Tabelle neben dem Platz: je Spieler eine Zeile mit Trikotfarbe, Zeichen für den Aufschläger, zuerst den Punkten im laufenden Game und dann einer Spalte je Satz mit den Games, auch für den laufenden Satz. Die Zahl gewonnener Sätze wird nicht eigens gezeigt. Bei Einstand steht 40 bei beiden, bei Vorteil „Vorteil“ (Issue #190). Nach dem Matchende bleiben nur die Sätze stehen. Er springt erst nach dem Punktende um. Über dem Platz wird er in M3 nicht zusätzlich eingeblendet.
 
 ### Zwischen den Punkten
 

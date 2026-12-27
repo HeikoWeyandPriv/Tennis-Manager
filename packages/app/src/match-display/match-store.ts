@@ -5,9 +5,12 @@
 import { createStore, type StoreApi } from "zustand";
 import * as playback from "./match-playback";
 import type { FastForwardTarget, MatchPlayback, PlaybackMode } from "./match-playback";
+import { randomSeed } from "./seed";
 
 /** What the match screen can do with a match. */
 export type MatchActions = {
+  /** Chooses the match before it starts. */
+  chooseSeed(seed: number): void;
   start(mode: PlaybackMode): void;
   advance(seconds: number): void;
   requestNextPoint(): void;
@@ -25,12 +28,6 @@ export type MatchActions = {
 
 export type MatchStore = StoreApi<MatchPlayback> & { readonly actions: MatchActions };
 
-/** A random 32-bit seed (ADR 0016: the user interface creates the seed of a match). */
-export function randomSeed(): number {
-  const [seed = 0] = crypto.getRandomValues(new Uint32Array(1));
-  return seed;
-}
-
 export function createMatchStore(createSeed: () => number = randomSeed): MatchStore {
   const store = createStore<MatchPlayback>(() => playback.createPlayback(createSeed()));
   const change = (next: (current: MatchPlayback) => MatchPlayback): void => {
@@ -38,6 +35,9 @@ export function createMatchStore(createSeed: () => number = randomSeed): MatchSt
   };
   return Object.assign(store, {
     actions: {
+      chooseSeed: (seed: number) => {
+        change((current) => playback.chooseSeed(current, seed));
+      },
       start: (mode: PlaybackMode) => {
         change((current) => playback.start(current, mode));
       },

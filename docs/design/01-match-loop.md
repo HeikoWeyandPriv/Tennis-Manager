@@ -86,6 +86,10 @@ Die Logik berechnet **immer** jeden Punkt vollständig. Der Ansichtsmodus entsch
 
 Der Modus soll **während des Matches wechselbar** sein – spannt sich ein Satz zu, will man wieder jeden Punkt sehen.
 
+### Startbild in M3
+
+Bis es Menüs gibt (M9), beginnt jedes Match auf dem Startbild (Issue #190): Beide Spieler stehen bereit, der Ablaufmodus wird gewählt. Der zufällige **Seed** steht in einem Feld und lässt sich dort überschreiben, um ein bestimmtes Match anzusehen. Ist die Eingabe kein gültiger Seed, sagt eine Meldung das, und das Match lässt sich nicht starten.
+
 ### Ablaufmodus und Vorspulen
 
 Festgelegt in Issue #188, sichtbar ab M3. Der **Ablaufmodus** bestimmt, ob das Match nach einem Punkt von selbst weitergeht:
@@ -181,7 +185,7 @@ Bis es den Ergebnisbildschirm gibt (M9), zeigt M3 am Matchende nur (Issue #188):
 
 - den **Endstand** in der Form des Textprotokolls aus Sicht des Gewinners, z. B. „B gewinnt 2:0 (6:4, 7:6 (5))“
 - den **Seed**, damit sich das Match im Textprotokoll nachlesen lässt
-- zwei Knöpfe: **Neues Match** (neuer, zufälliger Seed) und **Gleiches Match** (gleicher Seed, also derselbe Verlauf). Beide führen zum Startbild zurück, auf dem der Ablaufmodus gewählt wird (Issue #190).
+- zwei Knöpfe: **Neues Match** (neuer, zufälliger Seed) und **Gleiches Match** (gleicher Seed, also derselbe Verlauf). Beide führen zum Startbild zurück, auf dem Ablaufmodus und Seed gewählt werden (Issue #190).
 
 ### Ziel im MVP
 

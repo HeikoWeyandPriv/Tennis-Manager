@@ -1,5 +1,5 @@
 import type { MatchState, PlayerId } from "@tennis-manager/engine";
-import { finalScoreText } from "@tennis-manager/match-text";
+import { finalScoreText, playerSetGamesText } from "@tennis-manager/match-text";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TRAIL_COLORS } from "./colors";
@@ -57,6 +57,18 @@ const scoreRow = (player: string): (string | null)[] =>
     .flatMap((row) => within(row).getAllByRole("cell"))
     .map((cell) => cell.textContent);
 
+const columns = (): (string | null)[] =>
+  screen.getAllByRole("columnheader").map((header) => header.textContent);
+
+/** State of the match after its first set. */
+function setEnd(seed: number): MatchState {
+  let point = playNextPoint(startNeutralMatch(seed));
+  while (!point.endsSet) {
+    point = playNextPoint(point.state);
+  }
+  return point.state;
+}
+
 function finalState(seed: number): { state: MatchState; winner: PlayerId } {
   let point = playNextPoint(startNeutralMatch(seed));
   while (point.matchWinner === null) {
@@ -91,7 +103,8 @@ describe("MatchDisplay", () => {
     expect(button("Durchlaufen")).toBeEnabled();
     expect(button("Punkt für Punkt")).toBeEnabled();
     expect(screen.queryByRole("button", { name: "Pause" })).toBeNull();
-    expect(scoreRow("Spieler A")).toEqual(["0", "0", "0"]);
+    expect(scoreRow("Spieler A")).toEqual(["0", "0"]);
+    expect(columns()).toEqual(["Spieler", "Punkte", "Satz 1"]);
   });
 
   it("plays in real time and waits after each point in the mode point by point", async () => {
@@ -156,8 +169,13 @@ describe("MatchDisplay", () => {
     while (button("Satz").getAttribute("aria-pressed") === "true") {
       await pass(1000);
     }
-    expect(screen.getByRole("columnheader", { name: "Satz 1" })).toBeInTheDocument();
-    expect(scoreRow("Spieler A")).toHaveLength(4);
+    expect(columns()).toEqual(["Spieler", "Punkte", "Satz 1", "Satz 2"]);
+    const { score } = setEnd(SEED);
+    expect(scoreRow("Spieler A")).toEqual([
+      "0",
+      playerSetGamesText(score.setResults[0]!, "playerA"),
+      "0",
+    ]);
     expect(screen.getAllByRole("img", { name: "Aufschlag" })).toHaveLength(1);
     expect(button("Nächster Punkt")).toBeEnabled();
   });
@@ -191,7 +209,10 @@ describe("MatchDisplay", () => {
     const result = screen.getByRole("region", { name: "Endstand" });
     expect(result).toHaveTextContent(finalScoreText(winner, state.score));
     expect(result).toHaveTextContent(`Seed ${String(SEED)}`);
-    expect(screen.queryByRole("columnheader", { name: "Punkte" })).toBeNull();
+    expect(columns()).toEqual([
+      "Spieler",
+      ...state.score.setResults.map((_, n) => `Satz ${String(n + 1)}`),
+    ]);
     expect(screen.queryByRole("button", { name: "Pause" })).toBeNull();
 
     click("Gleiches Match");
@@ -214,6 +235,32 @@ describe("MatchDisplay", () => {
     expect(screen.getByRole("region", { name: "Endstand" })).toHaveTextContent(
       `Seed ${String(SEED + 1)}`,
     );
+  });
+
+  it("shows a random seed that can be replaced before the start", async () => {
+    await renderMatch();
+    const field = screen.getByRole("textbox", { name: "Seed" });
+    expect(field).toHaveValue(String(SEED));
+
+    fireEvent.change(field, { target: { value: "abc" } });
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Ein Seed muss eine ganze Zahl von 0 bis 4294967295 sein.",
+    );
+    expect(button("Durchlaufen")).toBeDisabled();
+
+    const OTHER_SEED = 279;
+    fireEvent.change(field, { target: { value: String(OTHER_SEED) } });
+    expect(screen.queryByRole("alert")).toBeNull();
+    click("Durchlaufen");
+    expect(screen.queryByRole("textbox", { name: "Seed" })).toBeNull();
+    click("Sofort zum Ergebnis");
+    const { state, winner } = finalState(OTHER_SEED);
+    const result = screen.getByRole("region", { name: "Endstand" });
+    expect(result).toHaveTextContent(finalScoreText(winner, state.score));
+    expect(result).toHaveTextContent(`Seed ${String(OTHER_SEED)}`);
+
+    click("Gleiches Match");
+    expect(screen.getByRole("textbox", { name: "Seed" })).toHaveValue(String(OTHER_SEED));
   });
 
   it("explains the color of every shot type", async () => {

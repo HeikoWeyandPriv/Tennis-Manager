@@ -7,7 +7,7 @@ import type { MatchStore } from "./match-store";
 
 const PLAYERS: readonly PlayerId[] = ["playerA", "playerB"];
 
-/** The current score; a point counts only when it is over on the court. */
+/** Points first, then the games of every set; a point counts only when it is over on the court. */
 export function Scoreboard({ store }: { readonly store: MatchStore }) {
   const shown = useStore(store, shownScore);
   const isOver = useStore(store, ({ stage }) => stage.kind === "matchEnd");
@@ -15,18 +15,18 @@ export function Scoreboard({ store }: { readonly store: MatchStore }) {
     return null;
   }
   const { score, server } = shown;
+  // The running set gets a column like the finished ones.
+  const setCount = score.setResults.length + (isOver ? 0 : 1);
   return (
     <table className="scoreboard">
       <caption>Spielstand</caption>
       <thead>
         <tr>
           <th scope="col">Spieler</th>
-          {score.setResults.map((_, index) => (
+          {!isOver && <th scope="col">Punkte</th>}
+          {Array.from({ length: setCount }, (_, index) => (
             <th key={index} scope="col">{`Satz ${String(index + 1)}`}</th>
           ))}
-          <th scope="col">Sätze</th>
-          {!isOver && <th scope="col">Games</th>}
-          {!isOver && <th scope="col">Punkte</th>}
         </tr>
       </thead>
       <tbody>
@@ -41,12 +41,11 @@ export function Scoreboard({ store }: { readonly store: MatchStore }) {
                 </span>
               )}
             </th>
+            {!isOver && <td className="points">{playerPointsText(score, player)}</td>}
             {score.setResults.map((result, index) => (
               <td key={index}>{playerSetGamesText(result, player)}</td>
             ))}
-            <td>{score.sets[player]}</td>
             {!isOver && <td>{score.games[player]}</td>}
-            {!isOver && <td className="points">{playerPointsText(score, player)}</td>}
           </tr>
         ))}
       </tbody>

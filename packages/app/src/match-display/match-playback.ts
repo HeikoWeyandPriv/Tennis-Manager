@@ -93,6 +93,13 @@ export function shownScore({ point, stage }: MatchPlayback): {
   return stage.kind === "ready" || stage.kind === "rally" ? point.before : point.state;
 }
 
+/** Another match, as long as this one has not been started. */
+export function chooseSeed(playback: MatchPlayback, seed: number): MatchPlayback {
+  return playback.stage.kind === "ready" && seed !== playback.seed
+    ? createPlayback(seed)
+    : playback;
+}
+
 export function start(playback: MatchPlayback, mode: PlaybackMode): MatchPlayback {
   return playback.stage.kind === "ready" && playback.error === null
     ? { ...playback, mode, stage: RALLY_START }

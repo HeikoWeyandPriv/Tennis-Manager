@@ -77,6 +77,14 @@ describe("start", () => {
     expect(ready.point?.before).toEqual(startNeutralMatch(1));
   });
 
+  it("can switch to the match of another seed, but not after the start", () => {
+    const chosen = playback.chooseSeed(playback.createPlayback(1), 3);
+    expect(chosen.seed).toBe(3);
+    expect(chosen.point?.before).toEqual(startNeutralMatch(3));
+    const running = started(1);
+    expect(playback.chooseSeed(running, 3)).toBe(running);
+  });
+
   it("ignores every other request before the start", () => {
     const ready = playback.createPlayback(1);
     expect(playback.fastForwardTo(ready, "match")).toBe(ready);
