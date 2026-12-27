@@ -88,7 +88,7 @@ Der Modus soll **während des Matches wechselbar** sein – spannt sich ein Satz
 
 ### Startbild in M3
 
-Bis es Menüs gibt (M9), beginnt jedes Match auf dem Startbild (Issue #190): Beide Spieler stehen bereit, der Ablaufmodus wird gewählt. Der zufällige **Seed** steht in einem Feld und lässt sich dort überschreiben, um ein bestimmtes Match anzusehen. Ist die Eingabe kein gültiger Seed, sagt eine Meldung das, und das Match lässt sich nicht starten.
+Bis es Menüs gibt (M9), beginnt jedes Match auf dem Startbild (Issue #190): Beide Spieler stehen bereit, der Ablaufmodus wird gewählt. Der zufällige **Seed** steht in einem Feld und lässt sich dort überschreiben, um ein bestimmtes Match anzusehen. Ist die Eingabe kein gültiger Seed, sagt eine Meldung das, und das Match lässt sich nicht starten. Ab M5 steht dort auch der Schalter für den Entwicklermodus (Issue #207, siehe [07 Entwickler-Werkzeuge](07-entwickler-werkzeuge.md#entwickleransicht-in-m5)).
 
 ### Ablaufmodus und Vorspulen
 
