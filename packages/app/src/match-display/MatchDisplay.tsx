@@ -35,10 +35,9 @@ export function MatchDisplay() {
       </div>
       <aside>
         <div>
-          <h1>Tennis Manager</h1>
-          <Scoreboard store={store} />
-          <PlaybackControls store={store} canStart={canDraw} />
-          <div className="buttons">
+          {/* The button shares the line with the title, so it needs no height of its own. */}
+          <header>
+            <h1>Tennis Manager</h1>
             <button
               type="button"
               onClick={() => {
@@ -47,7 +46,9 @@ export function MatchDisplay() {
             >
               {isLogShown ? "Textprotokoll ausblenden" : "Textprotokoll einblenden"}
             </button>
-          </div>
+          </header>
+          <Scoreboard store={store} />
+          <PlaybackControls store={store} canStart={canDraw} />
         </div>
         {/* There is not enough height for both on a small screen. */}
         {isLogShown ? <MatchLog store={store} /> : <TrailLegend />}

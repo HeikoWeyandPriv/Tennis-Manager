@@ -40,6 +40,28 @@ for (const viewport of [
   });
 }
 
+test("the button of the match log takes no height from the colors of the trail", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 650 });
+  await openMatch(page);
+  await page.getByRole("button", { name: "Punkt für Punkt" }).click();
+  await expect(page.getByRole("region", { name: "Farben der Ballspur" })).toBeInViewport({
+    ratio: 1,
+  });
+  // The button stays on the line of the title and inside the column.
+  const [title, button, score] = await Promise.all(
+    [
+      page.getByRole("heading", { name: "Tennis Manager" }),
+      page.getByRole("button", { name: "Textprotokoll einblenden" }),
+      page.getByRole("table", { name: "Spielstand" }),
+    ].map((element) => element.boundingBox()),
+  );
+  const right = (box: typeof title): number => (box?.x ?? NaN) + (box?.width ?? NaN);
+  expect(button?.x).toBeGreaterThan(right(title));
+  expect(right(button)).toBeLessThanOrEqual(right(score) + 1);
+});
+
 test("the match log shows the latest point, but keeps the place of a reader", async ({ page }) => {
   await openMatch(page);
   await page.getByRole("button", { name: "Textprotokoll einblenden" }).click();

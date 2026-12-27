@@ -2,7 +2,7 @@
 
 - **Status:** angenommen
 - **Datum:** 2026-10-28
-- **Issue:** #2, ergänzt durch #190
+- **Issue:** #2, ergänzt durch #190, #194
 
 ## Kontext
 
@@ -37,3 +37,4 @@ Die Kombination prüft Logik, Regeln und Oberfläche auf jeweils passender Ebene
 - **Ende-zu-Ende-Tests (Ergänzung aus #190):** Sie liegen in `packages/app/e2e/` als `<name>.e2e.ts` und laufen mit `pnpm test:e2e` gegen den Build, in der CI als eigener Schritt. `pnpm test` enthält sie nicht. Benutzt wird das installierte Chrome, es wird kein Browser heruntergeladen.
   - Ein Test spult ein ganzes Match mit beschleunigter Uhr vor und vergleicht den Endstand mit der Engine bei gleichem Seed. Er zeichnet ohne WebGL, weil das ohne Grafikkarte zu langsam ist.
   - Ein zweiter Test prüft, dass der Build mit WebGL zeichnet, ohne die Content-Security-Policy zu verletzen (ADR 0006, ADR 0019).
+  - Weitere Tests prüfen das eingeblendete Textprotokoll (#194): Platz, Spielstand und Bedienung bleiben in festgelegten Fenstergrößen sichtbar, und beim Scrollen bleibt die Lesestelle erhalten. Beides lässt sich nur im Browser messen.

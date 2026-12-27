@@ -43,8 +43,8 @@ const LogEntry = memo(function LogEntry({
   readonly number: number;
 }) {
   const loggedPoint = { ...point, number };
-  // The match goes on after every point but the last one, which has no break anyway.
-  const markers = markerLines(loggedPoint, point.matchWinningPlayer !== null);
+  // The log never stops within a match, so no break after its last point has to be left out.
+  const markers = markerLines(loggedPoint, false);
   return (
     <li>
       {markers.length > 0 && <LogLines className="markers" lines={markers} />}

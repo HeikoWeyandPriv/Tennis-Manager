@@ -366,6 +366,10 @@ describe("MatchDisplay", () => {
     click(SHOW_LOG);
     expect(log()).toHaveTextContent(matchLogHeader(SEED, playMatch(SEED)[0].before.server));
     expect(logEntries()).toEqual([]);
+    // Only an element with the focus can be scrolled with the keyboard.
+    const list = within(log()).getByRole("list");
+    list.focus();
+    expect(list).toHaveFocus();
     expect(screen.queryByRole("region", { name: "Farben der Ballspur" })).toBeNull();
     click(HIDE_LOG);
     expect(screen.queryByRole("region", { name: "Textprotokoll" })).toBeNull();
@@ -386,7 +390,15 @@ describe("MatchDisplay", () => {
     await pass(LONGER_THAN_A_POINT);
     click("Nächster Punkt");
     await pass(1500);
-    expect(logEntries()).toHaveLength(1);
+    expect(scenes.at(-1)?.trails).toHaveLength(1);
+    // Hidden and shown again during the rally, which goes on meanwhile.
+    click(HIDE_LOG);
+    expect(screen.queryByRole("region", { name: "Textprotokoll" })).toBeNull();
+    const shown = scenes.length;
+    await pass(100);
+    expect(scenes.length).toBeGreaterThan(shown);
+    click(SHOW_LOG);
+    expect(logEntries()).toEqual(expectedEntries(SEED, 1));
     await pass(LONGER_THAN_A_POINT);
     expect(logEntries()).toEqual(expectedEntries(SEED, 2));
   });
@@ -415,6 +427,11 @@ describe("MatchDisplay", () => {
     await renderMatch();
     click("Durchlaufen");
     click("Sofort zum Ergebnis");
+    click(SHOW_LOG);
+    expect(logEntries()).toEqual(expectedEntries(SEED));
+    click(HIDE_LOG);
+    expect(screen.queryByRole("region", { name: "Textprotokoll" })).toBeNull();
+    expect(screen.getByRole("region", { name: "Endstand" })).toBeInTheDocument();
     click(SHOW_LOG);
     expect(logEntries()).toEqual(expectedEntries(SEED));
 

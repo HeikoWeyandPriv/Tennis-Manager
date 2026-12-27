@@ -147,8 +147,15 @@ body {
   margin-left: 0.4rem;
 }
 
+.match-display header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
 .match-display h1 {
-  font-size: 1.5rem;
+  font-size: 1.4rem;
+  white-space: nowrap;
 }
 
 .match-display button {
@@ -160,6 +167,12 @@ body {
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+}
+
+/* Small enough to fit next to the title. */
+.match-display header button {
+  padding: 0.4rem 0.6rem;
+  font-size: 0.8rem;
 }
 
 .match-display button[aria-pressed="true"] {
