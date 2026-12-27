@@ -6,6 +6,11 @@ describe("engine interface", () => {
   // ADR 0003): every added, renamed or removed runtime export must be reflected here
   // on purpose. Exported types are not covered.
   it("exports exactly the documented runtime names", () => {
-    expect(Object.keys(engine).sort()).toEqual(["STANDARD_SCORING_FORMAT", "startMatch", "step"]);
+    expect(Object.keys(engine).sort()).toEqual([
+      "COURT",
+      "STANDARD_SCORING_FORMAT",
+      "startMatch",
+      "step",
+    ]);
   });
 });

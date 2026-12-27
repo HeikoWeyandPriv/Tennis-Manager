@@ -13,13 +13,16 @@ Fest entschiedene Maße und Grenzen werden nicht balanciert und stehen als benan
 
 ## Animationstempo
 
-| Parameter              | Platzhalter             | Anmerkung                                                                                             |
-| ---------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------- |
-| Reglerstufen (ab M8)   | 1x, 1,25x, 1,5x, 2x, 4x | Startwerte (entschieden, Issue #14); 1x entspricht etwa der realen Geschwindigkeit eines Ballwechsels |
-| Standardstufe          | 1x                      | Start jedes Matches; Stufe gilt im MVP nur pro Match                                                  |
-| Tempo des Vorspulens   | 4x                      | entschieden (Issue #188); gilt auch für Schlussbild und Einblendungen                                 |
-| Dauer des Schlussbilds | 2 s                     | Startwert bei 1x (Issue #188); gilt nur beim Durchlaufen und Vorspulen                                |
-| Richtwert Matchdauer   | keiner                  | bewusst kein Zeitziel; gegebenenfalls später aus gemessener Spielzeit des Prototyps ableiten          |
+Reine Anzeigewerte: Sie ändern nie das Ergebnis und liegen deshalb in der App (`packages/app/src/match-display/display-values.ts`), nicht in `config/` (Issue #189). Dort stehen auch die übrigen Zeiten und die Größen, an denen man das Bild einstellt. Bisher gibt es davon die Pause vor dem Aufschlag; die anderen Werte der Tabelle folgen mit ihrer Umsetzung.
+
+| Parameter               | Platzhalter             | Anmerkung                                                                                             |
+| ----------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------- |
+| Reglerstufen (ab M8)    | 1x, 1,25x, 1,5x, 2x, 4x | Startwerte (entschieden, Issue #14); 1x entspricht etwa der realen Geschwindigkeit eines Ballwechsels |
+| Standardstufe           | 1x                      | Start jedes Matches; Stufe gilt im MVP nur pro Match                                                  |
+| Tempo des Vorspulens    | 4x                      | entschieden (Issue #188); gilt auch für Schlussbild und Einblendungen                                 |
+| Dauer des Schlussbilds  | 2 s                     | Startwert bei 1x (Issue #188); gilt nur beim Durchlaufen und Vorspulen                                |
+| Pause vor dem Aufschlag | 1 s                     | Startwert bei 1x (Issue #189); vor jedem Aufschlag, auch vor dem zweiten                              |
+| Richtwert Matchdauer    | keiner                  | bewusst kein Zeitziel; gegebenenfalls später aus gemessener Spielzeit des Prototyps ableiten          |
 
 ## Archetypen im MVP
 
@@ -87,6 +90,7 @@ Koordinaten in ganzen Dezimetern (1 dm = 10 cm), Nullpunkt in der Netzmitte, `y`
 | Netz                             | `y = 0`                                           | entschieden                                                                                                 |
 | Mittellinie                      | `x = 0`                                           | entschieden                                                                                                 |
 | Seitenlinien (Einzel)            | `x = ±41`                                         | entschieden; echt ±4,115 m                                                                                  |
+| Seitenlinien (Doppel)            | `x = ±55`                                         | nur gezeichnet (Issue #189); echt ±5,485 m                                                                  |
 | Grundlinien                      | `y = ±119`                                        | entschieden; echt 11,89 m                                                                                   |
 | Aufschlaglinien                  | `y = ±64`                                         | entschieden                                                                                                 |
 | Auslauf                          | `\|x\| ≤ 78`, `\|y\| ≤ 183`                       | entschieden (ITF-Maß ab Einzel-Seitenlinie); bei Doppel neu zu bewerten                                     |

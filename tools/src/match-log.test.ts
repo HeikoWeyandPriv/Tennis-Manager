@@ -2,12 +2,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { BALANCING, createPlayer, PLAYER_TEMPLATES } from "@tennis-manager/config";
 import type {
   ArrivalBand,
+  Coordinate,
   HitShot,
   MatchEvent,
   MatchScore,
   MatchState,
   NamedArea,
   PlayerId,
+  PlayerMovement,
   PointEnding,
   ShotEvent,
   ShotIntermediateValues,
@@ -19,6 +21,10 @@ import type { MatchLogOptions } from "./match-log.ts";
 const FIRST_SERVE: HitShot = { kind: "serve", serveType: "power", serveNumber: 1 };
 const SECOND_SERVE: HitShot = { kind: "serve", serveType: "kick", serveNumber: 2 };
 const RALLY_SHOT: HitShot = { kind: "rally", shotType: "topspin", shotSide: "forehand" };
+
+function standingAt(position: Coordinate): PlayerMovement {
+  return { from: position, to: position, startTime: 0, endTime: 0 };
+}
 
 /** A ball in the field; 25 m/s are 90 km/h. */
 function landed(changes: Partial<ShotEvent> = {}, arrivalBand: ArrivalBand = "barely"): ShotEvent {
@@ -35,7 +41,7 @@ function landed(changes: Partial<ShotEvent> = {}, arrivalBand: ArrivalBand = "ba
     hasBounced: true,
     netSpot: null,
     opponentArrival: { optimalHitPoint: { x: -25, y: 125 }, arrivalBand },
-    opponentEndPosition: { x: -14, y: 125 },
+    movements: { playerA: standingAt({ x: 1, y: -120 }), playerB: standingAt({ x: -14, y: 125 }) },
     intermediateValues: null,
     ...changes,
   };
@@ -50,7 +56,7 @@ function missed(result: "net" | "outClose" | "outFar", changes: Partial<ShotEven
     hasBounced: !isNet,
     netSpot: isNet ? { x: -3, y: 0 } : null,
     opponentArrival: null,
-    opponentEndPosition: { x: 0, y: 119 },
+    movements: { playerA: standingAt({ x: 1, y: -120 }), playerB: standingAt({ x: 0, y: 119 }) },
     ...changes,
   });
 }

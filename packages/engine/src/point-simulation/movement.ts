@@ -51,6 +51,46 @@ export function moveTowards(from: Coordinate, to: Coordinate, distance: number):
   return { x: from.x + (to.x - from.x) * share, y: from.y + (to.y - from.y) * share };
 }
 
+/**
+ * Way of a player (Laufweg) while the ball of one shot is in the air: he stands at `from`,
+ * runs straight to `to` between the two times and stands there afterwards. Seconds from the
+ * shot; a player who does not move has the same place twice and both times 0 (ADR 0012).
+ */
+export type PlayerMovement = {
+  readonly from: Coordinate;
+  readonly to: Coordinate;
+  readonly startTime: number;
+  readonly endTime: number;
+};
+
+/** The movement of a player who stays where he is. */
+export function standingStill(position: Coordinate): PlayerMovement {
+  return { from: position, to: position, startTime: 0, endTime: 0 };
+}
+
+/** A run with constant speed that ends at the latest when the ball arrives. */
+type Run = {
+  readonly from: Coordinate;
+  /** Already rounded to whole decimeters. */
+  readonly to: Coordinate;
+  readonly startTime: number;
+  /** Way in decimeters before rounding. */
+  readonly distance: number;
+  /** Meters per second. */
+  readonly speed: number;
+  readonly flightTime: number;
+};
+
+/** Turns a run into a movement; a run too short to leave the place counts as standing. */
+export function movementOfRun(run: Run): PlayerMovement {
+  const { from, to, startTime, distance, speed, flightTime } = run;
+  if (from.x === to.x && from.y === to.y) {
+    return standingStill(from);
+  }
+  const endTime = Math.min(flightTime, startTime + distance / runningDistance(speed, 1));
+  return { from, to, startTime, endTime };
+}
+
 /** A player after his own shot, until the opponent hits the ball. */
 export type RecoverySituation = {
   readonly player: Player;
@@ -63,17 +103,28 @@ export type RecoverySituation = {
 };
 
 /**
- * Where a player stands when the opponent hits the ball: after the follow-through he runs
+ * How a player moves until the opponent hits the ball: after the follow-through he runs
  * towards the recovery position and stops there at the latest.
  */
-export function positionAfterRecovery(
+export function recoveryMovement(
   situation: RecoverySituation,
   balancing: Pick<Balancing, "movement" | "positions" | "tallPlayer">,
-): Coordinate {
+): PlayerMovement {
   const { player, courtHalf, position, ownShot, timeUntilOpponentHits } = situation;
   const { distanceFromCenter, distanceFromNet } = balancing.positions.recovery;
   const recoveryPosition = toPlayerView({ x: distanceFromCenter, y: -distanceFromNet }, courtHalf);
-  const seconds = timeUntilOpponentHits - balancing.movement.followThrough[ownShot];
-  const distance = runningDistance(runningSpeed(player, balancing), seconds);
-  return toCourtPoint(moveTowards(position, recoveryPosition, distance));
+  const startTime = balancing.movement.followThrough[ownShot];
+  const speed = runningSpeed(player, balancing);
+  const distance = Math.min(
+    distanceBetween(position, recoveryPosition),
+    runningDistance(speed, timeUntilOpponentHits - startTime),
+  );
+  return movementOfRun({
+    from: position,
+    to: toCourtPoint(moveTowards(position, recoveryPosition, distance)),
+    startTime,
+    distance,
+    speed,
+    flightTime: timeUntilOpponentHits,
+  });
 }

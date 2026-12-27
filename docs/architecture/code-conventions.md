@@ -38,7 +38,9 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Ausdauer                | `stamina`            |
 | Ausführung              | `execution`          |
 | Auslauf                 | `runOff`             |
+| Ausrollen               | `rollOut`            |
 | Ausschwung              | `followThrough`      |
+| Ballspur                | `trail`              |
 | Balancing-Werte         | `balancing`          |
 | Benannter Bereich       | `namedArea`          |
 | Belag                   | `surface`            |
@@ -74,6 +76,7 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Koordinate              | `coordinate`         |
 | Körpergröße             | `height`             |
 | Laufgeschwindigkeit     | `runningSpeed`       |
+| Laufweg                 | `movement`           |
 | Linienabstand           | `lineMargin`         |
 | Linienball              | `lineBall`           |
 | Lob                     | `lob`                |
@@ -95,6 +98,7 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Optimaler Schlagort     | `optimalHitPoint`    |
 | Persönlicher Anspruch   | `personalShotDemand` |
 | Platzhälfte             | `courtHalf`          |
+| Platzmaße               | `court`              |
 | Power                   | `power`              |
 | Power-Aufschlag         | `powerServe`         |
 | Punkt (Spielstand)      | `point`              |

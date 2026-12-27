@@ -1,0 +1,70 @@
+body {
+  margin: 0;
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+
+.match-display {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 1.5vh 1rem;
+}
+
+.match-canvas canvas {
+  display: block;
+  box-sizing: border-box;
+  height: 97vh;
+  border: 3px solid currentColor;
+  border-radius: 16px;
+}
+
+.match-display aside {
+  width: 16rem;
+}
+
+.match-display h1 {
+  font-size: 1.5rem;
+}
+
+.match-display button {
+  padding: 0.6rem 1.2rem;
+  border: 2px solid currentColor;
+  border-radius: 10px;
+  background: var(--button-color);
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.match-display button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.trail-legend h2 {
+  margin-top: 2rem;
+  font-size: 1rem;
+}
+
+.trail-legend ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trail-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0.4rem 0;
+}
+
+.trail-sample {
+  width: 2rem;
+  height: 0.5rem;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+}

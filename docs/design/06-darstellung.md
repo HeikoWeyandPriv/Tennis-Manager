@@ -36,14 +36,19 @@ Festgelegt in Issue #188. M3 zeigt ein ganzes Match in schlichter Form; die voll
 - **Figuren** wie im [Mockup](mockups/01-spielerfigur.svg): Sie gleiten über den Platz und schwingen beim Treffen. Laufen und Ausholen als eigene Phasen folgen in M8.
 - **Spieler A und Spieler B** unterscheiden sich durch die Trikotfarbe.
 - **Ein Belag** (Hartplatz).
+- **Doppelfeld:** Der Platz zeigt auch die Linien des Doppelfelds, und das Netz reicht darüber hinaus, wie auf einem echten Platz. Gespielt wird im Einzelfeld; ein Ball zwischen den beiden Seitenlinien ist Aus (Issue #189).
+- **Größen:** Der Platz ist maßstabsgetreu. Figuren und Ball sind größer als in Wirklichkeit, damit sie erkennbar bleiben, die Figuren etwa doppelt so breit.
 - **Farbe der Ballspur** je Schlagtyp, ohne Linienmuster. Aufschläge haben die Farbe des verwandten Schlagtyps: Power wie Power, Slice wie Slice, Kick wie Topspin. Eine **Legende** erklärt die Farben.
 - **Aufsetzpunkt** und **Höhe über Ballgröße** wie unter [Darstellung eines Ballwechsels](#darstellung-eines-ballwechsels).
+- **Ballhöhe:** Die Engine kennt keine Höhe. Die Darstellung hat deshalb je Schlagtyp ein festes Profil für die Größe des Balls (Issue #189). Zusätzlich rückt ein **Schatten** umso weiter vom Ball weg, je höher er fliegt.
+- **Marker** liegen über den Figuren, damit ein Ausball neben einem Spieler erkennbar bleibt.
 - **Spielstand** immer sichtbar: Sätze, Games, Punkte, Aufschläger und die Ergebnisse beendeter Sätze. Er springt erst nach dem Punktende um. Über dem Platz wird er in M3 nicht zusätzlich eingeblendet.
 
 ### Zwischen den Punkten
 
-- Nach dem Punktende bleibt das **Schlussbild** stehen: Figuren, Ball, Marker und der neue Spielstand. Beim Durchlaufen gilt dafür eine feste Dauer (siehe [Balancing](balancing.md#animationstempo)), bei „Punkt für Punkt“ wartet es auf den Spieler.
+- Nach dem Punktende bleibt das **Schlussbild** stehen: Figuren, Ball, Marker und der neue Spielstand. Es ist erreicht, wenn der Ball ausgerollt ist, frühere Spuren verblasst sind und niemand mehr schwingt. Beim Durchlaufen gilt dafür eine feste Dauer (siehe [Balancing](balancing.md#animationstempo)), bei „Punkt für Punkt“ wartet es auf den Spieler.
 - Danach folgt ein **Schnitt**: Beide Spieler stehen sofort auf den Positionen für den nächsten Punkt. Sie gehen nicht sichtbar dorthin.
+- Vor **jedem Aufschlag**, auch vor dem zweiten, stehen beide Spieler kurz bereit (Dauer siehe [Balancing](balancing.md#animationstempo), Issue #189). Der Ball ist dabei beim Aufschläger. Marker und Spur eines Aufschlagfehlers verblassen in dieser Zeit und sind beim zweiten Aufschlag verschwunden.
 - Beim **Seitenwechsel** steht vor dem Schnitt eine kurze Einblendung, ohne eigenen Klick.
 - Beim Vorspulen laufen auch Schlussbild und Einblendungen schneller.
 

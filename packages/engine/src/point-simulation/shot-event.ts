@@ -8,6 +8,7 @@ import type { BounceResult, Coordinate, NamedArea } from "../court/court";
 import type { PlayerId } from "../match/match-state";
 import type { Arrival, ArrivalBand, ShotSide } from "./arrival";
 import type { ExecutionModel } from "./execution";
+import type { PlayerMovement } from "./movement";
 import type { ValuesPerShotType } from "./situation-filter";
 import type { Target, TargetSide, TargetSideProbabilities } from "./target-choice";
 
@@ -65,8 +66,11 @@ export type ShotEvent = {
   readonly netSpot: Coordinate | null;
   /** `null` if the ball did not land in the field. */
   readonly opponentArrival: OpponentArrival | null;
-  /** Where the opponent is when the ball arrives; he stays put for a ball that is out. */
-  readonly opponentEndPosition: Coordinate;
+  /**
+   * How both players move until the ball arrives: the hitting player recovers, the opponent
+   * runs to the ball. Both stay put if the ball did not land in the field.
+   */
+  readonly movements: { readonly [P in PlayerId]: PlayerMovement };
   /** `null` unless requested. */
   readonly intermediateValues: ShotIntermediateValues | null;
 };

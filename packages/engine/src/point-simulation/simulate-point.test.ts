@@ -7,7 +7,7 @@ import { createRngStreams } from "../rng/rng";
 import { resolveArrival } from "./arrival";
 import { flightTime } from "./ball-flight";
 import { executionModel } from "./execution";
-import { positionAfterRecovery } from "./movement";
+import { recoveryMovement, type PlayerMovement } from "./movement";
 import type { ShotEvent } from "./shot-event";
 import { rallySkill, serveSkill } from "./shot-skill";
 import { simulatePoint, type PointSituation, type SimulatedPoint } from "./simulate-point";
@@ -57,6 +57,10 @@ const withRunning = (balancing: Balancing, speed: number): Balancing => ({
     reactionTime: { atLowest: 0, atHighest: 0 },
   },
 });
+
+function standingAt(position: Coordinate): PlayerMovement {
+  return { from: position, to: position, startTime: 0, endTime: 0 };
+}
 
 function isIn(event: ShotEvent): boolean {
   return event.result === "in" || event.result === "lineBall";
@@ -203,12 +207,45 @@ describe("simulatePoint: course", () => {
     expect([...results].sort()).toEqual(["in", "lineBall", "net", "outClose", "outFar"]);
   });
 
-  it("leaves the opponent where he is if the ball does not come", () => {
+  it("leaves both players where they are if the ball does not come", () => {
     const [first, second] = play(1, { ...TEST_BALANCING, net: SURE_NET }).shotEvents;
     // Return position on the deuce side of the upper half.
-    expect(first?.opponentEndPosition).toEqual({ x: -28, y: 130 });
-    expect(second?.opponentEndPosition).toEqual({ x: -28, y: 130 });
+    for (const event of [first, second]) {
+      expect(event?.movements).toEqual({
+        playerA: standingAt({ x: 5, y: -119 }),
+        playerB: standingAt({ x: -28, y: 130 }),
+      });
+    }
     expect(first?.netSpot?.y).toBe(0);
+  });
+
+  it("tells the ways of both players without gaps and within the flight time", () => {
+    const [server, receiver] = [
+      { x: 5, y: -119 },
+      { x: -28, y: 130 },
+    ];
+    for (const seed of SEEDS) {
+      let positions = { playerA: server, playerB: receiver };
+      for (const { movements, flightTime: time, hittingPlayer, ...event } of play(seed)
+        .shotEvents) {
+        for (const player of ["playerA", "playerB"] as const) {
+          const { from, to, startTime, endTime } = movements[player];
+          expect(from).toEqual(positions[player]);
+          expect(startTime).toBeGreaterThanOrEqual(0);
+          expect(endTime).toBeGreaterThanOrEqual(startTime);
+          expect(endTime).toBeLessThanOrEqual(time);
+          if (event.opponentArrival === null) {
+            expect(to).toEqual(from);
+          }
+        }
+        // A player who misses the ball ran until it arrived.
+        if (event.opponentArrival?.arrivalBand === "missed") {
+          const loser = movements[hittingPlayer === "playerA" ? "playerB" : "playerA"];
+          expect(loser.endTime).toBeCloseTo(time, 10);
+        }
+        positions = { playerA: movements.playerA.to, playerB: movements.playerB.to };
+      }
+    }
   });
 
   it.each([
@@ -222,7 +259,7 @@ describe("simulatePoint: course", () => {
       const situation = situationWith(1, { serverHalf, serviceSide });
       const fault = simulatePoint(situation, { ...TEST_BALANCING, net: SURE_NET }).shotEvents[0];
       expect(fault?.contactPoint).toEqual(server);
-      expect(fault?.opponentEndPosition).toEqual(receiver);
+      expect(fault?.movements.playerB.to).toEqual(receiver);
 
       const serve = simulatePoint(situation, FLAWLESS).shotEvents[0];
       expect(serve?.result).toBe("in");
@@ -325,7 +362,7 @@ describe("simulatePoint: calculation of every shot", () => {
       );
       let previous: ShotEvent | undefined;
       // Where the player who hit the previous ball has got to since then.
-      let recovered: Coordinate | undefined;
+      let recovery: PlayerMovement | undefined;
       for (const event of shotEvents) {
         const { hittingPlayer, shot, contactPoint, intermediateValues: values } = event;
         const isServer = hittingPlayer === server;
@@ -369,11 +406,11 @@ describe("simulatePoint: calculation of every shot", () => {
         } else {
           rallyShots += 1;
           const arrival = previous?.intermediateValues?.opponentArrival;
-          if (!previous || !arrival || !recovered) {
+          if (!previous || !arrival || !recovery) {
             throw new Error("Expected an arrival before a rally shot.");
           }
-          ownPosition = previous.opponentEndPosition;
-          opponentPosition = recovered;
+          ownPosition = previous.movements[hittingPlayer].to;
+          opponentPosition = recovery.to;
           const { shotSide, arrivalQuality } = arrival;
           const { rally, return: returnTactics } = B.defaultTactics;
           const risk = previous.shot.kind === "serve" ? returnTactics.risk : rally.risk;
@@ -437,7 +474,10 @@ describe("simulatePoint: calculation of every shot", () => {
         }
         expect(event.flightTime).toBe(flightTime(contactPoint, ballEnd, event.ballSpeed, kind, B));
         if (event.opponentArrival === null) {
-          expect(event.opponentEndPosition).toEqual(opponentPosition);
+          expect(event.movements).toEqual({
+            playerA: standingAt(hittingPlayer === "playerA" ? ownPosition : opponentPosition),
+            playerB: standingAt(hittingPlayer === "playerA" ? opponentPosition : ownPosition),
+          });
         } else {
           expect(values.opponentArrival).toEqual(
             resolveArrival(
@@ -452,7 +492,7 @@ describe("simulatePoint: calculation of every shot", () => {
             ),
           );
         }
-        recovered = positionAfterRecovery(
+        recovery = recoveryMovement(
           {
             player,
             courtHalf: hitterHalf,
@@ -462,6 +502,9 @@ describe("simulatePoint: calculation of every shot", () => {
           },
           B,
         );
+        if (event.opponentArrival !== null) {
+          expect(event.movements[hittingPlayer]).toEqual(recovery);
+        }
         previous = event;
       }
     }
@@ -514,9 +557,9 @@ describe("simulatePoint: interface", () => {
         expect(values?.shotChoice === null).toBe(event.shot.kind === "serve");
         expect(values?.execution.ballSpeed.result).toBe(event.ballSpeed);
         expect(values?.opponentArrival === null).toBe(event.opponentArrival === null);
-        expect(values?.opponentArrival?.endPosition ?? event.opponentEndPosition).toEqual(
-          event.opponentEndPosition,
-        );
+        const opponent = event.hittingPlayer === "playerA" ? "playerB" : "playerA";
+        const { to } = event.movements[opponent];
+        expect(values?.opponentArrival?.endPosition ?? to).toEqual(to);
       }
     }
   });

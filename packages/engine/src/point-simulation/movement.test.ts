@@ -1,7 +1,7 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { createTestPlayer } from "../player/test-player";
-import { positionAfterRecovery, reactionTime, runningSpeed } from "./movement";
+import { recoveryMovement, reactionTime, runningSpeed } from "./movement";
 
 // Own test values, independent of `config/` (ADR 0008).
 const BALANCING = {
@@ -54,7 +54,7 @@ describe("runningSpeed", () => {
   });
 });
 
-describe("positionAfterRecovery", () => {
+describe("recoveryMovement", () => {
   // 50 dm away from the recovery position (4, -110); the player runs 50 dm per second.
   const SITUATION = {
     player: FAST_PLAYER,
@@ -70,7 +70,7 @@ describe("positionAfterRecovery", () => {
     ["exactly on arrival", 1.5, { x: 4, y: -110 }],
     ["long after arrival", 5, { x: 4, y: -110 }],
   ])("stops when the opponent hits %s", (_name, timeUntilOpponentHits, expected) => {
-    expect(positionAfterRecovery({ ...SITUATION, timeUntilOpponentHits }, BALANCING)).toEqual(
+    expect(recoveryMovement({ ...SITUATION, timeUntilOpponentHits }, BALANCING).to).toEqual(
       expected,
     );
   });
@@ -78,18 +78,25 @@ describe("positionAfterRecovery", () => {
   it.each([0.3, 5])("stays at the recovery position if he hit from there (%s s)", (seconds) => {
     const position = { x: 4, y: -110 };
     expect(
-      positionAfterRecovery({ ...SITUATION, position, timeUntilOpponentHits: seconds }, BALANCING),
-    ).toEqual(position);
+      recoveryMovement({ ...SITUATION, position, timeUntilOpponentHits: seconds }, BALANCING),
+    ).toEqual({ from: position, to: position, startTime: 0, endTime: 0 });
+  });
+
+  it.each([
+    ["still running", 1, 1],
+    ["already there", 5, 1.5],
+  ])("tells when he runs if he is %s when the opponent hits", (_name, seconds, endTime) => {
+    const movement = recoveryMovement({ ...SITUATION, timeUntilOpponentHits: seconds }, BALANCING);
+    expect(movement.from).toEqual(SITUATION.position);
+    expect(movement.startTime).toBe(0.5);
+    expect(movement.endTime).toBeCloseTo(endTime, 10);
   });
 
   it("starts later after a serve", () => {
     // 1.3 s minus 0.8 s follow-through: halfway, like a rally shot after 1 s.
     expect(
-      positionAfterRecovery(
-        { ...SITUATION, ownShot: "serve", timeUntilOpponentHits: 1.3 },
-        BALANCING,
-      ),
-    ).toEqual({ x: 19, y: -130 });
+      recoveryMovement({ ...SITUATION, ownShot: "serve", timeUntilOpponentHits: 1.3 }, BALANCING),
+    ).toEqual({ from: SITUATION.position, to: { x: 19, y: -130 }, startTime: 0.8, endTime: 1.3 });
   });
 
   it.each([
@@ -99,7 +106,7 @@ describe("positionAfterRecovery", () => {
   ])("gets less far for a %s player", (_name, height, quickness, expected) => {
     const player = createTestPlayer({ physical: { quickness }, innate: { height } });
     expect(
-      positionAfterRecovery({ ...SITUATION, player, timeUntilOpponentHits: 1.1 }, BALANCING),
+      recoveryMovement({ ...SITUATION, player, timeUntilOpponentHits: 1.1 }, BALANCING).to,
     ).toEqual(expected);
   });
 
@@ -116,14 +123,14 @@ describe("positionAfterRecovery", () => {
             ownShot: "rally",
             timeUntilOpponentHits,
           } as const;
-          const lower = positionAfterRecovery(
+          const lower = recoveryMovement(
             { ...shared, courtHalf: "lower", position: { x, y } },
             BALANCING,
-          );
-          const upper = positionAfterRecovery(
+          ).to;
+          const upper = recoveryMovement(
             { ...shared, courtHalf: "upper", position: { x: -x + 0, y: -y } },
             BALANCING,
-          );
+          ).to;
           expect(Number.isInteger(lower.x) && Number.isInteger(lower.y)).toBe(true);
           expect(Math.abs(lower.x)).toBeLessThanOrEqual(78);
           expect(Math.abs(lower.y)).toBeLessThanOrEqual(183);

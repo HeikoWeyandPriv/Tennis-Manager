@@ -19,8 +19,17 @@ const APPROVED_DEPENDENCIES: {
   "packages/engine": [],
   "packages/app": [
     {
+      name: "@tennis-manager/config",
+      reason: "own workspace package with balancing values, no network access (ADR 0013, 0019)",
+    },
+    {
       name: "@tennis-manager/engine",
       reason: "own workspace package, no network access (ADR 0003, 0019)",
+    },
+    {
+      name: "pixi.js",
+      reason:
+        "2D drawing (ADR 0006); loads files only through its Assets API, which the app does not use",
     },
     { name: "react", reason: "UI library (ADR 0005), renders locally, no network access" },
     { name: "react-dom", reason: "DOM renderer of React (ADR 0005), no network access" },

@@ -138,7 +138,7 @@ function coordinatesLine(event: ShotEvent): string {
     parts.push(`optimaler Schlagort ${coordinateText(event.opponentArrival.optimalHitPoint)}`);
   }
   parts.push(
-    `Endposition ${otherLabel(event.hittingPlayer)} ${coordinateText(event.opponentEndPosition)}`,
+    `Endposition ${otherLabel(event.hittingPlayer)} ${coordinateText(event.movements[otherPlayer(event.hittingPlayer)].to)}`,
   );
   return parts.join(", ");
 }

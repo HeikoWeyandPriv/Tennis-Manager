@@ -23,6 +23,7 @@
 
 ## Darstellung
 
+- **Größe der Figuren und Schlagort:** Die Figuren sind größer gezeichnet, als die Engine rechnet. Passen optimale Entfernung und Ankunft zum Bild, oder braucht es später eine Anpassung? Zu beurteilen beim Zusehen (Issue #189).
 - **Ablaufmodus und Ansichtsmodus:** Wie spielen Ablaufmodus, Vorspulen und „Sofort zum Ergebnis“ mit den Ansichtsmodi zusammen (M8, z. B. Vorspulen neben „Games überspringen“)? Und halten Vorspulen und „Sofort zum Ergebnis“ beim Changeover an, sobald man dort eingreifen kann (M6)? Siehe [01 Match-Loop](01-match-loop.md#ablaufmodus-und-vorspulen), Issue #188.
 - **Globale Einstellung für das Animationstempo:** Im MVP gilt die Stufe nur pro Match. Offen ist, ob sie später als globale Spieleinstellung gespeichert wird (würde die Persistenz berühren, ADR 0007).
 - **Richtwert für die Matchdauer:** Bewusst kein Zeitziel im MVP; ob und welcher Richtwert später gilt, wird nach dem ersten spielbaren Prototyp aus gemessener Spielzeit abgeleitet.

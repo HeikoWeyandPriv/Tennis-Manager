@@ -34,10 +34,12 @@ export { STANDARD_SCORING_FORMAT } from "./match/scoring-format";
 export type { ScoringFormat } from "./match/scoring-format";
 
 export type { Balancing, ServeType, ShotType } from "./balancing/balancing";
+export { COURT } from "./court/court";
 export type { BounceResult, Coordinate, CourtHalf, NamedArea, ServiceSide } from "./court/court";
 export type { Handedness, Player } from "./player/player";
 
 export type { ArrivalBand, ShotSide } from "./point-simulation/arrival";
+export type { PlayerMovement } from "./point-simulation/movement";
 export type {
   HitShot,
   OpponentArrival,
