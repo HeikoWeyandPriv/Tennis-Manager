@@ -21,7 +21,7 @@ Alle Koordinaten (Positionen, Aufsetzpunkte) beziehen sich auf ein gemeinsames K
 - **Untere Platzhälfte** heißt `y < 0`. Das ist eine feste Platzhälfte. Beim Match-Start steht dort Spieler A (siehe [01](01-match-loop.md#match-konfiguration)); das Koordinatensystem kennt keine Spieler.
 - **Absoluter Bezug:** Spielzustand und Ereignisse sind absolut zum Platz. Ob die Engine intern in der Sicht des schlagenden Spielers rechnet und dafür spiegelt, ist ein Detail der Umsetzung (Rechenmodell, Issue #42).
 - **Benennung aus Sicht des Schlagenden:** Bereiche im Protokoll sind so benannt, wie der schlagende Spieler sie sieht. „Tief links“ heißt: Er hat tief nach links gespielt, egal auf welcher Platzhälfte er steht (Issue #163).
-- **Doppeltauglich:** Der Nullpunkt bleibt gültig, wenn sich der Auslauf ändert oder später ein Doppelfeld hinzukommt. Doppel selbst ist nicht Teil des Designs.
+- **Doppeltauglich:** Der Nullpunkt bleibt gültig, wenn sich der Auslauf ändert oder später ein Doppelfeld hinzukommt. Dessen Seitenlinie gehört schon zu den Platzmaßen, wird aber nur gezeichnet (Issue #189). Doppel selbst ist nicht Teil des Designs.
 
 Grund: Rohe Koordinaten lesen nur Entwickler und Tests; mit der Netzmitte sind die Linien symmetrisch und sofort erkennbar, und die Platzhälfte folgt aus dem Vorzeichen von `y`. Die Koordinaten der Linien und des Auslaufs stehen in [Balancing](balancing.md#platz-und-koordinaten).
 

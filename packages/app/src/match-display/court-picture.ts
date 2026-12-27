@@ -17,12 +17,14 @@ function centered(halfWidth: number, halfHeight: number): [number, number, numbe
 }
 
 export function createCourtPicture(): Graphics {
-  const { sidelineX, serviceLineY, baselineY } = COURT;
+  const { sidelineX, doublesSidelineX, serviceLineY, baselineY } = COURT;
   const picture = new Graphics()
     .rect(...centered(VIEW.x, VIEW.y))
     .fill(COLORS.courtOutside)
-    .rect(...centered(sidelineX, baselineY))
+    .rect(...centered(doublesSidelineX, baselineY))
     .fill(COLORS.courtInside)
+    .rect(...centered(doublesSidelineX, baselineY))
+    .stroke(LINE)
     .rect(...centered(sidelineX, baselineY))
     .stroke(LINE);
   for (const half of [-1, 1]) {
@@ -34,7 +36,7 @@ export function createCourtPicture(): Graphics {
   }
   picture.moveTo(0, -serviceLineY).lineTo(0, serviceLineY).stroke(LINE);
 
-  const netEnd = sidelineX + SIZE.netOverhang;
+  const netEnd = doublesSidelineX + SIZE.netOverhang;
   picture
     .moveTo(-netEnd, 0)
     .lineTo(netEnd, 0)

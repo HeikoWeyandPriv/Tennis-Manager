@@ -42,7 +42,7 @@ describe("createPointTimeline", () => {
     expect(shots[1]?.startTime).toBe(READY_TIME + 2 + READY_TIME);
   });
 
-  it("ends with a net ball at once, because it does not roll", () => {
+  it("does not add a roll-out after a net ball", () => {
     expect(timelineOf(serveIntoNet()).duration).toBe(READY_TIME + 2);
   });
 

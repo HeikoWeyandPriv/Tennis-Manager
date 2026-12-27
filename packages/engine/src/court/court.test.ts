@@ -15,6 +15,7 @@ describe("court dimensions", () => {
   it("match docs/design/balancing.md", () => {
     expect(COURT).toEqual({
       sidelineX: 41,
+      doublesSidelineX: 55,
       serviceLineY: 64,
       baselineY: 119,
       runOffX: 78,

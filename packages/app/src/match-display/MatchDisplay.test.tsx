@@ -112,6 +112,7 @@ describe("MatchDisplay", () => {
     const button = screen.getByRole("button", { name: "Nächster Punkt" });
     fireEvent.click(button);
     await pass(LONGER_THAN_A_POINT);
+    const lastPicture = scenes.at(-1);
     vi.mocked(playNextPoint).mockImplementationOnce(() => {
       throw new Error("engine error");
     });
@@ -121,6 +122,8 @@ describe("MatchDisplay", () => {
     );
     expect(button).toBeDisabled();
     expect(container.querySelector("canvas")).toBeInTheDocument();
+    await pass(LONGER_THAN_A_POINT);
+    expect(scenes.at(-1)).toEqual(lastPicture);
   });
 
   it("says so if the browser cannot draw the court", async () => {
@@ -128,6 +131,7 @@ describe("MatchDisplay", () => {
     render(<MatchDisplay />);
     await pass(0);
     expect(screen.getByRole("alert")).toHaveTextContent("Der Platz kann nicht angezeigt werden.");
+    expect(screen.getByRole("button", { name: "Nächster Punkt" })).toBeDisabled();
   });
 
   it("removes the picture when it is closed", async () => {

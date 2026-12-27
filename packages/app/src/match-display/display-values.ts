@@ -51,11 +51,11 @@ export const BALL_HEIGHT = {
 
 /** Sizes in decimeters; ball and players are larger than life to stay readable. */
 export const SIZE = {
-  ballRadius: 2.2,
-  trailWidth: 2.6,
-  bounceMarkRadius: 3.6,
+  ballRadius: 1.7,
+  trailWidth: 1.6,
+  bounceMarkRadius: 3,
   /** Decimeters per unit of the figure in docs/design/mockups/01-spielerfigur.svg. */
-  figureUnit: 0.24,
+  figureUnit: 0.16,
   /** Visible area around the run-off. */
   margin: 10,
   netOverhang: 9,

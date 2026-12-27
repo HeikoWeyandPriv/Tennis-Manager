@@ -38,8 +38,12 @@ export function MatchDisplay() {
     tryToPlay(() => playNextPoint(startNeutralMatch(SEED))),
   );
   const [phase, setPhase] = useState<Phase>("ready");
+  const [canDraw, setCanDraw] = useState(true);
   const finishPoint = useCallback(() => {
     setPhase("finished");
+  }, []);
+  const stopWithoutPicture = useCallback(() => {
+    setCanDraw(false);
   }, []);
 
   const showNextPoint = (): void => {
@@ -66,6 +70,7 @@ export function MatchDisplay() {
           timeline={point.timeline}
           isPlaying={phase !== "ready"}
           onFinished={finishPoint}
+          onUnavailable={stopWithoutPicture}
         />
       )}
       <aside>
@@ -73,7 +78,7 @@ export function MatchDisplay() {
         <button
           type="button"
           onClick={showNextPoint}
-          disabled={phase === "playing" || isMatchOver || error !== null}
+          disabled={phase === "playing" || isMatchOver || error !== null || !canDraw}
         >
           Nächster Punkt
         </button>

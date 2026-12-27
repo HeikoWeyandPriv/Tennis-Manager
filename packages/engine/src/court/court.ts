@@ -43,6 +43,8 @@ export const DECIMETERS_PER_METER = 10;
 /** Distances of the lines and of the run-off edge from the center line and the net. */
 export const COURT = {
   sidelineX: 41,
+  /** Only drawn: in singles the ball is out beyond `sidelineX` (issue #189). */
+  doublesSidelineX: 55,
   serviceLineY: 64,
   baselineY: 119,
   runOffX: 78,

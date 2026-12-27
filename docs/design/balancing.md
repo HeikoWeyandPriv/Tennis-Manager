@@ -90,6 +90,7 @@ Koordinaten in ganzen Dezimetern (1 dm = 10 cm), Nullpunkt in der Netzmitte, `y`
 | Netz                             | `y = 0`                                           | entschieden                                                                                                 |
 | Mittellinie                      | `x = 0`                                           | entschieden                                                                                                 |
 | Seitenlinien (Einzel)            | `x = ±41`                                         | entschieden; echt ±4,115 m                                                                                  |
+| Seitenlinien (Doppel)            | `x = ±55`                                         | nur gezeichnet (Issue #189); echt ±5,485 m                                                                  |
 | Grundlinien                      | `y = ±119`                                        | entschieden; echt 11,89 m                                                                                   |
 | Aufschlaglinien                  | `y = ±64`                                         | entschieden                                                                                                 |
 | Auslauf                          | `\|x\| ≤ 78`, `\|y\| ≤ 183`                       | entschieden (ITF-Maß ab Einzel-Seitenlinie); bei Doppel neu zu bewerten                                     |

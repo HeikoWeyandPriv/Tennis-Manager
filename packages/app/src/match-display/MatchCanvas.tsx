@@ -12,10 +12,12 @@ type MatchCanvasProps = {
   readonly isPlaying: boolean;
   /** Called once when the final picture is reached. */
   readonly onFinished: () => void;
+  /** Called once if the browser cannot draw the court; the message is shown here. */
+  readonly onUnavailable: () => void;
 };
 
 /** Plays the timeline of a point in real time. */
-export function MatchCanvas({ timeline, isPlaying, onFinished }: MatchCanvasProps) {
+export function MatchCanvas({ timeline, isPlaying, onFinished, onUnavailable }: MatchCanvasProps) {
   const host = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<CourtView | null>(null);
   const [error, setError] = useState<Error | null>(null);
@@ -36,6 +38,7 @@ export function MatchCanvas({ timeline, isPlaying, onFinished }: MatchCanvasProp
       (cause: unknown) => {
         if (isActive) {
           setError(new Error("The court view could not be created.", { cause }));
+          onUnavailable();
         }
       },
     );
@@ -43,7 +46,7 @@ export function MatchCanvas({ timeline, isPlaying, onFinished }: MatchCanvasProp
       isActive = false;
       created?.destroy();
     };
-  }, []);
+  }, [onUnavailable]);
 
   useEffect(() => {
     if (view === null) {

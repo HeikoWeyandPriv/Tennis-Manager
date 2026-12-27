@@ -20,9 +20,9 @@ const FREE_ARM = { shoulderX: -27, shoulderY: 2, handX: -30, handY: -14 } as con
 const ARM = { shoulderX: 27, shoulderY: 2, outlineWidth: 16, width: 10 } as const;
 /** Distances from the middle of the body along the direction of the racket. */
 const RACKET = {
-  hand: 32,
-  neck: 41,
-  head: 52,
+  hand: 34,
+  neck: 46,
+  head: 58,
   radiusAlong: 16,
   radiusAcross: 11,
   outlineWidth: 9,
