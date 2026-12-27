@@ -109,6 +109,12 @@ Festgelegt in Issue #188, sichtbar ab M3. Der **Ablaufmodus** bestimmt, ob das M
 
 Der Ablaufmodus ist unabhängig vom Ansichtsmodus: Der eine regelt, wann es weitergeht, der andere, was animiert wird. Wie beide zusammenspielen, sobald es die Ansichtsmodi und Eingriffe beim Changeover gibt, steht in [Offene Fragen](offene-fragen.md).
 
+### Textprotokoll einblenden
+
+Festgelegt in Issue #194, ab M3. Neben dem Match lässt sich das **Textprotokoll** jederzeit ein- und ausblenden, auch auf dem Startbild, in der Pause und beim Endstand. Es zeigt immer alle Punkte, die auf dem Platz schon zu Ende sind, auch wenn es erst später eingeblendet wird. Nach „Sofort zum Ergebnis“ ist es vollständig.
+
+Beim Öffnen der Anwendung ist es ausgeblendet. Mit einem neuen oder dem gleichen Match beginnt es von vorn und bleibt eingeblendet, wenn es das vorher war. Kann ein Punkt nicht berechnet werden, bleiben die bisherigen stehen. Aussehen und Reihenfolge stehen in [06 Darstellung](06-darstellung.md#textprotokoll-neben-dem-platz).
+
 ### Geschwindigkeit und Pause
 
 - Im MVP gibt es ab M8 einen **Geschwindigkeitsregler** für die Animation mit den Stufen **1x, 1,25x, 1,5x, 2x und 4x** (Startwerte, siehe [Balancing](balancing.md#animationstempo)). **1x** entspricht etwa der realen Geschwindigkeit eines Ballwechsels.
@@ -184,7 +190,7 @@ Die **Tendenzen des Gegners sind nicht sichtbar.** Der Spieler muss sie aus Anim
 Bis es den Ergebnisbildschirm gibt (M9), zeigt M3 am Matchende nur den Endstand. Vorher bleibt das Schlussbild des letzten Punkts kurz frei (Dauer siehe [Balancing](balancing.md#animationstempo), Issue #190), in beiden Ablaufmodi und auch nach dem Vorspulen. Vorspulen geht dann nicht mehr, Pause und „Sofort zum Ergebnis“ schon. Bei „Sofort zum Ergebnis“ erscheint der Endstand gleich. Er zeigt (Issue #188):
 
 - den **Endstand** in der Form des Textprotokolls aus Sicht des Gewinners, z. B. „B gewinnt 2:0 (6:4, 7:6 (5))“
-- den **Seed**, damit sich das Match im Textprotokoll nachlesen lässt
+- den **Seed**, damit sich das Match auch mit `match-log` nachlesen lässt
 - zwei Knöpfe: **Neues Match** (neuer, zufälliger Seed) und **Gleiches Match** (gleicher Seed, also derselbe Verlauf). Beide führen zum Startbild zurück, auf dem Ablaufmodus und Seed gewählt werden (Issue #190).
 
 ### Ziel im MVP

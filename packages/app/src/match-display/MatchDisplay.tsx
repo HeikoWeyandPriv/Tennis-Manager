@@ -2,6 +2,7 @@ import { useCallback, useState } from "react";
 import { COLORS } from "./colors";
 import { CourtOverlay } from "./CourtOverlay";
 import { MatchCanvas } from "./MatchCanvas";
+import { MatchLog } from "./MatchLog";
 import "./match-display.css";
 import { createMatchStore } from "./match-store";
 import { PlaybackControls } from "./PlaybackControls";
@@ -20,6 +21,8 @@ const PAGE_STYLE = {
 export function MatchDisplay() {
   const [store] = useState(() => createMatchStore());
   const [canDraw, setCanDraw] = useState(true);
+  // Belongs to the page and not to a match, so it stays for the next one.
+  const [isLogShown, setIsLogShown] = useState(false);
   const stopWithoutPicture = useCallback(() => {
     setCanDraw(false);
   }, []);
@@ -31,10 +34,24 @@ export function MatchDisplay() {
         <CourtOverlay store={store} />
       </div>
       <aside>
-        <h1>Tennis Manager</h1>
-        <Scoreboard store={store} />
-        <PlaybackControls store={store} canStart={canDraw} />
-        <TrailLegend />
+        <div>
+          {/* The button shares the line with the title, so it needs no height of its own. */}
+          <header>
+            <h1>Tennis Manager</h1>
+            <button
+              type="button"
+              onClick={() => {
+                setIsLogShown(!isLogShown);
+              }}
+            >
+              {isLogShown ? "Textprotokoll ausblenden" : "Textprotokoll einblenden"}
+            </button>
+          </header>
+          <Scoreboard store={store} />
+          <PlaybackControls store={store} canStart={canDraw} />
+        </div>
+        {/* There is not enough height for both on a small screen. */}
+        {isLogShown ? <MatchLog store={store} /> : <TrailLegend />}
       </aside>
     </main>
   );

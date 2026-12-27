@@ -69,7 +69,7 @@ Festgelegt in Issue #50, neu geordnet in Issue #182. Leitidee: **erst sehen, dan
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ---------------------- |
 | M1 Engine-Kern           | Zählung, Wichtigkeit und Changeover-Auslöser, Zustand, Zufall mit Seed                                                                                               | –                                                              | – (erledigt)           |
 | M2 Simulation als Text   | Schlagauflösung mit Rechenmodell, Koordinaten, Zielpunkt und Situationsfilter; Spielerstruktur; Ballwechsel, Aufschlagspiel, Satz und ganzes Match als Textprotokoll | Ein Match als Protokoll lesen                                  | –                      |
-| M3 Match ansehen         | Platz, einfache Figuren, Ball mit Spur, Spielstand, Durchlaufen oder Punkt für Punkt, Vorspulen, Pause; Versuch, das Spiel als Programm zu verpacken                 | Ein ganzes Match in der Draufsicht verfolgen                   | – (geklärt in #188)    |
+| M3 Match ansehen         | Platz, einfache Figuren, Ball mit Spur, Spielstand, Durchlaufen oder Punkt für Punkt, Vorspulen, Pause, Textprotokoll; Versuch, das Spiel als Programm zu verpacken  | Ein ganzes Match in der Draufsicht verfolgen                   | – (geklärt in #188)    |
 | M4 Netzspiel             | Netzangriff nach kurzen Bällen, Volley und Schmetterball                                                                                                             | Angriffe am Netz sehen                                         | – (geklärt in #106)    |
 | M5 Erstes Balancing      | Massentest, Zielgrößen, Plausibilitätsprüfung, Ausgleich der Archetypen                                                                                              | Glaubwürdige Matches zwischen verschiedenen Spielertypen sehen | #43, #109              |
 | M6 Taktik                | Tendenzen, Regler und Statistik beim Changeover, Konter-Dynamik                                                                                                      | Zum ersten Mal selbst eingreifen                               | #45, #47, #144         |
@@ -84,9 +84,10 @@ Festgelegt in Issue #50, neu geordnet in Issue #182. Leitidee: **erst sehen, dan
 
 1. **Ein Ballwechsel (#189):** Platz, zwei Figuren, Ball mit Spur. Dazu ergänzt die Engine die Laufwege in den Schlag-Ereignissen: Wohin der Schlagende sich erholt, rechnet sie schon und gibt es seit #189 auch aus. Die Darstellung darf es nicht erfinden (ADR 0003).
 2. **Ein ganzes Match (#190):** Spielstand, Schnitt zum nächsten Punkt, Seitenwechsel, Bedienung und Endstand.
-3. **Versuch (#191):** Läuft das Match unter Windows auch als Programm im eigenen Fenster flüssig?
+3. **Textprotokoll (#194):** Auf Wunsch neben dem Match einblenden, mit demselben Text wie `match-log`.
+4. **Versuch (#191):** Läuft das Match unter Windows auch als Programm im eigenen Fenster flüssig?
 
-Der Umfang ist in Issue #188 festgelegt: Bedienung und Endstand in [01 Match-Loop](01-match-loop.md#ablaufmodus-und-vorspulen), Bild und Ablauf zwischen den Punkten in [06 Darstellung](06-darstellung.md#umfang-in-m3). Gestartet wird die Anwendung am PC über `pnpm dev`. Ein Browsertest spielt ein ganzes Match und vergleicht den Endstand mit der Engine ([ADR 0008](../architecture/adr/0008-teststrategie.md)).
+Der Umfang ist in Issue #188 festgelegt, das Textprotokoll in #194: Bedienung und Endstand in [01 Match-Loop](01-match-loop.md#ablaufmodus-und-vorspulen), Bild und Ablauf zwischen den Punkten in [06 Darstellung](06-darstellung.md#umfang-in-m3). Gestartet wird die Anwendung am PC über `pnpm dev`. Ein Browsertest spielt ein ganzes Match und vergleicht den Endstand mit der Engine ([ADR 0008](../architecture/adr/0008-teststrategie.md)).
 
 Es spielen zwei neutrale Spieler mit der [Standardtaktik](04-taktik.md#standardtaktik). Die Figuren bewegen sich und schwingen beim Treffen kurz; Laufen und Ausholen als eigene Phasen folgen in M8. Menüs, Spielerauswahl und Taktik gehören nicht zu M3.
 

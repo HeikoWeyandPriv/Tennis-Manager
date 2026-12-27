@@ -38,19 +38,19 @@ Zusammenfassung des aktuellen Stands. Die Begründungen stehen in den [ADRs](adr
 ```
 packages/
   engine/      Spiellogik – reines TypeScript, ohne DOM
-  match-text/  deutsche Texte zu Spielstand und Endstand, Lesen des Seeds (ADR 0020)
+  match-text/  deutsche Texte zu Spielstand, Endstand und Textprotokoll, Lesen des Seeds (ADR 0020)
   app/         Oberfläche (React), Match-Darstellung (PixiJS), Persistenz (Dexie)
 config/        Balancing-Werte und Spielervorlagen (typisierte TypeScript-Module, ADR 0013)
 tools/         Hilfsskripte, z. B. Balancing-Simulation
 ```
 
-| Baustein                 | Aufgabe                                                                                                           | Darf verwenden                                             |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| **Engine**               | Punktsimulation, Match-Loop, Energie, Momentum, Gegner-KI, später Karriere                                        | nichts aus dem Workspace; keine Browser-APIs               |
-| **Oberfläche**           | Alle Bildschirme, Taktikeinstellung, Changeover                                                                   | Engine (öffentliche Schnittstelle), `config`, `match-text` |
-| **Match-Darstellung**    | Animiert die Ereignisse der Engine                                                                                | Engine-Typen und -Ereignisse, Platzmaße der Engine         |
-| **Texte** (`match-text`) | Deutsche Texte zu Spielstand und Endstand, Lesen eines eingegebenen Seeds, gemeinsam für Oberfläche und Werkzeuge | nur Engine-Typen                                           |
-| **Persistenz**           | Speichern, Laden, Export, Import, Migrationen                                                                     | serialisierter Spielzustand                                |
+| Baustein                 | Aufgabe                                                                                                                          | Darf verwenden                                             |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| **Engine**               | Punktsimulation, Match-Loop, Energie, Momentum, Gegner-KI, später Karriere                                                       | nichts aus dem Workspace; keine Browser-APIs               |
+| **Oberfläche**           | Alle Bildschirme, Taktikeinstellung, Changeover                                                                                  | Engine (öffentliche Schnittstelle), `config`, `match-text` |
+| **Match-Darstellung**    | Animiert die Ereignisse der Engine                                                                                               | Engine-Typen und -Ereignisse, Platzmaße der Engine         |
+| **Texte** (`match-text`) | Deutsche Texte zu Spielstand, Endstand und Textprotokoll, Lesen eines eingegebenen Seeds, gemeinsam für Oberfläche und Werkzeuge | nur Engine-Typen                                           |
+| **Persistenz**           | Speichern, Laden, Export, Import, Migrationen                                                                                    | serialisierter Spielzustand                                |
 
 ### `tools/` und `config/`
 

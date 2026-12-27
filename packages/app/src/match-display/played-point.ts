@@ -4,6 +4,7 @@ import {
   STANDARD_SCORING_FORMAT,
   startMatch,
   step,
+  type MatchEvent,
   type MatchState,
   type PlayerId,
 } from "@tennis-manager/engine";
@@ -22,6 +23,8 @@ export type PlayedPoint = {
   readonly before: MatchState;
   /** State from which the match goes on. */
   readonly state: MatchState;
+  /** Everything that happened, as the engine tells it. */
+  readonly events: readonly MatchEvent[];
   readonly endsGame: boolean;
   readonly endsSet: boolean;
   /** `null` while the match goes on. */
@@ -56,6 +59,7 @@ export function playNextPoint(before: MatchState): PlayedPoint {
     }),
     before,
     state,
+    events,
     endsGame: events.some(({ kind }) => kind === "game"),
     endsSet: events.some(({ kind }) => kind === "set"),
     matchWinningPlayer: events.find((event) => event.kind === "match")?.winningPlayer ?? null,
