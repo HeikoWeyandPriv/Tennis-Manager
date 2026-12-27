@@ -17,6 +17,7 @@ const APPROVED_DEPENDENCIES: {
   readonly [packageDir: string]: readonly ApprovedDependency[];
 } = {
   "packages/engine": [],
+  "packages/match-text": [],
   "packages/app": [
     {
       name: "@tennis-manager/config",
@@ -27,12 +28,20 @@ const APPROVED_DEPENDENCIES: {
       reason: "own workspace package, no network access (ADR 0003, 0019)",
     },
     {
+      name: "@tennis-manager/match-text",
+      reason: "own workspace package with texts, no network access (ADR 0019, 0020)",
+    },
+    {
       name: "pixi.js",
       reason:
         "2D drawing (ADR 0006); loads files only through its Assets API, which the app does not use",
     },
     { name: "react", reason: "UI library (ADR 0005), renders locally, no network access" },
     { name: "react-dom", reason: "DOM renderer of React (ADR 0005), no network access" },
+    {
+      name: "zustand",
+      reason: "state of the user interface (ADR 0005), plain functions, no network access",
+    },
   ],
 };
 

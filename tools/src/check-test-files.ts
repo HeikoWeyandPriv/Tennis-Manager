@@ -9,7 +9,13 @@ import { join, relative, resolve } from "node:path";
  * Package folders that are searched completely, relative to the repository root.
  * Whole folders, not only `src/`, so that a test placed elsewhere is found too.
  */
-const PACKAGE_ROOTS: readonly string[] = ["packages/engine", "packages/app", "tools", "config"];
+const PACKAGE_ROOTS: readonly string[] = [
+  "packages/engine",
+  "packages/match-text",
+  "packages/app",
+  "tools",
+  "config",
+];
 
 /** Folders with installed or generated files that are never checked. */
 const SKIPPED_FOLDERS: readonly string[] = ["node_modules", "dist", "coverage"];

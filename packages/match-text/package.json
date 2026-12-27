@@ -1,0 +1,17 @@
+{
+  "name": "@tennis-manager/match-text",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@tennis-manager/engine": "workspace:*",
+    "vitest": "^5.0.5"
+  }
+}
