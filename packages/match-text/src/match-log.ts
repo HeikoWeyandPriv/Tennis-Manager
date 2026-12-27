@@ -1,6 +1,7 @@
 /**
  * German text of a played match, point by point (Textprotokoll). The app and the tool
- * `match-log` use the same functions, so both show the same text (ADR 0020).
+ * `match-log` build it from the same parts; the full detail of the app is the text of the
+ * tool without options, the short one exists only in the app (ADR 0020).
  */
 import type {
   ArrivalBand,
@@ -64,11 +65,12 @@ const AREA_LABEL: { readonly [A in NamedArea]: string } = {
   net: "Netz",
 };
 const COURT_HALF_LABEL: { readonly [H in CourtHalf]: string } = { lower: "unten", upper: "oben" };
+/** How the opponent reaches the ball ("erreicht ihn ..."). */
 const ARRIVAL_LABEL: { readonly [B in ArrivalBand]: string } = {
-  comfortable: "erreicht ihn bequem",
-  underPressure: "erreicht ihn unter Druck",
-  barely: "erreicht ihn knapp",
-  missed: "erreicht ihn nicht",
+  comfortable: "bequem",
+  underPressure: "unter Druck",
+  barely: "knapp",
+  missed: "nicht",
 };
 const ENDING_LABEL: { readonly [E in PointEnding]: string } = {
   ace: "Ass",
@@ -105,6 +107,17 @@ export type PointLogOptions = {
   readonly withCoordinates: boolean;
 };
 
+/** How much the lines of a point tell: only the course, or everything that `match-log` shows. */
+export type MatchLogDetail = "short" | "full";
+
+/** How far a point has been shown. */
+export type PointProgress = {
+  /** Shots whose ball has been hit. */
+  readonly hitShots: number;
+  /** Shots whose flight is over; only then target and arrival may be told. */
+  readonly arrivedShots: number;
+};
+
 /** The first line of the log. */
 export function matchLogHeader(seed: number, firstServer: PlayerId): string {
   return `Match-Seed ${String(seed)} | Erster Aufschläger: ${PLAYER_LABEL[firstServer]}`;
@@ -134,15 +147,14 @@ function coordinateText({ x, y }: Coordinate): string {
   return `(${String(x)}, ${String(y)})`;
 }
 
-/** A shot without its number and without what the opponent does. */
-function shotText({ hittingPlayer, shot, ballSpeed, namedArea, result }: ShotEvent): string {
+/** Who hits the ball, and for a serve which attempt it is. */
+function hitterText({ hittingPlayer, shot }: ShotEvent): string {
   const player = PLAYER_LABEL[hittingPlayer];
-  const shotName =
-    shot.kind === "serve"
-      ? `${String(shot.serveNumber)}. Aufschlag ${player}: ${SERVE_TYPE_LABEL[shot.serveType]}`
-      : `${player}: ${SHOT_SIDE_LABEL[shot.shotSide]} ${SHOT_TYPE_LABEL[shot.shotType]}`;
-  const lineBall = result === "lineBall" ? " (Linienball)" : "";
-  return `${shotName}, ${kmh(ballSpeed)}, ${AREA_LABEL[namedArea]}${lineBall}`;
+  return shot.kind === "serve" ? `${String(shot.serveNumber)}. Aufschlag ${player}` : player;
+}
+
+function shotTypeText({ shot }: ShotEvent): string {
+  return shot.kind === "serve" ? SERVE_TYPE_LABEL[shot.serveType] : SHOT_TYPE_LABEL[shot.shotType];
 }
 
 /** The points of the event; coordinates in decimeters, absolute to the court. */
@@ -300,70 +312,158 @@ function scoreAfterText({ before, state, events }: LoggedPoint): string {
     : "Game";
 }
 
+/** The parts of a played point that its lines are made of. */
+function partsOf({ events }: LoggedPoint) {
+  const pointEvent = events.find((event) => event.kind === "point");
+  if (pointEvent === undefined) {
+    throw new Error("Invalid step result: expected a point event.");
+  }
+  return { shotEvents: events.filter((event) => event.kind === "shot"), pointEvent };
+}
+
+/** The first line of a point; it only tells what is known before the point is played. */
+function headerText(point: LoggedPoint, detail: MatchLogDetail): string {
+  const { number, before } = point;
+  const start = `Punkt ${String(number)} | ${pointsText(before.score)} | Aufschlag ${PLAYER_LABEL[before.server]}`;
+  if (detail === "short") {
+    return start;
+  }
+  const { importance } = partsOf(point).pointEvent;
+  const importanceLabel =
+    before.score.tiebreak === null ? IMPORTANCE_LABEL : TIEBREAK_IMPORTANCE_LABEL;
+  return (
+    `${start}, ${serviceSideText(before.score)} | ` +
+    `Wichtigkeit ${String(importance)} (${importanceLabel[importance]})`
+  );
+}
+
+/** The last line of a point: who won it, how, and the score after it. */
+function endingText(point: LoggedPoint, detail: MatchLogDetail): string {
+  const { winningPlayer, pointEnding, shotCount } = partsOf(point).pointEvent;
+  const ending = `Punkt für ${PLAYER_LABEL[winningPlayer]}: ${ENDING_LABEL[pointEnding]}`;
+  const count =
+    // A double fault has no rally to count.
+    detail === "short" || pointEnding === "doubleFault"
+      ? ""
+      : ` nach ${String(shotCount)} ${shotCount === 1 ? "Schlag" : "Schlägen"}`;
+  return `${ending}${count} | ${scoreAfterText(point)}`;
+}
+
+/** A shot that has been hit; `hasArrived` tells whether its flight is over. */
+type ShownShot = {
+  readonly event: ShotEvent;
+  /** Already padded; empty for a faulty serve. */
+  readonly shotNumber: string;
+  readonly hasArrived: boolean;
+};
+
+/** Every shot that has been hit; what is still to come is left out. */
+function shownShots(
+  point: LoggedPoint,
+  { hitShots, arrivedShots }: PointProgress,
+): readonly ShownShot[] {
+  const { shotEvents, pointEvent } = partsOf(point);
+  // The engine counts the shots; faulty serves come first and get no number.
+  const faults = shotEvents.length - pointEvent.shotCount;
+  return shotEvents.slice(0, hitShots).map((event, index) => {
+    const hasArrived = index < arrivedShots;
+    // The missing number would tell that a serve is a fault while its ball is still flying.
+    const hasNumber = index >= faults && (hasArrived || event.shot.kind !== "serve");
+    const shotNumber = (hasNumber ? String(index - faults + 1) : "").padStart(SHOT_NUMBER_WIDTH);
+    return { event, shotNumber, hasArrived };
+  });
+}
+
+/** The course only: shot type, then the arrival or where a fault ended. */
+function shortShotLine({ event, shotNumber, hasArrived }: ShownShot): string {
+  const { opponentArrival, hittingPlayer, namedArea } = event;
+  const text = `${shotNumber} ${hitterText(event)}: ${shotTypeText(event)}`;
+  if (!hasArrived) {
+    return text;
+  }
+  return opponentArrival === null
+    ? `${text}, ${AREA_LABEL[namedArea]}`
+    : `${text}, ${otherLabel(hittingPlayer)} erreicht ${ARRIVAL_LABEL[opponentArrival.arrivalBand]}`;
+}
+
+/** Everything up to the column with the arrival; the target only once the ball is there. */
+function fullShotText({ event, shotNumber, hasArrived }: ShownShot): string {
+  const { shot, ballSpeed, namedArea, result } = event;
+  const side = shot.kind === "serve" ? "" : `${SHOT_SIDE_LABEL[shot.shotSide]} `;
+  const text = `${shotNumber} ${hitterText(event)}: ${side}${shotTypeText(event)}, ${kmh(ballSpeed)}`;
+  const lineBall = result === "lineBall" ? " (Linienball)" : "";
+  return hasArrived ? `${text}, ${AREA_LABEL[namedArea]}${lineBall}` : text;
+}
+
+function fullShotLines(shots: readonly ShownShot[]): string[] {
+  // Only lines with an arrival have a second column. It fits the lines shown so far, because
+  // room for a longer one would tell that the rally goes on.
+  const width = Math.max(
+    0,
+    ...shots
+      .filter(({ event, hasArrived }) => hasArrived && event.opponentArrival !== null)
+      .map((shot) => fullShotText(shot).length),
+  );
+  return shots.map((shot) => {
+    const { opponentArrival, hittingPlayer } = shot.event;
+    const text = fullShotText(shot);
+    if (!shot.hasArrived) {
+      return text;
+    }
+    return opponentArrival === null
+      ? `${text} – Fehler`
+      : `${text.padEnd(width)} | ${otherLabel(hittingPlayer)} ` +
+          `erreicht ihn ${ARRIVAL_LABEL[opponentArrival.arrivalBand]}`;
+  });
+}
+
+const WHOLE_POINT: PointProgress = { hitShots: Infinity, arrivedShots: Infinity };
+
 /**
- * Formats a point: a header, one line per shot with optional details, and the ending.
- * Without shots the header and the ending share one line.
+ * Lines of a point next to the match (docs/design/06-darstellung.md, "Textprotokoll neben dem
+ * Platz"). `progress` is `null` when the point is over; until then the lines tell nothing that
+ * the picture has not shown yet. The full detail is the text of `match-log` without options.
+ */
+export function pointLines(
+  point: LoggedPoint,
+  detail: MatchLogDetail,
+  progress: PointProgress | null,
+): string[] {
+  const shots = shownShots(point, progress ?? WHOLE_POINT);
+  return [
+    headerText(point, detail),
+    ...(detail === "short" ? shots.map(shortShotLine) : fullShotLines(shots)),
+    ...(progress === null ? [endingText(point, detail)] : []),
+  ];
+}
+
+/**
+ * Formats a point for the tool `match-log`: a header, one line per shot with optional details,
+ * and the ending. Without shots the header and the ending share one line.
  */
 export function formatPoint(
   point: LoggedPoint,
   { withShots, withCoordinates }: PointLogOptions,
 ): string {
-  const { number, before, events } = point;
-  const shotEvents = events.filter((event) => event.kind === "shot");
-  const pointEvent = events.find((event) => event.kind === "point");
-  if (pointEvent === undefined) {
-    throw new Error("Invalid step result: expected a point event.");
-  }
-  const { importance, winningPlayer, pointEnding, shotCount } = pointEvent;
-
-  // The engine counts the shots; faulty serves come first and get no number.
-  const faults = shotEvents.length - shotCount;
-  const shots = shotEvents.map((event, index) => {
-    const shotNumber = index < faults ? "" : String(index - faults + 1);
-    return { event, text: `${shotNumber.padStart(SHOT_NUMBER_WIDTH)} ${shotText(event)}` };
-  });
-  // Only lines with an arrival have a second column.
-  const width = Math.max(
-    0,
-    ...shots.filter(({ event }) => event.opponentArrival !== null).map(({ text }) => text.length),
-  );
-
-  const importanceLabel =
-    before.score.tiebreak === null ? IMPORTANCE_LABEL : TIEBREAK_IMPORTANCE_LABEL;
-  const header = [
-    `Punkt ${String(number)}`,
-    pointsText(before.score),
-    `Aufschlag ${PLAYER_LABEL[before.server]}, ${serviceSideText(before.score)}`,
-    `Wichtigkeit ${String(importance)} (${importanceLabel[importance]})`,
-  ].join(" | ");
-  const ending = `Punkt für ${PLAYER_LABEL[winningPlayer]}: ${ENDING_LABEL[pointEnding]}`;
-  const endingWithCount =
-    // A double fault has no rally to count.
-    pointEnding === "doubleFault"
-      ? ending
-      : `${ending} nach ${String(shotCount)} ${shotCount === 1 ? "Schlag" : "Schlägen"}`;
-  const lastLine = `${endingWithCount} | ${scoreAfterText(point)}`;
+  const header = headerText(point, "full");
+  const ending = endingText(point, "full");
   if (!withShots) {
-    return `${header} | ${lastLine}`;
+    return `${header} | ${ending}`;
   }
-
-  const lines = [header];
-  for (const { event, text } of shots) {
-    const { opponentArrival, intermediateValues } = event;
-    lines.push(
-      opponentArrival === null
-        ? `${text} – Fehler`
-        : `${text.padEnd(width)} | ${otherLabel(event.hittingPlayer)} ` +
-            ARRIVAL_LABEL[opponentArrival.arrivalBand],
-    );
-    const details = [
+  const { shotEvents } = partsOf(point);
+  const lines = fullShotLines(shownShots(point, WHOLE_POINT)).flatMap((line, index) => {
+    const event = shotEvents[index];
+    if (event === undefined) {
+      return [line];
+    }
+    const { intermediateValues } = event;
+    const extraLines = [
       ...(withCoordinates ? [coordinatesLine(event)] : []),
       ...(intermediateValues === null ? [] : intermediateValueLines(event, intermediateValues)),
     ];
-    lines.push(...details.map((detail) => `${DETAIL_INDENT}${detail}`));
-  }
-  lines.push(lastLine);
-  return lines.join("\n");
+    return [line, ...extraLines.map((extraLine) => `${DETAIL_INDENT}${extraLine}`)];
+  });
+  return [header, ...lines, ending].join("\n");
 }
 
 /** Marker lines for everything that ended with the point (game, set, match) or follows it. */

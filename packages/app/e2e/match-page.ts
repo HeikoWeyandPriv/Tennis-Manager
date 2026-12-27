@@ -1,4 +1,4 @@
-/** What the browser tests share: opening the match, collecting problems, checking the result. */
+/** What the browser tests share: a fast clock, opening the match, collecting problems, the result. */
 import { expect, type Page } from "@playwright/test";
 import { finalScoreText } from "@tennis-manager/match-text";
 import { playMatch } from "../src/match-display/test-match";
@@ -19,6 +19,24 @@ export async function openMatch(page: Page): Promise<readonly string[]> {
   await page.goto("/");
   await expect(page.locator("canvas")).toBeVisible();
   return problems;
+}
+
+/**
+ * Replaces the clock of the page before it is opened: every picture counts as `frameTime`
+ * milliseconds and the next one follows at once, so that a match takes only moments.
+ */
+export async function useFastClock(page: Page, frameTime: number): Promise<void> {
+  await page.addInitScript((passed) => {
+    let now = 0;
+    window.requestAnimationFrame = (callback) =>
+      window.setTimeout(() => {
+        now += passed;
+        callback(now);
+      }, 0);
+    window.cancelAnimationFrame = (id) => {
+      window.clearTimeout(id);
+    };
+  }, frameTime);
 }
 
 /** Plays the match with the engine alone and returns its final score. */
