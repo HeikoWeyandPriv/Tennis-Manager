@@ -348,6 +348,47 @@ describe("shownScore", () => {
   });
 });
 
+describe("finishedPoints", () => {
+  const events = (points: readonly PlayedPoint[]) => points.map((point) => point.events);
+
+  it("gets a point together with its score, when the point is over", () => {
+    const [first] = playMatch(1);
+    expect(playback.createPlayback(1).finishedPoints).toEqual([]);
+    const almost = playback.advance(started(1), first.timeline.duration - 0.01);
+    expect(almost.finishedPoints).toEqual([]);
+    const over = playback.advance(almost, 0.02);
+    expect(over.stage.kind).toBe("finalPicture");
+    expect(events(over.finishedPoints)).toEqual(events([first]));
+    const next = advanceUntil(over, isIn("rally"));
+    expect(next.finishedPoints).toBe(over.finishedPoints);
+  });
+
+  it("holds every point of the match once, however it is watched", () => {
+    const expected = events(playMatch(1));
+    const watched = advanceUntil(started(1), isIn("matchEnd"), 0.1);
+    expect(events(watched.finishedPoints)).toEqual(expected);
+    const rally = advanceUntil(playback.advance(started(1), 60), isIn("rally"));
+    const picture = finalPicture(1, "pointByPoint", false);
+    const notice = advanceUntil(started(1), isIn("breakNotice"));
+    for (const from of [started(1), rally, picture, notice]) {
+      expect(events(playback.skipToResult(from).finishedPoints)).toEqual(expected);
+    }
+  });
+
+  it("names the first server of the match, not of the current game", () => {
+    for (const seed of [1, 2, 3, 4]) {
+      const { server } = startNeutralMatch(seed);
+      const ready = playback.createPlayback(seed);
+      expect(playback.firstServer(ready)).toBe(server);
+      const secondGame = advanceUntil(
+        started(seed),
+        ({ point }) => point !== null && point.before.server !== server,
+      );
+      expect(playback.firstServer(secondGame)).toBe(server);
+    }
+  });
+});
+
 describe("result", () => {
   it.each([1, 2, 279])("is the same however match %i is watched", (seed) => {
     const expected = playMatch(seed).at(-1)!.state;

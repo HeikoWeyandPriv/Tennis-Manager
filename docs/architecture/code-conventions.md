@@ -83,6 +83,7 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Linienball              | `lineBall`           |
 | Lob                     | `lob`                |
 | Machbarkeit             | `feasibility`        |
+| Markierung              | `marker`             |
 | Match-Konfiguration     | `matchConfig`        |
 | Match-Start             | `matchStart`         |
 | Match-Zustand           | `matchState`         |
@@ -104,6 +105,7 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Platzmaße               | `court`              |
 | Power                   | `power`              |
 | Power-Aufschlag         | `powerServe`         |
+| Protokollierter Punkt   | `loggedPoint`        |
 | Punkt (Spielstand)      | `point`              |
 | Punkt simulieren        | `simulatePoint`      |
 | Punktende               | `pointEnding`        |

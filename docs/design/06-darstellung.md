@@ -44,6 +44,17 @@ Festgelegt in Issue #188. M3 zeigt ein ganzes Match in schlichter Form; die voll
 - **Marker** liegen über den Figuren, damit ein Ausball neben einem Spieler erkennbar bleibt.
 - **Spielstand** immer sichtbar, als Tabelle neben dem Platz: je Spieler eine Zeile mit Trikotfarbe, Zeichen für den Aufschläger, zuerst den Punkten im laufenden Game und dann einer Spalte je Satz mit den Games, auch für den laufenden Satz. Die Zahl gewonnener Sätze wird nicht eigens gezeigt. Bei Einstand steht 40 bei beiden, bei Vorteil „Vorteil“ (Issue #190). Nach dem letzten Punkt bleiben nur die Sätze stehen. Er springt erst nach dem Punktende um. Über dem Platz wird er in M3 nicht zusätzlich eingeblendet.
 
+### Textprotokoll neben dem Platz
+
+Festgelegt in Issue #194. Auf Wunsch zeigt eine Box das vollständige Textprotokoll des laufenden Matches. Wann es sich ein- und ausblenden lässt, steht in [01 Match-Loop](01-match-loop.md#textprotokoll-einblenden).
+
+- **Ort:** rechts vom Platz unter der Bedienung, so breit wie diese und bis zur Unterkante des Platzes. Nur die Box scrollt. Platz, Spielstand und Bedienung bleiben vollständig sichtbar.
+- **Legende:** Solange das Protokoll zu sehen ist, ist die Legende der Ballspur ausgeblendet. Für beides reicht die Höhe auf kleinen Bildschirmen nicht.
+- **Inhalt:** jeder Punkt mit allen Schlägen, Wort für Wort wie `match-log` ohne Zusatzoptionen. Lange Zeilen werden eingerückt umbrochen.
+- **Reihenfolge:** Der neueste Punkt steht oben, seine Schläge laufen von oben nach unten. Markierungen (Game, Satz, Changeover, Satzpause, Matchende) stehen über ihrem Punkt. Die Kopfzeile mit Seed und erstem Aufschläger bleibt über der Liste stehen.
+- **Zeitpunkt:** Ein Punkt erscheint mit seinen Markierungen erst mit dem Schlussbild, zusammen mit dem neuen Spielstand. Vorher würde das Protokoll den Ausgang verraten.
+- **Scrollen:** Ganz oben ist immer der neueste Punkt zu sehen. Wer nach unten gescrollt hat, behält seine Stelle.
+
 ### Zwischen den Punkten
 
 - Nach dem Punktende bleibt das **Schlussbild** stehen: Figuren, Ball, Marker und der neue Spielstand. Es ist erreicht, wenn der Ball ausgerollt ist, frühere Spuren verblasst sind und niemand mehr schwingt. Beim Durchlaufen gilt dafür eine feste Dauer (siehe [Balancing](balancing.md#animationstempo)), bei „Punkt für Punkt“ wartet es auf den Spieler. Nach dem letzten Punkt des Matches ist es kürzer, dann folgt der [Endstand](01-match-loop.md#endstand-in-m3).

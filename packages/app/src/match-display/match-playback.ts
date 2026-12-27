@@ -36,6 +36,8 @@ export type MatchPlayback = {
   readonly seed: number;
   /** The point on the court, or `null` if not even the first one could be played. */
   readonly point: PlayedPoint | null;
+  /** All points that are over on the court, in the order played; the match log shows them. */
+  readonly finishedPoints: readonly PlayedPoint[];
   readonly stage: PlaybackStage;
   readonly mode: PlaybackMode;
   readonly fastForward: FastForwardTarget | null;
@@ -61,6 +63,7 @@ export function createPlayback(seed: number): MatchPlayback {
   const empty: MatchPlayback = {
     seed,
     point: null,
+    finishedPoints: [],
     stage: { kind: "startScreen" },
     mode: "continuous",
     fastForward: null,
@@ -112,6 +115,11 @@ export function shownScore({ point, stage }: MatchPlayback): {
   return stage.kind === "startScreen" || stage.kind === "rally" ? point.before : point.state;
 }
 
+/** Who serves first in the match, or `null` if not even its first point could be played. */
+export function firstServer({ finishedPoints, point }: MatchPlayback): PlayerId | null {
+  return (finishedPoints[0] ?? point)?.before.server ?? null;
+}
+
 /** Another match, as long as this one has not been started. */
 export function chooseSeed(playback: MatchPlayback, seed: number): MatchPlayback {
   return playback.stage.kind === "startScreen" && seed !== playback.seed
@@ -144,7 +152,12 @@ function reachesTarget(target: FastForwardTarget | null, point: PlayedPoint): bo
 /** The rally is over: final picture, and maybe the end of fast-forward. */
 function finishRally(playback: MatchPlayback, point: PlayedPoint): MatchPlayback {
   const fastForward = reachesTarget(playback.fastForward, point) ? null : playback.fastForward;
-  return { ...playback, stage: { kind: "finalPicture", time: 0 }, fastForward };
+  return {
+    ...playback,
+    finishedPoints: [...playback.finishedPoints, point],
+    stage: { kind: "finalPicture", time: 0 },
+    fastForward,
+  };
 }
 
 /** After the final picture: the final score, the notice of a break, or the next point. */
@@ -264,13 +277,19 @@ export function skipToResult(playback: MatchPlayback): MatchPlayback {
     return playback;
   }
   return withEngineError(playback, () => {
+    const finishedPoints = [...playback.finishedPoints];
+    if (playback.stage.kind === "rally") {
+      finishedPoints.push(point);
+    }
     let last = point;
     while (last.matchWinningPlayer === null) {
       last = playNextPoint(last.state);
+      finishedPoints.push(last);
     }
     return {
       ...playback,
       point: last,
+      finishedPoints,
       stage: { kind: "matchEnd" },
       fastForward: null,
       isPaused: false,

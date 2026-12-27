@@ -84,7 +84,8 @@ Festgelegt in Issue #50, neu geordnet in Issue #182. Leitidee: **erst sehen, dan
 
 1. **Ein Ballwechsel (#189):** Platz, zwei Figuren, Ball mit Spur. Dazu ergänzt die Engine die Laufwege in den Schlag-Ereignissen: Wohin der Schlagende sich erholt, rechnet sie schon und gibt es seit #189 auch aus. Die Darstellung darf es nicht erfinden (ADR 0003).
 2. **Ein ganzes Match (#190):** Spielstand, Schnitt zum nächsten Punkt, Seitenwechsel, Bedienung und Endstand.
-3. **Versuch (#191):** Läuft das Match unter Windows auch als Programm im eigenen Fenster flüssig?
+3. **Textprotokoll (#194):** Auf Wunsch neben dem Match einblenden, mit demselben Text wie `match-log`.
+4. **Versuch (#191):** Läuft das Match unter Windows auch als Programm im eigenen Fenster flüssig?
 
 Der Umfang ist in Issue #188 festgelegt: Bedienung und Endstand in [01 Match-Loop](01-match-loop.md#ablaufmodus-und-vorspulen), Bild und Ablauf zwischen den Punkten in [06 Darstellung](06-darstellung.md#umfang-in-m3). Gestartet wird die Anwendung am PC über `pnpm dev`. Ein Browsertest spielt ein ganzes Match und vergleicht den Endstand mit der Engine ([ADR 0008](../architecture/adr/0008-teststrategie.md)).
 
