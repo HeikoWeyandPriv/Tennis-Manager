@@ -145,12 +145,12 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Spielintelligenz        | `gameIntelligence`   |
 | Spielstand              | `score`              |
 | Spielzustand (ADR 0003) | `gameState`          |
+| Startbild               | `startScreen`        |
 | Stop                    | `dropShot`           |
 | Streuung                | `scatter`            |
 | Taktik                  | `tactics`            |
 | Teilstrom               | `rngStream`          |
 | Standardtaktik          | `defaultTactics`     |
-| Startbild               | `startScreen`        |
 | Tendenz                 | `tendency`           |
 | Textprotokoll           | `matchLog`           |
 | Tiebreak                | `tiebreak`           |

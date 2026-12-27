@@ -1,4 +1,7 @@
-/** Public interface: German texts about a match, shared by app and tools (ADR 0020). */
+/**
+ * Public interface: German texts about a match and reading a typed seed, shared by app and
+ * tools (ADR 0020).
+ */
 export {
   countPairText,
   finalScoreText,

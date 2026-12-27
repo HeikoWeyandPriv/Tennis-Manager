@@ -165,6 +165,17 @@ describe("times", () => {
     expect(playback.isWaitingForNextPoint(last)).toBe(false);
     expect(playback.shownScore(last)?.score).toEqual(playMatch(1).at(-1)?.state.score);
     expect(secondsUntil(last, isIn("matchEnd"))).toBeCloseTo(LAST_FINAL_PICTURE_TIME, 1);
+
+    // There is no target left that could shorten it or end a pause.
+    const paused = playback.setPaused(last, true);
+    for (const target of ["game", "set", "match"] as const) {
+      expect(playback.fastForwardTo(last, target)).toBe(last);
+      expect(playback.fastForwardTo(paused, target)).toBe(paused);
+    }
+    expect(playback.skipToResult(paused)).toMatchObject({
+      stage: { kind: "matchEnd" },
+      isPaused: false,
+    });
   });
 
   it("does all of it faster while fast-forwarding", () => {

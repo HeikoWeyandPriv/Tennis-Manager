@@ -1,5 +1,5 @@
 import type { MatchState } from "@tennis-manager/engine";
-import { finalScoreText, playerSetGamesText } from "@tennis-manager/match-text";
+import { finalScoreText, playerPointsText, playerSetGamesText } from "@tennis-manager/match-text";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PLAYER_COLORS, TRAIL_COLORS } from "./colors";
@@ -131,7 +131,11 @@ describe("MatchDisplay", () => {
     await pass(LONGER_THAN_A_POINT);
     expect(button("Nächster Punkt")).toBeEnabled();
     expect(button("Pause")).toBeDisabled();
-    expect([scoreRow("Spieler A"), scoreRow("Spieler B")].flat()).toContain("15");
+    const { score } = playMatch(SEED)[0].state;
+    expect(score.points.playerA).not.toBe(score.points.playerB);
+    for (const [player, name] of PLAYERS) {
+      expect(scoreRow(name)).toEqual([playerPointsText(score, player), "0"]);
+    }
     const shown = scenes.length;
     await pass(LONGER_THAN_A_POINT);
     expect(scenes).toHaveLength(shown);
@@ -236,6 +240,11 @@ describe("MatchDisplay", () => {
       await pass(100);
     }
     expect(screen.queryByRole("region", { name: "Endstand" })).toBeNull();
+    for (const target of ["Aufschlagspiel", "Satz", "Match"]) {
+      expect(button(target)).toBeDisabled();
+    }
+    expect(button("Pause")).toBeEnabled();
+    expect(button("Sofort zum Ergebnis")).toBeEnabled();
     expect(columns()).toHaveLength(1 + playMatch(SEED).at(-1)!.state.score.setResults.length);
     await pass(1000);
     expect(screen.getByRole("region", { name: "Endstand" })).toBeInTheDocument();

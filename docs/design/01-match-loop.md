@@ -181,7 +181,7 @@ Die **Tendenzen des Gegners sind nicht sichtbar.** Der Spieler muss sie aus Anim
 
 ### Endstand in M3
 
-Bis es den Ergebnisbildschirm gibt (M9), zeigt M3 am Matchende nur den Endstand. Vorher bleibt das Schlussbild des letzten Punkts kurz frei (Dauer siehe [Balancing](balancing.md#animationstempo), Issue #190), in beiden Ablaufmodi und auch nach dem Vorspulen. Bei „Sofort zum Ergebnis“ erscheint der Endstand gleich. Er zeigt (Issue #188):
+Bis es den Ergebnisbildschirm gibt (M9), zeigt M3 am Matchende nur den Endstand. Vorher bleibt das Schlussbild des letzten Punkts kurz frei (Dauer siehe [Balancing](balancing.md#animationstempo), Issue #190), in beiden Ablaufmodi und auch nach dem Vorspulen. Vorspulen geht dann nicht mehr, Pause und „Sofort zum Ergebnis“ schon. Bei „Sofort zum Ergebnis“ erscheint der Endstand gleich. Er zeigt (Issue #188):
 
 - den **Endstand** in der Form des Textprotokolls aus Sicht des Gewinners, z. B. „B gewinnt 2:0 (6:4, 7:6 (5))“
 - den **Seed**, damit sich das Match im Textprotokoll nachlesen lässt

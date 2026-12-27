@@ -21,8 +21,9 @@ export type FastForwardTarget = "game" | "set" | "match";
 
 /**
  * What is shown right now; `time` is in seconds at normal speed since it began.
- * `ready`: both players wait for the start of the match. `rally`: the point is played.
- * `finalPicture`: the point is over (Schlussbild). `breakNotice`: changeover or set break.
+ * `startScreen`: both players wait for the start of the match (Startbild). `rally`: the point
+ * is played. `finalPicture`: the point is over (Schlussbild). `breakNotice`: changeover or set
+ * break. `matchEnd`: the final score is shown (Endstand).
  */
 export type PlaybackStage =
   | { readonly kind: "startScreen" }
@@ -72,7 +73,10 @@ export function createPlayback(seed: number): MatchPlayback {
   }));
 }
 
-/** The match is started and neither over nor stopped by an error. */
+/**
+ * There is something left to watch: the match is started, its final score is not shown yet and
+ * no error stopped it. This includes the last final picture, when `isMatchOver` is already true.
+ */
 export function isRunning({ stage, error }: MatchPlayback): boolean {
   return stage.kind !== "startScreen" && stage.kind !== "matchEnd" && error === null;
 }
@@ -223,9 +227,14 @@ export function setMode(playback: MatchPlayback, mode: PlaybackMode): MatchPlayb
   return withoutIdlePause({ ...withoutWaiting(playback), mode });
 }
 
+/** Whether there is still a target ahead; after the last point there is none. */
+export function canFastForward(playback: MatchPlayback): boolean {
+  return isRunning(playback) && !isMatchOver(playback);
+}
+
 /** Starts fast-forward or changes its target; also ends a pause. */
 export function fastForwardTo(playback: MatchPlayback, target: FastForwardTarget): MatchPlayback {
-  return isRunning(playback)
+  return canFastForward(playback)
     ? { ...withoutWaiting(playback), fastForward: target, isPaused: false }
     : playback;
 }

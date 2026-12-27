@@ -2,6 +2,7 @@ import { INVALID_SEED_TEXT, parseSeed } from "@tennis-manager/match-text";
 import { useState } from "react";
 import { useStore } from "zustand";
 import {
+  canFastForward,
   isRunning,
   isWaitingForNextPoint,
   type FastForwardTarget,
@@ -101,6 +102,7 @@ function RunningControls({ store }: { readonly store: MatchStore }) {
   const fastForward = useStore(store, (playback) => playback.fastForward);
   const isPaused = useStore(store, (playback) => playback.isPaused);
   const isWaiting = useStore(store, isWaitingForNextPoint);
+  const hasTarget = useStore(store, canFastForward);
   const { actions } = store;
   return (
     <>
@@ -143,6 +145,7 @@ function RunningControls({ store }: { readonly store: MatchStore }) {
             <button
               key={target}
               type="button"
+              disabled={!hasTarget}
               aria-pressed={fastForward === target}
               onClick={() => {
                 actions.fastForwardTo(target);

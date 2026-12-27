@@ -13,44 +13,44 @@ Zusammenfassung des aktuellen Stands. Die Begründungen stehen in den [ADRs](adr
 
 ## Tech-Stack
 
-| Bereich           | Wahl                                                            | ADR                                                                     |
-| ----------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Technologie       | Web-Technik, TypeScript (strikt)                                | [0002](adr/0002-web-technik-mit-typescript.md)                          |
-| Architektur       | Eigenständige, deterministische Engine                          | [0003](adr/0003-trennung-engine-oberflaeche-darstellung.md)             |
-| Struktur          | pnpm-Workspace mit `engine`, `app`, `tools` und `config`        | [0004](adr/0004-projektstruktur-pnpm-workspace.md)                      |
-| Oberfläche        | React, Vite, Zustand                                            | [0005](adr/0005-react-fuer-die-oberflaeche.md)                          |
-| Match-Darstellung | PixiJS                                                          | [0006](adr/0006-pixijs-fuer-die-match-darstellung.md)                   |
-| Persistenz        | IndexedDB (Dexie), Export/Import, versionierte Spielstände      | [0007](adr/0007-persistenz-indexeddb-export-versionierung.md)           |
-| Tests             | Vitest, fast-check, Playwright, ESLint, Prettier                | [0008](adr/0008-teststrategie.md)                                       |
-| Auslieferung      | Statisch, ohne Backend; Art der Auslieferung zurückgestellt     | [0009](adr/0009-statische-anwendung-ohne-backend.md)                    |
-| Arbeitsweise      | Interaktiv mit Skills im Repository, Plan-Freigabe vor dem Code | [0018](adr/0018-interaktive-arbeit-mit-skills-im-repository.md)         |
-| Ereignisse        | Ereignisliste je Punkt für die Darstellung                      | [0012](adr/0012-ereignisliste-schnittstelle-engine-darstellung.md)      |
-| Konfiguration     | Balancing-Werte als typisierte TS-Module in `config/`           | [0013](adr/0013-konfiguration-balancing-werte-als-typisierte-module.md) |
-| Konventionen      | Verbindliche, per Lint und CI geprüfte Code-Konventionen        | [0014](adr/0014-code-konventionen-verbindlich-und-geprueft.md)          |
-| Schnittstelle     | Eine Schritt-Funktion, Eingaben mit Feld `kind`, Match-Zustand  | [0015](adr/0015-engine-schnittstelle-und-spielzustand.md)               |
-| Zufall            | Eigener Zufallsgenerator, 32-Bit-Seed, Teilströme je Zweck      | [0016](adr/0016-zufallsgenerator-seed-und-teilstroeme.md)               |
-| Skripte           | `tsx` führt die Skripte in `tools/` aus                         | [0017](adr/0017-tsx-fuer-die-ausfuehrung-von-skripten.md)               |
-| Netzwerk          | Keine Kommunikation mit Internet oder LLMs, alles im Bundle     | [0019](adr/0019-keine-kommunikation-mit-internet-oder-llms.md)          |
-| Texte             | Paket `match-text` für App und Werkzeuge                        | [0020](adr/0020-paket-match-text-fuer-gemeinsame-texte.md)              |
+| Bereich           | Wahl                                                                   | ADR                                                                     |
+| ----------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Technologie       | Web-Technik, TypeScript (strikt)                                       | [0002](adr/0002-web-technik-mit-typescript.md)                          |
+| Architektur       | Eigenständige, deterministische Engine                                 | [0003](adr/0003-trennung-engine-oberflaeche-darstellung.md)             |
+| Struktur          | pnpm-Workspace mit `engine`, `match-text`, `app`, `tools` und `config` | [0004](adr/0004-projektstruktur-pnpm-workspace.md)                      |
+| Oberfläche        | React, Vite, Zustand                                                   | [0005](adr/0005-react-fuer-die-oberflaeche.md)                          |
+| Match-Darstellung | PixiJS                                                                 | [0006](adr/0006-pixijs-fuer-die-match-darstellung.md)                   |
+| Persistenz        | IndexedDB (Dexie), Export/Import, versionierte Spielstände             | [0007](adr/0007-persistenz-indexeddb-export-versionierung.md)           |
+| Tests             | Vitest, fast-check, Playwright, ESLint, Prettier                       | [0008](adr/0008-teststrategie.md)                                       |
+| Auslieferung      | Statisch, ohne Backend; Art der Auslieferung zurückgestellt            | [0009](adr/0009-statische-anwendung-ohne-backend.md)                    |
+| Arbeitsweise      | Interaktiv mit Skills im Repository, Plan-Freigabe vor dem Code        | [0018](adr/0018-interaktive-arbeit-mit-skills-im-repository.md)         |
+| Ereignisse        | Ereignisliste je Punkt für die Darstellung                             | [0012](adr/0012-ereignisliste-schnittstelle-engine-darstellung.md)      |
+| Konfiguration     | Balancing-Werte als typisierte TS-Module in `config/`                  | [0013](adr/0013-konfiguration-balancing-werte-als-typisierte-module.md) |
+| Konventionen      | Verbindliche, per Lint und CI geprüfte Code-Konventionen               | [0014](adr/0014-code-konventionen-verbindlich-und-geprueft.md)          |
+| Schnittstelle     | Eine Schritt-Funktion, Eingaben mit Feld `kind`, Match-Zustand         | [0015](adr/0015-engine-schnittstelle-und-spielzustand.md)               |
+| Zufall            | Eigener Zufallsgenerator, 32-Bit-Seed, Teilströme je Zweck             | [0016](adr/0016-zufallsgenerator-seed-und-teilstroeme.md)               |
+| Skripte           | `tsx` führt die Skripte in `tools/` aus                                | [0017](adr/0017-tsx-fuer-die-ausfuehrung-von-skripten.md)               |
+| Netzwerk          | Keine Kommunikation mit Internet oder LLMs, alles im Bundle            | [0019](adr/0019-keine-kommunikation-mit-internet-oder-llms.md)          |
+| Texte             | Paket `match-text` für App und Werkzeuge                               | [0020](adr/0020-paket-match-text-fuer-gemeinsame-texte.md)              |
 
 ## Bausteine
 
 ```
 packages/
   engine/      Spiellogik – reines TypeScript, ohne DOM
-  match-text/  deutsche Texte zu Spielstand und Endstand (ADR 0020)
+  match-text/  deutsche Texte zu Spielstand und Endstand, Lesen des Seeds (ADR 0020)
   app/         Oberfläche (React), Match-Darstellung (PixiJS), Persistenz (Dexie)
 config/        Balancing-Werte und Spielervorlagen (typisierte TypeScript-Module, ADR 0013)
 tools/         Hilfsskripte, z. B. Balancing-Simulation
 ```
 
-| Baustein                 | Aufgabe                                                                           | Darf verwenden                                             |
-| ------------------------ | --------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| **Engine**               | Punktsimulation, Match-Loop, Energie, Momentum, Gegner-KI, später Karriere        | nichts aus dem Workspace; keine Browser-APIs               |
-| **Oberfläche**           | Alle Bildschirme, Taktikeinstellung, Changeover                                   | Engine (öffentliche Schnittstelle), `config`, `match-text` |
-| **Match-Darstellung**    | Animiert die Ereignisse der Engine                                                | Engine-Typen und -Ereignisse, Platzmaße der Engine         |
-| **Texte** (`match-text`) | Deutsche Texte zu Spielstand und Endstand, gemeinsam für Oberfläche und Werkzeuge | nur Engine-Typen                                           |
-| **Persistenz**           | Speichern, Laden, Export, Import, Migrationen                                     | serialisierter Spielzustand                                |
+| Baustein                 | Aufgabe                                                                                                           | Darf verwenden                                             |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| **Engine**               | Punktsimulation, Match-Loop, Energie, Momentum, Gegner-KI, später Karriere                                        | nichts aus dem Workspace; keine Browser-APIs               |
+| **Oberfläche**           | Alle Bildschirme, Taktikeinstellung, Changeover                                                                   | Engine (öffentliche Schnittstelle), `config`, `match-text` |
+| **Match-Darstellung**    | Animiert die Ereignisse der Engine                                                                                | Engine-Typen und -Ereignisse, Platzmaße der Engine         |
+| **Texte** (`match-text`) | Deutsche Texte zu Spielstand und Endstand, Lesen eines eingegebenen Seeds, gemeinsam für Oberfläche und Werkzeuge | nur Engine-Typen                                           |
+| **Persistenz**           | Speichern, Laden, Export, Import, Migrationen                                                                     | serialisierter Spielzustand                                |
 
 ### `tools/` und `config/`
 
