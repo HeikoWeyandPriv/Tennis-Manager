@@ -14,7 +14,7 @@ import { rallySkill, serveSkill } from "./shot-skill";
 import { simulatePoint, type PointSituation, type SimulatedPoint } from "./simulate-point";
 import { filterShotTypes } from "./situation-filter";
 import { rallyTarget, serveTarget, targetSideProbabilities } from "./target-choice";
-import { volleyInsteadOf } from "./volley";
+import { airShotInsteadOf } from "./air-shot";
 
 const PLAYERS = { playerA: createTestPlayer(), playerB: createTestPlayer() };
 
@@ -198,8 +198,8 @@ describe("simulatePoint: course", () => {
         expect(event.flightTime).toBeGreaterThan(0);
         expect(event.netSpot === null).toBe(result !== "net");
         expect(event.bouncePoint === null).toBe(result === "net");
-        const isAirShoted = (event.opponentArrival?.volleyPoint ?? null) !== null;
-        expect(event.hasBounced).toBe(result !== "net" && !isAirShoted);
+        const isTakenOutOfTheAir = (event.opponentArrival?.volleyPoint ?? null) !== null;
+        expect(event.hasBounced).toBe(result !== "net" && !isTakenOutOfTheAir);
         expect(event.opponentArrival === null).toBe(!isIn(event));
         if (!isIn(event)) {
           expect(event.namedArea).toBe(result);
@@ -536,7 +536,7 @@ describe("simulatePoint: calculation of every shot", () => {
           const volley =
             kind === "serve"
               ? null
-              : volleyInsteadOf(
+              : airShotInsteadOf(
                   arrivalAt(event.opponentArrival.optimalHitPoint),
                   {
                     shotType: kind,

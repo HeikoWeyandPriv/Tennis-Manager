@@ -1,6 +1,6 @@
 /**
- * Volley point: a player takes the ball out of the air if he reaches it better than after the
- * bounce, for a volley or a smash. See docs/design/02-punktsimulation.md ("Volleypunkt"). No
+ * Ball out of the air (Ball aus der Luft): a player hits a volley or a smash if he reaches the
+ * ball better than after its bounce. See docs/design/02-punktsimulation.md ("Volleypunkt"). No
  * randomness in here.
  */
 import type { Balancing, ShotType } from "../balancing/balancing";
@@ -25,14 +25,14 @@ export type RallyBall = {
 /** The player who races to the ball. */
 export type Runner = Pick<ArrivalSituation, "player" | "courtHalf" | "position">;
 
-/** A ball met out of the air: where, after how many seconds, and how well. */
-export type Volley = {
+/** A ball out of the air: where he meets it, after how many seconds, and how well. */
+export type AirShot = {
   readonly volleyPoint: Coordinate;
   readonly flightTime: number;
   readonly arrival: Arrival;
 };
 
-type VolleyBalancing = Pick<
+type AirShotBalancing = Pick<
   Balancing,
   "arrival" | "ballSpeed" | "movement" | "tallPlayer" | "volley"
 >;
@@ -50,17 +50,17 @@ function isBetter(arrival: Arrival, other: Arrival): boolean {
  * ball is too low, and for a lob also everything before its last piece, where it is too high.
  * `null` if no such place lies on his half.
  */
-export function bestVolley(
+export function bestAirShot(
   ball: RallyBall,
   runner: Runner,
-  balancing: VolleyBalancing,
-): Volley | null {
+  balancing: AirShotBalancing,
+): AirShot | null {
   const { shotType, start, bouncePoint, ballSpeed } = ball;
   const { minDistanceBeforeBounce, maxLobDistanceBeforeBounce } = balancing.volley;
   const wholeWay = distanceBetween(start, bouncePoint);
   const maxDistance = shotType === "lob" ? maxLobDistanceBeforeBounce : wholeWay;
 
-  let best: Volley | null = null;
+  let best: AirShot | null = null;
   // Whole decimeters are as fine as the coordinates.
   for (let distance = minDistanceBeforeBounce; distance <= maxDistance; distance += 1) {
     const share = distance / wholeWay;
@@ -83,19 +83,19 @@ export function bestVolley(
   return best;
 }
 
-/** The volley if the player reaches the ball better there; otherwise he lets it bounce. */
-export function volleyInsteadOf(
+/** The ball out of the air if the player reaches the ball better there; otherwise he lets it bounce. */
+export function airShotInsteadOf(
   afterBounce: Arrival,
   ball: RallyBall,
   runner: Runner,
-  balancing: VolleyBalancing,
-): Volley | null {
+  balancing: AirShotBalancing,
+): AirShot | null {
   // Nothing can be better, so the search is saved; it takes most of the time of a match.
   if (afterBounce.arrivalQuality === MAX_ARRIVAL_QUALITY) {
     return null;
   }
-  const volley = bestVolley(ball, runner, balancing);
-  return volley !== null && volley.arrival.arrivalQuality > afterBounce.arrivalQuality
-    ? volley
+  const airShot = bestAirShot(ball, runner, balancing);
+  return airShot !== null && airShot.arrival.arrivalQuality > afterBounce.arrivalQuality
+    ? airShot
     : null;
 }

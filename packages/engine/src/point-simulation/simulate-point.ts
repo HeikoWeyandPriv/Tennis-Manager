@@ -41,7 +41,7 @@ import {
   type ShotIntermediateValues,
 } from "./shot-event";
 import { rallySkill, serveSkill } from "./shot-skill";
-import { volleyInsteadOf, type Runner } from "./volley";
+import { airShotInsteadOf, type Runner } from "./air-shot";
 
 /** Everything a point starts with. */
 export type PointSituation = {
@@ -258,20 +258,20 @@ function followBall(
     balancing,
   );
   // By the rules of tennis a serve has to bounce, so the return never comes out of the air.
-  const volley =
+  const airShot =
     shot.kind === "serve"
       ? null
-      : volleyInsteadOf(
+      : airShotInsteadOf(
           afterBounce,
           { shotType: shot.shotType, start: contactPoint, bouncePoint, ballSpeed },
           runner,
           balancing,
         );
   const approach: Approach = {
-    arrival: volley?.arrival ?? afterBounce,
-    contactPoint: volley?.volleyPoint ?? hitPoint,
-    flightTime: volley?.flightTime ?? timeAfterBounce,
-    airShotType: volley === null ? null : flightKind === "lob" ? "smash" : "volley",
+    arrival: airShot?.arrival ?? afterBounce,
+    contactPoint: airShot?.volleyPoint ?? hitPoint,
+    flightTime: airShot?.flightTime ?? timeAfterBounce,
+    airShotType: airShot === null ? null : flightKind === "lob" ? "smash" : "volley",
   };
   const { movements, rngStream: nextStream } = moveBoth(
     prepared,
@@ -289,7 +289,7 @@ function followBall(
       flightTime: approach.flightTime,
       opponentArrival: {
         optimalHitPoint: hitPoint,
-        volleyPoint: volley?.volleyPoint ?? null,
+        volleyPoint: airShot?.volleyPoint ?? null,
         arrivalBand: arrivalBand(approach.arrival.arrivalQuality, balancing),
       },
       movements,

@@ -347,6 +347,8 @@ Startwerte für das Netzspiel (siehe [02 Punktsimulation](02-punktsimulation.md#
 
 Netzspiel 80 gegen 20 bei sonst gleichen Spielern bringt rund 53 % der Matches bei 5 % Häufigkeit, kaum mehr als der Zufall, und rund 65 % bei 50 % (je drei Läufe mit 600 Matches).
 
+In dieser Messung zählt ein Lob aus der Luft noch als Volley.
+
 **Messung mit Issue #202** (zwei neutrale Testspieler, je 600 Matches):
 
 | Häufigkeit der Netzangriffe | Schmetterbälle je Match | Matches mit Schmetterball | Punkt gewonnen, wer schmettert | Punkt gewonnen, wer gegen einen Netzspieler lobbt |
@@ -356,7 +358,7 @@ Netzspiel 80 gegen 20 bei sonst gleichen Spielern bringt rund 53 % der Matches b
 | 25 %                        | 1,8                     | 83 %                      | 92 %                           | 9 %                                               |
 | 50 %                        | 2,7                     | 94 %                      | 89 %                           | 11 %                                              |
 
-Netzspieler heißt hier: höchstens 64 dm vom Netz. Der Schmetterball ist damit sehr stark und der Lob gegen Netzspieler kaum lohnend; ob das so bleibt, klärt Issue #212. Netzspiel 80 gegen 20 bringt weiter rund 55 % der Matches bei 5 % Häufigkeit und rund 64 % bei 50 % (je drei Läufe mit 600 Matches).
+Netzspieler heißt hier: höchstens 64 dm vom Netz. Gezählt sind nur Lobs, die im Feld landen; bei 5 % sind das nur 162 Lobs, der Wert ist deshalb unsicher (etwa 3 bis 10 %). Bei 50 % gewinnt der Lob gegen Gegner bis 40 dm vor dem Netz 24 % der Punkte (79 Lobs), zwischen 41 und 64 dm nur 9 % (485 Lobs). Der Schmetterball ist damit sehr stark und der Lob gegen Netzspieler kaum lohnend; ob das so bleibt, klärt Issue #212. Netzspiel 80 gegen 20 bringt weiter rund 55 % der Matches bei 5 % Häufigkeit und rund 64 % bei 50 % (je drei Läufe mit 600 Matches).
 
 ## Belag
 

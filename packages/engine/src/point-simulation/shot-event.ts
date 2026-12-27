@@ -61,7 +61,7 @@ export type ShotEvent = {
   readonly flightTime: number;
   readonly result: BounceResult;
   readonly namedArea: NamedArea;
-  /** `null` for a net ball. If the opponent volleys, where the ball would have bounced. */
+  /** `null` for a net ball. If the opponent takes the ball out of the air, where it would have bounced. */
   readonly bouncePoint: Coordinate | null;
   /** False for a net ball and for a ball that the opponent takes out of the air. */
   readonly hasBounced: boolean;
