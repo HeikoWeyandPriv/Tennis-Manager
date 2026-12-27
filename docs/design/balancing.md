@@ -162,7 +162,7 @@ Neutrale Voreinstellung der Taktik-Regler (siehe [04 Taktik](04-taktik.md#standa
 | Aufschlagmix 2. Aufschlag | Power 0 % · Kick 60 % · Slice 40 %                          |
 | Zielseite                 | ausgewogen (50:50)                                          |
 | Risiko                    | mittel; beim 2. Aufschlag sicher                            |
-| Grundlinie ↔ Netz         | keine Netzangriffe                                          |
+| Grundlinie ↔ Netz         | Netzangriff nach 25 % der kurzen Bälle (Issue #106)         |
 
 In der Rallye verschiebt der [Situationsfilter](#situationsfilter) den Schlagmix. In der Überschlagssimulation spielen zwei Durchschnittsprofis danach rund 56 % Topspin, 23 % Slice, 13 % Power, 7 % Lob und 2 % Stop.
 
@@ -220,6 +220,24 @@ Startwerte für die Zielwahl und die Zuschläge bei schlechter Ankunft (siehe [0
 | Ankunftsqualität  | fast 0    | 20        | 50   | 75  | 100 |
 | ----------------- | --------- | --------- | ---- | --- | --- |
 | Fehler pro Schlag | rund 73 % | rund 37 % | 14 % | 7 % | 6 % |
+
+## Netzspiel
+
+Startwerte für das Netzspiel (siehe [02 Punktsimulation](02-punktsimulation.md#netzspiel), Issue #106). Nicht simuliert; alles Platzhalter, die über den Massentest (Issue #43) justiert werden.
+
+| Parameter                                          | Platzhalter                                          | Anmerkung                                  |
+| -------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------ |
+| Kurzer Ball                                        | Treffpunkt höchstens 119 dm vom Netz, Ankunft bequem | vor der Grundlinie oder genau auf ihr      |
+| Häufigkeit des Netzangriffs                        | 25 % der kurzen Bälle                                | Teil der [Standardtaktik](#standardtaktik) |
+| Immer vorne bleiben                                | Treffpunkt weniger als 64 dm vom Netz                | vor der Aufschlaglinie                     |
+| Netzposition                                       | `x = 0`, 30 dm vom Netz                              |                                            |
+| Geschwindigkeit Volley (sicher → aggressiv)        | 18 → 26 m/s                                          | linear wie bei den anderen Schlagtypen     |
+| Geschwindigkeit Schmetterball (sicher → aggressiv) | 32 → 42 m/s                                          |                                            |
+| Taktische Tiefe                                    | Grundlinie minus Linienabstand                       | wie Power                                  |
+| Sicherheitstiefe                                   | 91 dm                                                | wie Power                                  |
+| Flugprofil: Abstand Aufsetzpunkt → Schlagort       | Volley 20 dm · Schmetterball 40 dm                   |                                            |
+
+**Messung vor M4** (zwei neutrale Testspieler, 100 Matches): In 13 % der Punkte kommt mindestens ein kurzer Ball vor. Bei 25 % Häufigkeit sind das rund 3 % der Punkte mit Netzangriff, etwa 5 je Match.
 
 ## Belag
 

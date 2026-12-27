@@ -70,7 +70,7 @@ Festgelegt in Issue #50, neu geordnet in Issue #182. Leitidee: **erst sehen, dan
 | M1 Engine-Kern           | Zählung, Wichtigkeit und Changeover-Auslöser, Zustand, Zufall mit Seed                                                                                               | –                                                              | – (erledigt)           |
 | M2 Simulation als Text   | Schlagauflösung mit Rechenmodell, Koordinaten, Zielpunkt und Situationsfilter; Spielerstruktur; Ballwechsel, Aufschlagspiel, Satz und ganzes Match als Textprotokoll | Ein Match als Protokoll lesen                                  | –                      |
 | M3 Match ansehen         | Platz, einfache Figuren, Ball mit Spur, Spielstand, Durchlaufen oder Punkt für Punkt, Vorspulen, Pause; Versuch, das Spiel als Programm zu verpacken                 | Ein ganzes Match in der Draufsicht verfolgen                   | – (geklärt in #188)    |
-| M4 Netzspiel             | Volley und Schmetterball                                                                                                                                             | Angriffe am Netz sehen                                         | #106                   |
+| M4 Netzspiel             | Netzangriff nach kurzen Bällen, Volley und Schmetterball                                                                                                             | Angriffe am Netz sehen                                         | – (geklärt in #106)    |
 | M5 Erstes Balancing      | Massentest, Zielgrößen, Plausibilitätsprüfung, Ausgleich der Archetypen                                                                                              | Glaubwürdige Matches zwischen verschiedenen Spielertypen sehen | #43, #109              |
 | M6 Taktik                | Tendenzen, Regler und Statistik beim Changeover, Konter-Dynamik                                                                                                      | Zum ersten Mal selbst eingreifen                               | #45, #47, #144         |
 | M7 Dynamik               | Energie, Momentum, Druck                                                                                                                                             | Ermüdung, Lauf und Nervosität spüren                           | #38, #44, #105         |
@@ -90,6 +90,14 @@ Der Umfang ist in Issue #188 festgelegt: Bedienung und Endstand in [01 Match-Loo
 
 Es spielen zwei neutrale Spieler mit der [Standardtaktik](04-taktik.md#standardtaktik). Die Figuren bewegen sich und schwingen beim Treffen kurz; Laufen und Ausholen als eigene Phasen folgen in M8. Menüs, Spielerauswahl und Taktik gehören nicht zu M3.
 
+**M4 im Detail:** Spieler rücken nach kurzen Bällen ans Netz und punkten dort mit Volley oder Schmetterball, oder sie werden passiert oder überlobbt. Die Regeln stehen in [02 Punktsimulation](02-punktsimulation.md#netzspiel) (Issue #106).
+
+1. **Vorrücken ans Netz:** Netzangriff und Netzposition in der Engine, geprüft mit Tests. Im Spiel bleibt der Netzangriff noch ausgeschaltet, Matches bleiben unverändert.
+2. **Volley:** mit Textprotokoll und Bild. Damit wird der Netzangriff eingeschaltet.
+3. **Schmetterball:** mit Textprotokoll und Bild.
+
+Abgenommen wird über Textprotokolle und Zusehen; gemessen wird die Wirkung des Attributs Netzspiel in M5. Nicht zu M4 gehören Serve-and-Volley und der Regler (M6), Energiekosten (M7), Einblendungen (M8), ein Stoppvolley und eine eigene Zielwahl für Passierschläge.
+
 **Zuordnung alt zu neu:** Issues, Kommentare und Einträge im [Entscheidungslog](entscheidungslog.md) von vor Issue #182 benutzen die alten Nummern.
 
 | Alt                               | Neu                                                                                  |
@@ -104,6 +112,6 @@ Es spielen zwei neutrale Spieler mit der [Standardtaktik](04-taktik.md#standardt
 | M7 Balancing                      | M11                                                                                  |
 | M8 Hosting                        | M12                                                                                  |
 
-Stand der Voraussetzungen: Bereits geschlossen und damit keine Voraussetzung mehr sind #7, #9, #11, #14, #15, #34, #42, #51, #104, #107, #108, #110, #111, #139, #140, #145, #147, #155 und #161.
+Stand der Voraussetzungen: Bereits geschlossen und damit keine Voraussetzung mehr sind #7, #9, #11, #14, #15, #34, #42, #51, #104, #107, #108, #110, #111, #139, #140, #145, #147, #155 und #161. Mit der Übernahme von #106 ist auch M4 geklärt.
 
 **Freigabe von Code-Issues:** Code-Issues eines Meilensteins entstehen, sobald **alle** seine Voraussetzungen entschieden und in die Dokumentation übernommen sind **und** der Projektinhaber das Issue zur Umsetzung freigibt; die Abnahme des Vorgänger-Meilensteins ist dafür eine Empfehlung, keine Sperre (CLAUDE.md, Regel 10 regelt das Schließen von Issues). Es gibt keine globale Design-Phase mehr. Entscheidungen späterer Meilensteine dürfen parallel geklärt werden, solange frühere Meilensteine gebaut werden.

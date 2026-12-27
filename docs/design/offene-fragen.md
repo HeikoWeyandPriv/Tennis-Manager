@@ -17,7 +17,8 @@
 - **Extremer Schlagmix:** Steht ein Schlagtyp auf 100 %, bleibt der Situationsfilter wirkungslos, weil auf 100 % hochgerechnet wird. Wie damit umgegangen wird, klärt Issue #45.
 - **Cross-Tendenz und Körperaufschlag:** Ob es einen Regler für Cross-Duelle und einen Aufschlag auf den Körper gibt, klärt Issue #45.
 - **Konter-Dynamik:** Ob und wie Konter-Beziehungen zwischen Schlagtypen (und der Rückhandtyp gegen hohen Topspin) wirken. Issue #144.
-- **Kontaktpunkt beim Volley:** Wo ein Ball vor dem Aufsetzen getroffen wird. Issue #106.
+- **Passierschlag:** Braucht er eine eigene Zielwahl, z. B. näher an die Seitenlinie oder flach vor die Füße? Zu beurteilen beim Zusehen in M4 (Issue #106).
+- **Erreichbarkeit von Stopps:** Ein Stop im Feld wird bisher praktisch nie erreicht. Issue #198.
 - **Slice-Ablenkung:** In welche Richtung und wie stark ein Slice nach dem Aufsetzen abweicht. Vorerst ist sie null (Issue #161).
 - **Umfang von Energie und Momentum im MVP:** Das Konzept ist vollständig beschrieben. Welche Teile (Abklingen, abnehmender Zuwachs, Comeback-Ausschläge, abgestufte Ausschläge, schwächere Regeneration bei langen Matches) im MVP aktiv sind, wird später entschieden.
 
