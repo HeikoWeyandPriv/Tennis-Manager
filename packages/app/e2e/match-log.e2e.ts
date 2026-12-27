@@ -28,22 +28,26 @@ async function useFastClock(page: Page): Promise<void> {
 
 type Moment = {
   readonly entries: number;
+  readonly lines: number;
   readonly scrollTop: number;
-  /** Pixels of the latest line below the visible part of the list. */
-  readonly hidden: number;
+  /** Whether the line below the title of the latest point can be read completely. */
+  readonly isLatestVisible: boolean;
 };
 
-/** Notes the place of the latest line after every change of the list. */
-async function recordScrolling(page: Page): Promise<() => Promise<readonly Moment[]>> {
+/** Notes after every change of the list whether its latest line can be seen. */
+async function recordChanges(page: Page): Promise<() => Promise<readonly Moment[]>> {
   const moments = await entries(page).evaluateHandle((list) => {
     const seen: Moment[] = [];
     new MutationObserver(() => {
-      const line = list.querySelector("li:first-child > :last-child > :last-child");
-      const bottom = line?.getBoundingClientRect().bottom ?? 0;
+      const lines = list.querySelectorAll("li:first-child > :last-child > *");
+      const box = (lines[1] ?? lines[0])?.getBoundingClientRect();
+      const visible = list.getBoundingClientRect();
       seen.push({
         entries: list.children.length,
+        lines: lines.length,
         scrollTop: list.scrollTop,
-        hidden: bottom - list.getBoundingClientRect().bottom,
+        isLatestVisible:
+          box !== undefined && box.top >= visible.top - 1 && box.bottom <= visible.bottom + 1,
       });
     }).observe(list, { childList: true, subtree: true, characterData: true });
     return seen;
@@ -138,9 +142,7 @@ test("no line of a point is wrapped in the short form", async ({ page }) => {
   }
 });
 
-test("the match log follows a long rally and starts the next point at the top", async ({
-  page,
-}) => {
+test("the latest shot of a long rally is visible without scrolling", async ({ page }) => {
   // The first point of this match has 14 shots; changes with the balancing values.
   const LONG_RALLY_SEED = 9;
   await page.setViewportSize({ width: 1366, height: 650 });
@@ -149,52 +151,57 @@ test("the match log follows a long rally and starts the next point at the top", 
   await page.getByRole("button", { name: "Textprotokoll einblenden" }).click();
   await page.getByRole("radio", { name: "Voll" }).click();
   await chooseSeed(page, LONG_RALLY_SEED);
-  const moments = await recordScrolling(page);
+  const moments = await recordChanges(page);
   await page.getByRole("button", { name: "Punkt für Punkt" }).click();
   const next = page.getByRole("button", { name: "Nächster Punkt" });
   await expect(next).toBeEnabled({ timeout: 60_000 });
-  const firstPoint = await moments();
-  expect(Math.max(...firstPoint.map(({ hidden }) => hidden))).toBeLessThanOrEqual(2);
-  expect(firstPoint.at(-1)?.scrollTop).toBeGreaterThan(100);
-
   await next.click();
   await expect(next).toBeEnabled({ timeout: 60_000 });
-  const secondPoint = (await moments()).slice(firstPoint.length);
-  expect(secondPoint[0]).toMatchObject({ entries: 2, scrollTop: 0 });
-  expect(Math.max(...secondPoint.map(({ hidden }) => hidden))).toBeLessThanOrEqual(2);
+
+  const seen = await moments();
+  expect(Math.max(...seen.map(({ lines }) => lines))).toBeGreaterThan(14);
+  expect(seen.at(-1)?.entries).toBe(2);
+  expect(
+    seen.filter(({ isLatestVisible, scrollTop }) => !isLatestVisible || scrollTop > 0),
+  ).toEqual([]);
 });
 
-test("the match log keeps the place of a reader until he comes back", async ({ page }) => {
+test("the match log keeps the place of a reader, also within the running point", async ({
+  page,
+}) => {
   await useFastClock(page);
+  await page.setViewportSize({ width: 1366, height: 650 });
   await openMatch(page);
   await page.getByRole("button", { name: "Textprotokoll einblenden" }).click();
   await page.getByRole("radio", { name: "Voll" }).click();
   await chooseSeed(page, 9);
   await page.getByRole("button", { name: "Punkt für Punkt" }).click();
-  const next = page.getByRole("button", { name: "Nächster Punkt" });
-  const playPoint = async (): Promise<void> => {
-    await next.click();
-    await expect(next).toBeEnabled({ timeout: 60_000 });
-  };
-  await expect(next).toBeEnabled({ timeout: 60_000 });
-  for (let point = 0; point < 4; point += 1) {
-    await playPoint();
-  }
   const list = entries(page);
-  const items = list.getByRole("listitem");
+  // The serve is the lowest line of the running point.
+  const serve = list.getByRole("listitem").last().locator(".log-line").last();
+  await expect
+    .poll(() => list.locator(".log-line").count(), { intervals: [10], timeout: 60_000 })
+    .toBeGreaterThan(8);
+  await page.getByRole("button", { name: "Pause" }).click();
   await list.evaluate((element) => {
     element.scrollTop = element.scrollHeight;
   });
-  const firstPoint = items.last();
-  const place = await firstPoint.boundingBox();
-  await playPoint();
+  const lines = await list.locator(".log-line").count();
+  const place = await serve.boundingBox();
+  await page.getByRole("button", { name: "Weiter" }).click();
+  const next = page.getByRole("button", { name: "Nächster Punkt" });
+  await expect(next).toBeEnabled({ timeout: 60_000 });
+  await next.click();
+  await expect(next).toBeEnabled({ timeout: 60_000 });
+  expect(await list.locator(".log-line").count()).toBeGreaterThan(lines);
   // The browser scrolls in whole pixels, so a rest of less than a line is fine.
-  const moved = ((await firstPoint.boundingBox())?.y ?? NaN) - (place?.y ?? NaN);
+  const moved = ((await serve.boundingBox())?.y ?? NaN) - (place?.y ?? NaN);
   expect(Math.abs(moved)).toBeLessThan(5);
 
   await list.evaluate((element) => {
     element.scrollTop = 0;
   });
-  await playPoint();
-  await expect(items.first().locator(".log-line").last()).toBeInViewport({ ratio: 1 });
+  await next.click();
+  await expect(next).toBeEnabled({ timeout: 60_000 });
+  expect(await list.evaluate((element) => element.scrollTop)).toBe(0);
 });

@@ -53,14 +53,14 @@ Festgelegt in Issue #194 und #196. Auf Wunsch zeigt eine Box das Textprotokoll d
 - **Legende:** Solange das Protokoll zu sehen ist, ist die Legende der Ballspur ausgeblendet. Für beides reicht die Höhe auf kleinen Bildschirmen nicht.
 - **Detailtiefe:** umschaltbar oben in der Box zwischen **Kurz** (Voreinstellung) und **Voll**. Der Wechsel wirkt sofort auf alle Punkte. Markierungen sind in beiden Formen gleich.
   - **Kurz:** je Schlag eine Zeile ohne Umbruch, z. B. „2 B: Topspin, A erreicht bequem“ oder „4 B: Topspin, Netz“. Die erste Zeile eines Punkts nennt Nummer, Spielstand und Aufschläger, die letzte den Gewinner, das Punktende und den neuen Spielstand.
-  - **Voll:** nach dem Punktende Wort für Wort wie `match-log` ohne Zusatzoptionen. Lange Zeilen werden eingerückt umbrochen.
-- **Reihenfolge:** Der neueste Punkt steht oben, seine Schläge laufen von oben nach unten. Markierungen (Game, Satz, Changeover, Satzpause, Matchende) stehen über ihrem Punkt. Die Kopfzeile mit Seed und erstem Aufschläger bleibt über der Liste stehen.
+  - **Voll:** nach dem Punktende jede Zeile Wort für Wort wie in `match-log` ohne Zusatzoptionen. Lange Zeilen werden eingerückt umbrochen.
+- **Reihenfolge:** Das Neueste steht oben, bei den Punkten wie bei den Schlägen. Die erste Zeile eines Punkts bleibt als Überschrift über seinen Schlägen, darunter folgen die letzte Zeile und die Schläge vom letzten bis zum Aufschlag. Markierungen (Game, Satz, Changeover, Satzpause, Matchende) stehen über ihrem Punkt. Die Kopfzeile mit Seed und erstem Aufschläger bleibt über der Liste stehen.
 - **Mitlaufen:** Der laufende Punkt wächst mit dem Bild, nach derselben Uhr. Das Protokoll verrät dabei nichts, was auf dem Platz noch nicht zu sehen war:
   - Die erste Zeile erscheint, wenn beide Spieler zum Aufschlag bereitstehen, aber noch nicht auf dem Startbild.
   - Wird der Ball getroffen, erscheint der Schlag, in der vollen Form mit Geschwindigkeit.
   - Ist der Ball angekommen, kommen Ankunft des Gegners oder Fehler dazu, in der vollen Form auch der Zielbereich. Die Nummer eines Aufschlags erscheint erst jetzt, weil ein Aufschlagfehler keine hat.
   - Die letzte Zeile und die Markierungen kommen mit dem Schlussbild, zusammen mit dem neuen Spielstand.
-- **Scrollen:** Ganz oben steht immer der neueste Punkt. Passt er nicht ganz in die Box, scrollt sie so weit mit, dass der aktuelle Schlag sichtbar bleibt. Der nächste Punkt beginnt wieder oben. Wer selbst wegscrollt, behält seine Stelle, bis er zum aktuellen Schlag oder ganz nach oben zurückkehrt. Nach dem Aus- und Wiedereinblenden steht wieder der neueste Punkt oben.
+- **Scrollen:** Ganz oben sind immer der neueste Punkt und sein aktueller Schlag zu sehen. Wer nach unten gescrollt hat, behält seine Stelle, wenn etwas dazukommt. Nach dem Aus- und Wiedereinblenden steht wieder der neueste Punkt oben.
 
 ### Ergänzung in M4: Netzspiel
 

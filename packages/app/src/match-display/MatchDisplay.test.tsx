@@ -97,6 +97,12 @@ const linesIn = (element: HTMLElement): (string | null)[] =>
 /** The lines of every shown entry, from top to bottom. */
 const logEntries = (): (string | null)[][] => within(log()).queryAllByRole("listitem").map(linesIn);
 
+/** The title of a point, then its other lines, the latest one first. */
+const latestFirst = ([title = "", ...others]: readonly string[]): string[] => [
+  title,
+  ...others.reverse(),
+];
+
 /** The entries that belong to the first points of a match, the latest one first. */
 const expectedEntries = (
   seed: number,
@@ -107,7 +113,10 @@ const expectedEntries = (
     .slice(0, count)
     .map((point, index) => {
       const loggedPoint = { ...point, number: index + 1 };
-      return [...markerLines(loggedPoint, false), ...pointLines(loggedPoint, detail, null)];
+      return [
+        ...markerLines(loggedPoint, false),
+        ...latestFirst(pointLines(loggedPoint, detail, null)),
+      ];
     })
     .reverse();
 
@@ -406,6 +415,11 @@ describe("MatchDisplay", () => {
         ) + 1;
       expect(entry).toHaveLength(1 + numberOfHits);
       expect(entry.join()).not.toContain("Punkt für");
+      // The latest shot stands directly below the title.
+      const hitters = first.timeline.shots.slice(0, numberOfHits).map(({ event }) => event);
+      expect(entry.slice(1).map((line) => /([AB]): /.exec(line ?? "")?.[1])).toEqual(
+        hitters.reverse().map(({ hittingPlayer }) => (hittingPlayer === "playerA" ? "A" : "B")),
+      );
       seen.add(numberOfHits);
       await pass(50);
     }
