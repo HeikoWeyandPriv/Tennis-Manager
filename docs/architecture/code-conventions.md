@@ -47,6 +47,7 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Belag                   | `surface`            |
 | Breakball               | `breakPoint`         |
 | Changeover              | `changeover`         |
+| Detailtiefe             | `detail`             |
 | Doppelfehler            | `doubleFault`        |
 | Drehbuch                | `scenario`           |
 | Eignung                 | `suitability`        |
@@ -111,6 +112,7 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Punkt (Spielstand)      | `point`              |
 | Punkt simulieren        | `simulatePoint`      |
 | Punktende               | `pointEnding`        |
+| Punktfortschritt        | `pointProgress`      |
 | Punktsimulation         | `pointSimulation`    |
 | Rallye                  | `rally`              |
 | Reaktionszeit           | `reactionTime`       |

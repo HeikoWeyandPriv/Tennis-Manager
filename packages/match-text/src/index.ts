@@ -6,8 +6,11 @@ export {
   formatPoint,
   markerLines,
   matchLogHeader,
+  pointLines,
   type LoggedPoint,
+  type MatchLogDetail,
   type PointLogOptions,
+  type PointProgress,
 } from "./match-log";
 export {
   countPairText,

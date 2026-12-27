@@ -1,11 +1,12 @@
 import type { MatchState } from "@tennis-manager/engine";
 import {
   finalScoreText,
-  formatPoint,
   markerLines,
   matchLogHeader,
   playerPointsText,
   playerSetGamesText,
+  pointLines,
+  type MatchLogDetail,
 } from "@tennis-manager/match-text";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -14,7 +15,7 @@ import { createCourtView, type CourtView } from "./court-view";
 import { MatchDisplay } from "./MatchDisplay";
 import type * as PlayedPointModule from "./played-point";
 import { playNextPoint } from "./played-point";
-import type { Scene } from "./point-timeline";
+import { trailShotType, type Scene } from "./point-timeline";
 import { playMatch } from "./test-match";
 
 // jsdom has no WebGL; the scenes handed to the picture are what counts here.
@@ -96,16 +97,32 @@ const linesIn = (element: HTMLElement): (string | null)[] =>
 /** The lines of every shown entry, from top to bottom. */
 const logEntries = (): (string | null)[][] => within(log()).queryAllByRole("listitem").map(linesIn);
 
+/** The title of a point, then its other lines, the latest one first. */
+const latestFirst = ([title = "", ...others]: readonly string[]): string[] => [
+  title,
+  ...others.reverse(),
+];
+
 /** The entries that belong to the first points of a match, the latest one first. */
-const expectedEntries = (seed: number, count = Infinity): string[][] =>
+const expectedEntries = (
+  seed: number,
+  count = Infinity,
+  detail: MatchLogDetail = "short",
+): string[][] =>
   playMatch(seed)
     .slice(0, count)
     .map((point, index) => {
       const loggedPoint = { ...point, number: index + 1 };
-      const text = formatPoint(loggedPoint, { withShots: true, withCoordinates: false });
-      return [...markerLines(loggedPoint, false), ...text.split("\n")];
+      return [
+        ...markerLines(loggedPoint, false),
+        ...latestFirst(pointLines(loggedPoint, detail, null)),
+      ];
     })
     .reverse();
+
+const chooseDetail = (name: string): void => {
+  fireEvent.click(screen.getByRole("radio", { name }));
+};
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame", "performance"] });
@@ -376,21 +393,80 @@ describe("MatchDisplay", () => {
     expect(screen.getByRole("region", { name: "Farben der Ballspur" })).toBeInTheDocument();
   });
 
-  it("adds a point to the log when it is over, together with the score", async () => {
+  it("lets the running point grow with the picture and ends it with the score", async () => {
     await renderMatch();
     click(SHOW_LOG);
     click("Punkt für Punkt");
+    const [first] = playMatch(SEED);
     const hasNewScore = (): boolean =>
       [scoreRow("Spieler A"), scoreRow("Spieler B")].flat().includes("15");
+    const seen = new Set<number>();
     while (!hasNewScore()) {
-      expect(logEntries()).toEqual([]);
+      const [entry = [], ...others] = logEntries();
+      expect(others).toEqual([]);
+      // As many shots as the picture has shown, and never the last line of the point.
+      // Both serves start at the same place, but their trails have different colors.
+      const trail = scenes.at(-1)?.trails.at(-1);
+      const numberOfHits =
+        first.timeline.shots.findIndex(
+          ({ event }) =>
+            trailShotType(event) === trail?.shotType &&
+            JSON.stringify(event.contactPoint) === JSON.stringify(trail.points[0]),
+        ) + 1;
+      expect(entry).toHaveLength(1 + numberOfHits);
+      expect(entry.join()).not.toContain("Punkt für");
+      // The latest shot stands directly below the title.
+      const hitters = first.timeline.shots.slice(0, numberOfHits).map(({ event }) => event);
+      expect(entry.slice(1).map((line) => /([AB]): /.exec(line ?? "")?.[1])).toEqual(
+        hitters.reverse().map(({ hittingPlayer }) => (hittingPlayer === "playerA" ? "A" : "B")),
+      );
+      seen.add(numberOfHits);
+      await pass(50);
+    }
+    expect(seen.size).toBe(first.timeline.shots.length + 1);
+    expect(logEntries()).toEqual(expectedEntries(SEED, 1));
+  });
+
+  it("shows what ended with a point only with the final picture", async () => {
+    await renderMatch();
+    click(SHOW_LOG);
+    click("Durchlaufen");
+    click("Aufschlagspiel");
+    const gameEnd = playMatch(SEED).findIndex(({ endsGame }) => endsGame) + 1;
+    const games = (): (string | null | undefined)[] => PLAYERS.map(([, name]) => scoreRow(name)[1]);
+    const region = log();
+    while (region.querySelectorAll("li").length < gameEnd) {
+      expect(region.querySelector(".markers")).toBeNull();
       await pass(100);
     }
-    expect(logEntries()).toEqual(expectedEntries(SEED, 1));
+    // The last point of the game is running now; neither log nor score tell how it ends.
+    let steps = 0;
+    while (!region.textContent.includes("GAME")) {
+      expect(region.querySelector(".markers")).toBeNull();
+      expect(games()).toEqual(["0", "0"]);
+      await pass(100);
+      steps += 1;
+    }
+    expect(steps).toBeGreaterThan(3);
+    expect(games()).toContain("1");
+    expect(logEntries()).toEqual(expectedEntries(SEED, gameEnd));
+    expect(logEntries()[0]?.slice(0, 2)).toEqual([
+      expect.stringMatching(/^>>> GAME/),
+      expect.stringMatching(/^--- CHANGEOVER/),
+    ]);
+  });
+
+  it("shows the running point also if the log is opened during it", async () => {
+    await renderMatch();
+    click("Punkt für Punkt");
     await pass(LONGER_THAN_A_POINT);
     click("Nächster Punkt");
     await pass(1500);
     expect(scenes.at(-1)?.trails).toHaveLength(1);
+    click(SHOW_LOG);
+    const [running, ...others] = logEntries();
+    expect(others).toEqual(expectedEntries(SEED, 1));
+    expect(running).toHaveLength(2);
     // Hidden and shown again during the rally, which goes on meanwhile.
     click(HIDE_LOG);
     expect(screen.queryByRole("region", { name: "Textprotokoll" })).toBeNull();
@@ -398,9 +474,54 @@ describe("MatchDisplay", () => {
     await pass(100);
     expect(scenes.length).toBeGreaterThan(shown);
     click(SHOW_LOG);
-    expect(logEntries()).toEqual(expectedEntries(SEED, 1));
+    expect(logEntries()).toHaveLength(2);
     await pass(LONGER_THAN_A_POINT);
     expect(logEntries()).toEqual(expectedEntries(SEED, 2));
+  });
+
+  it("switches the detail of the whole log at any time and keeps it for the next match", async () => {
+    await renderMatch();
+    click(SHOW_LOG);
+    expect(screen.getByRole("radio", { name: "Kurz" })).toBeChecked();
+    // On the start screen it already counts for the match to come.
+    chooseDetail("Voll");
+    click("Punkt für Punkt");
+    await pass(1500);
+    expect(logEntries()[0]?.[1]).toContain(" km/h");
+    await pass(LONGER_THAN_A_POINT);
+    expect(logEntries()).toEqual(expectedEntries(SEED, 1, "full"));
+    chooseDetail("Kurz");
+    expect(logEntries()).toEqual(expectedEntries(SEED, 1));
+
+    // During the rally, which goes on meanwhile, and while paused.
+    click("Nächster Punkt");
+    await pass(1500);
+    for (const isPaused of [false, true]) {
+      if (isPaused) {
+        click("Pause");
+      }
+      expect(logEntries()[0]?.[1]).not.toContain("km/h");
+      chooseDetail("Voll");
+      const [running, ...others] = logEntries();
+      expect(running?.[1]).toContain(" km/h");
+      expect(others).toEqual(expectedEntries(SEED, 1, "full"));
+      chooseDetail("Kurz");
+      expect(logEntries()[1]).toEqual(expectedEntries(SEED, 1)[0]);
+    }
+
+    chooseDetail("Voll");
+    click("Sofort zum Ergebnis");
+    expect(logEntries()).toEqual(expectedEntries(SEED, Infinity, "full"));
+    chooseDetail("Kurz");
+    expect(logEntries()).toEqual(expectedEntries(SEED));
+    chooseDetail("Voll");
+    click(HIDE_LOG);
+    click("Neues Match");
+    click(SHOW_LOG);
+    expect(screen.getByRole("radio", { name: "Voll" })).toBeChecked();
+    click("Durchlaufen");
+    click("Sofort zum Ergebnis");
+    expect(logEntries()).toEqual(expectedEntries(SEED, Infinity, "full"));
   });
 
   it("shows all earlier points in the log if it is opened late, also while paused", async () => {
