@@ -86,11 +86,30 @@ Die Logik berechnet **immer** jeden Punkt vollständig. Der Ansichtsmodus entsch
 
 Der Modus soll **während des Matches wechselbar** sein – spannt sich ein Satz zu, will man wieder jeden Punkt sehen.
 
+### Ablaufmodus und Vorspulen
+
+Festgelegt in Issue #188, sichtbar ab M3. Der **Ablaufmodus** bestimmt, ob das Match nach einem Punkt von selbst weitergeht:
+
+| Modus               | Verhalten                                                                                                                              |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| **Durchlaufen**     | Der nächste Punkt folgt von selbst, bis zum Matchende.                                                                                 |
+| **Punkt für Punkt** | Das Match wartet nach jedem Punkt auf dem [Schlussbild](06-darstellung.md#zwischen-den-punkten), bis der Spieler den nächsten auslöst. |
+
+- Der Modus wird beim Start des Matches gewählt und ist **jederzeit wechselbar**.
+- **Vorspulen** zeigt das Match beschleunigt (Tempo siehe [Balancing](balancing.md#animationstempo)), wahlweise bis zum Ende des Aufschlagspiels, des Satzes oder des Matches. Jeder Punkt bleibt sichtbar. Am Ziel gelten wieder normales Tempo und der vorige Ablaufmodus.
+- Ein Tiebreak zählt als ein Game: Das Vorspulen bis zum Ende des Aufschlagspiels endet dort mit dem Tiebreak.
+- Das Vorspulen lässt sich **jederzeit abbrechen**, auch im Ballwechsel. Danach gelten sofort normales Tempo und der vorige Ablaufmodus.
+- **Sofort zum Ergebnis** berechnet den Rest des Matches, ohne ihn zu zeigen, und springt zum Endstand.
+- Ablaufmodus, Vorspulen und „Sofort zum Ergebnis“ ändern nie das Ergebnis eines Matches.
+
+Der Ablaufmodus ist unabhängig vom Ansichtsmodus: Der eine regelt, wann es weitergeht, der andere, was animiert wird. Wie beide zusammenspielen, sobald es die Ansichtsmodi und Eingriffe beim Changeover gibt, steht in [Offene Fragen](offene-fragen.md).
+
 ### Geschwindigkeit und Pause
 
-- Im MVP gibt es einen **Geschwindigkeitsregler** für die Animation mit den Stufen **1x, 1,25x, 1,5x, 2x und 4x** (Startwerte, siehe [Balancing](balancing.md#animationstempo)). **1x** entspricht etwa der realen Geschwindigkeit eines Ballwechsels.
+- Im MVP gibt es ab M8 einen **Geschwindigkeitsregler** für die Animation mit den Stufen **1x, 1,25x, 1,5x, 2x und 4x** (Startwerte, siehe [Balancing](balancing.md#animationstempo)). **1x** entspricht etwa der realen Geschwindigkeit eines Ballwechsels.
+- Bis dahin läuft das Match mit 1x, schneller geht es nur mit dem [Vorspulen](#ablaufmodus-und-vorspulen).
 - Es gibt **keinen festen Richtwert für die Matchdauer**. Die Dauer ergibt sich aus Ansichtsmodus und Geschwindigkeit.
-- Der Regler ist **jederzeit wechselbar**, auch während eines Ballwechsels. Für die Wartezeiten zwischen den Punkten gilt für die Geschwindigkeit dieselbe Regel wie für das Spiel; was dort inhaltlich passiert, wird in Issue #56 geklärt.
+- Der Regler ist **jederzeit wechselbar**, auch während eines Ballwechsels. Für die Wartezeiten zwischen den Punkten gilt für die Geschwindigkeit dieselbe Regel wie für das Spiel; was dort inhaltlich passiert, steht für M3 in [06 Darstellung](06-darstellung.md#zwischen-den-punkten) und wird für M8 in Issue #56 geklärt.
 - Das Match kann **jederzeit pausiert** werden (nur Pause und Weiter, keine Taktikänderung).
 - Die gewählte Stufe gilt im MVP **nur pro Match**; ein neues Match startet mit 1x. Eine globale Spieleinstellung ist später möglich.
 - Tempo und Pause betreffen nur die Darstellung und ändern nie das Ergebnis eines Matches.
@@ -154,6 +173,16 @@ Alle Taktik-Regler aus [04 Taktik](04-taktik.md) können verändert werden.
 Die **Tendenzen des Gegners sind nicht sichtbar.** Der Spieler muss sie aus Animation und Statistiken ableiten. Später können Coaches zusätzliche Analysen liefern.
 
 ## Nach dem Matchende
+
+### Endstand in M3
+
+Bis es den Ergebnisbildschirm gibt (M9), zeigt M3 am Matchende nur (Issue #188):
+
+- den **Endstand** in der Form des Textprotokolls aus Sicht des Gewinners, z. B. „B gewinnt 2:0 (6:4, 7:6 (5))“
+- den **Seed**, damit sich das Match im Textprotokoll nachlesen lässt
+- zwei Knöpfe: **Neues Match** (neuer Seed) und **Gleiches Match** (gleicher Seed, also derselbe Verlauf)
+
+### Ziel im MVP
 
 Im MVP gibt es keine Karriere. Nach dem Matchende sieht der Spieler den **Ergebnisbildschirm** und wählt, wie es weitergeht.
 

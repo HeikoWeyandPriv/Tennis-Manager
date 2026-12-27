@@ -23,7 +23,7 @@
 
 ## Darstellung
 
-- **Ansicht beim Seitenwechsel:** Das Koordinatensystem (Issue #139) nimmt einen **festen Platz** an: Die Spieler wechseln beim Seitenwechsel sichtbar die Hälfte, die Ansicht dreht sich nicht. Das ist noch nicht entschieden und wird mit der Match-Darstellung (M3) bestätigt.
+- **Ablaufmodus und Ansichtsmodus:** Wie spielen Ablaufmodus, Vorspulen und „Sofort zum Ergebnis“ mit den Ansichtsmodi zusammen (M8, z. B. Vorspulen neben „Games überspringen“)? Und halten Vorspulen und „Sofort zum Ergebnis“ beim Changeover an, sobald man dort eingreifen kann (M6)? Siehe [01 Match-Loop](01-match-loop.md#ablaufmodus-und-vorspulen), Issue #188.
 - **Globale Einstellung für das Animationstempo:** Im MVP gilt die Stufe nur pro Match. Offen ist, ob sie später als globale Spieleinstellung gespeichert wird (würde die Persistenz berühren, ADR 0007).
 - **Richtwert für die Matchdauer:** Bewusst kein Zeitziel im MVP; ob und welcher Richtwert später gilt, wird nach dem ersten spielbaren Prototyp aus gemessener Spielzeit abgeleitet.
 - **Sound:** Im MVP nicht enthalten (Issue #50). Schiedsrichteransage des Spielstands und weitere Geräusche kommen im Design noch nicht vor; eigenes Issue nach dem MVP.

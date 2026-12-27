@@ -11,7 +11,7 @@ Matches werden in einer **Draufsicht** dargestellt. Jeder Punkt kann verfolgt we
 | **Logik**       | Berechnet den Punkt in Zonen und Zuständen (siehe [02 Punktsimulation](02-punktsimulation.md)) |
 | **Darstellung** | Animiert das Ergebnis flüssig: Ballflug, Laufwege, Positionen                                  |
 
-Die Darstellung erfindet keine Ereignisse; sie visualisiert ausschließlich, was die Logik berechnet hat.
+Die Darstellung erfindet keine Ereignisse; sie visualisiert ausschließlich, was die Logik berechnet hat. Einzige Ausnahme ist das [Ausrollen des Balls](#ausrollen-des-balls) nach dem Punktende.
 
 ## Darstellung eines Ballwechsels
 
@@ -23,8 +23,45 @@ Entschieden in Issue #34. Die Darstellung zeigt nur, was die Engine als Ereignis
 - **Schlagtyp erkennbar** über **Flugbahn, Farbe der Ballspur und Geschwindigkeit**. Es gibt keine zusätzlichen Formunterschiede.
 - **Ablauf pro Schlag:** Der Spieler läuft los, während der Ball fliegt. Kurz vor dem Ball holt er mit dem Schläger aus. Das Treffen des Balls oder das Nichterreichen ist die **Ankunft**.
 - **Aufschläge** werden normal durchgeführt und dargestellt, Fehler (Netz, Aus) sind zu sehen. Ein zweiter Aufschlag folgt wie im Tennis. Keine Sonderdarstellung.
-- **Punktende:** Der neue Spielstand wird über dem Platz eingeblendet. Die **Art des Punktendes** (Winner, Fehler, Ass) wird **nicht** zusätzlich angezeigt. Eine Schiedsrichteransage per Sound ist ein eigenes Thema (siehe [Offene Fragen](offene-fragen.md)).
+- **Punktende:** Der neue Spielstand wird über dem Platz eingeblendet (in M3 noch nicht, siehe [Umfang in M3](#umfang-in-m3)). Die **Art des Punktendes** (Winner, Fehler, Ass) wird **nicht** zusätzlich angezeigt. Eine Schiedsrichteransage per Sound ist ein eigenes Thema (siehe [Offene Fragen](offene-fragen.md)).
 - **Spieler** werden von oben stark reduziert dargestellt; Schlägerschwung und Ballkontakt sind erkennbar.
+
+## Umfang in M3
+
+Festgelegt in Issue #188. M3 zeigt ein ganzes Match in schlichter Form; die volle Darstellung folgt in M8. Bedienung und Endstand stehen in [01 Match-Loop](01-match-loop.md#ablaufmodus-und-vorspulen).
+
+### Bild
+
+- **Alles aus Code gezeichnet**, keine Bilddateien. Die Farben liegen an einer zentralen Stelle.
+- **Figuren** wie im [Mockup](mockups/01-spielerfigur.svg): Sie gleiten über den Platz und schwingen beim Treffen. Laufen und Ausholen als eigene Phasen folgen in M8.
+- **Spieler A und Spieler B** unterscheiden sich durch die Trikotfarbe.
+- **Ein Belag** (Hartplatz).
+- **Farbe der Ballspur** je Schlagtyp, ohne Linienmuster. Aufschläge haben die Farbe des verwandten Schlagtyps: Power wie Power, Slice wie Slice, Kick wie Topspin. Eine **Legende** erklärt die Farben.
+- **Aufsetzpunkt** und **Höhe über Ballgröße** wie unter [Darstellung eines Ballwechsels](#darstellung-eines-ballwechsels).
+- **Spielstand** immer sichtbar: Sätze, Games, Punkte, Aufschläger und die Ergebnisse beendeter Sätze. Er springt erst nach dem Punktende um. Über dem Platz wird er in M3 nicht zusätzlich eingeblendet.
+
+### Zwischen den Punkten
+
+- Nach dem Punktende bleibt das **Schlussbild** stehen: Figuren, Ball, Marker und der neue Spielstand. Beim Durchlaufen gilt dafür eine feste Dauer (siehe [Balancing](balancing.md#animationstempo)), bei „Punkt für Punkt“ wartet es auf den Spieler.
+- Danach folgt ein **Schnitt**: Beide Spieler stehen sofort auf den Positionen für den nächsten Punkt. Sie gehen nicht sichtbar dorthin.
+- Beim **Seitenwechsel** steht vor dem Schnitt eine kurze Einblendung, ohne eigenen Klick.
+- Beim Vorspulen laufen auch Schlussbild und Einblendungen schneller.
+
+### Fester Platz
+
+Der Platz bleibt immer gleich ausgerichtet. Beim Seitenwechsel tauschen die Spieler sichtbar die Hälfte, die Ansicht dreht sich nicht. Das gilt auch nach M3.
+
+### Ausrollen des Balls
+
+Die Engine liefert den Weg des Balls nur bis zum optimalen Schlagort, zum Aufsetzpunkt im Aus oder zur Netzstelle. Damit er dort nicht stehen bleibt, darf die Darstellung ihn **nach dem Punktende kurz geradeaus in Flugrichtung ausrollen** lassen. Ein Netzball bleibt im Netz liegen. Das ist die einzige Ausnahme von der Regel, dass die Darstellung nichts erfindet ([ADR 0003](../architecture/adr/0003-trennung-engine-oberflaeche-darstellung.md)). Sie ist reine Optik und ändert weder Marker noch Spielstand oder Ergebnis.
+
+### Nur für M3
+
+M8 entscheidet neu über das Aussehen (Issue #46) und über alles zwischen den Ballwechseln (Issue #56), vor allem:
+
+- ob die Spieler zwischen den Punkten zu ihren Positionen gehen, statt per Schnitt zu wechseln
+- wie der Seitenwechsel gezeigt wird
+- ob der Spielstand nach dem Punkt zusätzlich über dem Platz erscheint
 
 ## Taktik sichtbar machen
 
@@ -68,10 +105,11 @@ Die Energie des Gegners ist verborgen (siehe [03 Energie & Momentum](03-energie-
 - Eigene Energie (Balken)
 - Momentum-Leiste (gemeinsam für beide Spieler)
 - Ansichtsmodus-Wahl (während des Matches wechselbar)
-- Geschwindigkeitsregler (Stufen 1x, 1,25x, 1,5x, 2x, 4x; jederzeit wechselbar; gilt nur pro Match)
+- Ablaufmodus, Vorspulen und „Sofort zum Ergebnis“ (ab M3, siehe [01 Match-Loop](01-match-loop.md#ablaufmodus-und-vorspulen))
+- Geschwindigkeitsregler (ab M8; Stufen 1x, 1,25x, 1,5x, 2x, 4x; jederzeit wechselbar; gilt nur pro Match)
 - Pause/Weiter (jederzeit; nur Pause und Weiter, keine Taktikänderung)
 
-Der Regler skaliert die gesamte zeitliche Darstellung gemeinsam, also auch die Wartezeiten zwischen den Punkten. 1x entspricht etwa der realen Geschwindigkeit eines Ballwechsels; Regeln siehe [Geschwindigkeit und Pause in 01 Match-Loop](01-match-loop.md#geschwindigkeit-und-pause). Was zwischen den Ballwechseln passiert, wird in Issue #56 geklärt.
+Der Regler skaliert die gesamte zeitliche Darstellung gemeinsam, also auch die Wartezeiten zwischen den Punkten. 1x entspricht etwa der realen Geschwindigkeit eines Ballwechsels; Regeln siehe [Geschwindigkeit und Pause in 01 Match-Loop](01-match-loop.md#geschwindigkeit-und-pause). Was zwischen den Ballwechseln passiert, steht für M3 unter [Zwischen den Punkten](#zwischen-den-punkten); für M8 klärt es Issue #56.
 
 ## Changeover-Bildschirm
 

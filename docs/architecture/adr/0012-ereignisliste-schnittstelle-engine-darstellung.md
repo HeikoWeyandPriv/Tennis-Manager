@@ -3,7 +3,7 @@
 - **Status:** angenommen
 - **Datum:** 2026-11-15
 - **Issue:** #34
-- **Ergänzt durch:** #51 (Koordinatenmodell), #139 (Koordinatensystem), #42 (Rechenmodell), #108 (Flugzeit und Zwischenwerte), #161 (Startpunkt und Endposition), #149 (Ankunft des Gegners, weitere Felder); Engine-Schnittstelle und M1-Ereignisse: siehe ADR 0015 (#74)
+- **Ergänzt durch:** #51 (Koordinatenmodell), #139 (Koordinatensystem), #42 (Rechenmodell), #108 (Flugzeit und Zwischenwerte), #161 (Startpunkt und Endposition), #149 (Ankunft des Gegners, weitere Felder), #188 (Ausrollen des Balls); Engine-Schnittstelle und M1-Ereignisse: siehe ADR 0015 (#74)
 
 ## Kontext
 
@@ -34,6 +34,7 @@ Die genaue Form der Koordinaten und ein möglicher **optimaler Schlagort** sind 
 - **Ergänzt durch #161:** Die Position des Schlägers ist der **Kontaktpunkt**, an dem der Ball ankam und von dem er startet; beim Aufschlag ist es die Aufschlagposition. Die **Endposition des Gegners** ist immer seine Position beim Eintreffen des Balls, auch bei bequemer Ankunft. Ausball und Netzball bleiben wie in #51 festgelegt. Ein Aufsetzpunkt außerhalb des Auslaufs wird an dessen Rand gesetzt.
 - **Ergänzt durch #139:** Alle Koordinaten der Ereignisliste beziehen sich auf ein Koordinatensystem mit Nullpunkt in der Netzmitte, `y` nach oben und `x` nach rechts aus Sicht des Bildes. Sie sind absolut zum Platz, nicht relativ zum schlagenden Spieler (siehe `docs/design/02-punktsimulation.md`, Abschnitt „Koordinatensystem“).
 - **Ergänzt durch #149:** Die Ankunft im Schlag-Ereignis ist die des **Gegners bei diesem Ball**. Das Ereignis erzählt den Ball damit vollständig: geschlagen, aufgesetzt, erreicht oder nicht. Wie der Schlagende selbst zum Ball kam, steht im Ereignis davor. Dazu kommen **Ergebnis** (im Feld, Linienball, Aus knapp, Aus weit, Netz) und **benannter Bereich**. Jeder Aufschlagversuch ist ein eigenes Ereignis mit der Nummer 1 oder 2. Die Zwischenwerte schaltet der Aufrufer ein, sonst fehlen sie. Das Merkmal „aufgesetzt“ ist bis zum Volley (#106) nur beim Netzball „nein“. Geschwindigkeiten stehen in m/s im Ereignis.
+- **Ergänzt durch #188:** Der Weg des Balls endet im Ereignis am optimalen Schlagort, am Aufsetzpunkt im Aus oder an der Netzstelle. Das kurze Ausrollen nach dem Punktende ist die einzige Ausnahme, bei der die Darstellung etwas ergänzt (Grenzen siehe ADR 0003). Die Engine liefert dafür nichts.
 
 ## Konsequenzen
 
