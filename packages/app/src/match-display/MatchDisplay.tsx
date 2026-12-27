@@ -1,3 +1,4 @@
+import type { MatchLogDetail } from "@tennis-manager/match-text";
 import { useCallback, useState } from "react";
 import { COLORS } from "./colors";
 import { CourtOverlay } from "./CourtOverlay";
@@ -21,8 +22,9 @@ const PAGE_STYLE = {
 export function MatchDisplay() {
   const [store] = useState(() => createMatchStore());
   const [canDraw, setCanDraw] = useState(true);
-  // Belongs to the page and not to a match, so it stays for the next one.
+  // Both belong to the page and not to a match, so they stay for the next one.
   const [isLogShown, setIsLogShown] = useState(false);
+  const [logDetail, setLogDetail] = useState<MatchLogDetail>("short");
   const stopWithoutPicture = useCallback(() => {
     setCanDraw(false);
   }, []);
@@ -51,7 +53,11 @@ export function MatchDisplay() {
           <PlaybackControls store={store} canStart={canDraw} />
         </div>
         {/* There is not enough height for both on a small screen. */}
-        {isLogShown ? <MatchLog store={store} /> : <TrailLegend />}
+        {isLogShown ? (
+          <MatchLog store={store} detail={logDetail} onDetailChange={setLogDetail} />
+        ) : (
+          <TrailLegend />
+        )}
       </aside>
     </main>
   );

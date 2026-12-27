@@ -389,6 +389,35 @@ describe("finishedPoints", () => {
   });
 });
 
+describe("running point", () => {
+  it("exists only while a point is played", () => {
+    const ready = playback.createPlayback(1);
+    const picture = finalPicture(1, "pointByPoint", false);
+    const notice = advanceUntil(started(1), isIn("breakNotice"));
+    const end = playback.skipToResult(started(1));
+    for (const without of [ready, picture, notice, end]) {
+      expect(playback.runningPoint(without)).toBeNull();
+      expect(playback.runningProgress(without)).toBeNull();
+    }
+    const rally = started(1);
+    expect(playback.runningPoint(rally)).toBe(rally.point);
+    expect(playback.runningProgress(rally)).toEqual({ hitShots: 0, arrivedShots: 0 });
+  });
+
+  it("follows the clock of the picture, also in fast-forward and while paused", () => {
+    const { shots } = started(1).point!.timeline;
+    const almost = playback.advance(started(1), shots[0].startTime - 0.1);
+    expect(playback.runningProgress(almost)?.hitShots).toBe(0);
+    // A tenth of a second in the picture is much less in fast-forward.
+    const step = 0.2 / FAST_FORWARD_SPEED;
+    expect(playback.runningProgress(playback.advance(almost, step))?.hitShots).toBe(0);
+    const fast = playback.advance(playback.fastForwardTo(almost, "match"), step);
+    expect(playback.runningProgress(fast)?.hitShots).toBe(1);
+    const paused = playback.advance(playback.setPaused(fast, true), 10);
+    expect(playback.runningProgress(paused)).toEqual(playback.runningProgress(fast));
+  });
+});
+
 describe("result", () => {
   it.each([1, 2, 279])("is the same however match %i is watched", (seed) => {
     const expected = playMatch(seed).at(-1)!.state;

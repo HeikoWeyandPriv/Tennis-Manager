@@ -5,6 +5,7 @@
  * happens on the court comes from the engine only; nothing here changes it (ADR 0003).
  */
 import type { MatchScore, PlayerId } from "@tennis-manager/engine";
+import type { PointProgress } from "@tennis-manager/match-text";
 import {
   BREAK_NOTICE_TIME,
   FAST_FORWARD_SPEED,
@@ -12,6 +13,7 @@ import {
   LAST_FINAL_PICTURE_TIME,
 } from "./display-values";
 import { playNextPoint, startNeutralMatch, type PlayedPoint } from "./played-point";
+import { shotProgressAt } from "./point-timeline";
 
 /** Whether the next point follows by itself (Durchlaufen) or on request (Punkt für Punkt). */
 export type PlaybackMode = "continuous" | "pointByPoint";
@@ -118,6 +120,18 @@ export function shownScore({ point, stage }: MatchPlayback): {
 /** Who serves first in the match, or `null` if not even its first point could be played. */
 export function firstServer({ finishedPoints, point }: MatchPlayback): PlayerId | null {
   return (finishedPoints[0] ?? point)?.before.server ?? null;
+}
+
+/** The point that is being played, or `null` before, between and after the points. */
+export function runningPoint({ point, stage }: MatchPlayback): PlayedPoint | null {
+  return stage.kind === "rally" ? point : null;
+}
+
+/** How far the running point has been shown, or `null` if there is none. */
+export function runningProgress({ point, stage }: MatchPlayback): PointProgress | null {
+  return stage.kind === "rally" && point !== null
+    ? shotProgressAt(point.timeline, stage.time)
+    : null;
 }
 
 /** Another match, as long as this one has not been started. */

@@ -1,7 +1,14 @@
 import type { ShotEvent } from "@tennis-manager/engine";
 import { describe, expect, it } from "vitest";
 import { READY_TIME, ROLL_OUT, TRAIL_FADE_TIME } from "./display-values";
-import { createPointTimeline, sceneAt, trailShotType, type PointTimeline } from "./point-timeline";
+import {
+  createPointTimeline,
+  sceneAt,
+  shotProgressAt,
+  trailShotType,
+  type PointTimeline,
+} from "./point-timeline";
+import { playMatch } from "./test-match";
 import { RECEIVER_POSITION, SERVER_POSITION, serveIn, serveIntoNet, serveOut } from "./test-shots";
 
 function timelineOf(...shotEvents: ShotEvent[]): PointTimeline {
@@ -179,5 +186,66 @@ describe("trailShotType", () => {
     expect(trailShotType(serveIn({ shot: { kind: "serve", serveType, serveNumber: 1 } }))).toBe(
       expected,
     );
+  });
+});
+
+describe("shotProgressAt", () => {
+  it("changes when a ball is hit and when it arrives", () => {
+    const timeline = timelineOf(serveOut(), serveIn({ shot: SECOND_SERVE }), RETURN_WINNER);
+    const MOMENT = 1e-6;
+    const [fault, serve, last] = timeline.shots;
+    const steps = [fault.startTime, fault.endTime, serve!.startTime, serve!.endTime, last!.endTime];
+    const around = steps.map((time) =>
+      [time - MOMENT, time].map((moment) => Object.values(shotProgressAt(timeline, moment))),
+    );
+    expect(around).toEqual([
+      [
+        [0, 0],
+        [1, 0],
+      ],
+      [
+        [1, 0],
+        [1, 1],
+      ],
+      [
+        [1, 1],
+        [2, 1],
+      ],
+      // The return is hit at the moment in which the serve arrives.
+      [
+        [2, 1],
+        [3, 2],
+      ],
+      [
+        [3, 2],
+        [3, 3],
+      ],
+    ]);
+  });
+
+  it("agrees with the picture at every moment of a match", () => {
+    for (const { timeline } of playMatch(1)) {
+      for (let time = 0; time <= timeline.duration; time += 0.05) {
+        const { hitShots, arrivedShots } = shotProgressAt(timeline, time);
+        const { trails } = sceneAt(timeline, time);
+        const latest = timeline.shots[hitShots - 1];
+        const latestTrail = trails.at(-1);
+        if (latest === undefined) {
+          expect(trails).toEqual([]);
+          continue;
+        }
+        const hasArrived = arrivedShots === hitShots;
+        if (latestTrail === undefined) {
+          // The trail of a faulty serve is gone just before the second serve.
+          expect(hasArrived).toBe(true);
+          continue;
+        }
+        expect(latestTrail.points[0]).toEqual(latest.event.contactPoint);
+        const isAtTheEnd =
+          JSON.stringify(latestTrail.points.at(-1)) ===
+          JSON.stringify(latest.path.positionAt(1).position);
+        expect(isAtTheEnd).toBe(hasArrived);
+      }
+    }
   });
 });

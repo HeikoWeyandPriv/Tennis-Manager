@@ -225,6 +225,24 @@ body {
   font-weight: 700;
 }
 
+.match-log .detail {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-bottom: 0.4rem;
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  font-size: 0.8rem;
+}
+
+.match-log .detail span {
+  font-weight: 700;
+}
+
+.match-log .detail input {
+  margin: 0 0.3rem 0 0;
+  vertical-align: middle;
+}
+
 .match-log ol {
   flex: 1;
   min-height: 0;
