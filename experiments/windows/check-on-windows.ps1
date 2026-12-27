@@ -73,6 +73,7 @@ foreach ($run in $(if ($Name -eq "Tauri") { 1, 2, 3 } else { 1, 2 })) {
   } else {
     Start-Process $program -PassThru
   }
+  $found = @()
   $title = ""
   $deadline = (Get-Date).AddSeconds(90)
   while ($title -notmatch "Start $run\D.*\d,\d s.*Bilder/s") {
@@ -97,11 +98,11 @@ foreach ($run in $(if ($Name -eq "Tauri") { 1, 2, 3 } else { 1, 2 })) {
   Save-Screenshot "$Name-match-$run-b.png"
   $started = Compare-Screenshots "$Name-start-$run.png" "$Name-match-$run-a.png"
   $playing = Compare-Screenshots "$Name-match-$run-a.png" "$Name-match-$run-b.png"
-  Report "Start ${run}: geänderte Bildpunkte nach dem Knopf $started, im laufenden Match $playing"
+  $found += "geänderte Bildpunkte nach dem Knopf $started, im laufenden Match $playing"
   $remote = $connections | Sort-Object -Unique
-  Report "Start ${run}: offene Verbindungen nach außen: $(if ($remote) { $remote -join ' | ' } else { 'keine' })"
+  $found += "offene Verbindungen nach außen: $(if ($remote) { $remote -join ' | ' } else { 'keine' })"
   $process.Refresh()
-  Report "Start ${run}: $($process.MainWindowTitle)"
+  $found += "$($process.MainWindowTitle)"
 
   [void] $process.CloseMainWindow()
   if (-not $process.WaitForExit(15000)) {
@@ -111,15 +112,15 @@ foreach ($run in $(if ($Name -eq "Tauri") { 1, 2, 3 } else { 1, 2 })) {
   Start-Sleep -Seconds 5
   $text = if (Test-Path $log) { Get-Content $log -Raw } else { "" }
   if ($text -eq "") {
-    Report "Start ${run}: kein Netzprotokoll"
-    continue
+    throw "$Name, Start ${run}: kein Netzprotokoll"
   }
-  $addresses = [regex]::Matches($text, 'https?://[^"\\ ]+') |
+  $addresses = [regex]::Matches($text, 'https?://[^"\\/ ]+') |
     ForEach-Object Value | Where-Object { $_ -notmatch "tauri\.localhost" } | Sort-Object -Unique
   $list = if ($addresses) { $addresses -join " | " } else { "keine" }
-  Report "Start ${run}: angefragte Adressen: $list"
+  $found += "angefragte Adressen: $list"
   $servers = [regex]::Matches($text, '\b\d{1,3}(?:\.\d{1,3}){3}:\d+\b') |
     ForEach-Object Value | Where-Object { $_ -notmatch '^(127|0)\.' } | Sort-Object -Unique
   $list = if ($servers) { $servers -join " | " } else { "keine" }
-  Report "Start ${run}: Serveradressen im Netzprotokoll: $list"
+  $found += "Serveradressen im Netzprotokoll: $list"
+  Report "Start ${run}: $($found -join '; ')"
 }
