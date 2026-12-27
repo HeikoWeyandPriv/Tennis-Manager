@@ -2,14 +2,14 @@
 
 Versuch zu Issue #191. Er zeigt, ob das Match unter Windows im eigenen Fenster flüssig läuft, und vergleicht zwei Hüllen um denselben Build. **Dieser Branch wird nicht gemergt**; er bleibt als Vorlage für M12 liegen. Plan und Ergebnis stehen im Issue.
 
-| Datei                                             | Zweck                                                                           |
-| ------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `tauri/`                                          | Hülle mit Tauri: nutzt WebView2, den in Windows eingebauten Edge-Kern           |
-| `electron/`                                       | Hülle mit Electron: bringt Chromium mit                                         |
-| `measure.js`                                      | zählt Starts und misst Startzeit und Bilder je Sekunde, Anzeige im Fenstertitel |
-| `prepare.mjs`                                     | legt den Build des Spiels in beide Hüllen                                       |
-| `check-on-windows.ps1`                            | startet ein Programm zweimal zur Probe und meldet Größe, Titel und Netzzugriffe |
-| `.github/workflows/windows-versuch.yml` (im Repo) | baut und prüft beide bei jedem Push auf diesen Branch                           |
+| Datei                                             | Zweck                                                                            |
+| ------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `tauri/`                                          | Hülle mit Tauri: nutzt WebView2, den in Windows eingebauten Edge-Kern            |
+| `electron/`                                       | Hülle mit Electron: bringt Chromium mit                                          |
+| `measure.js`                                      | zählt Starts und misst Startzeit und Bilder je Sekunde, Anzeige im Fenstertitel  |
+| `prepare.mjs`                                     | legt den Build des Spiels in beide Hüllen                                        |
+| `check-on-windows.ps1`                            | startet ein Programm mehrmals zur Probe und meldet Größe, Titel und Netzzugriffe |
+| `.github/workflows/windows-versuch.yml` (im Repo) | baut und prüft beide bei jedem Push auf diesen Branch                            |
 
 ## Ausprobieren
 
