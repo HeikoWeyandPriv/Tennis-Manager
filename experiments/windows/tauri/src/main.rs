@@ -41,13 +41,12 @@ fn started_at() -> u64 {
         .map_or(0, |time| time.as_millis() as u64)
 }
 
-/// Switches of the engine: those Tauri sets by itself, and for `check-on-windows.ps1` a log of
-/// all network requests. WebView2 ignores its own environment variable next to the first ones.
+/// Switches of the engine: those Tauri sets by itself and more for `check-on-windows.ps1`, such
+/// as a log of all network requests. WebView2 ignores its own variable next to the first ones.
 fn browser_args() -> String {
     let defaults = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection";
-    std::env::var("EXPERIMENT_NET_LOG").map_or(defaults.into(), |file| {
-        format!("{defaults} --log-net-log=\"{file}\"")
-    })
+    std::env::var("EXPERIMENT_BROWSER_ARGS")
+        .map_or(defaults.into(), |more| format!("{defaults} {more}"))
 }
 
 fn main() {

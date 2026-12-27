@@ -1,4 +1,4 @@
-# Starts a program of the experiment twice on Windows (issue #191) and reports size, start
+# Starts a program of the experiment several times on Windows (issue #191) and reports size, start
 # time, whether the counter survives the restart, and which addresses the engine asked for.
 param(
   [Parameter(Mandatory)] [string] $Name,
@@ -58,12 +58,18 @@ Compress-Archive -Path $Folder -DestinationPath $archive -Force
 $packed = (Get-Item $archive).Length
 Report ("Größe: {0:N1} MB entpackt, {1:N1} MB gepackt" -f ($bytes / 1MB), ($packed / 1MB))
 
-foreach ($run in 1, 2) {
+# Tauri starts once more, with switches that should stop its engine from calling Microsoft.
+foreach ($run in $(if ($Name -eq "Tauri") { 1, 2, 3 } else { 1, 2 })) {
   $log = Join-Path $Evidence "$Name-netz-$run.json"
   # Both engines are Chromium: Electron takes the switch directly, the Tauri shell the variable.
-  $env:EXPERIMENT_NET_LOG = $log
+  $switches = "--log-net-log=`"$log`""
+  if ($run -eq 3) {
+    # Can WebView2 be kept off the network? No name is resolved any more.
+    $switches += ' --disable-background-networking --host-resolver-rules="MAP * ~NOTFOUND"'
+  }
+  $env:EXPERIMENT_BROWSER_ARGS = $switches
   $process = if ($Name -eq "Electron") {
-    Start-Process $program -ArgumentList "--log-net-log=`"$log`"" -PassThru
+    Start-Process $program -ArgumentList $switches -PassThru
   } else {
     Start-Process $program -PassThru
   }
@@ -112,4 +118,8 @@ foreach ($run in 1, 2) {
     ForEach-Object Value | Where-Object { $_ -notmatch "tauri\.localhost" } | Sort-Object -Unique
   $list = if ($addresses) { $addresses -join " | " } else { "keine" }
   Report "Start ${run}: angefragte Adressen: $list"
+  $servers = [regex]::Matches($text, '\b\d{1,3}(?:\.\d{1,3}){3}:\d+\b') |
+    ForEach-Object Value | Where-Object { $_ -notmatch '^(127|0)\.' } | Sort-Object -Unique
+  $list = if ($servers) { $servers -join " | " } else { "keine" }
+  Report "Start ${run}: Serveradressen im Netzprotokoll: $list"
 }
