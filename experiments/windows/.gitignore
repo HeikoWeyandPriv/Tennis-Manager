@@ -1,0 +1,6 @@
+electron/node_modules/
+electron/preload.cjs
+electron/out/
+tauri/target/
+tauri/gen/
+out/

@@ -1,0 +1,81 @@
+# Experiment (issue #191): builds the match as a Windows program with Tauri and Electron.
+# Lives only on this branch and is not merged.
+name: Windows-Versuch
+
+on:
+  push:
+    branches: [issue-191-windows-versuch]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-versuch
+  cancel-in-progress: true
+
+jobs:
+  bauen:
+    name: Bauen (${{ matrix.shell }})
+    runs-on: windows-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: [Tauri, Electron]
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Spiel bauen
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+          node experiments/windows/prepare.mjs
+
+      - name: Tauri-Programm bauen
+        if: matrix.shell == 'Tauri'
+        working-directory: experiments/windows/tauri
+        env:
+          # The program brings the Visual C++ runtime with it.
+          RUSTFLAGS: -C target-feature=+crt-static
+        run: |
+          cargo build --release --locked
+          New-Item -ItemType Directory ../out/Tauri | Out-Null
+          Copy-Item target/release/tennis-manager.exe "../out/Tauri/Tennis Manager.exe"
+
+      - name: Electron-Programm bauen
+        if: matrix.shell == 'Electron'
+        working-directory: experiments/windows/electron
+        run: |
+          npm ci
+          npx electron-packager . "Tennis Manager" --platform=win32 --arch=x64 --icon=../tauri/icons/icon.ico --out=out
+          New-Item -ItemType Directory ../out | Out-Null
+          Move-Item "out/Tennis Manager-win32-x64" ../out/Electron
+
+      - name: Zur Probe starten
+        run: experiments/windows/check-on-windows.ps1 -Name ${{ matrix.shell }} -Folder experiments/windows/out/${{ matrix.shell }} -Evidence belege
+
+      - name: Programm ablegen
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tennis-Manager-${{ matrix.shell }}
+          path: experiments/windows/out/${{ matrix.shell }}
+          retention-days: 90
+
+      - name: Belege ablegen
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Belege-${{ matrix.shell }}
+          path: belege
+          retention-days: 90
