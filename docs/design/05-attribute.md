@@ -36,7 +36,7 @@ Ein **starker Returnspieler** ergibt sich aus vorhandenen Attributen (Issue #145
 
 ### Kombination von Seite und Schlagtyp
 
-Die Ausführung eines Rallyeschlags nutzt einen **kombinierten Wert aus Seite und Schlagtyp**.
+Die Ausführung eines Schlags aus dem Schlagmix nutzt einen **kombinierten Wert aus Seite und Schlagtyp**. Volley und Schmetterball nutzen allein das Netzspiel (siehe [02](02-punktsimulation.md#volley-und-schmetterball)).
 
 > Beispiel: Vorhand 80 und Slice 40 ergeben einen Vorhand-Slice von etwa 60.
 
@@ -104,7 +104,7 @@ Der Entwicklermodus ändert daran nichts (siehe [07 Entwickler-Werkzeuge](07-ent
 
 So übergibt der Aufrufer (Oberfläche oder Werkzeug) einen Spieler an die Engine (Issue #110):
 
-- **Umfang:** alle Attribute dieses Dokuments, gruppiert nach den Kategorien technisch, körperlich, angeboren und mental. Bis M7 noch ohne Wirkung sind Ausdauer, Regeneration und die mentalen Attribute, bis zum Volley in M4 auch Netzspiel (Issue #106).
+- **Umfang:** alle Attribute dieses Dokuments, gruppiert nach den Kategorien technisch, körperlich, angeboren und mental. Bis M7 noch ohne Wirkung sind Ausdauer, Regeneration und die mentalen Attribute.
 - **Nur Werte:** Die Engine kennt weder Archetyp noch Namen. Den Namen ordnet der Aufrufer zu.
 - **Tendenzen** gehören vorerst nicht dazu; sie kommen mit M6 (Issue #45).
 - **Prüfung:** Der Match-Start lehnt fehlende und ungültige Werte mit einem Fehler ab. Gültig sind bei den Attributen ganze Zahlen von 1 bis 100, bei der Körpergröße ganze Zentimeter von 160 bis 215. Nichts wird still korrigiert.

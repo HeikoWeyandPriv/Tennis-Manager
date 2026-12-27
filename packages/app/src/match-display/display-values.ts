@@ -56,7 +56,7 @@ export const BALL_HEIGHT = {
   net: 0.15,
   /** Extra height in the middle of the flight, on top of the way down to the bounce. */
   serveArc: 0.1,
-  arc: { power: 0.3, topspin: 0.8, slice: 0.35, dropShot: 0.6, lob: 1.8 } satisfies {
+  arc: { power: 0.3, topspin: 0.8, slice: 0.35, dropShot: 0.6, lob: 1.8, volley: 0.2 } satisfies {
     readonly [T in ShotType]: number;
   },
 } as const;

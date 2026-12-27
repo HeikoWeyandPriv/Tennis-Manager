@@ -33,7 +33,7 @@ export type {
 export { STANDARD_SCORING_FORMAT } from "./match/scoring-format";
 export type { ScoringFormat } from "./match/scoring-format";
 
-export type { Balancing, ServeType, ShotType } from "./balancing/balancing";
+export type { Balancing, ServeType, ShotMixType, ShotType } from "./balancing/balancing";
 export { COURT } from "./court/court";
 export type { BounceResult, Coordinate, CourtHalf, NamedArea, ServiceSide } from "./court/court";
 export type { Handedness, Player } from "./player/player";

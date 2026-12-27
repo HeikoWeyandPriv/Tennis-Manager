@@ -120,7 +120,7 @@ test("no line of a point is wrapped in the short form", async ({ page }) => {
   await openMatch(page);
   await page.getByRole("button", { name: "Textprotokoll einblenden" }).click();
   // Matches with tiebreaks and three sets.
-  for (const seed of [9, 12, 19]) {
+  for (const seed of [4, 5, 10]) {
     await chooseSeed(page, seed);
     await page.getByRole("button", { name: "Durchlaufen" }).click();
     await page.getByRole("button", { name: "Sofort zum Ergebnis" }).click();

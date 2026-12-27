@@ -320,20 +320,32 @@ Startwerte für die Zielwahl und die Zuschläge bei schlechter Ankunft (siehe [0
 
 Startwerte für das Netzspiel (siehe [02 Punktsimulation](02-punktsimulation.md#netzspiel), Issue #106). Nur überschlagen; alles Platzhalter, die über den Massentest (Issue #43) justiert werden.
 
-| Parameter                                          | Platzhalter                                             | Anmerkung                                                                     |
-| -------------------------------------------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Häufigkeit der Netzangriffe                        | siehe [Standardtaktik](#standardtaktik)                 | gilt nach jedem Rallyeschlag (Issue #200)                                     |
-| Netzangriff: Kurve der Ankunftsqualität            | logistisch, Mitte 75, Breite 8                          | Anteil der Häufigkeit, der wirkt: 96 % bei 100, die Hälfte bei 75, 4 % bei 50 |
-| Netzangriff: Einfluss der Position                 | von 119 dm (keiner) bis 64 dm vom Netz (immer ans Netz) | linear, Grundlinie bis Aufschlaglinie                                         |
-| Netzposition                                       | `x = 0`, 30 dm vom Netz                                 |                                                                               |
-| Volleypunkt: Mindestabstand vor dem Aufsetzpunkt   | 20 dm                                                   | in der Konfiguration ab Issue #201                                            |
-| Geschwindigkeit Volley (sicher → aggressiv)        | 18 → 26 m/s                                             | linear wie bei den anderen Schlagtypen                                        |
-| Geschwindigkeit Schmetterball (sicher → aggressiv) | 32 → 42 m/s                                             |                                                                               |
-| Taktische Tiefe                                    | Grundlinie minus Linienabstand                          | wie Power                                                                     |
-| Sicherheitstiefe                                   | 91 dm                                                   | wie Power                                                                     |
-| Flugprofil: Abstand Aufsetzpunkt → Schlagort       | Volley 20 dm · Schmetterball 40 dm                      |                                                                               |
+| Parameter                                                | Platzhalter                                             | Anmerkung                                                                              |
+| -------------------------------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Häufigkeit der Netzangriffe                              | siehe [Standardtaktik](#standardtaktik)                 | gilt nach jedem Rallyeschlag (Issue #200)                                              |
+| Netzangriff: Kurve der Ankunftsqualität                  | logistisch, Mitte 75, Breite 8                          | Anteil der Häufigkeit, der wirkt: 96 % bei 100, die Hälfte bei 75, 4 % bei 50          |
+| Netzangriff: Einfluss der Position                       | von 119 dm (keiner) bis 64 dm vom Netz (immer ans Netz) | linear, Grundlinie bis Aufschlaglinie                                                  |
+| Netzposition                                             | `x = 0`, 30 dm vom Netz                                 |                                                                                        |
+| Volleypunkt: Mindestabstand vor dem Aufsetzpunkt         | 20 dm                                                   | gilt für alle Schlagtypen                                                              |
+| Volleypunkt beim Lob: Höchstabstand vor dem Aufsetzpunkt | 30 dm                                                   | ein Lob ist also nur 20 bis 30 dm vor dem Aufsetzen aus der Luft spielbar (Issue #201) |
+| Geschwindigkeit Volley (sicher → aggressiv)              | 18 → 26 m/s                                             | linear wie bei den anderen Schlagtypen                                                 |
+| Geschwindigkeit Schmetterball (sicher → aggressiv)       | 32 → 42 m/s                                             |                                                                                        |
+| Taktische Tiefe                                          | Grundlinie minus Linienabstand                          | wie Power                                                                              |
+| Sicherheitstiefe                                         | 91 dm                                                   | wie Power                                                                              |
+| Flugprofil: Abstand Aufsetzpunkt → Schlagort             | Volley 20 dm · Schmetterball 40 dm                      |                                                                                        |
 
 **Messung mit Issue #200** (zwei neutrale Testspieler, 600 Matches): In rund 9,5 % der Punkte gibt es mindestens einen Netzangriff, etwa 15 Punkte je Match. Gezählt ist jeder Lauf zur Netzposition, auch wenn er noch hinter der Grundlinie endet. Beim nächsten Schlag des Gegners steht der Spieler im Schnitt 103 dm vom Netz. Ohne Volley ändert sich an Ballwechseln und Punktenden kaum etwas (4,3 statt 4,4 Schläge im Schnitt).
+
+**Messung mit Issue #201** (zwei neutrale Testspieler, je 600 Matches):
+
+| Häufigkeit der Netzangriffe | Punkte mit Volley | Punkte mit Volley je Match | Volleys an allen Schlägen | Punkt gewonnen, wenn nur ein Spieler volliert |
+| --------------------------- | ----------------- | -------------------------- | ------------------------- | --------------------------------------------- |
+| 0 %                         | 1,9 %             | 3                          | 0,7 %                     | 43 %                                          |
+| 5 % (Startwert)             | 3,3 %             | 5                          | 1,3 %                     | 44 %                                          |
+| 25 %                        | 7,9 %             | 13                         | 3,4 %                     | 47 %                                          |
+| 50 %                        | 12,8 %            | 21                         | 5,6 %                     | 49 %                                          |
+
+Netzspiel 80 gegen 20 bei sonst gleichen Spielern bringt rund 53 % der Matches bei 5 % Häufigkeit, kaum mehr als der Zufall, und rund 65 % bei 50 % (je drei Läufe mit 600 Matches).
 
 ## Belag
 

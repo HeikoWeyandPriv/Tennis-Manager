@@ -34,4 +34,5 @@ export const TRAIL_COLORS: { readonly [T in ShotType]: string } = {
   slice: "#009E73",
   dropShot: "#E69F00",
   lob: "#CC79A7",
+  volley: "#F0E442",
 };

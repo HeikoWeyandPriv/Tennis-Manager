@@ -1,8 +1,8 @@
 import type { ShotType } from "@tennis-manager/engine";
 import { describe, expect, it } from "vitest";
 import { ballPath, rollOut } from "./ball-path";
-import { ROLL_OUT } from "./display-values";
-import { serveIn, serveIntoNet, serveOut } from "./test-shots";
+import { BALL_HEIGHT, ROLL_OUT } from "./display-values";
+import { serveIn, serveIntoNet, serveOut, volleyed } from "./test-shots";
 
 describe("ballPath", () => {
   it("flies over the bounce point to the optimal hit point with an even speed", () => {
@@ -23,6 +23,20 @@ describe("ballPath", () => {
     const { bounceShare, positionAt } = ballPath(serveIntoNet());
     expect(bounceShare).toBeNull();
     expect(positionAt(1).position).toEqual({ x: 0, y: 0 });
+    expect(positionAt(1).height).toBeCloseTo(BALL_HEIGHT.net, 10);
+  });
+
+  it("ends at the volley point without a bounce, as high as a ball that is hit", () => {
+    const { points, bounceShare, positionAt } = ballPath(volleyed());
+    expect(points).toEqual([
+      { x: 0, y: -120 },
+      { x: 0, y: 40 },
+    ]);
+    expect(bounceShare).toBeNull();
+    const middle = positionAt(0.5);
+    expect(middle.position).toEqual({ x: 0, y: -40 });
+    expect(middle.height).toBeCloseTo(BALL_HEIGHT.contact + BALL_HEIGHT.arc.topspin, 10);
+    expect(positionAt(1)).toEqual({ position: { x: 0, y: 40 }, height: BALL_HEIGHT.contact });
   });
 
   it("shows a lob much higher than every other shot", () => {
@@ -30,7 +44,7 @@ describe("ballPath", () => {
       ballPath(serveIn({ shot: { kind: "rally", shotType, shotSide: "forehand" } })).positionAt(
         0.375,
       ).height;
-    for (const other of ["power", "topspin", "slice", "dropShot"] as const) {
+    for (const other of ["power", "topspin", "slice", "dropShot", "volley"] as const) {
       expect(highest("lob")).toBeGreaterThan(1.5 * highest(other));
     }
     expect(highest("topspin")).toBeGreaterThan(highest("power"));

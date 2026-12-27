@@ -2,7 +2,7 @@
  * Situation filter (Situationsfilter): how likely each shot type is in a situation.
  * See docs/design/02-punktsimulation.md ("Situationsfilter"). No randomness in here.
  */
-import type { Balancing, ShotType, Tactics } from "../balancing/balancing";
+import type { Balancing, ShotMixType, Tactics } from "../balancing/balancing";
 import { COURT } from "../court/court";
 import type { Player } from "../player/player";
 import type { ShotSide } from "./arrival";
@@ -30,10 +30,12 @@ export type ShotTypeValues = {
   readonly probability: number;
 };
 
-/** Values of all shot types. */
-export type ValuesPerShotType = { readonly [T in ShotType]: ShotTypeValues };
+/** Values of all shot types of the shot mix. */
+export type ValuesPerShotType = { readonly [T in ShotMixType]: ShotTypeValues };
 
-function forEachShotType<V>(value: (shotType: ShotType) => V): { readonly [T in ShotType]: V } {
+function forEachShotType<V>(value: (shotType: ShotMixType) => V): {
+  readonly [T in ShotMixType]: V;
+} {
   return {
     power: value("power"),
     topspin: value("topspin"),
@@ -43,13 +45,13 @@ function forEachShotType<V>(value: (shotType: ShotType) => V): { readonly [T in 
   };
 }
 
-function sumOf(values: { readonly [T in ShotType]: number }): number {
+function sumOf(values: { readonly [T in ShotMixType]: number }): number {
   return values.power + values.topspin + values.slice + values.dropShot + values.lob;
 }
 
 /** How well a shot type fits the position of the opponent; 1 at the baseline. */
 export function suitability(
-  shotType: ShotType,
+  shotType: ShotMixType,
   opponentDistanceFromNet: number,
   balancing: Pick<Balancing, "situationFilter">,
 ): number {

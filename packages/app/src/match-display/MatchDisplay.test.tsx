@@ -263,7 +263,7 @@ describe("MatchDisplay", () => {
 
   it("announces a set break, here without a change of ends", async () => {
     // Its first set ends after 10 games; changes with the balancing values.
-    const EVEN_SET_SEED = 3;
+    const EVEN_SET_SEED = 8;
     await renderMatch();
     chooseSeed(EVEN_SET_SEED);
     click("Durchlaufen");
@@ -369,8 +369,10 @@ describe("MatchDisplay", () => {
       ["Slice", TRAIL_COLORS.slice],
       ["Stop", TRAIL_COLORS.dropShot],
       ["Lob", TRAIL_COLORS.lob],
+      ["Volley", TRAIL_COLORS.volley],
     ] as const;
     expect(items).toHaveLength(expected.length);
+    expect(new Set(expected.map(([, color]) => color)).size).toBe(expected.length);
     for (const [index, [label, color]] of expected.entries()) {
       expect(items[index]).toHaveTextContent(label);
       expect(items[index]?.querySelector(".trail-sample")).toHaveStyle({ backgroundColor: color });

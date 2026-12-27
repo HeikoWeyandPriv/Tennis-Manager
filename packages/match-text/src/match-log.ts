@@ -19,6 +19,7 @@ import type {
   ShotEvent,
   ShotIntermediateValues,
   ShotSide,
+  ShotMixType,
   ShotType,
 } from "@tennis-manager/engine";
 import {
@@ -35,6 +36,7 @@ const SHOT_TYPE_LABEL: { readonly [T in ShotType]: string } = {
   slice: "Slice",
   dropShot: "Stop",
   lob: "Lob",
+  volley: "Volley",
 };
 const SERVE_TYPE_LABEL: { readonly [T in ServeType]: string } = {
   power: "Power",
@@ -163,6 +165,10 @@ function coordinatesLine(event: ShotEvent): string {
   if (event.netSpot !== null) {
     parts.push(`Netzstelle ${coordinateText(event.netSpot)}`);
   }
+  const volleyPoint = event.opponentArrival?.volleyPoint ?? null;
+  if (volleyPoint !== null) {
+    parts.push(`Volleypunkt ${coordinateText(volleyPoint)}`);
+  }
   if (event.bouncePoint !== null) {
     parts.push(`Aufsetzpunkt ${coordinateText(event.bouncePoint)}`);
   }
@@ -175,14 +181,14 @@ function coordinatesLine(event: ShotEvent): string {
   return parts.join(", ");
 }
 
-const SHOT_TYPES: readonly ShotType[] = ["power", "topspin", "slice", "dropShot", "lob"];
+const SHOT_MIX_TYPES: readonly ShotMixType[] = ["power", "topspin", "slice", "dropShot", "lob"];
 
 /** All values of docs/design/02-punktsimulation.md ("Zwischenwerte"), in order of calculation. */
 function intermediateValueLines(event: ShotEvent, values: ShotIntermediateValues): string[] {
   const { shotChoice, targetChoice, execution, opponentArrival } = values;
   const lines: string[] = [];
   if (shotChoice !== null) {
-    for (const shotType of SHOT_TYPES) {
+    for (const shotType of SHOT_MIX_TYPES) {
       const typeValues = shotChoice[shotType];
       lines.push(
         `Schlagwahl ${SHOT_TYPE_LABEL[shotType]}: Schlagmix ${String(typeValues.shotMixPercentage)} %, ` +
@@ -388,10 +394,11 @@ function shortShotLine({ event, shotNumber, hasArrived }: ShownShot): string {
 
 /** Everything up to the column with the arrival; the target only once the ball is there. */
 function fullShotText({ event, shotNumber, hasArrived }: ShownShot): string {
-  const { shot, ballSpeed, namedArea, result } = event;
+  const { shot, ballSpeed, namedArea, result, hasBounced } = event;
   const side = shot.kind === "serve" ? "" : `${SHOT_SIDE_LABEL[shot.shotSide]} `;
   const text = `${shotNumber} ${hitterText(event)}: ${side}${shotTypeText(event)}, ${kmh(ballSpeed)}`;
-  const lineBall = result === "lineBall" ? " (Linienball)" : "";
+  // A ball that is volleyed only would have touched the line.
+  const lineBall = result === "lineBall" && hasBounced ? " (Linienball)" : "";
   return hasArrived ? `${text}, ${AREA_LABEL[namedArea]}${lineBall}` : text;
 }
 

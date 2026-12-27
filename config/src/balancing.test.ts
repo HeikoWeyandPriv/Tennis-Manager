@@ -18,6 +18,7 @@ const {
   situationFilter,
   targetChoice,
   netAttack,
+  volley,
   maxShotsPerPoint,
   defaultTactics,
 } = BALANCING;
@@ -79,6 +80,13 @@ describe("balancing values", () => {
     expect(from).toBeLessThanOrEqual(BASELINE);
     expect(to).toBeLessThan(from);
     expect(to).toBeGreaterThanOrEqual(positions.net.distanceFromNet);
+  });
+
+  it("leaves a piece of the flight in which a lob can be volleyed", () => {
+    expect(volley.minDistanceBeforeBounce).toBeGreaterThan(0);
+    expect(volley.maxLobDistanceBeforeBounce).toBeGreaterThan(volley.minDistanceBeforeBounce);
+    // Rough upper limit: a lob comes down only at the end of its flight.
+    expect(volley.maxLobDistanceBeforeBounce).toBeLessThan(SERVICE_LINE);
   });
 
   it("server stands behind the baseline within the sidelines", () => {

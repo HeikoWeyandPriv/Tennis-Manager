@@ -12,7 +12,7 @@ export type BallPosition = { readonly position: Coordinate; readonly height: num
 /** Way of the ball in the order it takes: start, bounce if any, end. */
 export type BallPath = {
   readonly points: readonly [Coordinate, ...Coordinate[]];
-  /** Share of the flight time at which the ball bounces, or `null` for a net ball. */
+  /** Share of the flight time at which the ball bounces, or `null` for a ball that does not bounce. */
   readonly bounceShare: number | null;
   positionAt(share: number): BallPosition;
 };
@@ -48,18 +48,23 @@ export function ballPath(event: ShotEvent): BallPath {
   const start = shot.kind === "serve" ? BALL_HEIGHT.serveContact : BALL_HEIGHT.contact;
   const arc = shot.kind === "serve" ? BALL_HEIGHT.serveArc : BALL_HEIGHT.arc[shot.shotType];
 
+  const withoutBounce = (end: Coordinate, endHeight: number): BallPath => ({
+    points: [contactPoint, end],
+    bounceShare: null,
+    positionAt: (share) => ({
+      position: pointBetween(contactPoint, end, share),
+      height: arcHeight(start, endHeight, arc, share),
+    }),
+  });
+  const volleyPoint = opponentArrival?.volleyPoint ?? null;
+  if (volleyPoint !== null) {
+    return withoutBounce(volleyPoint, BALL_HEIGHT.contact);
+  }
   if (bouncePoint === null) {
     if (netSpot === null) {
       throw new Error("Invalid shot event: expected a bounce point or a net spot.");
     }
-    return {
-      points: [contactPoint, netSpot],
-      bounceShare: null,
-      positionAt: (share) => ({
-        position: pointBetween(contactPoint, netSpot, share),
-        height: arcHeight(start, BALL_HEIGHT.net, arc, share),
-      }),
-    };
+    return withoutBounce(netSpot, BALL_HEIGHT.net);
   }
 
   const end = opponentArrival?.optimalHitPoint ?? bouncePoint;

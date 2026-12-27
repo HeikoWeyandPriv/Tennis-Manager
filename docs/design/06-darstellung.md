@@ -68,6 +68,7 @@ Festgelegt in Issue #106.
 
 - **Volley** und **Schmetterball** haben je eine eigene Farbe der Ballspur und stehen in der Legende.
 - Wird ein Ball aus der Luft gespielt, gibt es für ihn **keinen Marker** am Aufsetzpunkt.
+- Der Ball fliegt dann nur bis zum Volleypunkt und kommt dort auf der normalen Treffhöhe an. Der Spieler schwingt wie bei Vorhand und Rückhand (Issue #201).
 - Einblendungen wie „Netzangriff“ folgen erst mit M8.
 
 ### Zwischen den Punkten
@@ -84,7 +85,7 @@ Der Platz bleibt immer gleich ausgerichtet. Beim Seitenwechsel tauschen die Spie
 
 ### Ausrollen des Balls
 
-Die Engine liefert den Weg des Balls nur bis zum optimalen Schlagort, zum Aufsetzpunkt im Aus oder zur Netzstelle. Damit er dort nicht stehen bleibt, darf die Darstellung ihn **nach dem Punktende kurz geradeaus in Flugrichtung ausrollen** lassen. Ein Netzball bleibt im Netz liegen. Das ist die einzige Ausnahme von der Regel, dass die Darstellung nichts erfindet ([ADR 0003](../architecture/adr/0003-trennung-engine-oberflaeche-darstellung.md)). Sie ist reine Optik und ändert weder Marker noch Spielstand oder Ergebnis.
+Die Engine liefert den Weg des Balls nur bis zum optimalen Schlagort oder Volleypunkt, zum Aufsetzpunkt im Aus oder zur Netzstelle. Damit er dort nicht stehen bleibt, darf die Darstellung ihn **nach dem Punktende kurz geradeaus in Flugrichtung ausrollen** lassen. Ein Netzball bleibt im Netz liegen. Das ist die einzige Ausnahme von der Regel, dass die Darstellung nichts erfindet ([ADR 0003](../architecture/adr/0003-trennung-engine-oberflaeche-darstellung.md)). Sie ist reine Optik und ändert weder Marker noch Spielstand oder Ergebnis.
 
 ### Nur für M3
 

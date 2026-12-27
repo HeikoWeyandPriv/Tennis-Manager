@@ -93,7 +93,7 @@ describe("resolveArrival", () => {
     player: fastPlayer(),
     courtHalf: "lower",
     position: { x: 0, y: -119 },
-    optimalHitPoint: { x: 21, y: -119 },
+    contactPoint: { x: 21, y: -119 },
     flightTime: 0.7,
   };
 
@@ -135,7 +135,7 @@ describe("resolveArrival", () => {
 
   it("runs diagonally on the straight way", () => {
     // Target position (24, -87): 24 dm sideways and 32 dm forward are 40 dm, 1 s.
-    const diagonal = { ...SITUATION, optimalHitPoint: { x: 33, y: -87 } };
+    const diagonal = { ...SITUATION, contactPoint: { x: 33, y: -87 } };
     const inTime = resolveArrival({ ...diagonal, flightTime: 1.4 }, BALANCING);
     expect(inTime.distanceCovered).toBeCloseTo(40, 10);
     expect(inTime.arrivalQuality).toBeCloseTo(70, 10);
@@ -159,7 +159,7 @@ describe("resolveArrival", () => {
         player,
         courtHalf: "lower",
         position: { x: 10, y: -130 },
-        optimalHitPoint: { x: -20, y: -110 },
+        contactPoint: { x: -20, y: -110 },
         flightTime: 1.6,
       },
       BALANCING,
@@ -185,7 +185,7 @@ describe("resolveArrival", () => {
   it("measures the deviation as the missing way, not as a wrong distance to the ball", () => {
     // Right place sideways, but 4 of 12 dm missing in depth (issue #164).
     const arrival = resolveArrival(
-      { ...SITUATION, optimalHitPoint: { x: 9, y: -107 }, flightTime: 0.4 },
+      { ...SITUATION, contactPoint: { x: 9, y: -107 }, flightTime: 0.4 },
       BALANCING,
     );
     expect(arrival.remainingDeviation).toBeCloseTo(4, 10);
@@ -194,7 +194,7 @@ describe("resolveArrival", () => {
   });
 
   it("needs the reaction time even in the right place", () => {
-    const inPlace = { ...SITUATION, optimalHitPoint: { x: 9, y: -119 } };
+    const inPlace = { ...SITUATION, contactPoint: { x: 9, y: -119 } };
     const arrival = resolveArrival({ ...inPlace, flightTime: 0.4 }, BALANCING);
     expect(arrival.distanceCovered).toBe(0);
     expect(arrival.endPosition).toEqual(SITUATION.position);
@@ -219,7 +219,7 @@ describe("resolveArrival", () => {
       {
         ...SITUATION,
         player: fastPlayer({ handedness }),
-        optimalHitPoint: { x, y: -119 },
+        contactPoint: { x, y: -119 },
         flightTime: 3,
       },
       BALANCING,
@@ -242,11 +242,11 @@ describe("resolveArrival", () => {
         coordinate,
         fc.double({ min: 0, max: 4, noNaN: true }),
         fc.constantFrom<Handedness>("left", "right"),
-        (position, optimalHitPoint, flightTime, handedness) => {
+        (position, contactPoint, flightTime, handedness) => {
           const player = fastPlayer({ handedness });
           const turn = (point: { x: number; y: number }) => ({ x: -point.x + 0, y: -point.y });
           const lower = resolveArrival(
-            { player, courtHalf: "lower", position, optimalHitPoint, flightTime },
+            { player, courtHalf: "lower", position, contactPoint, flightTime },
             BALANCING,
           );
           const upper = resolveArrival(
@@ -254,7 +254,7 @@ describe("resolveArrival", () => {
               player,
               courtHalf: "upper",
               position: turn(position),
-              optimalHitPoint: turn(optimalHitPoint),
+              contactPoint: turn(contactPoint),
               flightTime,
             },
             BALANCING,

@@ -118,8 +118,8 @@ describe("match log: whole output", () => {
 
   // Changes with the balancing values; then choose seeds with such sets again.
   it.each([
-    { seed: "5", games: [6, 4], tiebreak: null },
-    { seed: "19", games: [6, 7], tiebreak: [2, 7] },
+    { seed: "8", games: [6, 4], tiebreak: null },
+    { seed: "12", games: [6, 7], tiebreak: [2, 7] },
   ])("prints one set on request: $games", ({ seed, games, tiebreak }) => {
     const text = playAndFormat(optionsFor("--seed", seed, "--bis", "satz"));
     const lines = text.split("\n").filter((line) => line !== "");
@@ -152,21 +152,21 @@ describe("match log: whole output", () => {
 
   // Changes with the balancing values; then choose seeds with such matches again.
   it.each([
-    { seed: "5", end: "A gewinnt 2:0 (6:4, 7:5)", setBreaks: ["kein Seitenwechsel"] },
+    { seed: "8", end: "A gewinnt 2:0 (6:4, 6:4)", setBreaks: ["kein Seitenwechsel"] },
     {
-      seed: "12",
-      end: "A gewinnt 2:1 (7:6 (1), 4:6, 7:6 (2))",
-      setBreaks: ["Seitenwechsel, A jetzt unten", "kein Seitenwechsel"],
+      seed: "10",
+      end: "A gewinnt 2:1 (6:3, 4:6, 7:6 (3))",
+      setBreaks: ["Seitenwechsel, A jetzt oben", "kein Seitenwechsel"],
     },
     {
-      seed: "6",
-      end: "B gewinnt 2:0 (7:6 (4), 6:4)",
+      seed: "2",
+      end: "B gewinnt 2:0 (7:6 (5), 6:3)",
       setBreaks: ["Seitenwechsel, A jetzt unten"],
     },
     {
-      seed: "70",
-      end: "B gewinnt 2:1 (6:7 (5), 6:3, 7:5)",
-      setBreaks: ["Seitenwechsel, A jetzt unten", "Seitenwechsel, A jetzt oben"],
+      seed: "4",
+      end: "B gewinnt 2:1 (7:5, 6:7 (1), 6:2)",
+      setBreaks: ["kein Seitenwechsel", "Seitenwechsel, A jetzt unten"],
     },
   ])("prints a whole match on request: $end", ({ seed, end, setBreaks }) => {
     const lines = playAndFormat(optionsFor("--seed", seed, "--bis", "match")).split("\n");
@@ -269,9 +269,9 @@ describe("match log: whole output", () => {
   });
 
   it("names the first server of the match and sets markers apart from the points", () => {
-    // Seed 3: A serves first and B serves the last game of the set (6:4).
-    const text = playAndFormat(optionsFor("--seed", "3", "--bis", "satz"));
-    expect(text).toMatch(/^Match-Seed 3 \| Erster Aufschläger: A\n\nPunkt 1 \|/);
+    // Seed 24: A serves first and B serves the last game of the set (6:4).
+    const text = playAndFormat(optionsFor("--seed", "24", "--bis", "satz"));
+    expect(text).toMatch(/^Match-Seed 24 \| Erster Aufschläger: A\n\nPunkt 1 \|/);
     expect(text.match(/Aufschlag ([AB]),/g)?.at(-1)).toBe("Aufschlag B,");
     // Markers of the same point stand together, with a blank line before and after them.
     expect(text).toMatch(
