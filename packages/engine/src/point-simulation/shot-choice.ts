@@ -1,7 +1,8 @@
 /**
  * Shot choice (Schlagwahl): draws shot type and target side from the probabilities.
  * See docs/design/02-punktsimulation.md ("Schlagwahl"). Both draws come from the stream
- * `pointSimulation`, first the type, then the side; a volley has no type to draw (ADR 0016).
+ * `pointSimulation`, first the type, then the side; a ball out of the air has no type to draw
+ * (ADR 0016).
  */
 import type {
   Balancing,
@@ -41,8 +42,11 @@ export type RallyShotSituation = {
   readonly tactics: Omit<Tactics["rally"], "netAttackPercentage">;
 };
 
-/** A player about to hit a volley. Its type is certain, so nothing about his skills counts. */
-export type VolleySituation = Omit<RallyShotSituation, "player" | "shotSide" | "tactics"> & {
+/** Shot type of a ball that is taken out of the air: a lob is smashed, every other is volleyed. */
+export type AirShotType = Exclude<ShotType, ShotMixType>;
+
+/** A player about to hit a ball out of the air. Its type is certain, so his skills do not count. */
+export type AirShotSituation = Omit<RallyShotSituation, "player" | "shotSide" | "tactics"> & {
   readonly tactics: Pick<Tactics["rally"], "targetSide" | "risk">;
 };
 
@@ -67,9 +71,9 @@ export type RallyShotChoice = ChosenTarget & {
   readonly rngStream: RngStream;
 };
 
-/** Volley with its target and the advanced stream; the shot mix has no part in it. */
-export type VolleyChoice = ChosenTarget & {
-  readonly shotType: "volley";
+/** Volley or smash with its target and the advanced stream; the shot mix has no part in it. */
+export type AirShotChoice = ChosenTarget & {
+  readonly shotType: AirShotType;
   readonly rngStream: RngStream;
 };
 
@@ -92,7 +96,7 @@ function pickSide(rngStream: RngStream, sides: SideWeights) {
 /** Chooses side and target point of a rally shot whose type is known. */
 function chooseRallyTarget(
   shotType: ShotType,
-  situation: VolleySituation,
+  situation: AirShotSituation,
   rngStream: RngStream,
   balancing: Pick<Balancing, "targetChoice">,
 ): ChosenTarget & { readonly rngStream: RngStream } {
@@ -126,15 +130,16 @@ function chooseRallyTarget(
   };
 }
 
-/** Chooses side and target point of a volley. */
-export function chooseVolley(
-  situation: VolleySituation,
+/** Chooses side and target point of a volley or a smash. */
+export function chooseAirShot(
+  shotType: AirShotType,
+  situation: AirShotSituation,
   rngStream: RngStream,
   balancing: Pick<Balancing, "targetChoice">,
-): VolleyChoice {
+): AirShotChoice {
   return {
-    ...chooseRallyTarget("volley", situation, rngStream, balancing),
-    shotType: "volley",
+    ...chooseRallyTarget(shotType, situation, rngStream, balancing),
+    shotType,
   };
 }
 

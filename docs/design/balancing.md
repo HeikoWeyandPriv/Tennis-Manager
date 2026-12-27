@@ -347,6 +347,17 @@ Startwerte für das Netzspiel (siehe [02 Punktsimulation](02-punktsimulation.md#
 
 Netzspiel 80 gegen 20 bei sonst gleichen Spielern bringt rund 53 % der Matches bei 5 % Häufigkeit, kaum mehr als der Zufall, und rund 65 % bei 50 % (je drei Läufe mit 600 Matches).
 
+**Messung mit Issue #202** (zwei neutrale Testspieler, je 600 Matches):
+
+| Häufigkeit der Netzangriffe | Schmetterbälle je Match | Matches mit Schmetterball | Punkt gewonnen, wer schmettert | Punkt gewonnen, wer gegen einen Netzspieler lobbt |
+| --------------------------- | ----------------------- | ------------------------- | ------------------------------ | ------------------------------------------------- |
+| 0 %                         | 0,4                     | 32 %                      | 94 %                           | 2 %                                               |
+| 5 % (Startwert)             | 0,7                     | 51 %                      | 93 %                           | 6 %                                               |
+| 25 %                        | 1,8                     | 83 %                      | 92 %                           | 9 %                                               |
+| 50 %                        | 2,7                     | 94 %                      | 89 %                           | 11 %                                              |
+
+Netzspieler heißt hier: höchstens 64 dm vom Netz. Der Schmetterball ist damit sehr stark und der Lob gegen Netzspieler kaum lohnend; ob das so bleibt, klärt Issue #212. Netzspiel 80 gegen 20 bringt weiter rund 55 % der Matches bei 5 % Häufigkeit und rund 64 % bei 50 % (je drei Läufe mit 600 Matches).
+
 ## Belag
 
 | Parameter                                        | Platzhalter | Anmerkung                                              |

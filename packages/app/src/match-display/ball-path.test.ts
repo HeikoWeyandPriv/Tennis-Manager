@@ -44,7 +44,7 @@ describe("ballPath", () => {
       ballPath(serveIn({ shot: { kind: "rally", shotType, shotSide: "forehand" } })).positionAt(
         0.375,
       ).height;
-    for (const other of ["power", "topspin", "slice", "dropShot", "volley"] as const) {
+    for (const other of ["power", "topspin", "slice", "dropShot", "volley", "smash"] as const) {
       expect(highest("lob")).toBeGreaterThan(1.5 * highest(other));
     }
     expect(highest("topspin")).toBeGreaterThan(highest("power"));

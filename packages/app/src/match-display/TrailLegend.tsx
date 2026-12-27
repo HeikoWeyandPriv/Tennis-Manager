@@ -9,6 +9,7 @@ const ENTRIES: readonly { readonly shotType: ShotType; readonly label: string }[
   { shotType: "dropShot", label: "Stop" },
   { shotType: "lob", label: "Lob" },
   { shotType: "volley", label: "Volley" },
+  { shotType: "smash", label: "Schmetterball" },
 ];
 
 /** Explains the colors of the ball trail. */

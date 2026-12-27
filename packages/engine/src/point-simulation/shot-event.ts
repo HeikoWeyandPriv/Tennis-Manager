@@ -37,7 +37,7 @@ export type OpponentArrival = {
 
 /** Everything behind a shot, to see why it went that way (issue #108). */
 export type ShotIntermediateValues = {
-  /** Values per shot type; `null` for a serve and a volley, which the shot mix does not decide. */
+  /** Values per shot type; `null` for serve, volley and smash: the shot mix does not decide. */
   readonly shotChoice: ValuesPerShotType | null;
   readonly targetChoice: Target & {
     readonly targetSide: TargetSide;

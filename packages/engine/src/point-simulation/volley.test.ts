@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { TEST_BALANCING } from "../balancing/test-balancing";
 import { createTestPlayer } from "../player/test-player";
 import { resolveArrival, type Arrival } from "./arrival";
+import { flightTime, optimalHitPoint } from "./ball-flight";
 import { bestVolley, volleyInsteadOf, type RallyBall, type Runner } from "./volley";
 
 // Own test values, independent of `config/` (ADR 0008). A player of 180 cm meets the ball
@@ -15,7 +17,15 @@ const BALANCING = {
     bands: { comfortable: 75, underPressure: 50 },
   },
   ballSpeed: {
-    rally: { power: SPAN, topspin: SPAN, slice: SPAN, dropShot: SPAN, lob: SPAN, volley: SPAN },
+    rally: {
+      power: SPAN,
+      topspin: SPAN,
+      slice: SPAN,
+      dropShot: SPAN,
+      lob: SPAN,
+      volley: SPAN,
+      smash: SPAN,
+    },
     serve: { power: SPAN, kick: SPAN, slice: SPAN },
     riskWeight: 0.5,
     skillWeight: 0.5,
@@ -127,6 +137,30 @@ describe("bestVolley", () => {
 });
 
 describe("volleyInsteadOf", () => {
+  it("lets a player at the net reach a deep lob much worse than a short one", () => {
+    // Values like the real ones: the relation of ball and player decides.
+    const { positions } = TEST_BALANCING;
+    const runner = { ...runnerAt(positions.net.distanceFromNet) };
+    const bestQuality = (depth: number): number => {
+      const lob: RallyBall = {
+        shotType: "lob",
+        start: { x: 0, y: -119 },
+        bouncePoint: { x: 0, y: depth },
+        ballSpeed: 14,
+      };
+      const contactPoint = optimalHitPoint(lob.start, lob.bouncePoint, "lob", TEST_BALANCING);
+      const time = flightTime(lob.start, contactPoint, lob.ballSpeed, "lob", TEST_BALANCING);
+      const afterBounce = resolveArrival(
+        { ...runner, contactPoint, flightTime: time },
+        TEST_BALANCING,
+      );
+      const volley = volleyInsteadOf(afterBounce, lob, runner, TEST_BALANCING);
+      return (volley?.arrival ?? afterBounce).arrivalQuality;
+    };
+    expect(bestQuality(65)).toBe(100);
+    expect(bestQuality(105)).toBeLessThan(50);
+  });
+
   /** An arrival after the bounce with this quality. */
   const afterBounceWith = (arrivalQuality: number): Arrival => ({
     ...resolveArrival(

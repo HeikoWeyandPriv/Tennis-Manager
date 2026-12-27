@@ -46,6 +46,9 @@ describe("rallySkill", () => {
     ["forehand", "oneHanded", "volley", 10],
     ["backhand", "oneHanded", "volley", 10],
     ["backhand", "twoHanded", "volley", 10],
+    ["forehand", "oneHanded", "smash", 10],
+    ["backhand", "oneHanded", "smash", 10],
+    ["backhand", "twoHanded", "smash", 10],
   ] as const)("%s, %s backhand, %s: %s", (side, backhandType, shotType, expected) => {
     const player = createTestPlayer({ technical: TECHNICAL, innate: { backhandType } });
     expect(rallySkill(player, side, shotType, BALANCING)).toBeCloseTo(expected, 10);

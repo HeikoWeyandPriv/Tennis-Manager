@@ -247,6 +247,14 @@ describe("match log: shots of a point", () => {
     expect(lines[3]).toBe(" 2 B: Rückhand Volley, 90 km/h, Netz – Fehler");
   });
 
+  it.each([
+    ["forehand", "Vorhand"],
+    ["backhand", "Rückhand"],
+  ] as const)("names a smash with its side: %s", (shotSide, label) => {
+    const smash = landed({ shot: { kind: "rally", shotType: "smash", shotSide } });
+    expect(linesOf([smash])[1]).toContain(` A: ${label} Schmetterball, `);
+  });
+
   it("shows the coordinates that belong to the result", () => {
     const lines = linesOfPoint({
       shotEvents: [landed(), missed("outClose"), missed("net")],

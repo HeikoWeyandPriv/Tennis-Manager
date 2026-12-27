@@ -198,8 +198,8 @@ describe("simulatePoint: course", () => {
         expect(event.flightTime).toBeGreaterThan(0);
         expect(event.netSpot === null).toBe(result !== "net");
         expect(event.bouncePoint === null).toBe(result === "net");
-        const isVolleyed = (event.opponentArrival?.volleyPoint ?? null) !== null;
-        expect(event.hasBounced).toBe(result !== "net" && !isVolleyed);
+        const isAirShoted = (event.opponentArrival?.volleyPoint ?? null) !== null;
+        expect(event.hasBounced).toBe(result !== "net" && !isAirShoted);
         expect(event.opponentArrival === null).toBe(!isIn(event));
         if (!isIn(event)) {
           expect(event.namedArea).toBe(result);
@@ -356,8 +356,12 @@ describe("simulatePoint: calculation of every shot", () => {
     ...TEST_BALANCING,
     defaultTactics: {
       ...TEST_BALANCING.defaultTactics,
-      // Often at the net, so that there are enough volleys.
-      rally: { ...TEST_BALANCING.defaultTactics.rally, netAttackPercentage: 60 },
+      // Often at the net and many lobs, so that there are enough volleys and smashes.
+      rally: {
+        ...TEST_BALANCING.defaultTactics.rally,
+        netAttackPercentage: 60,
+        shotMix: { power: 15, topspin: 35, slice: 17, dropShot: 3, lob: 30 },
+      },
       return: { risk: "aggressive" },
     },
   };
@@ -373,7 +377,8 @@ describe("simulatePoint: calculation of every shot", () => {
     const [server, serverHalf] = start;
     const receiverHalf = serverHalf === "lower" ? "upper" : "lower";
     let rallyShots = 0;
-    let volleys = 0;
+    let airShots = 0;
+    let smashes = 0;
     for (const seed of SEEDS) {
       const { shotEvents } = simulatePoint(
         situationWith(seed, {
@@ -450,9 +455,12 @@ describe("simulatePoint: calculation of every shot", () => {
               B,
             ),
           );
-          const isVolley = (previous.opponentArrival?.volleyPoint ?? null) !== null;
-          volleys += isVolley ? 1 : 0;
-          expect(shot.shotType === "volley").toBe(isVolley);
+          const isAirShot = (previous.opponentArrival?.volleyPoint ?? null) !== null;
+          airShots += isAirShot ? 1 : 0;
+          const isLob = previous.shot.kind === "rally" && previous.shot.shotType === "lob";
+          smashes += isAirShot && isLob ? 1 : 0;
+          expect(shot.shotType === "volley").toBe(isAirShot && !isLob);
+          expect(shot.shotType === "smash").toBe(isAirShot && isLob);
           const shotChoice = filterShotTypes(
             {
               player,
@@ -463,7 +471,7 @@ describe("simulatePoint: calculation of every shot", () => {
             },
             B,
           );
-          expect(values.shotChoice).toEqual(isVolley ? null : shotChoice);
+          expect(values.shotChoice).toEqual(isAirShot ? null : shotChoice);
           const opponentHandedness = opponent.innate.handedness;
           const { lineMargin, targetPoint, targetSide } = values.targetChoice;
           expect(values.targetChoice.targetSideProbabilities).toEqual(
@@ -563,7 +571,8 @@ describe("simulatePoint: calculation of every shot", () => {
       }
     }
     expect(rallyShots).toBeGreaterThan(100);
-    expect(volleys).toBeGreaterThan(10);
+    expect(airShots - smashes).toBeGreaterThan(10);
+    expect(smashes).toBeGreaterThan(5);
   });
 
   it("draws the second serve anew", () => {
@@ -702,7 +711,7 @@ describe("simulatePoint: net attack", () => {
         rally: { ...TEST_BALANCING.defaultTactics.rally, netAttackPercentage: 50 },
       },
     };
-    const seen = { attack: 0, recovery: 0, failed: 0, volley: 0 };
+    const seen = { attack: 0, recovery: 0, failed: 0, airShot: 0 };
     for (const seed of SEEDS) {
       const { shotEvents, rngStreams } = simulatePoint(
         situationWith(seed, { withIntermediateValues: true }),
@@ -715,13 +724,13 @@ describe("simulatePoint: net attack", () => {
         return draw.value;
       };
       shotEvents.forEach((event, i) => {
-        // Shot or serve type and target side, then the net. A volley has no type to draw.
-        const isVolley = event.shot.kind === "rally" && event.shot.shotType === "volley";
-        if (!isVolley) {
+        // Shot or serve type and target side, then the net. Volley and smash have no type to draw.
+        const isAirShot = (shotEvents[i - 1]?.opponentArrival?.volleyPoint ?? null) !== null;
+        if (!isAirShot) {
           nextValue();
         }
         nextValue();
-        seen.volley += isVolley ? 1 : 0;
+        seen.airShot += isAirShot ? 1 : 0;
         const netProbability = event.intermediateValues?.execution.net.result ?? NaN;
         const isDrawnIntoNet = nextValue() < netProbability;
         expect(isDrawnIntoNet && event.result !== "net").toBe(false);
@@ -764,14 +773,16 @@ describe("simulatePoint: net attack", () => {
   });
 });
 
-describe("simulatePoint: volley", () => {
+describe("simulatePoint: volley and smash", () => {
   /** Everybody runs to the net after every rally shot. */
   const AT_NET: Balancing = {
     ...TEST_BALANCING,
     netAttack: { ...TEST_BALANCING.netAttack, closeness: { from: 1000, to: 999 } },
   };
-  const volleysOf = ({ shotEvents }: SimulatedPoint): readonly ShotEvent[] =>
-    shotEvents.filter(({ shot }) => shot.kind === "rally" && shot.shotType === "volley");
+  const airShotsOf = ({ shotEvents }: SimulatedPoint): readonly ShotEvent[] =>
+    shotEvents.filter(
+      ({ shot }) => shot.kind === "rally" && ["volley", "smash"].includes(shot.shotType),
+    );
 
   it("takes a ball out of the air only between net and bounce, and never a return", () => {
     let volleys = 0;
@@ -833,11 +844,11 @@ describe("simulatePoint: volley", () => {
     };
     let compared = 0;
     for (const seed of SEEDS) {
-      // The first volley is hit in the same situation, only its execution differs.
+      // The first volley or smash is hit in the same situation, only its execution differs.
       const [weak, strong] = [20, 80].map((netPlay) => {
         const players = withNetPlay(netPlay);
         const situation = situationWith(seed, { players, withIntermediateValues: true });
-        return volleysOf(simulatePoint(situation, AT_NET))[0];
+        return airShotsOf(simulatePoint(situation, AT_NET))[0];
       });
       expect(weak?.contactPoint).toEqual(strong?.contactPoint);
       const [a, b] = [weak, strong].map((event) => event?.intermediateValues?.execution);
@@ -882,7 +893,8 @@ describe("simulatePoint: interface", () => {
       }).toEqual(plain);
       for (const { intermediateValues: values, ...event } of detailed.shotEvents) {
         const { shot } = event;
-        const isChosenFromMix = shot.kind === "rally" && shot.shotType !== "volley";
+        const isChosenFromMix =
+          shot.kind === "rally" && !["volley", "smash"].includes(shot.shotType);
         expect(values?.shotChoice !== null).toBe(isChosenFromMix);
         expect(values?.execution.ballSpeed.result).toBe(event.ballSpeed);
         expect(values?.opponentArrival === null).toBe(event.opponentArrival === null);

@@ -144,7 +144,7 @@ Gewichte, Kurven und Startwerte stehen im [Balancing](balancing.md#rechenmodell)
 
 ### Zwischenwerte
 
-Jedes Schlag-Ereignis kann ab M2 **optional** die Zwischenwerte seiner Berechnung enthalten (Issue #108). Sie zeigen, warum ein Schlag so ausging, zuerst in den Textprotokollen von M2, später im Entwicklermodus (siehe [07 Entwickler-Werkzeuge](07-entwickler-werkzeuge.md)). Am Ergebnis ändern sie nichts. Die Werte der Ankunft gehören zu dem Ort, an dem der Ball gespielt wird, bei einem Volley also zum Volleypunkt. Bei Aufschlag und Volley fehlt die Schlagwahl.
+Jedes Schlag-Ereignis kann ab M2 **optional** die Zwischenwerte seiner Berechnung enthalten (Issue #108). Sie zeigen, warum ein Schlag so ausging, zuerst in den Textprotokollen von M2, später im Entwicklermodus (siehe [07 Entwickler-Werkzeuge](07-entwickler-werkzeuge.md)). Am Ergebnis ändern sie nichts. Die Werte der Ankunft gehören zu dem Ort, an dem der Ball gespielt wird, bei Volley und Schmetterball also zum Volleypunkt. Bei Aufschlag, Volley und Schmetterball fehlt die Schlagwahl.
 
 | Schritt                  | Zwischenwerte                                                                                                                          |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
@@ -300,7 +300,7 @@ Ein Rallyeball, der im Feld landet, hat drei Punkte: **Volleypunkt**, Aufsetzpun
 | **Schmetterball** | Jeder Lob, der aus der Luft gespielt wird | schnellster Schlag der Rallye |
 | **Volley**        | Jeder andere Ball aus der Luft            | verkürzt die Zeit des Gegners |
 
-- **Bis Issue #202** wird auch ein Lob aus der Luft als Volley gespielt.
+- **Wo gespielt wird:** Beide spielt der Spieler am [Volleypunkt](#volleypunkt). Der Schmetterball ist mit Issue #202 umgesetzt.
 - **Ausführung:** wie bei jedem Rallyeschlag, mit dem Attribut Netzspiel als Fähigkeit.
 - **Ziel:** Es gilt die [Zielwahl](#zielwahl) mit offenem Feld und Risiko. Geschwindigkeit, Tiefe und Flugprofil haben eigene Werte.
 

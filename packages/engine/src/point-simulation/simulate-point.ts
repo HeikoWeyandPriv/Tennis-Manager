@@ -24,12 +24,13 @@ import { executeShot, type BallEnd, type ExecutionInput } from "./execution";
 import { movementOfRun, movementAfterShot, standingStill } from "./movement";
 import { drawNetAttack } from "./net-attack";
 import {
+  chooseAirShot,
   chooseRallyShot,
   chooseServe,
-  chooseVolley,
+  type AirShotChoice,
+  type AirShotType,
   type RallyShotChoice,
   type ServeChoice,
-  type VolleyChoice,
 } from "./shot-choice";
 import {
   SECOND_SERVE,
@@ -73,7 +74,7 @@ type PointContext = Omit<PointSituation, "rngStreams"> & { readonly balancing: B
 type PreparedShot = {
   readonly hittingPlayer: PlayerId;
   readonly shot: HitShot;
-  readonly choice: RallyShotChoice | ServeChoice | VolleyChoice;
+  readonly choice: RallyShotChoice | ServeChoice | AirShotChoice;
   readonly executionInput: ExecutionInput;
   readonly contactPoint: Coordinate;
   readonly field: TargetField;
@@ -85,7 +86,8 @@ type Approach = {
   readonly contactPoint: Coordinate;
   /** Seconds until the ball is there. */
   readonly flightTime: number;
-  readonly isVolley: boolean;
+  /** `null` if he plays the ball after its bounce. */
+  readonly airShotType: AirShotType | null;
 };
 
 /** The situation after a shot. `approach` is `null` if the ball did not land in the field. */
@@ -255,7 +257,7 @@ function followBall(
     { ...runner, contactPoint: hitPoint, flightTime: timeAfterBounce },
     balancing,
   );
-  // By the rules of tennis a serve has to bounce, so the return is never a volley.
+  // By the rules of tennis a serve has to bounce, so the return never comes out of the air.
   const volley =
     shot.kind === "serve"
       ? null
@@ -269,7 +271,7 @@ function followBall(
     arrival: volley?.arrival ?? afterBounce,
     contactPoint: volley?.volleyPoint ?? hitPoint,
     flightTime: volley?.flightTime ?? timeAfterBounce,
-    isVolley: volley !== null,
+    airShotType: volley === null ? null : flightKind === "lob" ? "smash" : "volley",
   };
   const { movements, rngStream: nextStream } = moveBoth(
     prepared,
@@ -283,7 +285,7 @@ function followBall(
     rngStream: nextStream,
     path: {
       ...landing,
-      hasBounced: !approach.isVolley,
+      hasBounced: approach.airShotType === null,
       flightTime: approach.flightTime,
       opponentArrival: {
         optimalHitPoint: hitPoint,
@@ -396,7 +398,7 @@ function prepareRallyShot(
   const opponent = previous.event.hittingPlayer;
   const hittingPlayer = otherPlayer(opponent);
   const player = players[hittingPlayer];
-  const { arrival, contactPoint, isVolley } = previous.approach;
+  const { arrival, contactPoint, airShotType } = previous.approach;
   const { shotSide, arrivalQuality } = arrival;
   const { rally, return: returnTactics } = balancing.defaultTactics;
   const risk = isReturn ? returnTactics.risk : rally.risk;
@@ -408,9 +410,10 @@ function prepareRallyShot(
     tactics: { ...rally, risk },
   };
   const { pointSimulation } = previous.rngStreams;
-  const choice = isVolley
-    ? chooseVolley(situation, pointSimulation, balancing)
-    : chooseRallyShot({ ...situation, player, shotSide }, pointSimulation, balancing);
+  const choice =
+    airShotType === null
+      ? chooseRallyShot({ ...situation, player, shotSide }, pointSimulation, balancing)
+      : chooseAirShot(airShotType, situation, pointSimulation, balancing);
   return {
     hittingPlayer,
     shot: { kind: "rally", shotType: choice.shotType, shotSide },

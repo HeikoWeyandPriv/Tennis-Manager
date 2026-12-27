@@ -1,6 +1,7 @@
 /**
- * Volley: a player takes the ball out of the air if he reaches it better than after the
- * bounce. See docs/design/02-punktsimulation.md ("Volleypunkt"). No randomness in here.
+ * Volley point: a player takes the ball out of the air if he reaches it better than after the
+ * bounce, for a volley or a smash. See docs/design/02-punktsimulation.md ("Volleypunkt"). No
+ * randomness in here.
  */
 import type { Balancing, ShotType } from "../balancing/balancing";
 import { distanceBetween, toCourtPoint, type Coordinate } from "../court/court";

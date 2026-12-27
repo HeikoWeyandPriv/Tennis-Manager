@@ -190,11 +190,12 @@ body {
   list-style: none;
 }
 
+/* Close together, so that all seven colors fit into a low window. */
 .trail-legend li {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  margin: 0.4rem 0;
+  margin: 0.15rem 0;
 }
 
 .trail-sample {

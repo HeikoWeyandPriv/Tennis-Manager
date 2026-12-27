@@ -37,6 +37,7 @@ const SHOT_TYPE_LABEL: { readonly [T in ShotType]: string } = {
   dropShot: "Stop",
   lob: "Lob",
   volley: "Volley",
+  smash: "Schmetterball",
 };
 const SERVE_TYPE_LABEL: { readonly [T in ServeType]: string } = {
   power: "Power",

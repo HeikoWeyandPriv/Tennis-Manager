@@ -89,6 +89,14 @@ describe("balancing values", () => {
     expect(volley.maxLobDistanceBeforeBounce).toBeLessThan(SERVICE_LINE);
   });
 
+  it("the smash is the fastest shot of the rally", () => {
+    const { smash, ...others } = ballSpeed.rally;
+    for (const other of Object.values(others)) {
+      expect(smash.atLowest).toBeGreaterThan(other.atLowest);
+      expect(smash.atHighest).toBeGreaterThan(other.atHighest);
+    }
+  });
+
   it("server stands behind the baseline within the sidelines", () => {
     expect(positions.server.distanceFromNet).toBeGreaterThan(BASELINE);
     expectBetween(positions.server.distanceFromCenter, 1, SIDELINE);
