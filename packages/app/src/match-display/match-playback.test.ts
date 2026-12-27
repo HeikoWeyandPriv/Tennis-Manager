@@ -177,7 +177,9 @@ describe("times", () => {
 });
 
 describe("fast-forward", () => {
-  const points = playMatch(3);
+  // Needs a tiebreak; changes with the balancing values.
+  const TIEBREAK_SEED = 2;
+  const points = playMatch(TIEBREAK_SEED);
 
   it("has a match with a tiebreak to test with", () => {
     expect(points.some(({ before }) => before.score.tiebreak !== null)).toBe(true);
@@ -192,7 +194,7 @@ describe("fast-forward", () => {
       ({ endsGame, endsSet, matchWinner }) =>
         matchWinner === null && (target === "game" ? endsGame : endsSet),
     );
-    let current = started(3, mode);
+    let current = started(TIEBREAK_SEED, mode);
     for (const point of expected) {
       current = playback.fastForwardTo(current, target);
       current = advanceUntil(current, ({ fastForward }) => fastForward === null);
@@ -207,7 +209,7 @@ describe("fast-forward", () => {
 
   it("shows every point on the way", () => {
     const seen = new Set<PlayedPoint | null>();
-    advanceUntil(playback.fastForwardTo(started(3), "match"), (current) => {
+    advanceUntil(playback.fastForwardTo(started(TIEBREAK_SEED), "match"), (current) => {
       seen.add(current.point);
       return current.stage.kind === "matchEnd";
     });
@@ -215,7 +217,10 @@ describe("fast-forward", () => {
   });
 
   it("can be cancelled in the middle of a rally", () => {
-    const fast = playback.advance(playback.fastForwardTo(started(3, "pointByPoint"), "set"), 0.4);
+    const fast = playback.advance(
+      playback.fastForwardTo(started(TIEBREAK_SEED, "pointByPoint"), "set"),
+      0.4,
+    );
     const cancelled = playback.cancelFastForward(fast);
     expect(cancelled.stage).toEqual({ kind: "rally", time: 0.4 * FAST_FORWARD_SPEED });
     const next = playback.advance(cancelled, 0.1);
@@ -224,7 +229,7 @@ describe("fast-forward", () => {
   });
 
   it("can change its target", () => {
-    const toMatch = playback.fastForwardTo(started(3), "match");
+    const toMatch = playback.fastForwardTo(started(TIEBREAK_SEED), "match");
     const toGame = playback.fastForwardTo(playback.advance(toMatch, 1), "game");
     const reached = advanceUntil(toGame, ({ fastForward }) => fastForward === null);
     expect(reached.point?.state).toEqual(points.find(({ endsGame }) => endsGame)?.state);
@@ -270,7 +275,7 @@ describe("shownScore", () => {
 });
 
 describe("result", () => {
-  it.each([1, 3, 279])("is the same however match %i is watched", (seed) => {
+  it.each([1, 2, 279])("is the same however match %i is watched", (seed) => {
     const expected = playMatch(seed).at(-1)!.state;
     const normal = advanceUntil(started(seed), isIn("matchEnd"), 0.1);
     const fast = advanceUntil(playback.fastForwardTo(started(seed), "match"), isIn("matchEnd"));

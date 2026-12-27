@@ -86,20 +86,20 @@ Die **Händigkeit** gibt bei allen vier der Aufrufer vor. Das Momentum startet b
 
 Koordinaten in ganzen Dezimetern (1 dm = 10 cm), Nullpunkt in der Netzmitte, `y` nach oben, `x` nach rechts (siehe [02 Punktsimulation](02-punktsimulation.md#koordinatensystem)). Die gerundeten Maße stammen aus Issue #51, der Nullpunkt aus Issue #139.
 
-| Element                          | Koordinate                                        | Anmerkung                                                                                                   |
-| -------------------------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Netz                             | `y = 0`                                           | entschieden                                                                                                 |
-| Mittellinie                      | `x = 0`                                           | entschieden                                                                                                 |
-| Seitenlinien (Einzel)            | `x = ±41`                                         | entschieden; echt ±4,115 m                                                                                  |
-| Seitenlinien (Doppel)            | `x = ±55`                                         | nur gezeichnet (Issue #189); echt ±5,485 m                                                                  |
-| Grundlinien                      | `y = ±119`                                        | entschieden; echt 11,89 m                                                                                   |
-| Aufschlaglinien                  | `y = ±64`                                         | entschieden                                                                                                 |
-| Auslauf                          | `\|x\| ≤ 78`, `\|y\| ≤ 183`                       | entschieden (ITF-Maß ab Einzel-Seitenlinie); bei Doppel neu zu bewerten                                     |
-| Aus knapp                        | 1 bis 5 dm hinter der Linie                       | entschieden; darüber Aus weit (Issue #51)                                                                   |
-| Benannte Bereiche, Tiefe ab Netz | kurz bis 40 dm · mittel bis 85 dm · tief ab 86 dm | entschieden (Issue #161), nur für Protokoll und Statistik                                                   |
-| Benannte Bereiche, Breite        | Mitte bis `\|x\| = 14`, sonst links oder rechts   | entschieden (Issue #161), nur für Protokoll und Statistik                                                   |
-| Aufschlagposition                | `\|x\| = 5`, `\|y\| = 119`                        | Platzhalter (Issue #155), auf der Seite von Einstand oder Vorteil; taktische Varianten später               |
-| Returnposition                   | `\|x\| = 28`, `\|y\| = 130`                       | Platzhalter (Issue #155), diagonal zum Aufschläger, 11 dm hinter der Grundlinie; taktische Varianten später |
+| Element                          | Koordinate                                        | Anmerkung                                                                                                                 |
+| -------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Netz                             | `y = 0`                                           | entschieden                                                                                                               |
+| Mittellinie                      | `x = 0`                                           | entschieden                                                                                                               |
+| Seitenlinien (Einzel)            | `x = ±41`                                         | entschieden; echt ±4,115 m                                                                                                |
+| Seitenlinien (Doppel)            | `x = ±55`                                         | nur gezeichnet (Issue #189); echt ±5,485 m                                                                                |
+| Grundlinien                      | `y = ±119`                                        | entschieden; echt 11,89 m                                                                                                 |
+| Aufschlaglinien                  | `y = ±64`                                         | entschieden                                                                                                               |
+| Auslauf                          | `\|x\| ≤ 78`, `\|y\| ≤ 183`                       | entschieden (ITF-Maß ab Einzel-Seitenlinie); bei Doppel neu zu bewerten                                                   |
+| Aus knapp                        | 1 bis 5 dm hinter der Linie                       | entschieden; darüber Aus weit (Issue #51)                                                                                 |
+| Benannte Bereiche, Tiefe ab Netz | kurz bis 40 dm · mittel bis 85 dm · tief ab 86 dm | entschieden (Issue #161), nur für Protokoll und Statistik                                                                 |
+| Benannte Bereiche, Breite        | Mitte bis `\|x\| = 14`, sonst links oder rechts   | entschieden (Issue #161), nur für Protokoll und Statistik                                                                 |
+| Aufschlagposition                | `\|x\| = 5`, `\|y\| = 125`                        | Platzhalter (Issue #190), 6 dm hinter der Grundlinie, auf der Seite von Einstand oder Vorteil; taktische Varianten später |
+| Returnposition                   | `\|x\| = 28`, `\|y\| = 130`                       | Platzhalter (Issue #155), diagonal zum Aufschläger, 11 dm hinter der Grundlinie; taktische Varianten später               |
 
 ## Rechenmodell
 
