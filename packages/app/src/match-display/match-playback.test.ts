@@ -408,7 +408,7 @@ describe("running point", () => {
     const { shots } = started(1).point!.timeline;
     const almost = playback.advance(started(1), shots[0].startTime - 0.1);
     expect(playback.runningProgress(almost)?.hitShots).toBe(0);
-    // A tenth of a second in the picture is much less in fast-forward.
+    // Too short at normal speed; in fast-forward 0.2 seconds of the picture.
     const step = 0.2 / FAST_FORWARD_SPEED;
     expect(playback.runningProgress(playback.advance(almost, step))?.hitShots).toBe(0);
     const fast = playback.advance(playback.fastForwardTo(almost, "match"), step);

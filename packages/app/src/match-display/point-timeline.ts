@@ -158,7 +158,7 @@ function trailPoints({ path, startTime, event }: TimedShot, time: number): Coord
 }
 
 /** Which shots the picture shows as hit and as arrived at `time` seconds. */
-export function shotProgressAt({ shots }: PointTimeline, time: number): PointProgress {
+export function pointProgressAt({ shots }: PointTimeline, time: number): PointProgress {
   return {
     hitShots: shots.filter(({ startTime }) => startTime <= time).length,
     arrivedShots: shots.filter(({ endTime }) => endTime <= time).length,

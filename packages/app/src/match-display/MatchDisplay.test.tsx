@@ -427,6 +427,35 @@ describe("MatchDisplay", () => {
     expect(logEntries()).toEqual(expectedEntries(SEED, 1));
   });
 
+  it("shows what ended with a point only with the final picture", async () => {
+    await renderMatch();
+    click(SHOW_LOG);
+    click("Durchlaufen");
+    click("Aufschlagspiel");
+    const gameEnd = playMatch(SEED).findIndex(({ endsGame }) => endsGame) + 1;
+    const games = (): (string | null | undefined)[] => PLAYERS.map(([, name]) => scoreRow(name)[1]);
+    const region = log();
+    while (region.querySelectorAll("li").length < gameEnd) {
+      expect(region.querySelector(".markers")).toBeNull();
+      await pass(100);
+    }
+    // The last point of the game is running now; neither log nor score tell how it ends.
+    let steps = 0;
+    while (!region.textContent.includes("GAME")) {
+      expect(region.querySelector(".markers")).toBeNull();
+      expect(games()).toEqual(["0", "0"]);
+      await pass(100);
+      steps += 1;
+    }
+    expect(steps).toBeGreaterThan(3);
+    expect(games()).toContain("1");
+    expect(logEntries()).toEqual(expectedEntries(SEED, gameEnd));
+    expect(logEntries()[0]?.slice(0, 2)).toEqual([
+      expect.stringMatching(/^>>> GAME/),
+      expect.stringMatching(/^--- CHANGEOVER/),
+    ]);
+  });
+
   it("shows the running point also if the log is opened during it", async () => {
     await renderMatch();
     click("Punkt für Punkt");
@@ -454,18 +483,31 @@ describe("MatchDisplay", () => {
     await renderMatch();
     click(SHOW_LOG);
     expect(screen.getByRole("radio", { name: "Kurz" })).toBeChecked();
+    // On the start screen it already counts for the match to come.
+    chooseDetail("Voll");
     click("Punkt für Punkt");
+    await pass(1500);
+    expect(logEntries()[0]?.[1]).toContain(" km/h");
     await pass(LONGER_THAN_A_POINT);
+    expect(logEntries()).toEqual(expectedEntries(SEED, 1, "full"));
+    chooseDetail("Kurz");
+    expect(logEntries()).toEqual(expectedEntries(SEED, 1));
+
+    // During the rally, which goes on meanwhile, and while paused.
     click("Nächster Punkt");
     await pass(1500);
-    click("Pause");
-    expect(logEntries()[0]?.[1]).not.toContain("km/h");
-    chooseDetail("Voll");
-    const [running, ...others] = logEntries();
-    expect(running?.[1]).toMatch(/ km\/h$/);
-    expect(others).toEqual(expectedEntries(SEED, 1, "full"));
-    chooseDetail("Kurz");
-    expect(logEntries()[1]).toEqual(expectedEntries(SEED, 1)[0]);
+    for (const isPaused of [false, true]) {
+      if (isPaused) {
+        click("Pause");
+      }
+      expect(logEntries()[0]?.[1]).not.toContain("km/h");
+      chooseDetail("Voll");
+      const [running, ...others] = logEntries();
+      expect(running?.[1]).toContain(" km/h");
+      expect(others).toEqual(expectedEntries(SEED, 1, "full"));
+      chooseDetail("Kurz");
+      expect(logEntries()[1]).toEqual(expectedEntries(SEED, 1)[0]);
+    }
 
     chooseDetail("Voll");
     click("Sofort zum Ergebnis");
@@ -474,9 +516,12 @@ describe("MatchDisplay", () => {
     expect(logEntries()).toEqual(expectedEntries(SEED));
     chooseDetail("Voll");
     click(HIDE_LOG);
-    click("Gleiches Match");
+    click("Neues Match");
     click(SHOW_LOG);
     expect(screen.getByRole("radio", { name: "Voll" })).toBeChecked();
+    click("Durchlaufen");
+    click("Sofort zum Ergebnis");
+    expect(logEntries()).toEqual(expectedEntries(SEED, Infinity, "full"));
   });
 
   it("shows all earlier points in the log if it is opened late, also while paused", async () => {

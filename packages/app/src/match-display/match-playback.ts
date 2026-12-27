@@ -13,7 +13,7 @@ import {
   LAST_FINAL_PICTURE_TIME,
 } from "./display-values";
 import { playNextPoint, startNeutralMatch, type PlayedPoint } from "./played-point";
-import { shotProgressAt } from "./point-timeline";
+import { pointProgressAt } from "./point-timeline";
 
 /** Whether the next point follows by itself (Durchlaufen) or on request (Punkt für Punkt). */
 export type PlaybackMode = "continuous" | "pointByPoint";
@@ -130,7 +130,7 @@ export function runningPoint({ point, stage }: MatchPlayback): PlayedPoint | nul
 /** How far the running point has been shown, or `null` if there is none. */
 export function runningProgress({ point, stage }: MatchPlayback): PointProgress | null {
   return stage.kind === "rally" && point !== null
-    ? shotProgressAt(point.timeline, stage.time)
+    ? pointProgressAt(point.timeline, stage.time)
     : null;
 }
 

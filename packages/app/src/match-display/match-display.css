@@ -249,6 +249,8 @@ body {
   margin: 0;
   padding: 0;
   overflow-y: auto;
+  /* The match log keeps the place of a reader itself. */
+  overflow-anchor: none;
   list-style: none;
 }
 

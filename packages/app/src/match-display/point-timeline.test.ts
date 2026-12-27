@@ -4,7 +4,7 @@ import { READY_TIME, ROLL_OUT, TRAIL_FADE_TIME } from "./display-values";
 import {
   createPointTimeline,
   sceneAt,
-  shotProgressAt,
+  pointProgressAt,
   trailShotType,
   type PointTimeline,
 } from "./point-timeline";
@@ -189,14 +189,14 @@ describe("trailShotType", () => {
   });
 });
 
-describe("shotProgressAt", () => {
+describe("pointProgressAt", () => {
   it("changes when a ball is hit and when it arrives", () => {
     const timeline = timelineOf(serveOut(), serveIn({ shot: SECOND_SERVE }), RETURN_WINNER);
     const MOMENT = 1e-6;
     const [fault, serve, last] = timeline.shots;
     const steps = [fault.startTime, fault.endTime, serve!.startTime, serve!.endTime, last!.endTime];
     const around = steps.map((time) =>
-      [time - MOMENT, time].map((moment) => Object.values(shotProgressAt(timeline, moment))),
+      [time - MOMENT, time].map((moment) => Object.values(pointProgressAt(timeline, moment))),
     );
     expect(around).toEqual([
       [
@@ -226,7 +226,7 @@ describe("shotProgressAt", () => {
   it("agrees with the picture at every moment of a match", () => {
     for (const { timeline } of playMatch(1)) {
       for (let time = 0; time <= timeline.duration; time += 0.05) {
-        const { hitShots, arrivedShots } = shotProgressAt(timeline, time);
+        const { hitShots, arrivedShots } = pointProgressAt(timeline, time);
         const { trails } = sceneAt(timeline, time);
         const latest = timeline.shots[hitShots - 1];
         const latestTrail = trails.at(-1);

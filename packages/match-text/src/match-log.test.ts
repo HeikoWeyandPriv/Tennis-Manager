@@ -302,7 +302,7 @@ describe("match log: header and score of a point", () => {
   });
 });
 
-describe("match log: short form of a point", () => {
+describe("match log: one line per point", () => {
   it("shows header and ending in one line, without the shots", () => {
     expect(linesOfPoint({ withShots: false, winningPlayer: "playerB" })).toEqual([
       "Punkt 7 | 0:0 | Aufschlag A, Einstandseite | Wichtigkeit 0 (normaler Punkt) | " +

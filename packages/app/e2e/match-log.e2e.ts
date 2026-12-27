@@ -1,8 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openMatch } from "./match-page";
+import { openMatch, useFastClock } from "./match-page";
 
 // Drawn without WebGL, which is slow without a graphics card (see `whole-match.e2e.ts`).
 test.use({ launchOptions: { args: ["--disable-gpu", "--disable-3d-apis"] } });
+
+/** Milliseconds of the match in every picture; short enough to see every shot being hit. */
+const FRAME_TIME = 50;
+/** The first point of this match has 14 shots; changes with the balancing values. */
+const LONG_RALLY_SEED = 9;
 
 const entries = (page: Page) => page.getByRole("list", { name: "Gespielte Punkte" });
 
@@ -11,26 +16,11 @@ async function chooseSeed(page: Page, seed: number): Promise<void> {
   await page.getByRole("textbox", { name: "Seed" }).fill(String(seed));
 }
 
-/** Every frame counts as 50 ms, without waiting, so that long points take only moments. */
-async function useFastClock(page: Page): Promise<void> {
-  await page.addInitScript(() => {
-    let now = 0;
-    window.requestAnimationFrame = (callback) =>
-      window.setTimeout(() => {
-        now += 50;
-        callback(now);
-      }, 0);
-    window.cancelAnimationFrame = (id) => {
-      window.clearTimeout(id);
-    };
-  });
-}
-
 type Moment = {
   readonly entries: number;
   readonly lines: number;
   readonly scrollTop: number;
-  /** Whether the line below the title of the latest point can be read completely. */
+  /** Whether the latest shot, or then the last line of the point, can be read completely. */
   readonly isLatestVisible: boolean;
 };
 
@@ -39,8 +29,21 @@ async function recordChanges(page: Page): Promise<() => Promise<readonly Moment[
   const moments = await entries(page).evaluateHandle((list) => {
     const seen: Moment[] = [];
     new MutationObserver(() => {
-      const lines = list.querySelectorAll("li:first-child > :last-child > *");
-      const box = (lines[1] ?? lines[0])?.getBoundingClientRect();
+      const lines = [...list.querySelectorAll("li:first-child > :last-child > *")];
+      // Found by its text and not by its place, which is what is tested here.
+      const age = ({ textContent }: Element): number => {
+        if (textContent.startsWith("Punkt für")) {
+          return Infinity;
+        }
+        const shotNumber = /^ ?(\d+) /.exec(textContent)?.[1];
+        const serveNumber = /(\d)\. Aufschlag/.exec(textContent)?.[1];
+        return shotNumber === undefined ? Number(serveNumber ?? 0) / 10 : Number(shotNumber);
+      };
+      const latest = lines.reduce<Element | undefined>(
+        (found, line) => (found === undefined || age(line) > age(found) ? line : found),
+        undefined,
+      );
+      const box = latest?.getBoundingClientRect();
       const visible = list.getBoundingClientRect();
       seen.push({
         entries: list.children.length,
@@ -143,10 +146,8 @@ test("no line of a point is wrapped in the short form", async ({ page }) => {
 });
 
 test("the latest shot of a long rally is visible without scrolling", async ({ page }) => {
-  // The first point of this match has 14 shots; changes with the balancing values.
-  const LONG_RALLY_SEED = 9;
   await page.setViewportSize({ width: 1366, height: 650 });
-  await useFastClock(page);
+  await useFastClock(page, FRAME_TIME);
   await openMatch(page);
   await page.getByRole("button", { name: "Textprotokoll einblenden" }).click();
   await page.getByRole("radio", { name: "Voll" }).click();
@@ -166,42 +167,70 @@ test("the latest shot of a long rally is visible without scrolling", async ({ pa
   ).toEqual([]);
 });
 
-test("the match log keeps the place of a reader, also within the running point", async ({
-  page,
-}) => {
-  await useFastClock(page);
-  await page.setViewportSize({ width: 1366, height: 650 });
+// Near the top the title of the running point is still visible, further down it is not.
+for (const { name, distance } of [
+  { name: "just below the top", distance: 8 },
+  { name: "within the running point", distance: 60 },
+  { name: "at the end", distance: Infinity },
+]) {
+  test(`the match log keeps the place of a reader ${name}`, async ({ page }) => {
+    await useFastClock(page, FRAME_TIME);
+    await page.setViewportSize({ width: 1366, height: 650 });
+    await openMatch(page);
+    await page.getByRole("button", { name: "Textprotokoll einblenden" }).click();
+    await page.getByRole("radio", { name: "Voll" }).click();
+    await chooseSeed(page, LONG_RALLY_SEED);
+    await page.getByRole("button", { name: "Punkt für Punkt" }).click();
+    const list = entries(page);
+    await expect
+      .poll(() => list.locator(".log-line").count(), { intervals: [10], timeout: 60_000 })
+      .toBeGreaterThan(8);
+    await page.getByRole("button", { name: "Pause" }).click();
+    // The serve is the lowest line of the first point. Its place is noted after every change.
+    const places = await list.evaluateHandle((element, scrollTop) => {
+      element.scrollTop = Math.min(scrollTop, element.scrollHeight);
+      const placeOfServe = (): number =>
+        element.querySelector("li:last-child .log-line:last-child")?.getBoundingClientRect().top ??
+        NaN;
+      const seen = [placeOfServe()];
+      new MutationObserver(() => {
+        seen.push(placeOfServe());
+      }).observe(element, { childList: true, subtree: true, characterData: true });
+      return seen;
+    }, distance);
+    await page.getByRole("button", { name: "Weiter" }).click();
+    const next = page.getByRole("button", { name: "Nächster Punkt" });
+    await expect(next).toBeEnabled({ timeout: 60_000 });
+    await next.click();
+    await expect(next).toBeEnabled({ timeout: 60_000 });
+    const seen = await places.jsonValue();
+    expect(seen.length).toBeGreaterThan(10);
+    // The browser scrolls in whole pixels, so a rest of less than a line is fine.
+    expect(Math.max(...seen) - Math.min(...seen)).toBeLessThan(5);
+
+    await list.evaluate((element) => {
+      element.scrollTop = 0;
+    });
+    await next.click();
+    await expect(next).toBeEnabled({ timeout: 60_000 });
+    expect(await list.evaluate((element) => element.scrollTop)).toBe(0);
+  });
+}
+
+test("the match log keeps the place of a reader when the detail changes", async ({ page }) => {
   await openMatch(page);
   await page.getByRole("button", { name: "Textprotokoll einblenden" }).click();
-  await page.getByRole("radio", { name: "Voll" }).click();
-  await chooseSeed(page, 9);
-  await page.getByRole("button", { name: "Punkt für Punkt" }).click();
-  const list = entries(page);
-  // The serve is the lowest line of the running point.
-  const serve = list.getByRole("listitem").last().locator(".log-line").last();
-  await expect
-    .poll(() => list.locator(".log-line").count(), { intervals: [10], timeout: 60_000 })
-    .toBeGreaterThan(8);
-  await page.getByRole("button", { name: "Pause" }).click();
-  await list.evaluate((element) => {
-    element.scrollTop = element.scrollHeight;
+  await chooseSeed(page, LONG_RALLY_SEED);
+  await page.getByRole("button", { name: "Durchlaufen" }).click();
+  await page.getByRole("button", { name: "Sofort zum Ergebnis" }).click();
+  const title = entries(page).getByRole("listitem").nth(40).locator(":scope > :last-child > *");
+  await title.first().evaluate((line) => {
+    line.scrollIntoView({ block: "start" });
   });
-  const lines = await list.locator(".log-line").count();
-  const place = await serve.boundingBox();
-  await page.getByRole("button", { name: "Weiter" }).click();
-  const next = page.getByRole("button", { name: "Nächster Punkt" });
-  await expect(next).toBeEnabled({ timeout: 60_000 });
-  await next.click();
-  await expect(next).toBeEnabled({ timeout: 60_000 });
-  expect(await list.locator(".log-line").count()).toBeGreaterThan(lines);
-  // The browser scrolls in whole pixels, so a rest of less than a line is fine.
-  const moved = ((await serve.boundingBox())?.y ?? NaN) - (place?.y ?? NaN);
-  expect(Math.abs(moved)).toBeLessThan(5);
-
-  await list.evaluate((element) => {
-    element.scrollTop = 0;
-  });
-  await next.click();
-  await expect(next).toBeEnabled({ timeout: 60_000 });
-  expect(await list.evaluate((element) => element.scrollTop)).toBe(0);
+  const place = (await title.first().boundingBox())?.y ?? NaN;
+  for (const name of ["Voll", "Kurz"]) {
+    await page.getByRole("radio", { name }).click();
+    const moved = ((await title.first().boundingBox())?.y ?? NaN) - place;
+    expect(Math.abs(moved)).toBeLessThan(5);
+  }
 });
