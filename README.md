@@ -34,15 +34,16 @@ pnpm install
 
 Alle Befehle werden im Wurzelverzeichnis ausgeführt.
 
-| Befehl              | Zweck                                                    |
-| ------------------- | -------------------------------------------------------- |
-| `pnpm dev`          | Startet die App im Entwicklungsserver                    |
-| `pnpm build`        | Baut die App als statische Dateien (`packages/app/dist`) |
-| `pnpm test`         | Führt alle Tests aus                                     |
-| `pnpm typecheck`    | Prüft die Typen aller Pakete                             |
-| `pnpm lint`         | Prüft den Code mit ESLint                                |
-| `pnpm format`       | Formatiert alle Dateien mit Prettier                     |
-| `pnpm format:check` | Prüft die Formatierung, ohne zu ändern                   |
+| Befehl              | Zweck                                                                   |
+| ------------------- | ----------------------------------------------------------------------- |
+| `pnpm dev`          | Startet die App im Entwicklungsserver                                   |
+| `pnpm build`        | Baut die App als statische Dateien (`packages/app/dist`)                |
+| `pnpm test`         | Führt alle Tests aus                                                    |
+| `pnpm test:e2e`     | Spielt den Build im Browser durch (vorher `pnpm build`, braucht Chrome) |
+| `pnpm typecheck`    | Prüft die Typen aller Pakete                                            |
+| `pnpm lint`         | Prüft den Code mit ESLint                                               |
+| `pnpm format`       | Formatiert alle Dateien mit Prettier                                    |
+| `pnpm format:check` | Prüft die Formatierung, ohne zu ändern                                  |
 
 Die CI führt bei jedem Pull Request Formatierung, Typprüfung, Lint, Tests und Build aus.
 

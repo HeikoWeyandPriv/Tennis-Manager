@@ -42,14 +42,14 @@ Festgelegt in Issue #188. M3 zeigt ein ganzes Match in schlichter Form; die voll
 - **Aufsetzpunkt** und **Höhe über Ballgröße** wie unter [Darstellung eines Ballwechsels](#darstellung-eines-ballwechsels).
 - **Ballhöhe:** Die Engine kennt keine Höhe. Die Darstellung hat deshalb je Schlagtyp ein festes Profil für die Größe des Balls (Issue #189). Zusätzlich rückt ein **Schatten** umso weiter vom Ball weg, je höher er fliegt.
 - **Marker** liegen über den Figuren, damit ein Ausball neben einem Spieler erkennbar bleibt.
-- **Spielstand** immer sichtbar: Sätze, Games, Punkte, Aufschläger und die Ergebnisse beendeter Sätze. Er springt erst nach dem Punktende um. Über dem Platz wird er in M3 nicht zusätzlich eingeblendet.
+- **Spielstand** immer sichtbar, als Tabelle neben dem Platz: je Spieler eine Zeile mit Trikotfarbe, Zeichen für den Aufschläger, Ergebnissen beendeter Sätze, Sätzen, Games und Punkten. Bei Einstand steht 40 bei beiden, bei Vorteil „Vorteil“ (Issue #190). Nach dem Matchende bleiben nur die Sätze stehen. Er springt erst nach dem Punktende um. Über dem Platz wird er in M3 nicht zusätzlich eingeblendet.
 
 ### Zwischen den Punkten
 
 - Nach dem Punktende bleibt das **Schlussbild** stehen: Figuren, Ball, Marker und der neue Spielstand. Es ist erreicht, wenn der Ball ausgerollt ist, frühere Spuren verblasst sind und niemand mehr schwingt. Beim Durchlaufen gilt dafür eine feste Dauer (siehe [Balancing](balancing.md#animationstempo)), bei „Punkt für Punkt“ wartet es auf den Spieler.
 - Danach folgt ein **Schnitt**: Beide Spieler stehen sofort auf den Positionen für den nächsten Punkt. Sie gehen nicht sichtbar dorthin.
 - Vor **jedem Aufschlag**, auch vor dem zweiten, stehen beide Spieler kurz bereit (Dauer siehe [Balancing](balancing.md#animationstempo), Issue #189). Der Ball ist dabei beim Aufschläger. Marker und Spur eines Aufschlagfehlers verblassen in dieser Zeit und sind beim zweiten Aufschlag verschwunden.
-- Beim **Seitenwechsel** steht vor dem Schnitt eine kurze Einblendung, ohne eigenen Klick.
+- Bei **Seitenwechsel und Satzpause** steht vor dem Schnitt eine **Pauseneinblendung** über dem Platz (Dauer siehe [Balancing](balancing.md#animationstempo), Issue #190). Sie geht von selbst weiter und lässt sich überspringen. Bei „Punkt für Punkt“ kommt sie nach dem Klick auf „Nächster Punkt“.
 - Beim Vorspulen laufen auch Schlussbild und Einblendungen schneller.
 
 ### Fester Platz

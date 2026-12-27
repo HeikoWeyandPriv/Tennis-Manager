@@ -2,7 +2,7 @@
 
 - **Status:** angenommen
 - **Datum:** 2026-10-28
-- **Issue:** #2
+- **Issue:** #2, ergänzt durch #190 (ADR 0020)
 
 ## Kontext
 
@@ -29,7 +29,7 @@ Regeln:
 
 - `engine` darf **keine** anderen Pakete des Workspaces importieren und hat keine Abhängigkeiten zu Browser- oder UI-Bibliotheken. Ihre TypeScript-Konfiguration enthält keine DOM-Typen.
 - `app` nutzt `engine` ausschließlich über deren öffentliche Schnittstelle.
-- Weitere Pakete nur per neuem ADR.
+- Weitere Pakete nur per neuem ADR. Seither dazugekommen: `packages/match-text` ([ADR 0020](0020-paket-match-text-fuer-gemeinsame-texte.md)).
 
 ## Begründung
 
