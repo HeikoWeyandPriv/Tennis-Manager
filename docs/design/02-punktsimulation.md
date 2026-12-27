@@ -277,7 +277,7 @@ Die Chance auf den Netzangriff hat drei Einflüsse:
 >
 > Chance = Grundchance + (1 − Grundchance) × Nähe zum Netz (0 bis 1)
 
-- **Laufen:** Ausschwung und Laufgeschwindigkeit sind dieselben wie sonst. Ein Lauf reicht von der Grundlinie nicht bis ans Netz; der Spieler rückt über mehrere Schläge vor.
+- **Laufen:** Ausschwung und Laufgeschwindigkeit sind dieselben wie sonst. Ein Lauf reicht von der Grundlinie nicht bis ans Netz; der Spieler rückt über mehrere Schläge vor. Das gelingt erst mit dem Volley (Issue #201): Bis dahin muss er für den nächsten Ball meist wieder hinter die Grundlinie zurück.
 - **Zurück zur Grundlinie:** Muss er einen Ball weit hinten spielen, zum Beispiel einen Lob, fällt der Einfluss der Position weg, und er läuft meist zur Grundlinie.
 - **Nach dem eigenen Aufschlag** läuft er bis M6 immer zur Grundlinie (kein Serve-and-Volley).
 

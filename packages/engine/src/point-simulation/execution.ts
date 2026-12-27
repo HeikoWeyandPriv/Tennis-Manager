@@ -13,10 +13,7 @@ import {
 } from "../court/court";
 import { nextNormalPair } from "../rng/draws";
 import { nextFloat, type RngStreams } from "../rng/rng";
-import { logistic, valueAtShare } from "./curves";
-
-/** Skill, risk and their weighted sum are percentages; a serve skill may be higher (#163). */
-const FULL_PERCENTAGE = 100;
+import { FULL_PERCENTAGE, logistic, valueAtShare } from "./curves";
 
 /** One result of the model with its intermediate values (issue #108). */
 export type ModelResult<Influence extends string> = {

@@ -4,6 +4,12 @@
  */
 import type { Curve, Span, Transition } from "../balancing/balancing";
 
+/**
+ * Attributes, risk, arrival quality and frequencies are percentages of this value; only a
+ * serve skill may be higher (issue #163).
+ */
+export const FULL_PERCENTAGE = 100;
+
 /** Value of a span at a share from 0 (lowest input) to 1 (highest input), linear. */
 export function valueAtShare(span: Span, share: number): number {
   return span.atLowest + (span.atHighest - span.atLowest) * share;

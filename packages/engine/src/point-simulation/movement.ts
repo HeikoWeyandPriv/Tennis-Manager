@@ -92,7 +92,7 @@ export function movementOfRun(run: Run): PlayerMovement {
 }
 
 /** A player after his own shot, until the opponent hits the ball. */
-export type RecoverySituation = {
+export type AfterShotSituation = {
   readonly player: Player;
   readonly courtHalf: CourtHalf;
   /** Where he stood when he hit the ball. */
@@ -109,8 +109,8 @@ export type RecoverySituation = {
  * towards the recovery position, or in a net attack towards the net position, and stops
  * there at the latest.
  */
-export function recoveryMovement(
-  situation: RecoverySituation,
+export function movementAfterShot(
+  situation: AfterShotSituation,
   balancing: Pick<Balancing, "movement" | "positions" | "tallPlayer">,
 ): PlayerMovement {
   const { player, courtHalf, position, ownShot, isNetAttack, timeUntilOpponentHits } = situation;

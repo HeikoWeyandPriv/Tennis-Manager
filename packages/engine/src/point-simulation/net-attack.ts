@@ -5,9 +5,7 @@
  */
 import type { Balancing } from "../balancing/balancing";
 import { nextFloat, type RngStream } from "../rng/rng";
-import { logistic, transitionShare } from "./curves";
-
-const FULL_PERCENTAGE = 100;
+import { FULL_PERCENTAGE, logistic, transitionShare } from "./curves";
 
 /** A player who has just hit a rally shot. */
 export type NetAttackSituation = {

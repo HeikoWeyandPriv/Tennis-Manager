@@ -21,7 +21,7 @@ import type { RngStream, RngStreams } from "../rng/rng";
 import { arrivalBand, MAX_ARRIVAL_QUALITY, resolveArrival, type Arrival } from "./arrival";
 import { flightTime, optimalHitPoint } from "./ball-flight";
 import { executeShot, type BallEnd, type ExecutionInput } from "./execution";
-import { movementOfRun, recoveryMovement, standingStill } from "./movement";
+import { movementOfRun, movementAfterShot, standingStill } from "./movement";
 import { drawNetAttack } from "./net-attack";
 import {
   chooseRallyShot,
@@ -167,7 +167,7 @@ function approachBall(
           rngStream,
           balancing,
         );
-  const recovery = recoveryMovement(
+  const ownWay = movementAfterShot(
     {
       player: players[hittingPlayer],
       courtHalf: halfOf(hittingPlayer, context),
@@ -182,8 +182,8 @@ function approachBall(
     approach: { arrival, optimalHitPoint },
     movements:
       hittingPlayer === "playerA"
-        ? { playerA: recovery, playerB: run }
-        : { playerA: run, playerB: recovery },
+        ? { playerA: ownWay, playerB: run }
+        : { playerA: run, playerB: ownWay },
     rngStream: decision.rngStream,
   };
 }

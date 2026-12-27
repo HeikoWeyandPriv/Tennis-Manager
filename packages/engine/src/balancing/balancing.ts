@@ -5,6 +5,7 @@
  *
  * Units: decimeters, seconds, meters per second. Fields in centimeters say so in their name.
  * Probabilities and weights run from 0 to 1, mixes are whole percentages that add up to 100.
+ * A frequency from the tactics is a single whole percentage.
  */
 
 /** Shot type of the rally (Schlagtyp). */
@@ -53,7 +54,7 @@ export type Tactics = {
     readonly shotMix: { readonly [T in ShotType]: number };
     readonly targetSide: TargetSideMix;
     readonly risk: Risk;
-    /** Basic chance of a net attack after a well reached ball, a whole percentage. */
+    /** Frequency of net attacks; the arrival quality decides how much of it applies. */
     readonly netAttackPercentage: number;
   };
   readonly firstServe: ServeTactics;
@@ -195,7 +196,7 @@ export type Balancing = {
     readonly openCourtMaxProbability: number;
   };
 
-  /** When a player runs to the net after his own rally shot (issue #106). */
+  /** When a player runs to the net after his own rally shot (issue #200). */
   readonly netAttack: {
     /** Share of the frequency from the tactics that applies at an arrival quality. */
     readonly arrivalQualityCurve: Curve;

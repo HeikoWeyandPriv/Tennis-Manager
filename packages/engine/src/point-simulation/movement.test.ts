@@ -1,7 +1,7 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { createTestPlayer } from "../player/test-player";
-import { recoveryMovement, reactionTime, runningSpeed } from "./movement";
+import { movementAfterShot, reactionTime, runningSpeed } from "./movement";
 
 // Own test values, independent of `config/` (ADR 0008).
 const BALANCING = {
@@ -15,7 +15,7 @@ const BALANCING = {
     server: { distanceFromCenter: 5, distanceFromNet: 119 },
     receiver: { distanceFromCenter: 28, distanceFromNet: 130 },
     recovery: { distanceFromCenter: 4, distanceFromNet: 110 },
-    net: { distanceFromCenter: 0, distanceFromNet: 30 },
+    net: { distanceFromCenter: 6, distanceFromNet: 30 },
   },
 };
 
@@ -55,7 +55,7 @@ describe("runningSpeed", () => {
   });
 });
 
-describe("recoveryMovement", () => {
+describe("movementAfterShot", () => {
   // 50 dm away from the recovery position (4, -110); the player runs 50 dm per second.
   const SITUATION = {
     player: FAST_PLAYER,
@@ -72,7 +72,7 @@ describe("recoveryMovement", () => {
     ["exactly on arrival", 1.5, { x: 4, y: -110 }],
     ["long after arrival", 5, { x: 4, y: -110 }],
   ])("stops when the opponent hits %s", (_name, timeUntilOpponentHits, expected) => {
-    expect(recoveryMovement({ ...SITUATION, timeUntilOpponentHits }, BALANCING).to).toEqual(
+    expect(movementAfterShot({ ...SITUATION, timeUntilOpponentHits }, BALANCING).to).toEqual(
       expected,
     );
   });
@@ -80,7 +80,7 @@ describe("recoveryMovement", () => {
   it.each([0.3, 5])("stays at the recovery position if he hit from there (%s s)", (seconds) => {
     const position = { x: 4, y: -110 };
     expect(
-      recoveryMovement({ ...SITUATION, position, timeUntilOpponentHits: seconds }, BALANCING),
+      movementAfterShot({ ...SITUATION, position, timeUntilOpponentHits: seconds }, BALANCING),
     ).toEqual({ from: position, to: position, startTime: 0, endTime: 0 });
   });
 
@@ -88,7 +88,7 @@ describe("recoveryMovement", () => {
     ["still running", 1, 1],
     ["already there", 5, 1.5],
   ])("tells when he runs if he is %s when the opponent hits", (_name, seconds, endTime) => {
-    const movement = recoveryMovement({ ...SITUATION, timeUntilOpponentHits: seconds }, BALANCING);
+    const movement = movementAfterShot({ ...SITUATION, timeUntilOpponentHits: seconds }, BALANCING);
     expect(movement.from).toEqual(SITUATION.position);
     expect(movement.startTime).toBe(0.5);
     expect(movement.endTime).toBeCloseTo(endTime, 10);
@@ -96,19 +96,19 @@ describe("recoveryMovement", () => {
 
   it.each([
     // 50 dm per second after the same follow-through as in a recovery.
-    ["during the follow-through", 0.5, { x: 0, y: -120 }],
-    ["on the way", 1.1, { x: 0, y: -90 }],
-    ["long after arrival", 5, { x: 0, y: -30 }],
+    ["during the follow-through", 0.5, { x: 6, y: -120 }],
+    ["on the way", 1.1, { x: 6, y: -90 }],
+    ["long after arrival", 5, { x: 6, y: -30 }],
   ])("runs to the net position in a net attack: %s", (_name, seconds, expected) => {
-    const position = { x: 0, y: -120 };
+    const position = { x: 6, y: -120 };
     const attack = { ...SITUATION, position, isNetAttack: true, timeUntilOpponentHits: seconds };
-    expect(recoveryMovement(attack, BALANCING).to).toEqual(expected);
+    expect(movementAfterShot(attack, BALANCING).to).toEqual(expected);
   });
 
   it("starts later after a serve", () => {
     // 1.3 s minus 0.8 s follow-through: halfway, like a rally shot after 1 s.
     expect(
-      recoveryMovement({ ...SITUATION, ownShot: "serve", timeUntilOpponentHits: 1.3 }, BALANCING),
+      movementAfterShot({ ...SITUATION, ownShot: "serve", timeUntilOpponentHits: 1.3 }, BALANCING),
     ).toEqual({ from: SITUATION.position, to: { x: 19, y: -130 }, startTime: 0.8, endTime: 1.3 });
   });
 
@@ -119,7 +119,7 @@ describe("recoveryMovement", () => {
   ])("gets less far for a %s player", (_name, height, quickness, expected) => {
     const player = createTestPlayer({ physical: { quickness }, innate: { height } });
     expect(
-      recoveryMovement({ ...SITUATION, player, timeUntilOpponentHits: 1.1 }, BALANCING).to,
+      movementAfterShot({ ...SITUATION, player, timeUntilOpponentHits: 1.1 }, BALANCING).to,
     ).toEqual(expected);
   });
 
@@ -137,11 +137,11 @@ describe("recoveryMovement", () => {
             isNetAttack: false,
             timeUntilOpponentHits,
           } as const;
-          const lower = recoveryMovement(
+          const lower = movementAfterShot(
             { ...shared, courtHalf: "lower", position: { x, y } },
             BALANCING,
           ).to;
-          const upper = recoveryMovement(
+          const upper = movementAfterShot(
             { ...shared, courtHalf: "upper", position: { x: -x + 0, y: -y } },
             BALANCING,
           ).to;
