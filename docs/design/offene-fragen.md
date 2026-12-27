@@ -19,6 +19,8 @@
 - **Konter-Dynamik:** Ob und wie Konter-Beziehungen zwischen Schlagtypen (und der Rückhandtyp gegen hohen Topspin) wirken. Issue #144.
 - **Passierschlag:** Braucht er eine eigene Zielwahl, z. B. näher an die Seitenlinie oder flach vor die Füße? Zu beurteilen beim Zusehen in M4 (Issue #106).
 - **Erreichbarkeit von Stopps:** Ein Stop im Feld wird bisher praktisch nie erreicht. Issue #198.
+- **Tagesform:** Favoriten gewinnen in echt seltener, als es ihr Punktvorteil erwarten lässt. Der Massentest in M5 zeigt, ob die Simulation dafür eine Tagesform braucht. Überraschungen entstehen immer aus der Berechnung, nie aus einem Skript (Issue #43).
+- **Laufgeschwindigkeit:** Die seitliche Bewegung wirkt beim Zusehen etwas langsam. Ob sie schneller werden soll, zeigt der Massentest in M5 (Issue #43).
 - **Slice-Ablenkung:** In welche Richtung und wie stark ein Slice nach dem Aufsetzen abweicht. Vorerst ist sie null (Issue #161).
 - **Umfang von Energie und Momentum im MVP:** Das Konzept ist vollständig beschrieben. Welche Teile (Abklingen, abnehmender Zuwachs, Comeback-Ausschläge, abgestufte Ausschläge, schwächere Regeneration bei langen Matches) im MVP aktiv sind, wird später entschieden.
 

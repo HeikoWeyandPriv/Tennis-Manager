@@ -231,7 +231,7 @@ Die Zielwahl bestimmt den Zielpunkt eines Schlags. Festgelegt in Issue #147. Sie
 ### Vom Sicherheitsziel zum taktischen Ziel
 
 - **Sicherheitsziel:** Bei schlechter Ankunft zielt der Spieler in die Platzmitte, um den Ball irgendwie im Feld zu halten. Jeder Schlagtyp hat eine eigene Sicherheitstiefe: Power, Topspin und Slice gehen zwischen Aufschlaglinie und Grundlinie, der Lob wird kürzer als sonst, der Stop länger. Volley und Schmetterball verhalten sich wie Power.
-- **Taktisches Ziel:** Bei guter Ankunft zielt er auf die gewürfelte Seite, in der typischen Tiefe des Schlagtyps. Das **Risiko** bestimmt den **Linienabstand**, also wie nah das Ziel an Seiten- und Grundlinie liegt. Beim Stop wirkt er nur seitlich.
+- **Taktisches Ziel:** Bei guter Ankunft zielt er auf die gewürfelte Seite, in der typischen Tiefe des Schlagtyps. Das **Risiko** bestimmt den **Linienabstand**, also wie nah das Ziel an Seiten- und Grundlinie liegt. Beim Stop wirkt er nur seitlich. Wie tief die Bälle landen, ergibt sich aus Risiko und Streuung; eine eigene Regel für kurze Bälle schwächerer Spieler gibt es nicht (Issue #43).
 - **Übergang:** Das Ziel wandert stufenlos vom Sicherheitsziel zum taktischen Ziel. Mit besserer Ankunft wächst **erst die Tiefe, dann die Seite**. Bei mittlerer Ankunft entsteht so der lange Verteidigungsball in die Mitte.
 
 ### Kein Zufall im Zielpunkt

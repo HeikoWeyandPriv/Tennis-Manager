@@ -2,8 +2,9 @@
 
 ## Grundsätze
 
-- **Skala:** ganze Zahlen von 1 bis 100. **50 steht für den Durchschnittsprofi**; die ganze Skala beschreibt Profis (Issue #110). In der UI eher als Balken oder Farbstufen statt nackter Zahlen.
+- **Skala:** ganze Zahlen von 1 bis 100. **50 steht für den Durchschnittsprofi**, etwa Weltranglistenplatz 200; Platz 1000 liegt bei etwa 20 bis 30. Die ganze Skala beschreibt Profis (Issue #110, #43). In der UI eher als Balken oder Farbstufen statt nackter Zahlen.
 - **Keine toten Werte:** Jedes Attribut hat eine klar benennbare Wirkung in der Simulation. Übergangsweise sind bis M7 einige Attribute schon vorhanden, aber noch ohne Wirkung (siehe [Spieler in der Match-Konfiguration](#spieler-in-der-match-konfiguration)).
+- **Realistische Abstände:** Attribute wirken so, dass die Siegquoten zum echten Abstand in der Weltrangliste passen ([Zielgrößen](balancing.md#zielgrößen)). Ein einzelner Trainingspunkt ist im Match deshalb kaum zu spüren; Fortschritt zeigt sich über viele Punkte und Matches. Beim Aufschlag wird die Wirkung weniger stark abgeschwächt als bei den übrigen Attributen, weil sich die Ebenen bei den Assen deutlich unterscheiden (Issue #43).
 - **Kategorien** unterscheiden sich darin, wie sich die Werte verändern.
 
 | Kategorie        | Veränderung                          |
@@ -112,7 +113,7 @@ So übergibt der Aufrufer (Oberfläche oder Werkzeug) einen Spieler an die Engin
 ### Archetypen und Standardprofile im MVP
 
 - In der Einstiegsmaske wählt man für jeden Spieler einen von **drei Archetypen**: **Konterspieler**, **Aufschlagriese**, **Künstler** (Profile siehe [Spielertypen](#spielertypen-beispiele)). Danach sind **alle Attribute** beider Spieler weiter anpassbar.
-- **Standard-Paarung:** Konterspieler (eigener Spieler) gegen Aufschlagriese. Beide sind **gleich stark** (gleiches Gesamtniveau, gegensätzliches Profil, nicht identische Werte). Die ersten Werte sind grob gesetzt; angeglichen werden sie mit dem Massentest in M5.
+- **Standard-Paarung:** Konterspieler (eigener Spieler) gegen Aufschlagriese. Beide sind **gleich stark** (gleiches Gesamtniveau, gegensätzliches Profil, nicht identische Werte). Eine Formel für die Gesamtstärke gibt es nicht: Gleich stark heißt, dass im Massentest jeder zwischen 40 und 60 % der Matches gewinnt (Issue #109, #43). Die ersten Werte sind grob gesetzt; angeglichen werden sie mit dem Massentest in M5.
 - **Mentale Attribute:** Alle Startwerte sind mittel bzw. neutral. Das Selbstvertrauen ist neutral, das Momentum startet bei 0.
 - **Händigkeit:** Sie ist im MVP ein änderbares Attribut und nicht Teil eines Archetyps. Die Maske würfelt die Standardvorgabe **unabhängig vom Seed**, mit einem kleinen Anteil Linkshänder (siehe [Balancing](balancing.md#archetypen-im-mvp)). Werkzeuge in `tools/` nehmen ohne Angabe einen Rechtshänder, ohne Zufall. Issue #110.
 - **Neutraler Testspieler:** Für Werkzeuge und Tests gibt es zusätzlich einen Spieler mit mittleren Werten. In der Maske steht er nicht zur Auswahl. Issue #110.
