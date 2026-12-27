@@ -46,6 +46,24 @@ describe("createPointTimeline", () => {
     expect(timelineOf(serveIntoNet()).duration).toBe(READY_TIME + 2);
   });
 
+  it("goes on after a net ball until swing and earlier trails are over", () => {
+    const shortSwing = timelineOf(serveIntoNet({ flightTime: 0.1 }));
+    const playersOf = (timeline: PointTimeline) => sceneAt(timeline, timeline.duration).players;
+    expect(playersOf(shortSwing).playerA.swing).toBeNull();
+
+    const netReturn = serveIntoNet({
+      hittingPlayer: "playerB",
+      shot: RETURN_WINNER.shot,
+      contactPoint: RETURN_WINNER.contactPoint,
+      flightTime: 0.5,
+    });
+    const rally = timelineOf(serveIn(), netReturn);
+    const final = sceneAt(rally, rally.duration);
+    expect(final.trails.map(({ shotType }) => shotType)).toEqual(["slice"]);
+    expect(final.bounceMarks).toEqual([]);
+    expect(final.ball.position).toEqual({ x: 0, y: 0 });
+  });
+
   it("rejects a point without shots", () => {
     expect(() => timelineOf()).toThrow(/^Invalid point/);
   });
@@ -114,6 +132,13 @@ describe("sceneAt", () => {
     expect(final.trails.map(({ shotType, opacity }) => [shotType, opacity])).toEqual([
       ["slice", 1],
     ]);
+  });
+
+  it("has removed the trail and the mark of a fault when the second serve is hit", () => {
+    const timeline = timelineOf(serveOut(), serveIn({ shot: SECOND_SERVE }));
+    const scene = sceneAt(timeline, READY_TIME + 2 + READY_TIME);
+    expect(scene.trails.map(({ shotType }) => shotType)).toEqual(["topspin"]);
+    expect(scene.bounceMarks).toEqual([]);
   });
 
   it("gives the ball back to the server after a fault and keeps the mark visible", () => {

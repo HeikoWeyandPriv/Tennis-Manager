@@ -32,6 +32,8 @@ type TimedShot = {
   /** Seconds from the start of the timeline. */
   readonly startTime: number;
   readonly endTime: number;
+  /** Seconds in which trail and bounce mark fade; `null` for the last shot, which stays. */
+  readonly fadeTime: number | null;
 };
 
 export type PointTimeline = {
@@ -77,21 +79,37 @@ export function trailShotType({ shot }: ShotEvent): ShotType {
 }
 
 export function createPointTimeline(point: DisplayedPoint): PointTimeline {
+  const { shotEvents } = point;
   let time = 0;
-  const [first, ...rest] = point.shotEvents.map((event): TimedShot => {
+  const [first, ...rest] = shotEvents.map((event, index): TimedShot => {
     const startTime = time + (event.shot.kind === "serve" ? READY_TIME : 0);
     time = startTime + event.flightTime;
-    return { event, path: ballPath(event), startTime, endTime: time };
+    const next = shotEvents[index + 1];
+    return {
+      event,
+      path: ballPath(event),
+      startTime,
+      endTime: time,
+      fadeTime:
+        next === undefined ? null : next.shot.kind === "serve" ? READY_TIME : TRAIL_FADE_TIME,
+    };
   });
   if (first === undefined) {
     throw new Error("Invalid point: expected at least one shot event.");
   }
-  const isNetBall = point.shotEvents.at(-1)?.result === "net";
-  return {
-    point,
-    shots: [first, ...rest],
-    duration: time + (isNetBall ? 0 : ROLL_OUT.duration),
-  };
+  const shots = [first, ...rest] as const;
+  return { point, shots, duration: settledAt(shots) };
+}
+
+/** When the ball has rolled out, earlier trails are gone and nobody swings any more. */
+function settledAt(shots: PointTimeline["shots"]): number {
+  return Math.max(
+    ...shots.map(({ event, startTime, endTime, fadeTime }) => {
+      // A net ball stays where it is.
+      const rollOutTime = event.result === "net" ? 0 : ROLL_OUT.duration;
+      return Math.max(startTime + SWING.endAt, endTime + (fadeTime ?? rollOutTime));
+    }),
+  );
 }
 
 /** Limits a share to the range from 0 to 1. */
@@ -171,7 +189,7 @@ export function sceneAt({ point, shots, duration }: PointTimeline, time: number)
   const fading = hit
     .map((shot) => ({
       shot,
-      opacity: shot === shots.at(-1) ? 1 : limitedShare(1 - (now - shot.endTime) / TRAIL_FADE_TIME),
+      opacity: shot.fadeTime === null ? 1 : limitedShare(1 - (now - shot.endTime) / shot.fadeTime),
     }))
     .filter(({ opacity }) => opacity > 0);
 

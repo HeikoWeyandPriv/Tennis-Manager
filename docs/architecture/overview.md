@@ -42,12 +42,12 @@ config/        Balancing-Werte und Spielervorlagen (typisierte TypeScript-Module
 tools/         Hilfsskripte, z. B. Balancing-Simulation
 ```
 
-| Baustein              | Aufgabe                                                                    | Darf verwenden                               |
-| --------------------- | -------------------------------------------------------------------------- | -------------------------------------------- |
-| **Engine**            | Punktsimulation, Match-Loop, Energie, Momentum, Gegner-KI, später Karriere | nichts aus dem Workspace; keine Browser-APIs |
-| **Oberfläche**        | Alle Bildschirme, Taktikeinstellung, Changeover                            | Engine (öffentliche Schnittstelle)           |
-| **Match-Darstellung** | Animiert die Ereignisse der Engine                                         | Engine-Typen und -Ereignisse                 |
-| **Persistenz**        | Speichern, Laden, Export, Import, Migrationen                              | serialisierter Spielzustand                  |
+| Baustein              | Aufgabe                                                                    | Darf verwenden                                     |
+| --------------------- | -------------------------------------------------------------------------- | -------------------------------------------------- |
+| **Engine**            | Punktsimulation, Match-Loop, Energie, Momentum, Gegner-KI, später Karriere | nichts aus dem Workspace; keine Browser-APIs       |
+| **Oberfläche**        | Alle Bildschirme, Taktikeinstellung, Changeover                            | Engine (öffentliche Schnittstelle), `config`       |
+| **Match-Darstellung** | Animiert die Ereignisse der Engine                                         | Engine-Typen und -Ereignisse, Platzmaße der Engine |
+| **Persistenz**        | Speichern, Laden, Export, Import, Migrationen                              | serialisierter Spielzustand                        |
 
 ### `tools/` und `config/`
 

@@ -11,7 +11,10 @@ export const READY_TIME = 1;
 /** How the ball rolls on after the point; the only thing the display adds (ADR 0003). */
 export const ROLL_OUT = { duration: 0.8, distance: 40 } as const;
 
-/** How long the trail of a shot fades once the next one has been hit. */
+/**
+ * How long trail and bounce mark of a shot fade once its flight is over. After a faulty serve
+ * they fade within `READY_TIME` instead, so the second serve starts with a clean court.
+ */
 export const TRAIL_FADE_TIME = 1.5;
 
 /** Seconds of a swing before and after the ball is hit. */

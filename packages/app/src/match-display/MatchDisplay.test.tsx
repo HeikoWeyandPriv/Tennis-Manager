@@ -3,10 +3,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TRAIL_COLORS } from "./colors";
 import { createCourtView, type CourtView } from "./court-view";
 import { MatchDisplay } from "./MatchDisplay";
+import type * as PlayedPointModule from "./played-point";
+import { playNextPoint } from "./played-point";
 import type { Scene } from "./point-timeline";
 
 // jsdom has no WebGL; the scenes handed to the picture are what counts here.
 vi.mock("./court-view", () => ({ createCourtView: vi.fn() }));
+// The real engine, but single calls can be made to fail.
+vi.mock("./played-point", async (importOriginal) => {
+  const original = await importOriginal<typeof PlayedPointModule>();
+  return { ...original, playNextPoint: vi.fn(original.playNextPoint) };
+});
 
 const scenes: Scene[] = [];
 const destroy = vi.fn();
@@ -72,12 +79,48 @@ describe("MatchDisplay", () => {
   });
 
   it("explains the color of every shot type", () => {
+    render(<MatchDisplay />);
+    const items = screen.getAllByRole("listitem");
+    const expected = [
+      ["Power", TRAIL_COLORS.power],
+      ["Topspin, Kick-Aufschlag", TRAIL_COLORS.topspin],
+      ["Slice", TRAIL_COLORS.slice],
+      ["Stop", TRAIL_COLORS.dropShot],
+      ["Lob", TRAIL_COLORS.lob],
+    ] as const;
+    expect(items).toHaveLength(expected.length);
+    for (const [index, [label, color]] of expected.entries()) {
+      expect(items[index]).toHaveTextContent(label);
+      expect(items[index]?.querySelector(".trail-sample")).toHaveStyle({ backgroundColor: color });
+    }
+  });
+
+  it("says so if not even the first point can be played", () => {
+    vi.mocked(playNextPoint).mockImplementationOnce(() => {
+      throw new Error("engine error");
+    });
+    render(<MatchDisplay />);
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Der nächste Punkt konnte nicht berechnet werden.",
+    );
+    expect(screen.getByRole("button", { name: "Nächster Punkt" })).toBeDisabled();
+  });
+
+  it("keeps the last picture and says so if a later point cannot be played", async () => {
     const { container } = render(<MatchDisplay />);
-    const labels = screen.getAllByRole("listitem").map((item) => item.textContent);
-    expect(labels).toEqual(["Power", "Topspin, Kick-Aufschlag", "Slice", "Stop", "Lob"]);
-    const samples = [...container.querySelectorAll<HTMLElement>(".trail-sample")];
-    expect(samples).toHaveLength(Object.keys(TRAIL_COLORS).length);
-    expect(samples[0]).toHaveStyle({ backgroundColor: TRAIL_COLORS.power });
+    await pass(0);
+    const button = screen.getByRole("button", { name: "Nächster Punkt" });
+    fireEvent.click(button);
+    await pass(LONGER_THAN_A_POINT);
+    vi.mocked(playNextPoint).mockImplementationOnce(() => {
+      throw new Error("engine error");
+    });
+    fireEvent.click(button);
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Der nächste Punkt konnte nicht berechnet werden.",
+    );
+    expect(button).toBeDisabled();
+    expect(container.querySelector("canvas")).toBeInTheDocument();
   });
 
   it("says so if the browser cannot draw the court", async () => {

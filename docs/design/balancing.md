@@ -13,7 +13,7 @@ Fest entschiedene Maße und Grenzen werden nicht balanciert und stehen als benan
 
 ## Animationstempo
 
-Reine Anzeigewerte: Sie ändern nie das Ergebnis und liegen deshalb in der App (`packages/app/src/match-display/display-values.ts`), nicht in `config/` (Issue #189). Dort stehen auch Größen und Zeiten, die nur das Bild formen.
+Reine Anzeigewerte: Sie ändern nie das Ergebnis und liegen deshalb in der App (`packages/app/src/match-display/display-values.ts`), nicht in `config/` (Issue #189). Dort stehen auch die übrigen Zeiten und die Größen, an denen man das Bild einstellt. Bisher gibt es davon die Pause vor dem Aufschlag; die anderen Werte der Tabelle folgen mit ihrer Umsetzung.
 
 | Parameter               | Platzhalter             | Anmerkung                                                                                             |
 | ----------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------- |
