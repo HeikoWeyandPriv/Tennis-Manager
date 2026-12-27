@@ -6,7 +6,7 @@ Tendenzen werden vor dem Match eingestellt und können bei jedem Changeover ange
 
 ## Standardtaktik
 
-Die Standardtaktik ist eine neutrale Voreinstellung aller Regler (Issue #104, Werte im [Balancing](balancing.md#standardtaktik)): ein realistischer Schlagmix und Aufschlagmix, ausgewogene Zielseite, mittleres Risiko (beim 2. Aufschlag sicher) und keine Netzangriffe.
+Die Standardtaktik ist eine neutrale Voreinstellung aller Regler (Issue #104, Werte im [Balancing](balancing.md#standardtaktik)): ein realistischer Schlagmix und Aufschlagmix, ausgewogene Zielseite, mittleres Risiko (beim 2. Aufschlag sicher) und gelegentliche Netzangriffe (Issue #106).
 
 **Bis M6 gilt sie fest für alle Spieler.** Sie steht in der Konfiguration und gehört noch nicht zu den Spielern in der Match-Konfiguration. Einstellbar werden die Regler ab M6; wie Tendenzen dort aussehen, klärt Issue #45.
 
@@ -43,7 +43,7 @@ Bestimmt, auf welche Seite des Gegners bevorzugt gespielt wird. Berücksichtigt 
 
 **Grundlinie halten ← → Netzangriffe**
 
-Bestimmt, wie oft der Spieler nach einem guten Ball ans Netz vorrückt.
+Bestimmt, wie oft der Spieler nach einem kurzen Ball ans Netz vorrückt (siehe [Netzspiel](02-punktsimulation.md#netzspiel)).
 
 ### Risiko
 

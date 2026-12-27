@@ -56,6 +56,14 @@ Festgelegt in Issue #194. Auf Wunsch zeigt eine Box das vollständige Textprotok
 - **Zeitpunkt:** Ein Punkt erscheint mit seinen Markierungen erst mit dem Schlussbild, zusammen mit dem neuen Spielstand. Vorher würde das Protokoll den Ausgang verraten.
 - **Scrollen:** Ganz oben ist immer der neueste Punkt zu sehen. Wer nach unten gescrollt hat, behält seine Stelle, wenn ein Punkt dazukommt. Nach dem Aus- und Wiedereinblenden steht wieder der neueste Punkt oben.
 
+### Ergänzung in M4: Netzspiel
+
+Festgelegt in Issue #106.
+
+- **Volley** und **Schmetterball** haben je eine eigene Farbe der Ballspur und stehen in der Legende.
+- Wird ein Ball aus der Luft gespielt, gibt es für ihn **keinen Marker** am Aufsetzpunkt.
+- Einblendungen wie „Netzangriff“ folgen erst mit M8.
+
 ### Zwischen den Punkten
 
 - Nach dem Punktende bleibt das **Schlussbild** stehen: Figuren, Ball, Marker und der neue Spielstand. Es ist erreicht, wenn der Ball ausgerollt ist, frühere Spuren verblasst sind und niemand mehr schwingt. Beim Durchlaufen gilt dafür eine feste Dauer (siehe [Balancing](balancing.md#animationstempo)), bei „Punkt für Punkt“ wartet es auf den Spieler. Nach dem letzten Punkt des Matches ist es kürzer, dann folgt der [Endstand](01-match-loop.md#endstand-in-m3).
