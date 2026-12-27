@@ -50,6 +50,10 @@ body {
 }
 
 .match-display aside {
+  display: flex;
+  flex-direction: column;
+  /* As high as the court, so that the match log ends with it. */
+  height: 97vh;
   width: 25rem;
 }
 
@@ -143,8 +147,15 @@ body {
   margin-left: 0.4rem;
 }
 
+.match-display header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
 .match-display h1 {
-  font-size: 1.5rem;
+  font-size: 1.4rem;
+  white-space: nowrap;
 }
 
 .match-display button {
@@ -156,6 +167,12 @@ body {
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+}
+
+/* Small enough to fit next to the title. */
+.match-display header button {
+  padding: 0.4rem 0.6rem;
+  font-size: 0.8rem;
 }
 
 .match-display button[aria-pressed="true"] {
@@ -185,4 +202,51 @@ body {
   height: 0.5rem;
   border: 1.5px solid currentColor;
   border-radius: 999px;
+}
+
+/* Takes the height that the controls leave; only the points scroll. */
+.match-log {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: 6rem;
+  margin-top: 1rem;
+  padding: 0.5rem 0.2rem 0.5rem 0.6rem;
+  border: 2px solid currentColor;
+  border-radius: 10px;
+  background: var(--button-color);
+  font-family: Consolas, "Liberation Mono", Menlo, monospace;
+  font-size: 0.75rem;
+}
+
+.match-log > p {
+  margin: 0 0 0.4rem;
+  font-weight: 700;
+}
+
+.match-log ol {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.match-log li {
+  margin-bottom: 0.9rem;
+}
+
+.match-log .markers {
+  margin-bottom: 0.4rem;
+  font-weight: 700;
+}
+
+/* The rest of a long line is indented. */
+.log-line {
+  padding-left: 5ch;
+  text-indent: -5ch;
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
 }

@@ -1,7 +1,14 @@
 /**
- * Public interface: German texts about a match and reading a typed seed, shared by app and
- * tools (ADR 0020).
+ * Public interface: German texts about a match (score, final score, match log) and reading a
+ * typed seed, shared by app and tools (ADR 0020).
  */
+export {
+  formatPoint,
+  markerLines,
+  matchLogHeader,
+  type LoggedPoint,
+  type PointLogOptions,
+} from "./match-log";
 export {
   countPairText,
   finalScoreText,

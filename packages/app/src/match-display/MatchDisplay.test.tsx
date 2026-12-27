@@ -1,5 +1,12 @@
 import type { MatchState } from "@tennis-manager/engine";
-import { finalScoreText, playerPointsText, playerSetGamesText } from "@tennis-manager/match-text";
+import {
+  finalScoreText,
+  formatPoint,
+  markerLines,
+  matchLogHeader,
+  playerPointsText,
+  playerSetGamesText,
+} from "@tennis-manager/match-text";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PLAYER_COLORS, TRAIL_COLORS } from "./colors";
@@ -80,6 +87,25 @@ const chooseSeed = (seed: number): void => {
     target: { value: String(seed) },
   });
 };
+
+const SHOW_LOG = "Textprotokoll einblenden";
+const HIDE_LOG = "Textprotokoll ausblenden";
+const log = (): HTMLElement => screen.getByRole("region", { name: "Textprotokoll" });
+const linesIn = (element: HTMLElement): (string | null)[] =>
+  [...element.querySelectorAll(".log-line")].map((line) => line.textContent);
+/** The lines of every shown entry, from top to bottom. */
+const logEntries = (): (string | null)[][] => within(log()).queryAllByRole("listitem").map(linesIn);
+
+/** The entries that belong to the first points of a match, the latest one first. */
+const expectedEntries = (seed: number, count = Infinity): string[][] =>
+  playMatch(seed)
+    .slice(0, count)
+    .map((point, index) => {
+      const loggedPoint = { ...point, number: index + 1 };
+      const text = formatPoint(loggedPoint, { withShots: true, withCoordinates: false });
+      return [...markerLines(loggedPoint, false), ...text.split("\n")];
+    })
+    .reverse();
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame", "performance"] });
@@ -334,6 +360,94 @@ describe("MatchDisplay", () => {
     }
   });
 
+  it("shows the match log only on request, instead of the colors of the trail", async () => {
+    await renderMatch();
+    expect(screen.queryByRole("region", { name: "Textprotokoll" })).toBeNull();
+    click(SHOW_LOG);
+    expect(log()).toHaveTextContent(matchLogHeader(SEED, playMatch(SEED)[0].before.server));
+    expect(logEntries()).toEqual([]);
+    // Only an element with the focus can be scrolled with the keyboard.
+    const list = within(log()).getByRole("list");
+    list.focus();
+    expect(list).toHaveFocus();
+    expect(screen.queryByRole("region", { name: "Farben der Ballspur" })).toBeNull();
+    click(HIDE_LOG);
+    expect(screen.queryByRole("region", { name: "Textprotokoll" })).toBeNull();
+    expect(screen.getByRole("region", { name: "Farben der Ballspur" })).toBeInTheDocument();
+  });
+
+  it("adds a point to the log when it is over, together with the score", async () => {
+    await renderMatch();
+    click(SHOW_LOG);
+    click("Punkt für Punkt");
+    const hasNewScore = (): boolean =>
+      [scoreRow("Spieler A"), scoreRow("Spieler B")].flat().includes("15");
+    while (!hasNewScore()) {
+      expect(logEntries()).toEqual([]);
+      await pass(100);
+    }
+    expect(logEntries()).toEqual(expectedEntries(SEED, 1));
+    await pass(LONGER_THAN_A_POINT);
+    click("Nächster Punkt");
+    await pass(1500);
+    expect(scenes.at(-1)?.trails).toHaveLength(1);
+    // Hidden and shown again during the rally, which goes on meanwhile.
+    click(HIDE_LOG);
+    expect(screen.queryByRole("region", { name: "Textprotokoll" })).toBeNull();
+    const shown = scenes.length;
+    await pass(100);
+    expect(scenes.length).toBeGreaterThan(shown);
+    click(SHOW_LOG);
+    expect(logEntries()).toEqual(expectedEntries(SEED, 1));
+    await pass(LONGER_THAN_A_POINT);
+    expect(logEntries()).toEqual(expectedEntries(SEED, 2));
+  });
+
+  it("shows all earlier points in the log if it is opened late, also while paused", async () => {
+    await renderMatch();
+    click("Durchlaufen");
+    while (screen.queryByText("Seitenwechsel") === null) {
+      await pass(500);
+    }
+    click("Pause");
+    click(SHOW_LOG);
+    const numberOfPoints = playMatch(SEED).findIndex(({ endsGame }) => endsGame) + 1;
+    const entries = logEntries();
+    expect(entries).toEqual(expectedEntries(SEED, numberOfPoints));
+    // What ended with the point stands above it.
+    expect(entries[0]?.[0]).toMatch(/^>>> GAME/);
+    expect(entries[0]?.[1]).toMatch(/^--- CHANGEOVER/);
+    expect(entries[0]?.[2]).toMatch(/^Punkt \d+ \|/);
+    click(HIDE_LOG);
+    expect(button("Weiter")).toBeEnabled();
+  });
+
+  it("completes the log at once with the result and starts anew with the next match", async () => {
+    const OTHER_SEED = 3;
+    await renderMatch();
+    click("Durchlaufen");
+    click("Sofort zum Ergebnis");
+    click(SHOW_LOG);
+    expect(logEntries()).toEqual(expectedEntries(SEED));
+    click(HIDE_LOG);
+    expect(screen.queryByRole("region", { name: "Textprotokoll" })).toBeNull();
+    expect(screen.getByRole("region", { name: "Endstand" })).toBeInTheDocument();
+    click(SHOW_LOG);
+    expect(logEntries()).toEqual(expectedEntries(SEED));
+
+    click("Gleiches Match");
+    expect(logEntries()).toEqual([]);
+    chooseSeed(OTHER_SEED);
+    expect(log()).toHaveTextContent(
+      matchLogHeader(OTHER_SEED, playMatch(OTHER_SEED)[0].before.server),
+    );
+    click("Durchlaufen");
+    click("Sofort zum Ergebnis");
+    expect(logEntries()).toEqual(expectedEntries(OTHER_SEED));
+    click("Neues Match");
+    expect(logEntries()).toEqual([]);
+  });
+
   it("says so if not even the first point can be played, and offers a new match", async () => {
     vi.mocked(playNextPoint).mockImplementationOnce(() => {
       throw new Error("engine error");
@@ -355,12 +469,14 @@ describe("MatchDisplay", () => {
     vi.mocked(playNextPoint).mockImplementationOnce(() => {
       throw new Error("engine error");
     });
+    click(SHOW_LOG);
     click("Nächster Punkt");
     await pass(LONGER_THAN_A_POINT);
     expect(screen.getByRole("alert")).toHaveTextContent(
       "Der nächste Punkt konnte nicht berechnet werden.",
     );
     expect(scenes.at(-1)).toEqual(lastPicture);
+    expect(logEntries()).toEqual(expectedEntries(SEED, 1));
     expect(screen.queryByRole("button", { name: "Nächster Punkt" })).toBeNull();
     expect(button("Neues Match")).toBeEnabled();
   });
