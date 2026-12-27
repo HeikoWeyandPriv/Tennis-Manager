@@ -77,6 +77,7 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Kontaktpunkt            | `contactPoint`       |
 | Koordinate              | `coordinate`         |
 | Körpergröße             | `height`             |
+| Kurzer Ball             | `shortBall`          |
 | Laufgeschwindigkeit     | `runningSpeed`       |
 | Laufweg                 | `movement`           |
 | Linienabstand           | `lineMargin`         |
@@ -91,6 +92,8 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Momentum                | `momentum`           |
 | Münzwurf                | `coinToss`           |
 | Nächsten Punkt spielen  | `playPoint`          |
+| Netzangriff             | `netAttack`          |
+| Netzposition            | `netPosition`        |
 | Netzspiel               | `netPlay`            |
 | Netzstelle              | `netSpot`            |
 | Neutraler Testspieler   | `neutral`            |
@@ -130,6 +133,7 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Schlagwahl              | `shotChoice`         |
 | Schlagzahl              | `shotCount`          |
 | Schlussbild             | `finalPicture`       |
+| Schmetterball           | `smash`              |
 | Schnelligkeit           | `quickness`          |
 | Schritt-Funktion        | `step`               |
 | Seed                    | `seed`               |
@@ -160,6 +164,8 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Unerzwungener Fehler    | `unforcedError`      |
 | Verbleibende Abweichung | `remainingDeviation` |
 | Vorhand                 | `forehand`           |
+| Volley                  | `volley`             |
+| Volleypunkt             | `volleyPoint`        |
 | Vorspulen               | `fastForward`        |
 | Vorteil                 | `advantage`          |
 | Wichtigkeit             | `importance`         |

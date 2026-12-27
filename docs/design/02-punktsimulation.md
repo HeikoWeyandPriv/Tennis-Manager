@@ -47,7 +47,7 @@ Die Position eines Spielers ist eine Koordinate. Der [Situationsfilter](#situati
 - **Zielpunkt:** Die Schlagwahl bestimmt einen Zielpunkt (statt einer Zielzone), siehe [Zielwahl](#zielwahl).
 - **Aufsetzpunkt:** Die Ausführung bestimmt, wo der Ball tatsächlich aufsetzt. Wie stark er um den Zielpunkt streut, steht im [Rechenmodell](#rechenmodell).
 - **Flugprofil:** Jeder Schlagtyp hat ein festes Flugprofil, ohne Ballphysik (z. B. springt Topspin weit nach hinten ab, ein Stop kurz). Aus dem Schlag folgt der Aufsetzpunkt und daraus der **optimale Schlagort** für den Gegner: der **Kontaktpunkt des Balls**, an dem der Gegner ihn am besten trifft. Beim Slice enthält das Flugprofil zusätzlich eine **Ablenkung nach dem Aufsetzen**; sie steckt im optimalen Schlagort und ist größer, je stärker der Slice des Spielers und je höher das Risiko ist. Vorerst ist sie null, bis ihre Richtung geklärt ist (Issue #161). Werte: [Balancing](balancing.md#rechenmodell).
-- **Volley und Schmetterball:** Der Ball wird vor dem Aufsetzen geschlagen. Der Aufsetzpunkt bleibt als geplanter Punkt bestehen; ein Merkmal „aufgesetzt ja/nein“ zeigt, ob der Ball wirklich aufgesetzt hat.
+- **Volley und Schmetterball:** Der Ball wird vor dem Aufsetzen geschlagen, am [Volleypunkt](#volleypunkt). Der Aufsetzpunkt bleibt als geplanter Punkt bestehen; ein Merkmal „aufgesetzt ja/nein“ zeigt, ob der Ball wirklich aufgesetzt hat.
 
 ### Benannte Bereiche
 
@@ -63,7 +63,7 @@ Wie gut erreicht der Spieler den Ball? Die Ankunft ist ein **Wettlauf über Zeit
 
 - **Ball:** Die Flugzeit ergibt sich aus der **Geschwindigkeit** des Schlags und der Strecke bis zum optimalen Schlagort. Beim Aufschlag ist die Geschwindigkeit das Anfangstempo; weil der Ball unterwegs deutlich langsamer wird, rechnet die Flugzeit dort mit einem Faktor (Issue #155). Rallye-Geschwindigkeiten gelten schon als Durchschnitt.
 - **Spieler:** Der optimale Schlagort ist ihm bekannt. Er startet nach einer **Reaktionszeit** (Spielintelligenz) und läuft mit seiner **Laufgeschwindigkeit** (Schnelligkeit, Körpergröße, Energie) zur Zielposition daneben, ohne Beschleunigungsphase.
-- **Vorhand oder Rückhand (Schlagseite):** Entscheidend ist, auf welcher Seite des Spielers der optimale Schlagort liegt, wenn der Gegner schlägt. Auf der Vorhandseite oder genau auf seiner Höhe spielt er Vorhand, sonst Rückhand. Umlaufen gibt es nicht (Issue #161).
+- **Vorhand oder Rückhand (Schlagseite):** Entscheidend ist, auf welcher Seite des Spielers der optimale Schlagort liegt, wenn der Gegner schlägt. Auf der Vorhandseite oder genau auf seiner Höhe spielt er Vorhand, sonst Rückhand. Umlaufen gibt es nicht (Issue #161). Nimmt ein Angreifer den Ball aus der Luft, zählt der [Volleypunkt](#volleypunkt) statt des optimalen Schlagorts (Issue #106).
 - **Optimale Entfernung:** Der Spieler will nicht auf dem Kontaktpunkt stehen, sondern in einer **optimalen Entfernung** seitlich davon. Sie hängt von Körpergröße und Händigkeit ab (der Ball liegt auf der Vorhand- oder Rückhandseite) und ist auf der Vorhand am größten, auf der Rückhand geringer, bei beidhändiger Rückhand noch etwas geringer als bei einhändiger.
 - **Zielposition:** Er läuft auf geradem Weg zu dem Ort in optimaler Entfernung seitlich neben dem Kontaktpunkt, auf gleicher Höhe zum Netz (Issue #164). Die Reaktionszeit vergeht immer, auch wenn er schon richtig steht.
 - **Ankunftsqualität:** Eine Zahl dafür, wie gut der Spieler den Ball mit dem Schläger trifft (siehe unten). Sie ist die Grundlage für alle weiteren Schritte.
@@ -90,7 +90,9 @@ Welcher Schlag wird gespielt, und wohin?
 
 1. Der **Situationsfilter** bestimmt je Schlagtyp, wie gut er zur Situation passt: aus Ankunftsqualität, Fähigkeit und Position des Gegners (siehe [Situationsfilter](#situationsfilter)).
 2. Der **Schlagmix** aus der Taktik wird damit gewichtet; die Anteile werden auf 100 % hochgerechnet. Daraus würfelt die Engine den Schlagtyp.
-3. Die **Zielwahl** bestimmt aus Zielseite, Schlagtyp, Risiko, Ankunftsqualität und Position des Gegners den **Zielpunkt** (siehe [Zielwahl](#zielwahl)). **Grundlinie ↔ Netz** bestimmt, ob ein Netzangriff erfolgt.
+3. Die **Zielwahl** bestimmt aus Zielseite, Schlagtyp, Risiko, Ankunftsqualität und Position des Gegners den **Zielpunkt** (siehe [Zielwahl](#zielwahl)). **Grundlinie ↔ Netz** bestimmt, wie oft auf einen kurzen Ball ein [Netzangriff](#netzspiel) folgt.
+
+Bei einem Ball aus der Luft gibt es keine Schlagwahl nach Schlagmix: Er ist immer ein Volley oder ein Schmetterball (siehe [Netzspiel](#netzspiel)).
 
 Siehe [04 Taktik](04-taktik.md) für die Regler.
 
@@ -98,7 +100,7 @@ Siehe [04 Taktik](04-taktik.md) für die Regler.
 
 Gelingt der Schlag?
 
-**Fähigkeit des gewählten Schlags** ist der kombinierte Wert aus Seite und Schlagtyp (siehe [05 Attribute](05-attribute.md); bei Rückhandschlägen modifiziert ihn der Rückhandtyp, der Belag wirkt als Ausgleichswert). Sie ist auch mit diesem Bonus auf 100 begrenzt. Beim Aufschlag ist die Fähigkeit das Attribut des Aufschlagtyps; ab 190 cm kommt der Größen-Bonus dazu, für ihn gilt die Obergrenze nicht (Issue #163).
+**Fähigkeit des gewählten Schlags** ist der kombinierte Wert aus Seite und Schlagtyp (siehe [05 Attribute](05-attribute.md); bei Rückhandschlägen modifiziert ihn der Rückhandtyp, der Belag wirkt als Ausgleichswert). Sie ist auch mit diesem Bonus auf 100 begrenzt. Beim Aufschlag ist die Fähigkeit das Attribut des Aufschlagtyps; ab 190 cm kommt der Größen-Bonus dazu, für ihn gilt die Obergrenze nicht (Issue #163). Bei Volley und Schmetterball ist die Fähigkeit allein das Attribut **Netzspiel**, ohne Seite und Rückhandtyp (Issue #106).
 
 **Startpunkt des Balls** ist der Kontaktpunkt, an dem er beim Spieler ankam, beim Aufschlag die Aufschlagposition (Issue #161).
 
@@ -115,7 +117,7 @@ Die Einflüsse je Ergebnis stehen im [Rechenmodell](#rechenmodell).
 
 Der Ball setzt am Aufsetzpunkt auf oder wird vorher aus der Luft gespielt. Liegt der Aufsetzpunkt im Feld, beginnt der Gegner wieder bei Schritt 1; seine Ankunft ergibt sich aus dem Wettlauf zum optimalen Schlagort.
 
-**Erholung:** Nach dem Schlag vergeht zuerst eine feste Zeit, der **Ausschwung** (nach dem Aufschlag länger als in der Rallye, Issue #155). Danach läuft der Spieler mit seiner Laufgeschwindigkeit Richtung **Erholungsposition** (Mitte der Grundlinie), aber nur so lange, bis der Gegner schlägt. Wo er dann steht, beginnt sein nächster Wettlauf. Wer weit herauslaufen musste, kommt also nicht ganz zurück; so baut sich Druck über mehrere Schläge auf.
+**Erholung:** Nach dem Schlag vergeht zuerst eine feste Zeit, der **Ausschwung** (nach dem Aufschlag länger als in der Rallye, Issue #155). Danach läuft der Spieler mit seiner Laufgeschwindigkeit Richtung **Erholungsposition** (Mitte der Grundlinie), aber nur so lange, bis der Gegner schlägt. Wo er dann steht, beginnt sein nächster Wettlauf. Wer weit herauslaufen musste, kommt also nicht ganz zurück; so baut sich Druck über mehrere Schläge auf. Bei einem [Netzangriff](#netzspiel) läuft er stattdessen zur Netzposition.
 
 ### Rechenmodell
 
@@ -165,7 +167,8 @@ Dazu kommen Spieler, Schlagtyp und Schlagseite (beim Aufschlag Aufschlagtyp und 
 - **Laufwege:** Für beide Spieler nennt das Ereignis, wie sie sich bewegen, solange dieser Ball unterwegs ist (Issue #189): Start, Ziel sowie Beginn und Ende des Laufs in Sekunden ab dem Schlag. Der Schlagende läuft nach dem Ausschwung zur Erholungsposition, der Gegner nach der Reaktionszeit zum Ball. Bei Ausball und Netzball stehen beide.
 - **Ausball:** Es gibt einen Aufsetzpunkt, aber keinen optimalen Schlagort. Die Endposition des Gegners ist seine aktuelle Position.
 - **Netzball:** Die Engine liefert die Netzstelle, an der der Ball hängen bleibt.
-- **Flugzeit:** Sie reicht bis zum optimalen Schlagort, beim Ausball bis zum Aufsetzpunkt und beim Netzball bis zur Netzstelle.
+- **Volleypunkt:** Ist der Gegner im [Netzangriff](#netzspiel) und landet der Ball im Feld, nennt das Ereignis zusätzlich den Volleypunkt (Issue #106).
+- **Flugzeit:** Sie reicht bis zum optimalen Schlagort, bei einem Ball aus der Luft bis zum Volleypunkt, beim Ausball bis zum Aufsetzpunkt und beim Netzball bis zur Netzstelle.
 
 ### Punktende
 
@@ -212,8 +215,8 @@ Die Eignung steuert nur die Wahl. Ob der Gegner den Ball erreicht, ergibt sich a
 
 ### Nicht Teil des Filters
 
-- **Eigener Spieler am Netz** (Volley, Schmetterball): Issue #106
-- **Netzangriff** bei bequemer Ankunft im Mittelfeld: bis M6 neutral (Issue #104), danach über die Tendenz Grundlinie ↔ Netz
+- **Volley und Schmetterball:** Sie stehen nicht im Schlagmix und folgen allein aus der Situation (siehe [Netzspiel](#netzspiel))
+- **Netzangriff:** eigene Regel (siehe [Netzspiel](#netzspiel)); bis M6 mit fester Häufigkeit, danach über die Tendenz Grundlinie ↔ Netz
 
 ## Zielwahl
 
@@ -227,7 +230,7 @@ Die Zielwahl bestimmt den Zielpunkt eines Schlags. Festgelegt in Issue #147. Sie
 
 ### Vom Sicherheitsziel zum taktischen Ziel
 
-- **Sicherheitsziel:** Bei schlechter Ankunft zielt der Spieler in die Platzmitte, um den Ball irgendwie im Feld zu halten. Jeder Schlagtyp hat eine eigene Sicherheitstiefe: Power, Topspin und Slice gehen zwischen Aufschlaglinie und Grundlinie, der Lob wird kürzer als sonst, der Stop länger.
+- **Sicherheitsziel:** Bei schlechter Ankunft zielt der Spieler in die Platzmitte, um den Ball irgendwie im Feld zu halten. Jeder Schlagtyp hat eine eigene Sicherheitstiefe: Power, Topspin und Slice gehen zwischen Aufschlaglinie und Grundlinie, der Lob wird kürzer als sonst, der Stop länger. Volley und Schmetterball verhalten sich wie Power.
 - **Taktisches Ziel:** Bei guter Ankunft zielt er auf die gewürfelte Seite, in der typischen Tiefe des Schlagtyps. Das **Risiko** bestimmt den **Linienabstand**, also wie nah das Ziel an Seiten- und Grundlinie liegt. Beim Stop wirkt er nur seitlich.
 - **Übergang:** Das Ziel wandert stufenlos vom Sicherheitsziel zum taktischen Ziel. Mit besserer Ankunft wächst **erst die Tiefe, dann die Seite**. Bei mittlerer Ankunft entsteht so der lange Verteidigungsball in die Mitte.
 
@@ -245,6 +248,8 @@ Gleiche Situation, gleicher Schlagtyp, gleiches Risiko und gleiche Seite ergeben
 | **Stop**    | Sehr effektiv gegen Gegner weit hinter der Grundlinie; kostet den Gegner viel Energie | Hohes Risiko; wird bestraft, wenn der Gegner nah steht | niedrig (für den Gegner hoch) | kurz hinter dem Netz         |
 | **Lob**     | Gegen Netzspieler; als Defensivlob Zeitgewinn                                         | Zu kurz gespielt folgt ein Schmetterball               | niedrig                       | hoher Bogen über den Gegner  |
 
+**Volley** und **Schmetterball** sind eigene Schlagtypen, stehen aber nicht im Schlagmix. Sie sind im Abschnitt [Netzspiel](#netzspiel) definiert.
+
 ### Konter-Beziehungen
 
 Konter-Beziehungen haben im Rechenmodell vorerst **keine eigene Wirkung**; sie werden in Issue #144 geklärt. Stop und Lob wirken bis dahin nur über die Erreichbarkeit (Wettlauf). Bisher beschriebene Beziehungen, die #144 aufgreift:
@@ -253,6 +258,42 @@ Konter-Beziehungen haben im Rechenmodell vorerst **keine eigene Wirkung**; sie w
 - Lob gegen Netzangriffe
 - Slice als Anlaufball, Power als Abschluss
 - Hoher Topspin gegen eine einhändige Rückhand
+
+## Netzspiel
+
+Festgelegt in Issue #106, umgesetzt in M4. Alle Werte stehen im [Balancing](balancing.md#netzspiel).
+
+### Netzangriff
+
+- **Kurzer Ball:** Der Spieler erreicht den Ball bequem und trifft ihn vor der Grundlinie. Danach ist ein Netzangriff möglich.
+- **Häufigkeit:** Ob er angreift, wird gewürfelt. Die Häufigkeit gehört zur [Standardtaktik](04-taktik.md#standardtaktik) und ist bis M6 für alle Spieler gleich.
+- **Weit vorne:** Wer den Ball vor der Aufschlaglinie trifft, bleibt immer vorne, unabhängig von Häufigkeit und Ankunft.
+- **Vorrücken:** Der Angreifer läuft nach dem Ausschwung zur **Netzposition** statt zur Erholungsposition. Er kommt meist nicht mit einem Schlag dort an, sondern rückt über mehrere Schläge vor. Ausschwung und Laufgeschwindigkeit sind dieselben wie sonst. Der erste Volley fällt deshalb oft noch im Halbfeld.
+- **Ende:** Der Angriff dauert bis zum Punktende. Einzige Ausnahme: Zwingt ihn ein Lob zurück, den er nicht aus der Luft erreicht, ist der Angriff beendet. Beim nächsten kurzen Ball kann er wieder angreifen.
+
+Nach dem eigenen Aufschlag gibt es bis M6 keinen Netzangriff (Serve-and-Volley).
+
+### Volleypunkt
+
+Für einen Angreifer hat ein Ball, der im Feld landet, drei Punkte: **Volleypunkt**, Aufsetzpunkt und optimalen Schlagort. Der Volleypunkt ist die Stelle der Flugbahn zwischen Netz und Aufsetzpunkt, an der **dieser Spieler** den Ball am besten erreicht. Er hängt also vom Ball und von der Position des Spielers ab.
+
+- **Aus der Luft hat Vorrang:** Erreicht der Angreifer den Ball am Volleypunkt, spielt er ihn dort. Sonst lässt er ihn aufsetzen, und es gilt der optimale Schlagort.
+- **Nur Angreifer** nehmen den Ball aus der Luft. Für alle anderen ändert sich nichts.
+- **Ausbälle** lässt der Angreifer immer durch.
+
+### Volley und Schmetterball
+
+| Schlagtyp         | Wann                                      | Profil                        |
+| ----------------- | ----------------------------------------- | ----------------------------- |
+| **Schmetterball** | Jeder Lob, der aus der Luft gespielt wird | schnellster Schlag der Rallye |
+| **Volley**        | Jeder andere Ball aus der Luft            | verkürzt die Zeit des Gegners |
+
+- **Ausführung:** wie bei jedem Rallyeschlag, mit dem Attribut Netzspiel als Fähigkeit.
+- **Ziel:** Es gilt die [Zielwahl](#zielwahl) mit offenem Feld und Risiko. Geschwindigkeit, Tiefe und Flugprofil haben eigene Werte.
+
+### Antworten auf den Netzangriff
+
+Gegen einen Gegner am Netz werden **Lob** und **Power** (als Passierschlag) über die [Eignung](#eignung) häufiger. Eine eigene Zielwahl für Passierschläge gibt es vorerst nicht. Ob das reicht, zeigt das Zusehen in M4.
 
 ## Aufschlagtypen
 

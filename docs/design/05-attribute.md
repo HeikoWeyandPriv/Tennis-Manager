@@ -103,7 +103,7 @@ Der Entwicklermodus ändert daran nichts (siehe [07 Entwickler-Werkzeuge](07-ent
 
 So übergibt der Aufrufer (Oberfläche oder Werkzeug) einen Spieler an die Engine (Issue #110):
 
-- **Umfang:** alle Attribute dieses Dokuments, gruppiert nach den Kategorien technisch, körperlich, angeboren und mental. Bis M7 noch ohne Wirkung sind Ausdauer, Regeneration und die mentalen Attribute, bis Issue #106 auch Netzspiel.
+- **Umfang:** alle Attribute dieses Dokuments, gruppiert nach den Kategorien technisch, körperlich, angeboren und mental. Bis M7 noch ohne Wirkung sind Ausdauer, Regeneration und die mentalen Attribute, bis zum Volley in M4 auch Netzspiel (Issue #106).
 - **Nur Werte:** Die Engine kennt weder Archetyp noch Namen. Den Namen ordnet der Aufrufer zu.
 - **Tendenzen** gehören vorerst nicht dazu; sie kommen mit M6 (Issue #45).
 - **Prüfung:** Der Match-Start lehnt fehlende und ungültige Werte mit einem Fehler ab. Gültig sind bei den Attributen ganze Zahlen von 1 bis 100, bei der Körpergröße ganze Zentimeter von 160 bis 215. Nichts wird still korrigiert.

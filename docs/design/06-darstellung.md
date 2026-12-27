@@ -44,6 +44,14 @@ Festgelegt in Issue #188. M3 zeigt ein ganzes Match in schlichter Form; die voll
 - **Marker** liegen über den Figuren, damit ein Ausball neben einem Spieler erkennbar bleibt.
 - **Spielstand** immer sichtbar, als Tabelle neben dem Platz: je Spieler eine Zeile mit Trikotfarbe, Zeichen für den Aufschläger, zuerst den Punkten im laufenden Game und dann einer Spalte je Satz mit den Games, auch für den laufenden Satz. Die Zahl gewonnener Sätze wird nicht eigens gezeigt. Bei Einstand steht 40 bei beiden, bei Vorteil „Vorteil“ (Issue #190). Nach dem letzten Punkt bleiben nur die Sätze stehen. Er springt erst nach dem Punktende um. Über dem Platz wird er in M3 nicht zusätzlich eingeblendet.
 
+### Ergänzung in M4: Netzspiel
+
+Festgelegt in Issue #106.
+
+- **Volley** und **Schmetterball** haben je eine eigene Farbe der Ballspur und stehen in der Legende.
+- Wird ein Ball aus der Luft gespielt, gibt es für ihn **keinen Marker** am Aufsetzpunkt.
+- Einblendungen wie „Netzangriff“ folgen erst mit M8.
+
 ### Zwischen den Punkten
 
 - Nach dem Punktende bleibt das **Schlussbild** stehen: Figuren, Ball, Marker und der neue Spielstand. Es ist erreicht, wenn der Ball ausgerollt ist, frühere Spuren verblasst sind und niemand mehr schwingt. Beim Durchlaufen gilt dafür eine feste Dauer (siehe [Balancing](balancing.md#animationstempo)), bei „Punkt für Punkt“ wartet es auf den Spieler. Nach dem letzten Punkt des Matches ist es kürzer, dann folgt der [Endstand](01-match-loop.md#endstand-in-m3).
