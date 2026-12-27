@@ -2,7 +2,7 @@
 
 - **Status:** angenommen
 - **Datum:** 2026-12-19
-- **Issue:** #75, ergänzt durch #110, #165 und #177
+- **Issue:** #75, ergänzt durch #110, #165, #177 und #190
 - **Offene Klärung:** – (Neustart mit gleichem oder neuem Seed: #35)
 
 ## Kontext
@@ -28,7 +28,7 @@ Option B.
 - **Ziehungen je Schlag (Ergänzung aus #165):** Aus dem Strom der Punktsimulation kommen in dieser Reihenfolge Schlagtyp (oder Aufschlagtyp), Zielseite und Netz ja/nein, je eine Ziehung. Aus dem Strom der Aufsetzpunkte kommt die Streuung, zwei Ziehungen, nur wenn der Ball nicht am Netz scheitert.
 - **Grenze der Reproduzierbarkeit (Ergänzung aus #165):** Die Kurven der Punktsimulation nutzen `Math.exp`, `Math.log`, `Math.cos` und ähnliche Funktionen. Verschiedene JavaScript-Umgebungen können dabei in der letzten Nachkommastelle abweichen. Ein Seed könnte dadurch sehr selten zu einem anderen Verlauf führen. In derselben Umgebung bleibt der Ablauf identisch. Für M2 wird das hingenommen.
 - **Händigkeit nicht aus dem Seed (Ergänzung aus #110):** Die Engine würfelt die Händigkeit nicht, sie ist eine Pflichtangabe der Match-Konfiguration. Die Oberfläche würfelt die Standardvorgabe unabhängig vom Seed; Werkzeuge nehmen ohne Angabe einen Rechtshänder. Es gibt dafür keinen Teilstrom. Um ein Match zu wiederholen, braucht es neben dem Seed deshalb auch dieselbe Händigkeit (Teil der „gleichen Eingaben“).
-- **Seed-Eingabe und -Anzeige:** Die Seed-Eingabe gibt es **nur im Entwicklermodus** (`docs/design/07-entwickler-werkzeuge.md`). Ohne Entwicklermodus erzeugt die Oberfläche den Seed selbst, und der Spieler ändert ihn nicht.
+- **Seed-Eingabe und -Anzeige:** Die Seed-Eingabe gibt es **nur im Entwicklermodus** (`docs/design/07-entwickler-werkzeuge.md`). Ohne Entwicklermodus erzeugt die Oberfläche den Seed selbst, und der Spieler ändert ihn nicht. **Ergänzung aus #190:** Bis es Menüs gibt (M9), lässt sich der Seed auch ohne Entwicklermodus auf dem Startbild ändern.
 
 ## Begründung
 

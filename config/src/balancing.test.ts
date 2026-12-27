@@ -67,7 +67,7 @@ describe("balancing values", () => {
   });
 
   it("server stands behind the baseline within the sidelines", () => {
-    expect(positions.server.distanceFromNet).toBeGreaterThanOrEqual(BASELINE);
+    expect(positions.server.distanceFromNet).toBeGreaterThan(BASELINE);
     expectBetween(positions.server.distanceFromCenter, 1, SIDELINE);
   });
 

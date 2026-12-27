@@ -86,6 +86,10 @@ Die Logik berechnet **immer** jeden Punkt vollständig. Der Ansichtsmodus entsch
 
 Der Modus soll **während des Matches wechselbar** sein – spannt sich ein Satz zu, will man wieder jeden Punkt sehen.
 
+### Startbild in M3
+
+Bis es Menüs gibt (M9), beginnt jedes Match auf dem Startbild (Issue #190): Beide Spieler stehen bereit, der Ablaufmodus wird gewählt. Der zufällige **Seed** steht in einem Feld und lässt sich dort überschreiben, um ein bestimmtes Match anzusehen. Ist die Eingabe kein gültiger Seed, sagt eine Meldung das, und das Match lässt sich nicht starten.
+
 ### Ablaufmodus und Vorspulen
 
 Festgelegt in Issue #188, sichtbar ab M3. Der **Ablaufmodus** bestimmt, ob das Match nach einem Punkt von selbst weitergeht:
@@ -95,11 +99,12 @@ Festgelegt in Issue #188, sichtbar ab M3. Der **Ablaufmodus** bestimmt, ob das M
 | **Durchlaufen**     | Der nächste Punkt folgt von selbst, bis zum Matchende.                                                                                 |
 | **Punkt für Punkt** | Das Match wartet nach jedem Punkt auf dem [Schlussbild](06-darstellung.md#zwischen-den-punkten), bis der Spieler den nächsten auslöst. |
 
-- Der Modus wird beim Start des Matches gewählt und ist **jederzeit wechselbar**.
-- **Vorspulen** zeigt das Match beschleunigt (Tempo siehe [Balancing](balancing.md#animationstempo)), wahlweise bis zum Ende des Aufschlagspiels, des Satzes oder des Matches. Jeder Punkt bleibt sichtbar. Am Ziel gelten wieder normales Tempo und der vorige Ablaufmodus.
+- Der Modus wird beim Start des Matches gewählt und ist **jederzeit wechselbar**. Der Wechsel wirkt sofort: Wer auf dem Schlussbild zu „Durchlaufen“ wechselt, wartet nicht noch einmal. Während des Vorspulens gilt der neue Modus, sobald das Vorspulen endet (Issue #190).
+- **Vorspulen** zeigt das Match beschleunigt (Tempo siehe [Balancing](balancing.md#animationstempo)), wahlweise bis zum Ende des Aufschlagspiels, des Satzes oder des Matches. Jeder Punkt bleibt sichtbar. Am Ziel gelten wieder normales Tempo und der gewählte Ablaufmodus.
+- Das Ziel lässt sich **während des Vorspulens wechseln**. Direkt nach einem Game ist das nächste Aufschlagspiel gemeint.
 - Ein Tiebreak zählt als ein Game: Das Vorspulen bis zum Ende des Aufschlagspiels endet dort mit dem Tiebreak.
-- Das Vorspulen lässt sich **jederzeit abbrechen**, auch im Ballwechsel. Danach gelten sofort normales Tempo und der vorige Ablaufmodus.
-- **Sofort zum Ergebnis** berechnet den Rest des Matches, ohne ihn zu zeigen, und springt zum Endstand.
+- Das Vorspulen lässt sich **jederzeit abbrechen**, auch im Ballwechsel. Danach gelten sofort normales Tempo und der gewählte Ablaufmodus.
+- **Sofort zum Ergebnis** berechnet den Rest des Matches, ohne ihn zu zeigen, und springt zum Endstand. Der Platz zeigt dann das Schlussbild des letzten Punkts.
 - Ablaufmodus, Vorspulen und „Sofort zum Ergebnis“ ändern nie das Ergebnis eines Matches.
 
 Der Ablaufmodus ist unabhängig vom Ansichtsmodus: Der eine regelt, wann es weitergeht, der andere, was animiert wird. Wie beide zusammenspielen, sobald es die Ansichtsmodi und Eingriffe beim Changeover gibt, steht in [Offene Fragen](offene-fragen.md).
@@ -110,7 +115,7 @@ Der Ablaufmodus ist unabhängig vom Ansichtsmodus: Der eine regelt, wann es weit
 - Bis dahin läuft das Match mit 1x, schneller geht es nur mit dem [Vorspulen](#ablaufmodus-und-vorspulen).
 - Es gibt **keinen festen Richtwert für die Matchdauer**. Die Dauer ergibt sich aus Ansichtsmodus und Geschwindigkeit.
 - Der Regler ist **jederzeit wechselbar**, auch während eines Ballwechsels. Für die Wartezeiten zwischen den Punkten gilt für die Geschwindigkeit dieselbe Regel wie für das Spiel; was dort inhaltlich passiert, steht für M3 in [06 Darstellung](06-darstellung.md#zwischen-den-punkten) und wird für M8 in Issue #56 geklärt.
-- Das Match kann **jederzeit pausiert** werden (nur Pause und Weiter, keine Taktikänderung).
+- Das Match kann **jederzeit pausiert** werden (nur Pause und Weiter, keine Taktikänderung). Die Pause friert auch Schlussbild und Pauseneinblendung ein; „Weiter“ setzt auch ein Vorspulen fort. Wer ein Ziel zum Vorspulen wählt oder wechselt, die Pauseneinblendung überspringt oder „Sofort zum Ergebnis“ nutzt, beendet damit die Pause (Issue #190). Wartet das Match ohnehin auf „Nächster Punkt“, gibt es keine Pause; eine bestehende endet dann.
 - Die gewählte Stufe gilt im MVP **nur pro Match**; ein neues Match startet mit 1x. Eine globale Spieleinstellung ist später möglich.
 - Tempo und Pause betreffen nur die Darstellung und ändern nie das Ergebnis eines Matches.
 
@@ -176,11 +181,11 @@ Die **Tendenzen des Gegners sind nicht sichtbar.** Der Spieler muss sie aus Anim
 
 ### Endstand in M3
 
-Bis es den Ergebnisbildschirm gibt (M9), zeigt M3 am Matchende nur (Issue #188):
+Bis es den Ergebnisbildschirm gibt (M9), zeigt M3 am Matchende nur den Endstand. Vorher bleibt das Schlussbild des letzten Punkts kurz frei (Dauer siehe [Balancing](balancing.md#animationstempo), Issue #190), in beiden Ablaufmodi und auch nach dem Vorspulen. Vorspulen geht dann nicht mehr, Pause und „Sofort zum Ergebnis“ schon. Bei „Sofort zum Ergebnis“ erscheint der Endstand gleich. Er zeigt (Issue #188):
 
 - den **Endstand** in der Form des Textprotokolls aus Sicht des Gewinners, z. B. „B gewinnt 2:0 (6:4, 7:6 (5))“
 - den **Seed**, damit sich das Match im Textprotokoll nachlesen lässt
-- zwei Knöpfe: **Neues Match** (neuer Seed) und **Gleiches Match** (gleicher Seed, also derselbe Verlauf)
+- zwei Knöpfe: **Neues Match** (neuer, zufälliger Seed) und **Gleiches Match** (gleicher Seed, also derselbe Verlauf). Beide führen zum Startbild zurück, auf dem Ablaufmodus und Seed gewählt werden (Issue #190).
 
 ### Ziel im MVP
 

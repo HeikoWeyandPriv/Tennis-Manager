@@ -13,7 +13,7 @@ const ENUM_SYNTAX = {
     'No enum declarations: use string union types (code conventions, section "Typisierung").',
 };
 
-// No network access at runtime in engine and app (ADR 0019; Issue #129).
+// No network access at runtime in engine, match-text and app (ADR 0019; Issue #129).
 // Purpose: stop network calls from being added casually while developing. Only the
 // direct use is caught (`fetch(...)`, not `window.fetch(...)` or a computed import);
 // the Content Security Policy of the build is the actual block (code conventions §6).
@@ -67,6 +67,7 @@ const ENGINE_IMPORT_PATTERNS = [
 // Workspace packages with the import patterns that apply to all of their files.
 const WORKSPACE_PACKAGES = [
   { dir: "packages/engine", patterns: ENGINE_IMPORT_PATTERNS },
+  { dir: "packages/match-text", patterns: [DEEP_PACKAGE_IMPORT] },
   { dir: "packages/app", patterns: [DEEP_PACKAGE_IMPORT] },
   { dir: "tools", patterns: [DEEP_PACKAGE_IMPORT] },
   { dir: "config", patterns: [DEEP_PACKAGE_IMPORT] },
@@ -173,18 +174,18 @@ export default tseslint.config(
     rules: { "@typescript-eslint/no-non-null-assertion": "off" },
   },
 
-  // No console output in engine and app; `tools/` may use it
+  // No console output in engine, match-text and app; `tools/` may use it
   {
     files: ["packages/*/src/**/*.{ts,tsx}"],
     rules: { "no-console": "error" },
   },
 
-  // No magic numbers in engine and app (code conventions §4; Issue #124).
+  // No magic numbers in engine, match-text and app (code conventions §4; Issue #124).
   // Allowed: 0, 1, -1, array indexes, numbers in types, and numbers assigned
   // directly to a named constant or to a property of a named object
   // (detectObjects stays off). Tests are excluded.
   {
-    files: ["packages/engine/src/**/*.ts", "packages/app/src/**/*.{ts,tsx}"],
+    files: ["packages/{engine,match-text}/src/**/*.ts", "packages/app/src/**/*.{ts,tsx}"],
     ignores: ["**/*.test.{ts,tsx}"],
     rules: {
       "no-magic-numbers": "off",
@@ -201,9 +202,9 @@ export default tseslint.config(
     },
   },
 
-  // Engine and app: no network access (ADR 0019)
+  // Engine, match-text and app: no network access (ADR 0019)
   {
-    files: ["packages/engine/src/**/*.ts", "packages/app/src/**/*.{ts,tsx}"],
+    files: ["packages/{engine,match-text}/src/**/*.ts", "packages/app/src/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-globals": ["error", ...NETWORK_GLOBALS],
       "no-restricted-properties": ["error", ...NETWORK_PROPERTIES],
@@ -257,10 +258,10 @@ export default tseslint.config(
   // Package boundaries and engine import rules (one rule, set once per file)
   ...PACKAGE_BOUNDARY_BLOCKS,
 
-  // Balancing values: only types from the engine (ADR 0013). `import { type X }` alone would
+  // Balancing values and texts: only types from the engine (ADR 0013, ADR 0020). `import { type X }` alone would
   // still load the engine at runtime, so the second rule asks for `import type`.
   {
-    files: [`config/**/*.${SOURCE_EXTENSIONS}`],
+    files: [`{config,packages/match-text}/**/*.${SOURCE_EXTENSIONS}`],
     rules: {
       "@typescript-eslint/no-import-type-side-effects": "error",
       "@typescript-eslint/no-restricted-imports": [
@@ -270,7 +271,7 @@ export default tseslint.config(
             {
               group: ["@tennis-manager/*"],
               allowTypeImports: true,
-              message: "The config package may import only types from the engine (ADR 0013).",
+              message: "This package may import only types from the engine (ADR 0013, ADR 0020).",
             },
           ],
         },

@@ -5,6 +5,15 @@
 //   pnpm tool match-log [--seed N] [--bis punkt|game|satz|match] [--spieler-a <Vorlage>] ...
 import { BALANCING, createPlayer, PLAYER_TEMPLATES } from "@tennis-manager/config";
 import type { PlayerTemplate } from "@tennis-manager/config";
+import {
+  countPairText,
+  finalScoreText,
+  PLAYER_LABEL,
+  pointsText,
+  setResultText,
+  INVALID_SEED_TEXT,
+  parseSeed,
+} from "@tennis-manager/match-text";
 import { STANDARD_SCORING_FORMAT, startMatch, step } from "@tennis-manager/engine";
 import type {
   ArrivalBand,
@@ -16,22 +25,17 @@ import type {
   MatchScore,
   MatchState,
   NamedArea,
-  PerPlayer,
   Player,
   PlayerId,
   PointEnding,
   ServeType,
   ServiceSide,
-  SetResult,
   ShotEvent,
   ShotIntermediateValues,
   ShotSide,
   ShotType,
   StepResult,
 } from "@tennis-manager/engine";
-
-/** The engine knows no names (ADR 0015); the log calls the players A and B. */
-const PLAYER_LABEL: { readonly [P in PlayerId]: string } = { playerA: "A", playerB: "B" };
 
 const SHOT_TYPE_LABEL: { readonly [T in ShotType]: string } = {
   power: "Power",
@@ -215,50 +219,6 @@ const TIEBREAK_IMPORTANCE_LABEL: { readonly [I in Importance]: string } = {
   3: "Tiebreak-Gleichstand",
 };
 
-// Game points 0 to 3 are shown as 0, 15, 30, 40; advantage and deuce are special (ADR 0015).
-const GAME_POINT_LABEL = ["0", "15", "30", "40"];
-// Fixed tennis rule, not a balancing value (code-conventions.md, §4): 3 points (40) each
-// is deuce, see docs/design/01-match-loop.md ("Zählung"). The engine keeps its own copy
-// internal, so the display needs this one.
-const DEUCE_POINTS = 3;
-
-/** Two counts in the order A:B, or with the given player first. */
-function pair(counts: PerPlayer, firstPlayer: PlayerId = "playerA"): string {
-  return `${String(counts[firstPlayer])}:${String(counts[otherPlayer(firstPlayer)])}`;
-}
-
-/** Shows the points of a game: 15:30, Einstand, Vorteil A. */
-function gamePointsText(points: PerPlayer): string {
-  const { playerA, playerB } = points;
-  if (playerA >= DEUCE_POINTS && playerB >= DEUCE_POINTS) {
-    if (playerA === playerB) {
-      return "Einstand";
-    }
-    return `Vorteil ${playerA > playerB ? "A" : "B"}`;
-  }
-  const label = (count: number): string => GAME_POINT_LABEL[count] ?? String(count);
-  return `${label(playerA)}:${label(playerB)}`;
-}
-
-function pointsText(score: MatchScore): string {
-  return score.tiebreak === null
-    ? gamePointsText(score.points)
-    : `Tiebreak ${pair(score.tiebreak.points)}`;
-}
-
-/**
- * Shows a set result the usual tennis way, in the order A:B or with the given player first:
- * 6:4, or 7:6 (5) after a tiebreak, where the number in brackets is the tiebreak points of
- * the set's loser (Issue #100; "Satzergebnis" in docs/design/glossar.md).
- */
-function setResultText(setResult: SetResult, firstPlayer: PlayerId = "playerA"): string {
-  if (setResult.tiebreak === null) {
-    return pair(setResult.games, firstPlayer);
-  }
-  const loser = otherPlayer(setResult.winningPlayer);
-  return `${pair(setResult.games, firstPlayer)} (${String(setResult.tiebreak[loser])})`;
-}
-
 /**
  * Side of the next serve: deuce side at an even sum of points in the game or tiebreak
  * (docs/design/01-match-loop.md, "Aufschlag"). The engine derives it the same way.
@@ -290,28 +250,22 @@ function markerText(event: MatchEvent, point: LoggedPoint): string | null {
       }
       const { games, sets, setResults, tiebreak } = event.score;
       // From the 2nd set on the games alone do not tell how the match stands.
-      const setsText = setResults.length === 0 ? "" : `, Sätze ${pair(sets)}`;
+      const setsText = setResults.length === 0 ? "" : `, Sätze ${countPairText(sets)}`;
       const tiebreakText = tiebreak === null ? "" : " – ein Tiebreak beginnt";
-      return `>>> GAME für ${winner}: Games ${pair(games)}${setsText}${tiebreakText}`;
+      return `>>> GAME für ${winner}: Games ${countPairText(games)}${setsText}${tiebreakText}`;
     }
     case "set":
       return (
         `=== SATZ für ${PLAYER_LABEL[event.winningPlayer]}: ${setResultText(event.setResult)}, ` +
-        `Sätze ${pair(event.score.sets)} ===`
+        `Sätze ${countPairText(event.score.sets)} ===`
       );
     case "changeover":
       return `--- CHANGEOVER: ${courtHalfText(point.before, point.result.state)} ---`;
     case "setBreak":
       return `--- SATZPAUSE: ${courtHalfText(point.before, point.result.state)} ---`;
-    case "match": {
+    case "match":
       // The only line with the winner first instead of A:B (issue #143).
-      const { winningPlayer, score } = event;
-      const results = score.setResults.map((result) => setResultText(result, winningPlayer));
-      return (
-        `*** MATCHENDE: ${PLAYER_LABEL[winningPlayer]} gewinnt ` +
-        `${pair(score.sets, winningPlayer)} (${results.join(", ")}) ***`
-      );
-    }
+      return `*** MATCHENDE: ${finalScoreText(event.winningPlayer, event.score)} ***`;
   }
 }
 
@@ -333,7 +287,7 @@ function scoreAfterText({ before, result: { state, events } }: LoggedPoint): str
   }
   const setEvent = events.find((event) => event.kind === "set");
   return before.score.tiebreak !== null && setEvent && setEvent.setResult.tiebreak !== null
-    ? `Tiebreak ${pair(setEvent.setResult.tiebreak)}`
+    ? `Tiebreak ${countPairText(setEvent.setResult.tiebreak)}`
     : "Game";
 }
 
@@ -496,13 +450,6 @@ const USAGE = [
   `Attribute: ${names(ATTRIBUTES)}, ${BACKHAND_TYPE_ATTRIBUTE} (${names(BACKHAND_TYPES)})`,
 ].join("\n");
 
-const INVALID_SEED = "Ein Seed muss eine ganze Zahl von 0 bis 4294967295 sein.";
-
-/** Whether a number is a 32-bit seed (ADR 0016). */
-function isValidSeed(seed: number): boolean {
-  return Number.isInteger(seed) && seed >= 0 && seed <= 0xffffffff;
-}
-
 export type MatchLogOptions = {
   readonly seed: number;
   readonly players: { readonly [P in PlayerId]: Player };
@@ -608,10 +555,9 @@ export function parseArgs(args: readonly string[]): MatchLogOptions | string {
     return player;
   };
 
-  const seedText = values.get("--seed")?.[0] ?? "1";
-  const seed = seedText.trim() === "" ? NaN : Number(seedText);
-  if (!isValidSeed(seed)) {
-    return INVALID_SEED;
+  const seed = parseSeed(values.get("--seed")?.[0] ?? "1");
+  if (seed === null) {
+    return INVALID_SEED_TEXT;
   }
   const playerA = readPlayer("a");
   if (typeof playerA === "string") {

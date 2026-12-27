@@ -8,6 +8,18 @@ import type { ShotType } from "@tennis-manager/engine";
 /** How long both players stand ready before every serve (docs/design/balancing.md, "Animationstempo"). */
 export const READY_TIME = 1;
 
+/** How long the final picture of a point stays before the next one (Schlussbild). */
+export const FINAL_PICTURE_TIME = 2;
+
+/** The final picture of the last point stays free for a moment before the final score covers it. */
+export const LAST_FINAL_PICTURE_TIME = 1;
+
+/** How long the notice for a changeover or a set break stays, unless it is skipped. */
+export const BREAK_NOTICE_TIME = 4;
+
+/** Speed of the picture while fast-forwarding; also applies to final pictures and notices. */
+export const FAST_FORWARD_SPEED = 4;
+
 /** How the ball rolls on after the point; the only thing the display adds (ADR 0003). */
 export const ROLL_OUT = { duration: 0.8, distance: 40 } as const;
 

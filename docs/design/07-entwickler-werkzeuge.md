@@ -33,7 +33,7 @@ Nicht änderbar sind **globale Balancing-Werte** (siehe [Balancing](balancing.md
 
 ## Seed
 
-Der **Seed** eines Matches (siehe [ADR 0016](../architecture/adr/0016-zufallsgenerator-seed-und-teilstroeme.md)) lässt sich **nur im Entwicklermodus** vor dem Match-Start eingeben, als Dezimalzahl. Ohne Entwicklermodus erzeugt die Oberfläche den Seed selbst, und der Spieler ändert ihn nicht. In M3 wird er am Matchende angezeigt (siehe [01 Match-Loop](01-match-loop.md#endstand-in-m3)). Gleicher Seed läuft nur bei gleichen Balancing-Werten gleich ab. Wo die Eingabe vor dem Match-Start erscheint, klärt Issue #35.
+Der **Seed** eines Matches (siehe [ADR 0016](../architecture/adr/0016-zufallsgenerator-seed-und-teilstroeme.md)) lässt sich **nur im Entwicklermodus** vor dem Match-Start eingeben, als Dezimalzahl. Ohne Entwicklermodus erzeugt die Oberfläche den Seed selbst, und der Spieler ändert ihn nicht. **Bis es Menüs gibt (M9)**, gilt das noch nicht: In M3 lässt sich der Seed auf dem [Startbild](01-match-loop.md#startbild-in-m3) ändern und wird am Matchende angezeigt (Issue #190). Gleicher Seed läuft nur bei gleichen Balancing-Werten gleich ab. Wo die Eingabe vor dem Match-Start erscheint, klärt Issue #35.
 
 ## Ablauf kontrollieren
 

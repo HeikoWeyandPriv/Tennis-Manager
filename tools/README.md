@@ -20,7 +20,7 @@ pnpm tool match-log --seed 4 --aufschlaeger A
 Match-Seed 4 | Erster Aufschläger: A
 
 Punkt 1 | 0:0 | Aufschlag A, Einstandseite | Wichtigkeit 0 (normaler Punkt)
- 1 1. Aufschlag A: Power, 180 km/h, mittel Mitte | B erreicht ihn knapp
+ 1 1. Aufschlag A: Power, 180 km/h, mittel Mitte | B erreicht ihn unter Druck
  2 B: Rückhand Slice, 76 km/h, tief Mitte        | A erreicht ihn bequem
  3 A: Rückhand Lob, 50 km/h, tief links          | B erreicht ihn bequem
  4 B: Vorhand Topspin, 94 km/h, Netz – Fehler
@@ -32,8 +32,9 @@ Punkt 4 | 40:0 | Aufschlag A, Vorteilseite | Wichtigkeit 2 (Spielball)
    1. Aufschlag A: Kick, 139 km/h, Aus knapp – Fehler
  1 2. Aufschlag A: Kick, 134 km/h, mittel rechts | B erreicht ihn unter Druck
  2 B: Rückhand Topspin, 94 km/h, tief Mitte      | A erreicht ihn bequem
- 3 A: Rückhand Power, 123 km/h, tief rechts      | B erreicht ihn nicht
-Punkt für A: Winner nach 3 Schlägen | Game
+ 3 A: Rückhand Power, 123 km/h, tief rechts      | B erreicht ihn knapp
+ 4 B: Rückhand Topspin, 94 km/h, Aus weit – Fehler
+Punkt für A: Erzwungener Fehler nach 4 Schlägen | Game
 
 >>> GAME für A: Games 1:0
 ```
@@ -51,7 +52,7 @@ Punkt für A: Winner nach 3 Schlägen | Game
 
 | Option                                       | Bedeutung                                                                                                                                                   | Standard              |
 | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
-| `--seed <Zahl>`                              | Seed des Matches, ganze Zahl von 0 bis 4294967295                                                                                                           | 1                     |
+| `--seed <Zahl>`                              | Seed des Matches, ganze Dezimalzahl von 0 bis 4294967295                                                                                                    | 1                     |
 | `--bis <Stopp>`                              | wo das Protokoll endet: `punkt` (nach dem ersten Punkt), `game` (nach dem ersten Aufschlagspiel), `satz` (nach dem ersten Satz) oder `match` (am Matchende) | `game`                |
 | `--spieler-a <Name>`, `--spieler-b <Name>`   | Spielervorlage: `neutral`, `konterspieler`, `aufschlagriese` oder `kuenstler`                                                                               | `neutral`             |
 | `--hand-a <Hand>`, `--hand-b <Hand>`         | `rechts` oder `links`                                                                                                                                       | `rechts`              |
@@ -74,27 +75,27 @@ pnpm tool match-log --seed 3 --bis punkt --aufschlaeger A --spieler-a aufschlagr
 Mit allen Schlägen hat ein Satz rund 500 Zeilen. `--kurz` zeigt je Punkt nur Kopfzeile und Ergebnis in einer Zeile:
 
 ```
-pnpm tool match-log --seed 3 --bis satz --kurz
+pnpm tool match-log --seed 15 --bis satz --kurz
 ```
 
 ```
-Match-Seed 3 | Erster Aufschläger: A
+Match-Seed 15 | Erster Aufschläger: B
 
-Punkt 1 | 0:0 | Aufschlag A, Einstandseite | Wichtigkeit 0 (normaler Punkt) | Punkt für B: Doppelfehler | 0:15
-
-...
-
-    >>> GAME für B: Games 6:6 – ein Tiebreak beginnt
-Punkt 88 | Tiebreak 0:0 | Aufschlag A, Einstandseite | Wichtigkeit 2 (Tiebreak-Punkt) | Punkt für B: Winner nach 2 Schlägen | Tiebreak 0:1
-Punkt 89 | Tiebreak 0:1 | Aufschlag B, Vorteilseite | Wichtigkeit 2 (Tiebreak-Punkt) | Punkt für B: Winner nach 3 Schlägen | Tiebreak 0:2
+Punkt 1 | 0:0 | Aufschlag B, Einstandseite | Wichtigkeit 0 (normaler Punkt) | Punkt für B: Ass nach 1 Schlag | 0:15
 
 ...
 
-Punkt 93 | Tiebreak 1:4 | Aufschlag B, Vorteilseite | Wichtigkeit 2 (Tiebreak-Punkt) | Punkt für B: Winner nach 5 Schlägen | Tiebreak 1:5
+    >>> GAME für A: Games 6:6 – ein Tiebreak beginnt
+Punkt 68 | Tiebreak 0:0 | Aufschlag B, Einstandseite | Wichtigkeit 2 (Tiebreak-Punkt) | Punkt für B: Winner nach 3 Schlägen | Tiebreak 0:1
+Punkt 69 | Tiebreak 0:1 | Aufschlag A, Vorteilseite | Wichtigkeit 2 (Tiebreak-Punkt) | Punkt für B: Winner nach 2 Schlägen | Tiebreak 0:2
+
+...
+
+Punkt 73 | Tiebreak 1:4 | Aufschlag A, Vorteilseite | Wichtigkeit 2 (Tiebreak-Punkt) | Punkt für A: Winner nach 3 Schlägen | Tiebreak 2:4
     --- CHANGEOVER: Seitenwechsel, A jetzt oben ---
-Punkt 94 | Tiebreak 1:5 | Aufschlag B, Einstandseite | Wichtigkeit 2 (Tiebreak-Punkt) | Punkt für B: Winner nach 5 Schlägen | Tiebreak 1:6
-Punkt 95 | Tiebreak 1:6 | Aufschlag A, Vorteilseite | Wichtigkeit 4 (Satzball) | Punkt für A: Erzwungener Fehler nach 2 Schlägen | Tiebreak 2:6
-Punkt 96 | Tiebreak 2:6 | Aufschlag A, Einstandseite | Wichtigkeit 4 (Satzball) | Punkt für B: Winner nach 2 Schlägen | Tiebreak 2:7
+Punkt 74 | Tiebreak 2:4 | Aufschlag A, Einstandseite | Wichtigkeit 2 (Tiebreak-Punkt) | Punkt für B: Erzwungener Fehler nach 3 Schlägen | Tiebreak 2:5
+Punkt 75 | Tiebreak 2:5 | Aufschlag B, Vorteilseite | Wichtigkeit 2 (Tiebreak-Punkt) | Punkt für B: Winner nach 3 Schlägen | Tiebreak 2:6
+Punkt 76 | Tiebreak 2:6 | Aufschlag B, Einstandseite | Wichtigkeit 4 (Satzball) | Punkt für B: Winner nach 3 Schlägen | Tiebreak 2:7
     >>> GAME für B – der Satz ist entschieden
     === SATZ für B: 6:7 (2), Sätze 0:1 ===
 ```
@@ -106,39 +107,39 @@ Punkt 96 | Tiebreak 2:6 | Aufschlag A, Einstandseite | Wichtigkeit 4 (Satzball) 
 Mit allen Schlägen hat ein Match rund 1.300 Zeilen, in der Kurzform rund 200:
 
 ```
-pnpm tool match-log --seed 5 --bis match --kurz
+pnpm tool match-log --seed 20 --bis match --kurz
 ```
 
 ```
-Match-Seed 5 | Erster Aufschläger: A
+Match-Seed 20 | Erster Aufschläger: A
 
-Punkt 1 | 0:0 | Aufschlag A, Einstandseite | Wichtigkeit 0 (normaler Punkt) | Punkt für B: Erzwungener Fehler nach 5 Schlägen | 0:15
+Punkt 1 | 0:0 | Aufschlag A, Einstandseite | Wichtigkeit 0 (normaler Punkt) | Punkt für A: Winner nach 5 Schlägen | 15:0
 
 ...
 
     >>> GAME für B – der Satz ist entschieden
-    === SATZ für B: 6:7 (2), Sätze 0:1 ===
+    === SATZ für B: 6:7 (3), Sätze 0:1 ===
     --- SATZPAUSE: Seitenwechsel, A jetzt unten ---
-Punkt 82 | 0:0 | Aufschlag B, Einstandseite | Wichtigkeit 0 (normaler Punkt) | Punkt für A: Winner nach 6 Schlägen | 15:0
+Punkt 84 | 0:0 | Aufschlag B, Einstandseite | Wichtigkeit 0 (normaler Punkt) | Punkt für B: Erzwungener Fehler nach 4 Schlägen | 0:15
 
 ...
 
-Punkt 86 | 15:40 | Aufschlag B, Einstandseite | Wichtigkeit 2 (Spielball) | Punkt für B: Winner nach 3 Schlägen | Game
+Punkt 89 | 30:40 | Aufschlag B, Vorteilseite | Wichtigkeit 2 (Spielball) | Punkt für B: Ass nach 1 Schlag | Game
     >>> GAME für B: Games 0:1, Sätze 0:1
     --- CHANGEOVER: Seitenwechsel, A jetzt oben ---
 
 ...
 
-Punkt 200 | 0:40 | Aufschlag B, Vorteilseite | Wichtigkeit 5 (Matchball) | Punkt für B: Winner nach 3 Schlägen | Game
+Punkt 185 | Vorteil B | Aufschlag B, Vorteilseite | Wichtigkeit 5 (Matchball) | Punkt für B: Winner nach 3 Schlägen | Game
     >>> GAME für B – der Satz ist entschieden
-    === SATZ für B: 4:6, Sätze 1:2 ===
-    *** MATCHENDE: B gewinnt 2:1 (7:6 (2), 3:6, 6:4) ***
+    === SATZ für B: 3:6, Sätze 1:2 ===
+    *** MATCHENDE: B gewinnt 2:1 (7:6 (3), 4:6, 6:3) ***
 ```
 
 - **Punktnummern** laufen über das ganze Match durch.
 - **Game:** Sobald ein Satz beendet ist, nennt die Zeile auch den Stand in Sätzen. Beim Game, das den Satz entscheidet, steht er erst in der folgenden Zeile zum Satz.
 - **Satzpause:** Die Zeile sagt, ob die Spieler die Platzhälfte tauschen. Das tun sie nur nach einem Satz mit ungerader Zahl von Games.
-- **Matchende:** Nur diese letzte Zeile ist aus Sicht des Gewinners geschrieben, auch die Satzergebnisse in der Klammer. Überall sonst steht Spieler A vor Spieler B. Im Beispiel endet der dritte Satz deshalb in seiner eigenen Zeile 4:6 und in der letzten Zeile 6:4.
+- **Matchende:** Nur diese letzte Zeile ist aus Sicht des Gewinners geschrieben, auch die Satzergebnisse in der Klammer. Überall sonst steht Spieler A vor Spieler B. Im Beispiel endet der dritte Satz deshalb in seiner eigenen Zeile 3:6 und in der letzten Zeile 6:3.
 
 ### Koordinaten und Ausgabe
 

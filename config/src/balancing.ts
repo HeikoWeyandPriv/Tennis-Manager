@@ -9,7 +9,7 @@ const BALANCED_TARGET_SIDE = { forehand: 50, backhand: 50 };
 
 export const BALANCING: Balancing = {
   positions: {
-    server: { distanceFromCenter: 5, distanceFromNet: 119 },
+    server: { distanceFromCenter: 5, distanceFromNet: 125 },
     receiver: { distanceFromCenter: 28, distanceFromNet: 130 },
     recovery: { distanceFromCenter: 0, distanceFromNet: 119 },
   },

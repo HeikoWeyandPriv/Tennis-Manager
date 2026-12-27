@@ -13,16 +13,18 @@ Fest entschiedene Maße und Grenzen werden nicht balanciert und stehen als benan
 
 ## Animationstempo
 
-Reine Anzeigewerte: Sie ändern nie das Ergebnis und liegen deshalb in der App (`packages/app/src/match-display/display-values.ts`), nicht in `config/` (Issue #189). Dort stehen auch die übrigen Zeiten und die Größen, an denen man das Bild einstellt. Bisher gibt es davon die Pause vor dem Aufschlag; die anderen Werte der Tabelle folgen mit ihrer Umsetzung.
+Reine Anzeigewerte: Sie ändern nie das Ergebnis und liegen deshalb in der App (`packages/app/src/match-display/display-values.ts`), nicht in `config/` (Issue #189). Dort stehen auch die übrigen Zeiten und die Größen, an denen man das Bild einstellt. Die Reglerstufen folgen mit ihrer Umsetzung in M8.
 
-| Parameter               | Platzhalter             | Anmerkung                                                                                             |
-| ----------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------- |
-| Reglerstufen (ab M8)    | 1x, 1,25x, 1,5x, 2x, 4x | Startwerte (entschieden, Issue #14); 1x entspricht etwa der realen Geschwindigkeit eines Ballwechsels |
-| Standardstufe           | 1x                      | Start jedes Matches; Stufe gilt im MVP nur pro Match                                                  |
-| Tempo des Vorspulens    | 4x                      | entschieden (Issue #188); gilt auch für Schlussbild und Einblendungen                                 |
-| Dauer des Schlussbilds  | 2 s                     | Startwert bei 1x (Issue #188); gilt nur beim Durchlaufen und Vorspulen                                |
-| Pause vor dem Aufschlag | 1 s                     | Startwert bei 1x (Issue #189); vor jedem Aufschlag, auch vor dem zweiten                              |
-| Richtwert Matchdauer    | keiner                  | bewusst kein Zeitziel; gegebenenfalls später aus gemessener Spielzeit des Prototyps ableiten          |
+| Parameter                   | Platzhalter             | Anmerkung                                                                                             |
+| --------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------- |
+| Reglerstufen (ab M8)        | 1x, 1,25x, 1,5x, 2x, 4x | Startwerte (entschieden, Issue #14); 1x entspricht etwa der realen Geschwindigkeit eines Ballwechsels |
+| Standardstufe               | 1x                      | Start jedes Matches; Stufe gilt im MVP nur pro Match                                                  |
+| Tempo des Vorspulens        | 4x                      | entschieden (Issue #188); gilt auch für Schlussbild und Einblendungen                                 |
+| Dauer des Schlussbilds      | 2 s                     | Startwert bei 1x (Issue #188); gilt nur beim Durchlaufen und Vorspulen                                |
+| Schlussbild am Matchende    | 1 s                     | entschieden (Issue #190); nach dem letzten Punkt, bevor der Endstand erscheint, in beiden Ablaufmodi  |
+| Dauer der Pauseneinblendung | 4 s                     | Startwert bei 1x (Issue #190); bei Seitenwechsel und Satzpause, überspringbar                         |
+| Pause vor dem Aufschlag     | 1 s                     | Startwert bei 1x (Issue #189); vor jedem Aufschlag, auch vor dem zweiten                              |
+| Richtwert Matchdauer        | keiner                  | bewusst kein Zeitziel; gegebenenfalls später aus gemessener Spielzeit des Prototyps ableiten          |
 
 ## Archetypen im MVP
 
@@ -85,20 +87,20 @@ Die **Händigkeit** gibt bei allen vier der Aufrufer vor. Das Momentum startet b
 
 Koordinaten in ganzen Dezimetern (1 dm = 10 cm), Nullpunkt in der Netzmitte, `y` nach oben, `x` nach rechts (siehe [02 Punktsimulation](02-punktsimulation.md#koordinatensystem)). Die gerundeten Maße stammen aus Issue #51, der Nullpunkt aus Issue #139.
 
-| Element                          | Koordinate                                        | Anmerkung                                                                                                   |
-| -------------------------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Netz                             | `y = 0`                                           | entschieden                                                                                                 |
-| Mittellinie                      | `x = 0`                                           | entschieden                                                                                                 |
-| Seitenlinien (Einzel)            | `x = ±41`                                         | entschieden; echt ±4,115 m                                                                                  |
-| Seitenlinien (Doppel)            | `x = ±55`                                         | nur gezeichnet (Issue #189); echt ±5,485 m                                                                  |
-| Grundlinien                      | `y = ±119`                                        | entschieden; echt 11,89 m                                                                                   |
-| Aufschlaglinien                  | `y = ±64`                                         | entschieden                                                                                                 |
-| Auslauf                          | `\|x\| ≤ 78`, `\|y\| ≤ 183`                       | entschieden (ITF-Maß ab Einzel-Seitenlinie); bei Doppel neu zu bewerten                                     |
-| Aus knapp                        | 1 bis 5 dm hinter der Linie                       | entschieden; darüber Aus weit (Issue #51)                                                                   |
-| Benannte Bereiche, Tiefe ab Netz | kurz bis 40 dm · mittel bis 85 dm · tief ab 86 dm | entschieden (Issue #161), nur für Protokoll und Statistik                                                   |
-| Benannte Bereiche, Breite        | Mitte bis `\|x\| = 14`, sonst links oder rechts   | entschieden (Issue #161), nur für Protokoll und Statistik                                                   |
-| Aufschlagposition                | `\|x\| = 5`, `\|y\| = 119`                        | Platzhalter (Issue #155), auf der Seite von Einstand oder Vorteil; taktische Varianten später               |
-| Returnposition                   | `\|x\| = 28`, `\|y\| = 130`                       | Platzhalter (Issue #155), diagonal zum Aufschläger, 11 dm hinter der Grundlinie; taktische Varianten später |
+| Element                          | Koordinate                                        | Anmerkung                                                                                                                 |
+| -------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Netz                             | `y = 0`                                           | entschieden                                                                                                               |
+| Mittellinie                      | `x = 0`                                           | entschieden                                                                                                               |
+| Seitenlinien (Einzel)            | `x = ±41`                                         | entschieden; echt ±4,115 m                                                                                                |
+| Seitenlinien (Doppel)            | `x = ±55`                                         | nur gezeichnet (Issue #189); echt ±5,485 m                                                                                |
+| Grundlinien                      | `y = ±119`                                        | entschieden; echt 11,89 m                                                                                                 |
+| Aufschlaglinien                  | `y = ±64`                                         | entschieden                                                                                                               |
+| Auslauf                          | `\|x\| ≤ 78`, `\|y\| ≤ 183`                       | entschieden (ITF-Maß ab Einzel-Seitenlinie); bei Doppel neu zu bewerten                                                   |
+| Aus knapp                        | 1 bis 5 dm hinter der Linie                       | entschieden; darüber Aus weit (Issue #51)                                                                                 |
+| Benannte Bereiche, Tiefe ab Netz | kurz bis 40 dm · mittel bis 85 dm · tief ab 86 dm | entschieden (Issue #161), nur für Protokoll und Statistik                                                                 |
+| Benannte Bereiche, Breite        | Mitte bis `\|x\| = 14`, sonst links oder rechts   | entschieden (Issue #161), nur für Protokoll und Statistik                                                                 |
+| Aufschlagposition                | `\|x\| = 5`, `\|y\| = 125`                        | Platzhalter (Issue #190), 6 dm hinter der Grundlinie, auf der Seite von Einstand oder Vorteil; taktische Varianten später |
+| Returnposition                   | `\|x\| = 28`, `\|y\| = 130`                       | Platzhalter (Issue #155), diagonal zum Aufschläger, 11 dm hinter der Grundlinie; taktische Varianten später               |
 
 ## Rechenmodell
 
@@ -135,6 +137,8 @@ Startwerte für das Rechenmodell (siehe [02 Punktsimulation](02-punktsimulation.
 Entschieden in Issue #155: **möglichst real**. Bei zwei Durchschnittsprofis etwa 4 Schläge im Schnitt und rund zwei Drittel der Punkte nach höchstens 4 Schlägen. Auch die Art der Punktenden gehört zum Zielbild; Vergleichszahlen und Feinabstimmung folgen mit dem Massentest (Issue #43).
 
 **Überschlagssimulation** mit den Startwerten: zwei Durchschnittsprofis, mittleres Risiko. Beide spielen die [Standardtaktik](#standardtaktik).
+
+Gerechnet vor Issue #190 mit der Aufschlagposition 119 dm. Mit 125 dm gibt es weniger Asse: In je 600 Testmatches mit neutralen Spielern sank ihr Anteil von 8,0 auf 5,4 %, die Schläge im Schnitt stiegen von 4,5 auf 4,6. Neue Werte folgen mit dem Massentest (Issue #43).
 
 | Kennzahl                                              | Wert                |
 | ----------------------------------------------------- | ------------------- |
