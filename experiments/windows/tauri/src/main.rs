@@ -41,6 +41,15 @@ fn started_at() -> u64 {
         .map_or(0, |time| time.as_millis() as u64)
 }
 
+/// Switches of the engine: those Tauri sets by itself, and for `check-on-windows.ps1` a log of
+/// all network requests. WebView2 ignores its own environment variable next to the first ones.
+fn browser_args() -> String {
+    let defaults = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection";
+    std::env::var("EXPERIMENT_NET_LOG").map_or(defaults.into(), |file| {
+        format!("{defaults} --log-net-log=\"{file}\"")
+    })
+}
+
 fn main() {
     let measuring = format!(
         "{}\nglobalThis.measure(\"Tauri\", {});",
@@ -53,6 +62,7 @@ fn main() {
                 .title("Tennis Manager (Tauri)")
                 .inner_size(1280.0, 900.0)
                 .initialization_script(measuring)
+                .additional_browser_args(&browser_args())
                 .on_document_title_changed(|window, title| {
                     // A missing title only affects the measurement, not the game.
                     let _ = window.set_title(&title);
