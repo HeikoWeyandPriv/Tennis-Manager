@@ -10,16 +10,16 @@ Das Projekt wird weitgehend agentisch entwickelt. Tests sind neben den Dokumente
 
 ## Entscheidung
 
-| Ebene         | Werkzeug                             | Zweck                                                                                                                        |
-| ------------- | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
-| Engine        | **Vitest**                           | Tests der Spiellogik, schnell und ohne Browser                                                                               |
-| Invarianten   | **fast-check**                       | Eigenschaftsbasierte Tests über viele Zufallsfälle, z. B. „Energie wird nie negativ“, „ein Satz endet immer regelkonform“    |
-| Determinismus | Vitest                               | Gleicher Seed und gleiche Eingaben ergeben identische Ergebnisse                                                             |
-| Balancing     | eigenes Skript in `tools/`           | Massensimulationen mit Statistikausgabe; zur Analyse; nur grobe Ausreißer lassen einen Test fehlschlagen (Ergänzung aus #43) |
-| Oberfläche    | **Vitest** mit React Testing Library | Komponenten und Oberflächenlogik                                                                                             |
-| Ende-zu-Ende  | **Playwright**                       | Durchklicken der Anwendung im Browser, inklusive Screenshots                                                                 |
-| Codestil      | **ESLint** und **Prettier**          | Einheitlicher Stil, frühes Erkennen von Fehlern                                                                              |
-| Typen         | TypeScript im strikten Modus         | Typprüfung als eigener Schritt                                                                                               |
+| Ebene         | Werkzeug                             | Zweck                                                                                                                                                 |
+| ------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Engine        | **Vitest**                           | Tests der Spiellogik, schnell und ohne Browser                                                                                                        |
+| Invarianten   | **fast-check**                       | Eigenschaftsbasierte Tests über viele Zufallsfälle, z. B. „Energie wird nie negativ“, „ein Satz endet immer regelkonform“                             |
+| Determinismus | Vitest                               | Gleicher Seed und gleiche Eingaben ergeben identische Ergebnisse                                                                                      |
+| Balancing     | eigenes Skript in `tools/`           | Massensimulationen mit Statistikausgabe; zur Analyse, nicht als bestehen/nicht-bestehen-Test; läuft nur auf ausdrücklichen Aufruf (Ergänzung aus #43) |
+| Oberfläche    | **Vitest** mit React Testing Library | Komponenten und Oberflächenlogik                                                                                                                      |
+| Ende-zu-Ende  | **Playwright**                       | Durchklicken der Anwendung im Browser, inklusive Screenshots                                                                                          |
+| Codestil      | **ESLint** und **Prettier**          | Einheitlicher Stil, frühes Erkennen von Fehlern                                                                                                       |
+| Typen         | TypeScript im strikten Modus         | Typprüfung als eigener Schritt                                                                                                                        |
 
 Regeln:
 
@@ -33,7 +33,7 @@ Die Kombination prüft Logik, Regeln und Oberfläche auf jeweils passender Ebene
 
 ## Konsequenzen
 
-- **Balancing (Ergänzung aus #43):** Der Massentest bleibt ein Bericht, der von Hand gestartet wird. Dazu kommt ein kleiner automatischer Test mit den echten Balancing-Werten, der nur anschlägt, wenn eine Kennzahl die Warngrenze überschreitet (`docs/design/balancing.md`, Zielgrößen). Er ist eine bewusste Ausnahme von der Regel, Tests mit eigenen Test-Konfigurationen zu schreiben.
+- **Balancing (Ergänzung aus #43):** Der Massentest läuft nur, wenn man ihn ausdrücklich startet, z. B. bei der Arbeit am Balancing oder zur Überprüfung. Er gehört weder zu `pnpm test` noch zur CI. Sein Bericht meldet grobe Ausreißer als Warnung, wenn eine Kennzahl die Warngrenze überschreitet (`docs/design/balancing.md`, Zielgrößen).
 - Die CI wird bei der Projekteinrichtung angelegt.
 - **Ende-zu-Ende-Tests (Ergänzung aus #190):** Sie liegen in `packages/app/e2e/` als `<name>.e2e.ts` und laufen mit `pnpm test:e2e` gegen den Build, in der CI als eigener Schritt. `pnpm test` enthält sie nicht. Benutzt wird das installierte Chrome, es wird kein Browser heruntergeladen.
   - Ein Test spult ein ganzes Match mit beschleunigter Uhr vor und vergleicht den Endstand mit der Engine bei gleichem Seed. Er zeichnet ohne WebGL, weil das ohne Grafikkarte zu langsam ist.
