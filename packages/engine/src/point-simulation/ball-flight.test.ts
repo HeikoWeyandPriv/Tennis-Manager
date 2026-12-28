@@ -5,7 +5,7 @@ import { flightTime, optimalHitPoint, type FlightKind } from "./ball-flight";
 // Own test values, independent of `config/` (ADR 0008).
 const BALANCING = {
   flightProfile: {
-    rally: { power: 35, topspin: 30, slice: 20, dropShot: 10, lob: 25, volley: 15 },
+    rally: { power: 35, topspin: 30, slice: 20, dropShot: 10, lob: 25, volley: 15, smash: 40 },
     serve: 65,
   },
   ballSpeed: {
@@ -16,6 +16,7 @@ const BALANCING = {
       dropShot: { atLowest: 10, atHighest: 12 },
       lob: { atLowest: 12, atHighest: 16 },
       volley: { atLowest: 20, atHighest: 28 },
+      smash: { atLowest: 32, atHighest: 42 },
     },
     serve: {
       power: { atLowest: 45, atHighest: 55 },
@@ -36,6 +37,7 @@ describe("optimalHitPoint", () => {
     ["dropShot", 100],
     ["lob", 115],
     ["volley", 105],
+    ["smash", 130],
     ["serve", 155],
   ])("%s straight ahead continues to y = %i", (kind, y) => {
     expect(optimalHitPoint({ x: 0, y: -110 }, { x: 0, y: 90 }, kind, BALANCING)).toEqual({
@@ -86,6 +88,7 @@ describe("optimalHitPoint for random balls", () => {
           "dropShot",
           "lob",
           "volley",
+          "smash",
           "serve",
         ),
         (start, bouncePoint, kind) => {

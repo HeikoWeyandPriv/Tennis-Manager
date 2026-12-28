@@ -119,7 +119,7 @@ describe("match log: whole output", () => {
   // Changes with the balancing values; then choose seeds with such sets again.
   it.each([
     { seed: "8", games: [6, 4], tiebreak: null },
-    { seed: "12", games: [6, 7], tiebreak: [2, 7] },
+    { seed: "131", games: [6, 7], tiebreak: [2, 7] },
   ])("prints one set on request: $games", ({ seed, games, tiebreak }) => {
     const text = playAndFormat(optionsFor("--seed", seed, "--bis", "satz"));
     const lines = text.split("\n").filter((line) => line !== "");
@@ -159,14 +159,14 @@ describe("match log: whole output", () => {
       setBreaks: ["Seitenwechsel, A jetzt oben", "kein Seitenwechsel"],
     },
     {
-      seed: "2",
-      end: "B gewinnt 2:0 (7:6 (5), 6:3)",
+      seed: "39",
+      end: "B gewinnt 2:0 (7:6 (3), 6:3)",
       setBreaks: ["Seitenwechsel, A jetzt unten"],
     },
     {
-      seed: "4",
-      end: "B gewinnt 2:1 (7:5, 6:7 (1), 6:2)",
-      setBreaks: ["kein Seitenwechsel", "Seitenwechsel, A jetzt unten"],
+      seed: "30",
+      end: "B gewinnt 2:1 (6:4, 6:7 (5), 6:4)",
+      setBreaks: ["kein Seitenwechsel", "Seitenwechsel, A jetzt oben"],
     },
   ])("prints a whole match on request: $end", ({ seed, end, setBreaks }) => {
     const lines = playAndFormat(optionsFor("--seed", seed, "--bis", "match")).split("\n");

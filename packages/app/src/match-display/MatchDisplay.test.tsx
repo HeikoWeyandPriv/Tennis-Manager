@@ -370,6 +370,7 @@ describe("MatchDisplay", () => {
       ["Stop", TRAIL_COLORS.dropShot],
       ["Lob", TRAIL_COLORS.lob],
       ["Volley", TRAIL_COLORS.volley],
+      ["Schmetterball", TRAIL_COLORS.smash],
     ] as const;
     expect(items).toHaveLength(expected.length);
     expect(new Set(expected.map(([, color]) => color)).size).toBe(expected.length);

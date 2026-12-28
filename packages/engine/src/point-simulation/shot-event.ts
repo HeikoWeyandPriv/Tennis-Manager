@@ -37,7 +37,7 @@ export type OpponentArrival = {
 
 /** Everything behind a shot, to see why it went that way (issue #108). */
 export type ShotIntermediateValues = {
-  /** Values per shot type; `null` for a serve and a volley, which the shot mix does not decide. */
+  /** Values per shot type; `null` for serve, volley and smash: the shot mix does not decide. */
   readonly shotChoice: ValuesPerShotType | null;
   readonly targetChoice: Target & {
     readonly targetSide: TargetSide;
@@ -61,7 +61,7 @@ export type ShotEvent = {
   readonly flightTime: number;
   readonly result: BounceResult;
   readonly namedArea: NamedArea;
-  /** `null` for a net ball. If the opponent volleys, where the ball would have bounced. */
+  /** `null` for a net ball. If the opponent takes the ball out of the air, where it would have bounced. */
   readonly bouncePoint: Coordinate | null;
   /** False for a net ball and for a ball that the opponent takes out of the air. */
   readonly hasBounced: boolean;

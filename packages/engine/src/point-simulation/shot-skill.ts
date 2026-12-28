@@ -24,8 +24,8 @@ const SERVE_ATTRIBUTES = {
 } as const satisfies { readonly [T in ServeType]: keyof Player["technical"] };
 
 /**
- * Skill of a rally shot: weighted mean of side and shot type, plus the backhand bonus. A
- * volley uses the attribute for the net play alone.
+ * Skill of a rally shot: weighted mean of side and shot type, plus the backhand bonus.
+ * Volley and smash use the attribute for the net play alone.
  */
 export function rallySkill(
   player: Player,
@@ -35,7 +35,7 @@ export function rallySkill(
 ): number {
   const { sideWeight, backhandTypeBonus } = balancing.skill;
   const { technical, innate } = player;
-  if (shotType === "volley") {
+  if (shotType === "volley" || shotType === "smash") {
     return technical.netPlay;
   }
   const combined = technical[side] * sideWeight + technical[shotType] * (1 - sideWeight);

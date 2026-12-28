@@ -39,15 +39,18 @@ describe("ballPath", () => {
     expect(positionAt(1)).toEqual({ position: { x: 0, y: 40 }, height: BALL_HEIGHT.contact });
   });
 
-  it("shows a lob much higher than every other shot", () => {
+  it("shows a lob much higher and a smash flatter than every other shot", () => {
     const highest = (shotType: ShotType): number =>
       ballPath(serveIn({ shot: { kind: "rally", shotType, shotSide: "forehand" } })).positionAt(
         0.375,
       ).height;
-    for (const other of ["power", "topspin", "slice", "dropShot", "volley"] as const) {
+    for (const other of ["power", "topspin", "slice", "dropShot", "volley", "smash"] as const) {
       expect(highest("lob")).toBeGreaterThan(1.5 * highest(other));
     }
     expect(highest("topspin")).toBeGreaterThan(highest("power"));
+    for (const other of ["power", "topspin", "slice", "dropShot", "volley"] as const) {
+      expect(highest("smash")).toBeLessThan(highest(other));
+    }
   });
 });
 

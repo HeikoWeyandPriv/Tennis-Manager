@@ -37,6 +37,7 @@ const SHOT_TYPE_LABEL: { readonly [T in ShotType]: string } = {
   dropShot: "Stop",
   lob: "Lob",
   volley: "Volley",
+  smash: "Schmetterball",
 };
 const SERVE_TYPE_LABEL: { readonly [T in ServeType]: string } = {
   power: "Power",
@@ -397,7 +398,7 @@ function fullShotText({ event, shotNumber, hasArrived }: ShownShot): string {
   const { shot, ballSpeed, namedArea, result, hasBounced } = event;
   const side = shot.kind === "serve" ? "" : `${SHOT_SIDE_LABEL[shot.shotSide]} `;
   const text = `${shotNumber} ${hitterText(event)}: ${side}${shotTypeText(event)}, ${kmh(ballSpeed)}`;
-  // A ball that is volleyed only would have touched the line.
+  // A ball that is taken out of the air only would have touched the line.
   const lineBall = result === "lineBall" && hasBounced ? " (Linienball)" : "";
   return hasArrived ? `${text}, ${AREA_LABEL[namedArea]}${lineBall}` : text;
 }

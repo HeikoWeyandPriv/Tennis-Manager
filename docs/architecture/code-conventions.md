@@ -43,6 +43,7 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Ausschwung              | `followThrough`      |
 | Ballspur                | `trail`              |
 | Balancing-Werte         | `balancing`          |
+| Ball aus der Luft       | `airShot`            |
 | Benannter Bereich       | `namedArea`          |
 | Belag                   | `surface`            |
 | Breakball               | `breakPoint`         |

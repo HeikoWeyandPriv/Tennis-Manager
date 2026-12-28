@@ -11,8 +11,8 @@
 /** Shot type of the shot mix (Schlagmix): a player chooses it from his tactics. */
 export type ShotMixType = "power" | "topspin" | "slice" | "dropShot" | "lob";
 
-/** Shot type of the rally (Schlagtyp). A volley follows only from the situation. */
-export type ShotType = ShotMixType | "volley";
+/** Shot type of the rally (Schlagtyp). Volley and smash follow only from the situation. */
+export type ShotType = ShotMixType | "volley" | "smash";
 
 /** Serve type (Aufschlagtyp). */
 export type ServeType = "power" | "kick" | "slice";

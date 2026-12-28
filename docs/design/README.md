@@ -96,7 +96,7 @@ Es spielen zwei neutrale Spieler mit der [Standardtaktik](04-taktik.md#standardt
 **M4 im Detail:** Spieler rücken nach eigenen Schlägen ans Netz und punkten dort mit Volley oder Schmetterball, oder sie werden passiert oder überlobbt. Die Regeln stehen in [02 Punktsimulation](02-punktsimulation.md#netzspiel) (Issue #106).
 
 1. **Vorrücken ans Netz (#200):** Netzangriff und Netzposition in der Engine. Das wirkt sofort im Spiel.
-2. **Volley (#201):** mit Textprotokoll und Bild. Ein Lob aus der Luft zählt bis zum nächsten Schritt als Volley.
+2. **Volley (#201):** mit Textprotokoll und Bild.
 3. **Schmetterball (#202):** mit Textprotokoll und Bild.
 
 Abgenommen wird über Textprotokolle und Zusehen; gemessen wird die Wirkung des Attributs Netzspiel in M5. Nicht zu M4 gehören Serve-and-Volley und der Regler (M6), Energiekosten (M7), Einblendungen (M8), ein Stoppvolley und eine eigene Zielwahl für Passierschläge.

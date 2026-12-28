@@ -137,19 +137,20 @@ describe("sceneAt", () => {
     expect(bounced.bounceMarks).toEqual([{ position: { x: 0, y: 60 }, opacity: 1 }]);
   });
 
-  it("draws no mark for a ball that is volleyed, and its trail only to the volley point", () => {
-    const volley = {
+  it("draws no mark for a lob that is smashed, and its trail only to the volley point", () => {
+    const lob = volleyed({ shot: { kind: "rally", shotType: "lob", shotSide: "forehand" } });
+    const smash = {
       ...RETURN_WINNER,
-      shot: { kind: "rally", shotType: "volley", shotSide: "backhand" },
+      shot: { kind: "rally", shotType: "smash", shotSide: "backhand" },
       contactPoint: { x: 0, y: 40 },
     } as const;
-    const timeline = timelineOf(volleyed(), volley);
+    const timeline = timelineOf(lob, smash);
     for (const time of [1, 1.9, 2.1]) {
       expect(sceneAt(timeline, time).bounceMarks).toEqual([]);
     }
     expect(sceneAt(timeline, 2.1).trails).toMatchObject([
-      { shotType: "topspin", points: [SERVER_POSITION, { x: 0, y: 40 }] },
-      { shotType: "volley" },
+      { shotType: "lob", points: [SERVER_POSITION, { x: 0, y: 40 }] },
+      { shotType: "smash" },
     ]);
   });
 

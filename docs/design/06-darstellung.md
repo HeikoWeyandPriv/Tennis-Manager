@@ -68,7 +68,8 @@ Festgelegt in Issue #106.
 
 - **Volley** und **Schmetterball** haben je eine eigene Farbe der Ballspur und stehen in der Legende.
 - Wird ein Ball aus der Luft gespielt, gibt es für ihn **keinen Marker** am Aufsetzpunkt.
-- Der Ball fliegt dann nur bis zum Volleypunkt und kommt dort auf der normalen Treffhöhe an. Der Spieler schwingt wie bei Vorhand und Rückhand (Issue #201).
+- Der Ball fliegt dann nur bis zum Volleypunkt und kommt dort auf der normalen Treffhöhe an. Der Spieler schwingt wie bei Vorhand und Rückhand, auch beim Schmetterball (Issues #201 und #202).
+- Der Schmetterball fliegt fast gerade.
 - Einblendungen wie „Netzangriff“ folgen erst mit M8.
 
 ### Zwischen den Punkten
