@@ -111,9 +111,9 @@ Der Ablaufmodus ist unabhängig vom Ansichtsmodus: Der eine regelt, wann es weit
 
 ### Textprotokoll einblenden
 
-Festgelegt in Issue #194, ab M3. Neben dem Match lässt sich das **Textprotokoll** jederzeit ein- und ausblenden, auch auf dem Startbild, in der Pause und beim Endstand. Es zeigt immer alle Punkte, die auf dem Platz schon zu Ende sind, auch wenn es erst später eingeblendet wird. Nach „Sofort zum Ergebnis“ ist es vollständig.
+Festgelegt in Issue #194 und #196, ab M3. Neben dem Match lässt sich das **Textprotokoll** jederzeit ein- und ausblenden, auch auf dem Startbild, in der Pause und beim Endstand. Es zeigt immer alle bisherigen Punkte und läuft im aktuellen Punkt Schlag für Schlag mit dem Bild mit, auch wenn es erst später eingeblendet wird. Die Detailtiefe ist jederzeit zwischen „Kurz“ und „Voll“ umschaltbar. Nach „Sofort zum Ergebnis“ ist es vollständig.
 
-Beim Öffnen der Anwendung ist es ausgeblendet. Mit einem neuen oder dem gleichen Match beginnt es von vorn und bleibt eingeblendet, wenn es das vorher war. Kann ein Punkt nicht berechnet werden, bleiben die bisherigen stehen. Aussehen und Reihenfolge stehen in [06 Darstellung](06-darstellung.md#textprotokoll-neben-dem-platz).
+Beim Öffnen der Anwendung ist es ausgeblendet und steht auf „Kurz“. Mit einem neuen oder dem gleichen Match beginnt es von vorn; ob es eingeblendet ist und welche Detailtiefe gilt, bleibt erhalten. Kann ein Punkt nicht berechnet werden, bleiben die bisherigen stehen. Aussehen und Reihenfolge stehen in [06 Darstellung](06-darstellung.md#textprotokoll-neben-dem-platz).
 
 ### Geschwindigkeit und Pause
 

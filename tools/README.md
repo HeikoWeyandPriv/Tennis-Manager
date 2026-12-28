@@ -43,7 +43,7 @@ Punkt für A: Erzwungener Fehler nach 4 Schlägen | Game
 
 **Schläge:**
 
-- **Links vom Strich** steht der Schlag: Nummer, Spieler, Schlagseite und Schlagtyp, Geschwindigkeit und wohin er gespielt hat, aus seiner Sicht. Trifft der Ball genau die Linie, steht dort „(Linienball)“.
+- **Links vom Strich** steht der Schlag: Nummer, Spieler, Schlagseite und Schlagtyp, Geschwindigkeit und wohin er gespielt hat, aus seiner Sicht. Trifft der Ball genau die Linie, steht dort „(Linienball)“, außer der Gegner spielt ihn schon aus der Luft.
 - **Rechts vom Strich** steht, wie der Gegner diesen Ball erreicht. Mit dieser Ankunft spielt er den nächsten Schlag.
 - **Fehler** sind Netz, Aus knapp und Aus weit. Ein fehlerhafter Aufschlag hat keine Nummer, weil er nicht als Schlag zählt; ein Doppelfehler hat deshalb gar keinen Schlag.
 - Ein Fehler ist **unerzwungen**, wenn der Spieler den Ball davor bequem erreicht hat, sonst **erzwungen**.

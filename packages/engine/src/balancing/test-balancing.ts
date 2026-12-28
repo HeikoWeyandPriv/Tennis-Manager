@@ -13,6 +13,7 @@ export const TEST_BALANCING: Balancing = {
     server: { distanceFromCenter: 5, distanceFromNet: 119 },
     receiver: { distanceFromCenter: 28, distanceFromNet: 130 },
     recovery: { distanceFromCenter: 0, distanceFromNet: 119 },
+    net: { distanceFromCenter: 0, distanceFromNet: 30 },
   },
   skill: { sideWeight: 0.5, backhandTypeBonus: 5 },
   tallPlayer: { fromHeightCm: 190, runningSpeedLossPerCm: 0.004, serveSkillBonusPerCm: 0.5 },
@@ -24,6 +25,8 @@ export const TEST_BALANCING: Balancing = {
       slice: { atLowest: 18, atHighest: 24 },
       dropShot: { atLowest: 10, atHighest: 12 },
       lob: { atLowest: 12, atHighest: 16 },
+      volley: { atLowest: 18, atHighest: 26 },
+      smash: { atLowest: 32, atHighest: 42 },
     },
     serve: {
       power: { atLowest: 45, atHighest: 55 },
@@ -35,7 +38,7 @@ export const TEST_BALANCING: Balancing = {
     serveFlightTimeFactor: 0.8,
   },
   flightProfile: {
-    rally: { power: 35, topspin: 30, slice: 20, dropShot: 10, lob: 30 },
+    rally: { power: 35, topspin: 30, slice: 20, dropShot: 10, lob: 30, volley: 20, smash: 40 },
     serve: 66,
   },
   movement: {
@@ -78,17 +81,31 @@ export const TEST_BALANCING: Balancing = {
       serve: { safe: 10, medium: 4 },
     },
     dropShotTacticalDepth: 25,
-    safeTargetDepth: { power: 91, topspin: 91, slice: 91, dropShot: 50, lob: 91 },
+    safeTargetDepth: {
+      power: 91,
+      topspin: 91,
+      slice: 91,
+      dropShot: 50,
+      lob: 91,
+      volley: 91,
+      smash: 91,
+    },
     depthTransition: { from: 0, to: 50 },
     sideTransition: { from: 40, to: 90 },
     openCourtMaxProbability: 0.8,
   },
+  netAttack: {
+    arrivalQualityCurve: { center: 75, width: 8 },
+    closeness: { from: 119, to: 64 },
+  },
+  volley: { minDistanceBeforeBounce: 20, maxLobDistanceBeforeBounce: 30 },
   maxShotsPerPoint: 100,
   defaultTactics: {
     rally: {
       shotMix: { power: 20, topspin: 55, slice: 17, dropShot: 3, lob: 5 },
       targetSide: BALANCED,
       risk: "medium",
+      netAttackPercentage: 5,
     },
     firstServe: {
       serveMix: { power: 50, kick: 25, slice: 25 },

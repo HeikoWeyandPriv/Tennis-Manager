@@ -1,9 +1,17 @@
 /**
  * Shot choice (Schlagwahl): draws shot type and target side from the probabilities.
  * See docs/design/02-punktsimulation.md ("Schlagwahl"). Both draws come from the stream
- * `pointSimulation`, first the type, then the side (ADR 0016).
+ * `pointSimulation`, first the type, then the side; a ball out of the air has no type to draw
+ * (ADR 0016).
  */
-import type { Balancing, ServeTactics, ServeType, ShotType, Tactics } from "../balancing/balancing";
+import type {
+  Balancing,
+  ServeTactics,
+  ServeType,
+  ShotMixType,
+  ShotType,
+  Tactics,
+} from "../balancing/balancing";
 import type { Coordinate, CourtHalf, ServiceSide } from "../court/court";
 import type { Handedness, Player } from "../player/player";
 import { pickWeighted } from "../rng/draws";
@@ -27,8 +35,19 @@ export type RallyShotSituation = {
   readonly arrivalQuality: number;
   readonly opponentHandedness: Handedness;
   readonly opponentPosition: Coordinate;
-  /** For the first shot after the serve with the risk of the return. */
-  readonly tactics: Tactics["rally"];
+  /**
+   * For the first shot after the serve with the risk of the return. Whether he runs to the
+   * net is decided after the shot.
+   */
+  readonly tactics: Omit<Tactics["rally"], "netAttackPercentage">;
+};
+
+/** Shot type of a ball that is taken out of the air: a lob is smashed, every other is volleyed. */
+export type AirShotType = Exclude<ShotType, ShotMixType>;
+
+/** A player about to hit a ball out of the air. Its type is certain, so his skills do not count. */
+export type AirShotSituation = Omit<RallyShotSituation, "player" | "shotSide" | "tactics"> & {
+  readonly tactics: Pick<Tactics["rally"], "targetSide" | "risk">;
 };
 
 /** A player about to serve. */
@@ -47,8 +66,14 @@ type ChosenTarget = Target & {
 
 /** Chosen rally shot with its intermediate values and the advanced stream. */
 export type RallyShotChoice = ChosenTarget & {
-  readonly shotType: ShotType;
+  readonly shotType: ShotMixType;
   readonly valuesPerShotType: ValuesPerShotType;
+  readonly rngStream: RngStream;
+};
+
+/** Volley or smash with its target and the advanced stream; the shot mix has no part in it. */
+export type AirShotChoice = ChosenTarget & {
+  readonly shotType: AirShotType;
   readonly rngStream: RngStream;
 };
 
@@ -68,14 +93,63 @@ function pickSide(rngStream: RngStream, sides: SideWeights) {
   ]);
 }
 
+/** Chooses side and target point of a rally shot whose type is known. */
+function chooseRallyTarget(
+  shotType: ShotType,
+  situation: AirShotSituation,
+  rngStream: RngStream,
+  balancing: Pick<Balancing, "targetChoice">,
+): ChosenTarget & { readonly rngStream: RngStream } {
+  const { courtHalf, arrivalQuality, tactics, opponentHandedness, opponentPosition } = situation;
+  const probabilities = targetSideProbabilities(
+    {
+      targetSideMix: tactics.targetSide,
+      opponentHalf: courtHalf === "lower" ? "upper" : "lower",
+      opponentHandedness,
+      opponentPosition,
+    },
+    balancing,
+  );
+  const side = pickSide(rngStream, probabilities);
+  const target = rallyTarget(
+    {
+      shotType,
+      risk: tactics.risk,
+      arrivalQuality,
+      targetSide: side.option,
+      hitterHalf: courtHalf,
+      opponentHandedness,
+    },
+    balancing,
+  );
+  return {
+    ...target,
+    targetSide: side.option,
+    targetSideProbabilities: probabilities,
+    rngStream: side.rngStream,
+  };
+}
+
+/** Chooses side and target point of a volley or a smash. */
+export function chooseAirShot(
+  shotType: AirShotType,
+  situation: AirShotSituation,
+  rngStream: RngStream,
+  balancing: Pick<Balancing, "targetChoice">,
+): AirShotChoice {
+  return {
+    ...chooseRallyTarget(shotType, situation, rngStream, balancing),
+    shotType,
+  };
+}
+
 /** Chooses shot type, side and target point of a rally shot. */
 export function chooseRallyShot(
   situation: RallyShotSituation,
   rngStream: RngStream,
   balancing: Pick<Balancing, "situationFilter" | "skill" | "targetChoice">,
 ): RallyShotChoice {
-  const { player, courtHalf, shotSide, arrivalQuality, tactics } = situation;
-  const { opponentHandedness, opponentPosition } = situation;
+  const { player, shotSide, arrivalQuality, opponentPosition, tactics } = situation;
 
   const values = filterShotTypes(
     {
@@ -87,7 +161,7 @@ export function chooseRallyShot(
     },
     balancing,
   );
-  const type = pickWeighted<ShotType>(rngStream, [
+  const type = pickWeighted<ShotMixType>(rngStream, [
     ["power", values.power.probability],
     ["topspin", values.topspin.probability],
     ["slice", values.slice.probability],
@@ -95,35 +169,8 @@ export function chooseRallyShot(
     ["lob", values.lob.probability],
   ]);
 
-  const probabilities = targetSideProbabilities(
-    {
-      targetSideMix: tactics.targetSide,
-      opponentHalf: courtHalf === "lower" ? "upper" : "lower",
-      opponentHandedness,
-      opponentPosition,
-    },
-    balancing,
-  );
-  const side = pickSide(type.rngStream, probabilities);
-  const target = rallyTarget(
-    {
-      shotType: type.option,
-      risk: tactics.risk,
-      arrivalQuality,
-      targetSide: side.option,
-      hitterHalf: courtHalf,
-      opponentHandedness,
-    },
-    balancing,
-  );
-  return {
-    ...target,
-    shotType: type.option,
-    valuesPerShotType: values,
-    targetSide: side.option,
-    targetSideProbabilities: probabilities,
-    rngStream: side.rngStream,
-  };
+  const target = chooseRallyTarget(type.option, situation, type.rngStream, balancing);
+  return { ...target, shotType: type.option, valuesPerShotType: values };
 }
 
 /** Chooses serve type, side and target point. Situation filter and open court do not apply. */

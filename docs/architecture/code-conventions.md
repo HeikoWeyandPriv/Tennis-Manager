@@ -43,10 +43,12 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Ausschwung              | `followThrough`      |
 | Ballspur                | `trail`              |
 | Balancing-Werte         | `balancing`          |
+| Ball aus der Luft       | `airShot`            |
 | Benannter Bereich       | `namedArea`          |
 | Belag                   | `surface`            |
 | Breakball               | `breakPoint`         |
 | Changeover              | `changeover`         |
+| Detailtiefe             | `detail`             |
 | Doppelfehler            | `doubleFault`        |
 | Drehbuch                | `scenario`           |
 | Eignung                 | `suitability`        |
@@ -77,7 +79,6 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Kontaktpunkt            | `contactPoint`       |
 | Koordinate              | `coordinate`         |
 | Körpergröße             | `height`             |
-| Kurzer Ball             | `shortBall`          |
 | Laufgeschwindigkeit     | `runningSpeed`       |
 | Laufweg                 | `movement`           |
 | Linienabstand           | `lineMargin`         |
@@ -112,6 +113,7 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Punkt (Spielstand)      | `point`              |
 | Punkt simulieren        | `simulatePoint`      |
 | Punktende               | `pointEnding`        |
+| Punktfortschritt        | `pointProgress`      |
 | Punktsimulation         | `pointSimulation`    |
 | Rallye                  | `rally`              |
 | Reaktionszeit           | `reactionTime`       |
@@ -132,6 +134,7 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Schlagmix               | `shotMix`            |
 | Schlagseite             | `shotSide`           |
 | Schlagtyp               | `shotType`           |
+| Schlagtyp des Schlagmix | `shotMixType`        |
 | Schlagwahl              | `shotChoice`         |
 | Schlagzahl              | `shotCount`          |
 | Schlussbild             | `finalPicture`       |

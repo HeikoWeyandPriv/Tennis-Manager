@@ -1,8 +1,22 @@
 import type { ShotEvent } from "@tennis-manager/engine";
 import { describe, expect, it } from "vitest";
 import { READY_TIME, ROLL_OUT, TRAIL_FADE_TIME } from "./display-values";
-import { createPointTimeline, sceneAt, trailShotType, type PointTimeline } from "./point-timeline";
-import { RECEIVER_POSITION, SERVER_POSITION, serveIn, serveIntoNet, serveOut } from "./test-shots";
+import {
+  createPointTimeline,
+  sceneAt,
+  pointProgressAt,
+  trailShotType,
+  type PointTimeline,
+} from "./point-timeline";
+import { playMatch } from "./test-match";
+import {
+  RECEIVER_POSITION,
+  SERVER_POSITION,
+  serveIn,
+  serveIntoNet,
+  serveOut,
+  volleyed,
+} from "./test-shots";
 
 function timelineOf(...shotEvents: ShotEvent[]): PointTimeline {
   return createPointTimeline({
@@ -20,7 +34,7 @@ const RETURN_WINNER = serveIn({
   contactPoint: { x: 0, y: 120 },
   flightTime: 1,
   bouncePoint: { x: 0, y: -90 },
-  opponentArrival: { optimalHitPoint: { x: 0, y: -110 }, arrivalBand: "missed" },
+  opponentArrival: { optimalHitPoint: { x: 0, y: -110 }, volleyPoint: null, arrivalBand: "missed" },
   movements: {
     playerA: { from: SERVER_POSITION, to: { x: 20, y: -120 }, startTime: 0.2, endTime: 1 },
     playerB: { from: { x: 10, y: 120 }, to: { x: 5, y: 120 }, startTime: 0.5, endTime: 1 },
@@ -123,6 +137,23 @@ describe("sceneAt", () => {
     expect(bounced.bounceMarks).toEqual([{ position: { x: 0, y: 60 }, opacity: 1 }]);
   });
 
+  it("draws no mark for a lob that is smashed, and its trail only to the volley point", () => {
+    const lob = volleyed({ shot: { kind: "rally", shotType: "lob", shotSide: "forehand" } });
+    const smash = {
+      ...RETURN_WINNER,
+      shot: { kind: "rally", shotType: "smash", shotSide: "backhand" },
+      contactPoint: { x: 0, y: 40 },
+    } as const;
+    const timeline = timelineOf(lob, smash);
+    for (const time of [1, 1.9, 2.1]) {
+      expect(sceneAt(timeline, time).bounceMarks).toEqual([]);
+    }
+    expect(sceneAt(timeline, 2.1).trails).toMatchObject([
+      { shotType: "lob", points: [SERVER_POSITION, { x: 0, y: 40 }] },
+      { shotType: "smash" },
+    ]);
+  });
+
   it("lets earlier trails fade, but not the last one", () => {
     const longReturn = { ...RETURN_WINNER, flightTime: 3 };
     const timeline = timelineOf(serveIn(), longReturn);
@@ -179,5 +210,66 @@ describe("trailShotType", () => {
     expect(trailShotType(serveIn({ shot: { kind: "serve", serveType, serveNumber: 1 } }))).toBe(
       expected,
     );
+  });
+});
+
+describe("pointProgressAt", () => {
+  it("changes when a ball is hit and when it arrives", () => {
+    const timeline = timelineOf(serveOut(), serveIn({ shot: SECOND_SERVE }), RETURN_WINNER);
+    const MOMENT = 1e-6;
+    const [fault, serve, last] = timeline.shots;
+    const steps = [fault.startTime, fault.endTime, serve!.startTime, serve!.endTime, last!.endTime];
+    const around = steps.map((time) =>
+      [time - MOMENT, time].map((moment) => Object.values(pointProgressAt(timeline, moment))),
+    );
+    expect(around).toEqual([
+      [
+        [0, 0],
+        [1, 0],
+      ],
+      [
+        [1, 0],
+        [1, 1],
+      ],
+      [
+        [1, 1],
+        [2, 1],
+      ],
+      // The return is hit at the moment in which the serve arrives.
+      [
+        [2, 1],
+        [3, 2],
+      ],
+      [
+        [3, 2],
+        [3, 3],
+      ],
+    ]);
+  });
+
+  it("agrees with the picture at every moment of a match", () => {
+    for (const { timeline } of playMatch(1)) {
+      for (let time = 0; time <= timeline.duration; time += 0.05) {
+        const { hitShots, arrivedShots } = pointProgressAt(timeline, time);
+        const { trails } = sceneAt(timeline, time);
+        const latest = timeline.shots[hitShots - 1];
+        const latestTrail = trails.at(-1);
+        if (latest === undefined) {
+          expect(trails).toEqual([]);
+          continue;
+        }
+        const hasArrived = arrivedShots === hitShots;
+        if (latestTrail === undefined) {
+          // The trail of a faulty serve is gone just before the second serve.
+          expect(hasArrived).toBe(true);
+          continue;
+        }
+        expect(latestTrail.points[0]).toEqual(latest.event.contactPoint);
+        const isAtTheEnd =
+          JSON.stringify(latestTrail.points.at(-1)) ===
+          JSON.stringify(latest.path.positionAt(1).position);
+        expect(isAtTheEnd).toBe(hasArrived);
+      }
+    }
   });
 });

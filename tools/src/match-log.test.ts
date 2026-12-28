@@ -35,34 +35,33 @@ describe("match log: whole output", () => {
         "Punkt 1 | 0:0 | Aufschlag A, Einstandseite | Wichtigkeit 0 (normaler Punkt)",
         " 1 1. Aufschlag A: Power, 180 km/h, mittel Mitte | B erreicht ihn unter Druck",
         " 2 B: Rückhand Slice, 76 km/h, tief Mitte        | A erreicht ihn bequem",
-        " 3 A: Rückhand Lob, 50 km/h, tief links          | B erreicht ihn bequem",
-        " 4 B: Vorhand Topspin, 94 km/h, Netz – Fehler",
-        "Punkt für A: Unerzwungener Fehler nach 4 Schlägen | 15:0",
+        " 3 A: Rückhand Topspin, 94 km/h, tief rechts     | B erreicht ihn knapp",
+        " 4 B: Rückhand Topspin, 94 km/h, Netz – Fehler",
+        "Punkt für A: Erzwungener Fehler nach 4 Schlägen | 15:0",
         "",
         "Punkt 2 | 15:0 | Aufschlag A, Vorteilseite | Wichtigkeit 0 (normaler Punkt)",
-        "   1. Aufschlag A: Power, 180 km/h, Aus knapp – Fehler",
-        " 1 2. Aufschlag A: Slice, 145 km/h, mittel Mitte | B erreicht ihn bequem",
-        " 2 B: Vorhand Slice, 76 km/h, tief links         | A erreicht ihn bequem",
-        " 3 A: Vorhand Stop, 40 km/h, kurz links          | B erreicht ihn nicht",
-        "Punkt für A: Winner nach 3 Schlägen | 30:0",
+        "   1. Aufschlag A: Power, 180 km/h, Netz – Fehler",
+        " 1 2. Aufschlag A: Slice, 145 km/h, mittel rechts | B erreicht ihn bequem",
+        " 2 B: Rückhand Topspin, 94 km/h, Netz – Fehler",
+        "Punkt für A: Unerzwungener Fehler nach 2 Schlägen | 30:0",
         "",
         "Punkt 3 | 30:0 | Aufschlag A, Einstandseite | Wichtigkeit 0 (normaler Punkt)",
-        " 1 1. Aufschlag A: Power, 180 km/h, mittel links | B erreicht ihn knapp",
-        " 2 B: Vorhand Lob, 50 km/h, tief Mitte           | A erreicht ihn bequem",
-        " 3 A: Vorhand Slice, 76 km/h, tief links         | B erreicht ihn bequem",
-        " 4 B: Vorhand Topspin, 94 km/h, tief links       | A erreicht ihn knapp",
-        " 5 A: Vorhand Topspin, 94 km/h, tief Mitte       | B erreicht ihn bequem",
-        " 6 B: Vorhand Slice, 76 km/h, tief links         | A erreicht ihn bequem",
-        " 7 A: Vorhand Power, 122 km/h, tief links        | B erreicht ihn nicht",
-        "Punkt für A: Winner nach 7 Schlägen | 40:0",
+        " 1 1. Aufschlag A: Power, 180 km/h, mittel links | B erreicht ihn unter Druck",
+        " 2 B: Vorhand Topspin, 94 km/h, tief rechts      | A erreicht ihn bequem",
+        " 3 A: Rückhand Slice, 76 km/h, tief rechts       | B erreicht ihn knapp",
+        " 4 B: Rückhand Topspin, 94 km/h, tief Mitte      | A erreicht ihn bequem",
+        " 5 A: Vorhand Stop, 40 km/h, kurz rechts         | B erreicht ihn nicht",
+        "Punkt für A: Winner nach 5 Schlägen | 40:0",
         "",
         "Punkt 4 | 40:0 | Aufschlag A, Vorteilseite | Wichtigkeit 2 (Spielball)",
-        "   1. Aufschlag A: Kick, 139 km/h, Aus knapp – Fehler",
-        " 1 2. Aufschlag A: Kick, 134 km/h, mittel rechts | B erreicht ihn unter Druck",
-        " 2 B: Rückhand Topspin, 94 km/h, tief Mitte      | A erreicht ihn bequem",
-        " 3 A: Rückhand Power, 123 km/h, tief rechts      | B erreicht ihn knapp",
-        " 4 B: Rückhand Topspin, 94 km/h, Aus weit – Fehler",
-        "Punkt für A: Erzwungener Fehler nach 4 Schlägen | Game",
+        "   1. Aufschlag A: Power, 180 km/h, Aus knapp – Fehler",
+        " 1 2. Aufschlag A: Kick, 134 km/h, mittel rechts | B erreicht ihn bequem",
+        " 2 B: Rückhand Power, 123 km/h, tief rechts      | A erreicht ihn unter Druck",
+        " 3 A: Rückhand Slice, 76 km/h, tief Mitte        | B erreicht ihn bequem",
+        " 4 B: Vorhand Topspin, 94 km/h, tief links       | A erreicht ihn knapp",
+        " 5 A: Vorhand Topspin, 94 km/h, tief Mitte       | B erreicht ihn bequem",
+        " 6 B: Rückhand Power, 123 km/h, Netz – Fehler",
+        "Punkt für A: Unerzwungener Fehler nach 6 Schlägen | Game",
         "",
         ">>> GAME für A: Games 1:0",
       ].join("\n"),
@@ -119,8 +118,8 @@ describe("match log: whole output", () => {
 
   // Changes with the balancing values; then choose seeds with such sets again.
   it.each([
-    { seed: "3", games: [6, 4], tiebreak: null },
-    { seed: "15", games: [6, 7], tiebreak: [2, 7] },
+    { seed: "8", games: [6, 4], tiebreak: null },
+    { seed: "131", games: [6, 7], tiebreak: [2, 7] },
   ])("prints one set on request: $games", ({ seed, games, tiebreak }) => {
     const text = playAndFormat(optionsFor("--seed", seed, "--bis", "satz"));
     const lines = text.split("\n").filter((line) => line !== "");
@@ -153,21 +152,21 @@ describe("match log: whole output", () => {
 
   // Changes with the balancing values; then choose seeds with such matches again.
   it.each([
-    { seed: "3", end: "A gewinnt 2:0 (6:4, 6:1)", setBreaks: ["kein Seitenwechsel"] },
+    { seed: "8", end: "A gewinnt 2:0 (6:4, 6:4)", setBreaks: ["kein Seitenwechsel"] },
     {
-      seed: "13",
-      end: "A gewinnt 2:1 (6:7 (7), 6:2, 6:4)",
+      seed: "10",
+      end: "A gewinnt 2:1 (6:3, 4:6, 7:6 (3))",
       setBreaks: ["Seitenwechsel, A jetzt oben", "kein Seitenwechsel"],
     },
     {
-      seed: "42",
-      end: "B gewinnt 2:0 (7:6 (3), 6:4)",
+      seed: "39",
+      end: "B gewinnt 2:0 (7:6 (3), 6:3)",
       setBreaks: ["Seitenwechsel, A jetzt unten"],
     },
     {
-      seed: "38",
-      end: "B gewinnt 2:1 (7:6 (6), 3:6, 6:3)",
-      setBreaks: ["Seitenwechsel, A jetzt oben", "Seitenwechsel, A jetzt unten"],
+      seed: "30",
+      end: "B gewinnt 2:1 (6:4, 6:7 (5), 6:4)",
+      setBreaks: ["kein Seitenwechsel", "Seitenwechsel, A jetzt oben"],
     },
   ])("prints a whole match on request: $end", ({ seed, end, setBreaks }) => {
     const lines = playAndFormat(optionsFor("--seed", seed, "--bis", "match")).split("\n");
@@ -270,9 +269,9 @@ describe("match log: whole output", () => {
   });
 
   it("names the first server of the match and sets markers apart from the points", () => {
-    // Seed 3: A serves first and B serves the last game of the set (6:4).
-    const text = playAndFormat(optionsFor("--seed", "3", "--bis", "satz"));
-    expect(text).toMatch(/^Match-Seed 3 \| Erster Aufschläger: A\n\nPunkt 1 \|/);
+    // Seed 24: A serves first and B serves the last game of the set (6:4).
+    const text = playAndFormat(optionsFor("--seed", "24", "--bis", "satz"));
+    expect(text).toMatch(/^Match-Seed 24 \| Erster Aufschläger: A\n\nPunkt 1 \|/);
     expect(text.match(/Aufschlag ([AB]),/g)?.at(-1)).toBe("Aufschlag B,");
     // Markers of the same point stand together, with a blank line before and after them.
     expect(text).toMatch(

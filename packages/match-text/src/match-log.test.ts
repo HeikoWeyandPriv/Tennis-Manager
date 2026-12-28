@@ -13,7 +13,14 @@ import type {
   ShotIntermediateValues,
 } from "@tennis-manager/engine";
 import { describe, expect, it } from "vitest";
-import { formatPoint, markerLines, matchLogHeader } from "./match-log";
+import {
+  formatPoint,
+  markerLines,
+  matchLogHeader,
+  pointLines,
+  type LoggedPoint,
+  type MatchLogDetail,
+} from "./match-log";
 
 const FIRST_SERVE: HitShot = { kind: "serve", serveType: "power", serveNumber: 1 };
 const SECOND_SERVE: HitShot = { kind: "serve", serveType: "kick", serveNumber: 2 };
@@ -37,7 +44,7 @@ function landed(changes: Partial<ShotEvent> = {}, arrivalBand: ArrivalBand = "ba
     bouncePoint: { x: -20, y: 100 },
     hasBounced: true,
     netSpot: null,
-    opponentArrival: { optimalHitPoint: { x: -25, y: 125 }, arrivalBand },
+    opponentArrival: { optimalHitPoint: { x: -25, y: 125 }, volleyPoint: null, arrivalBand },
     movements: { playerA: standingAt({ x: 1, y: -120 }), playerB: standingAt({ x: -14, y: 125 }) },
     intermediateValues: null,
     ...changes,
@@ -89,8 +96,8 @@ type GivenPoint = {
   readonly withCoordinates?: boolean;
 };
 
-/** Lines of a point with the given content; everything left out is a plain first point. */
-function linesOfPoint(given: GivenPoint): string[] {
+/** A point with the given content; everything left out is a plain first point. */
+function loggedPoint(given: GivenPoint): LoggedPoint {
   const { shotEvents = [landed()], shotCount = shotEvents.length, laterEvents = [] } = given;
   const { pointEnding = "winner", importance = 0, winningPlayer = "playerA" } = given;
   const before = {
@@ -104,10 +111,15 @@ function linesOfPoint(given: GivenPoint): string[] {
     { kind: "point", winningPlayer, score, importance, pointEnding, shotCount },
     ...laterEvents,
   ];
-  return formatPoint(
-    { number: 7, before, state: { score, courtHalves: A_BELOW }, events },
-    { withShots: given.withShots ?? true, withCoordinates: given.withCoordinates ?? false },
-  ).split("\n");
+  return { number: 7, before, state: { score, courtHalves: A_BELOW }, events };
+}
+
+/** The lines that the tool prints for the point. */
+function linesOfPoint(given: GivenPoint): string[] {
+  return formatPoint(loggedPoint(given), {
+    withShots: given.withShots ?? true,
+    withCoordinates: given.withCoordinates ?? false,
+  }).split("\n");
 }
 
 const linesOf = (shotEvents: readonly ShotEvent[]): string[] => linesOfPoint({ shotEvents });
@@ -140,6 +152,8 @@ describe("match log: shots of a point", () => {
 
   it("marks a line ball", () => {
     expect(linesOf([landed({ result: "lineBall" })])[1]).toContain("tief links (Linienball) |");
+    const volleyed = landed({ result: "lineBall", hasBounced: false });
+    expect(linesOf([volleyed])[1]).not.toContain("Linienball");
   });
 
   it.each([
@@ -207,6 +221,38 @@ describe("match log: shots of a point", () => {
     const lines = linesOfPoint({ shotEvents: secondServeIn, shotCount: 2 });
     expect(lines.slice(1, -1).map((line) => line.slice(0, 5))).toEqual(["   1.", " 1 2.", " 2 A:"]);
     expect(lines.at(-1)).toBe("Punkt für A: Winner nach 2 Schlägen | 15:0");
+  });
+
+  it("names a volley and the place where the ball before it is taken out of the air", () => {
+    const lines = linesOfPoint({
+      shotEvents: [
+        landed({
+          hasBounced: false,
+          opponentArrival: {
+            optimalHitPoint: { x: -25, y: 125 },
+            volleyPoint: { x: -14, y: 70 },
+            arrivalBand: "comfortable",
+          },
+        }),
+        missed("net", {
+          hittingPlayer: "playerB",
+          shot: { kind: "rally", shotType: "volley", shotSide: "backhand" },
+        }),
+      ],
+      withCoordinates: true,
+    });
+    expect(lines[2]).toMatch(
+      /^ +Kontaktpunkt \(1, -120\), Volleypunkt \(-14, 70\), Aufsetzpunkt \(-20, 100\), /,
+    );
+    expect(lines[3]).toBe(" 2 B: Rückhand Volley, 90 km/h, Netz – Fehler");
+  });
+
+  it.each([
+    ["forehand", "Vorhand"],
+    ["backhand", "Rückhand"],
+  ] as const)("names a smash with its side: %s", (shotSide, label) => {
+    const smash = landed({ shot: { kind: "rally", shotType: "smash", shotSide } });
+    expect(linesOf([smash])[1]).toContain(` A: ${label} Schmetterball, `);
   });
 
   it("shows the coordinates that belong to the result", () => {
@@ -290,12 +336,107 @@ describe("match log: header and score of a point", () => {
   });
 });
 
-describe("match log: short form of a point", () => {
+describe("match log: one line per point", () => {
   it("shows header and ending in one line, without the shots", () => {
     expect(linesOfPoint({ withShots: false, winningPlayer: "playerB" })).toEqual([
       "Punkt 7 | 0:0 | Aufschlag A, Einstandseite | Wichtigkeit 0 (normaler Punkt) | " +
         "Punkt für B: Winner nach 1 Schlag | 15:0",
     ]);
+  });
+});
+
+describe("match log: lines next to the match", () => {
+  const SHOTS = [
+    missed("outClose", { shot: FIRST_SERVE }),
+    landed({ shot: SECOND_SERVE, namedArea: "middleLeft" }, "comfortable"),
+    landed({
+      hittingPlayer: "playerB",
+      shot: { kind: "rally", shotType: "dropShot", shotSide: "backhand" },
+      namedArea: "shortCenter",
+    }),
+    missed("net"),
+  ];
+  const POINT = loggedPoint({
+    shotEvents: SHOTS,
+    shotCount: 3,
+    pointEnding: "forcedError",
+    winningPlayer: "playerB",
+    importance: 3,
+    scoreBefore: { points: pair(2, 3) },
+    scoreAfter: { points: pair(3, 3) },
+  });
+  const shown = (detail: MatchLogDetail, hitShots: number, arrivedShots: number): string[] =>
+    pointLines(POINT, detail, { hitShots, arrivedShots });
+
+  it("shows the finished point in full like the tool", () => {
+    const text = formatPoint(POINT, { withShots: true, withCoordinates: false });
+    expect(pointLines(POINT, "full", null)).toEqual(text.split("\n"));
+  });
+
+  it("shows only the course in the short form", () => {
+    expect(pointLines(POINT, "short", null)).toEqual([
+      "Punkt 7 | 30:40 | Aufschlag A",
+      "   1. Aufschlag A: Power, Aus knapp",
+      " 1 2. Aufschlag A: Kick, B erreicht bequem",
+      " 2 B: Stop, A erreicht knapp",
+      " 3 A: Topspin, Netz",
+      "Punkt für B: Erzwungener Fehler | Einstand",
+    ]);
+  });
+
+  it.each([
+    ["comfortable", "bequem"],
+    ["underPressure", "unter Druck"],
+    ["barely", "knapp"],
+    ["missed", "nicht"],
+  ] as const)("names the arrival %s in both forms", (band, text) => {
+    const point = loggedPoint({ shotEvents: [landed({}, band)] });
+    expect(pointLines(point, "short", null)[1]).toBe(` 1 A: Topspin, B erreicht ${text}`);
+    expect(pointLines(point, "full", null)[1]).toMatch(new RegExp(` \\| B erreicht ihn ${text}$`));
+  });
+
+  it("starts with the first line alone", () => {
+    expect(shown("short", 0, 0)).toEqual(["Punkt 7 | 30:40 | Aufschlag A"]);
+    expect(shown("full", 0, 0)).toEqual([
+      "Punkt 7 | 30:40 | Aufschlag A, Vorteilseite | Wichtigkeit 3 (Breakball)",
+    ]);
+  });
+
+  it("tells target, fault and arrival only when the ball has arrived", () => {
+    expect(shown("full", 3, 2).at(-1)).toBe(" 2 B: Rückhand Stop, 90 km/h");
+    expect(shown("full", 3, 3).at(-1)).toMatch(
+      /^ 2 B: Rückhand Stop, 90 km\/h, kurz Mitte +\| A erreicht ihn knapp$/,
+    );
+    expect(shown("short", 4, 3).at(-1)).toBe(" 3 A: Topspin");
+    expect(shown("full", 4, 3).at(-1)).toBe(" 3 A: Vorhand Topspin, 90 km/h");
+    // Without the last line of the point, which belongs to the final picture.
+    expect(shown("full", 4, 4).at(-1)).toBe(" 3 A: Vorhand Topspin, 90 km/h, Netz – Fehler");
+  });
+
+  it("does not tell by a missing number that a flying serve is a fault", () => {
+    const numberOf = (line = ""): string => line.slice(0, 3);
+    for (const detail of ["short", "full"] as const) {
+      expect(numberOf(shown(detail, 1, 0)[1])).toBe("   ");
+      expect(numberOf(shown(detail, 1, 1)[1])).toBe("   ");
+      expect(numberOf(shown(detail, 2, 1)[2])).toBe("   ");
+      expect(numberOf(shown(detail, 2, 2)[2])).toBe(" 1 ");
+    }
+  });
+
+  it("does not tell by empty room that a longer line follows", () => {
+    const point = loggedPoint({
+      shotEvents: [
+        landed({ shot: FIRST_SERVE, namedArea: "deepLeft" }),
+        landed({ namedArea: "middleCenter", result: "lineBall" }),
+      ],
+    });
+    const serve = " 1 1. Aufschlag A: Power, 90 km/h, tief links";
+    const whole = pointLines(point, "full", null)[1];
+    expect(whole).toMatch(/links {2,}\| B/);
+    expect(pointLines(point, "full", { hitShots: 2, arrivedShots: 1 })[1]).toBe(
+      `${serve} | B erreicht ihn knapp`,
+    );
+    expect(pointLines(point, "full", { hitShots: 2, arrivedShots: 2 })[1]).toBe(whole);
   });
 });
 

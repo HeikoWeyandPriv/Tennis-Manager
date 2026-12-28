@@ -4,6 +4,12 @@
  */
 import type { Curve, Span, Transition } from "../balancing/balancing";
 
+/**
+ * Attributes, risk, arrival quality and frequencies are percentages of this value; only a
+ * serve skill may be higher (issue #163).
+ */
+export const FULL_PERCENTAGE = 100;
+
 /** Value of a span at a share from 0 (lowest input) to 1 (highest input), linear. */
 export function valueAtShare(span: Span, share: number): number {
   return span.atLowest + (span.atHighest - span.atLowest) * share;
@@ -18,8 +24,13 @@ export function logistic(input: number, { center, width }: Curve): number {
 const S_CURVE_SQUARE = 3;
 const S_CURVE_CUBE = 2;
 
+/** How far the input has moved from start to end: 0 up to the start, 1 from the end, linear. */
+export function transitionShare(input: number, { from, to }: Transition): number {
+  return Math.min(1, Math.max(0, (input - from) / (to - from)));
+}
+
 /** S-curve 3t² − 2t³: 0 up to the start, 1 from the end, without a kink (issue #161). */
-export function smoothTransition(input: number, { from, to }: Transition): number {
-  const t = Math.min(1, Math.max(0, (input - from) / (to - from)));
+export function smoothTransition(input: number, transition: Transition): number {
+  const t = transitionShare(input, transition);
   return t * t * (S_CURVE_SQUARE - S_CURVE_CUBE * t);
 }

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { TEST_BALANCING } from "../balancing/test-balancing";
 import { createTestPlayer } from "../player/test-player";
 import { createRngStreams, nextFloat, type RngStream } from "../rng/rng";
-import { chooseRallyShot, chooseServe } from "./shot-choice";
+import { chooseAirShot, chooseRallyShot, chooseServe } from "./shot-choice";
 import { filterShotTypes } from "./situation-filter";
 
 const DRAWS = 20000;
@@ -108,6 +108,29 @@ describe("chooseRallyShot", () => {
       expect(["power", "topspin"].includes(choice.shotType)).toBe(first.value < upToTopspin);
       expect(choice.targetSide === "forehand").toBe(second.value < sides.forehand);
     }
+  });
+
+  it.each(["volley", "smash"] as const)("draws only the side of a %s, not its type", (shotType) => {
+    for (const rngStream of successiveStreams(50)) {
+      const draw = nextFloat(rngStream);
+      const choice = chooseAirShot(shotType, SITUATION, rngStream, TEST_BALANCING);
+      expect(choice.shotType).toBe(shotType);
+      expect(choice.rngStream).toEqual(draw.rngStream);
+      const sides = choice.targetSideProbabilities;
+      expect(choice.targetSide === "forehand").toBe(draw.value < sides.forehand);
+      expect(sides).toEqual(choose(rngStream).targetSideProbabilities);
+    }
+  });
+
+  it.each([
+    ["volley", 70],
+    ["smash", 80],
+  ] as const)("uses the depth of the %s and no other shot type", (shotType, y) => {
+    const { targetChoice } = TEST_BALANCING;
+    const safeTargetDepth = { ...targetChoice.safeTargetDepth, volley: 70, smash: 80 };
+    const balancing = { ...TEST_BALANCING, targetChoice: { ...targetChoice, safeTargetDepth } };
+    const choice = chooseAirShot(shotType, { ...SITUATION, arrivalQuality: 0 }, START, balancing);
+    expect(choice.targetPoint).toEqual({ x: 0, y });
   });
 
   it("passes on half, shot side, arrival and the handedness of the opponent", () => {

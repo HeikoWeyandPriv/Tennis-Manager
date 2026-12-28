@@ -9,7 +9,7 @@ const BALANCING = {
   targetChoice: {
     ...TEST_BALANCING.targetChoice,
     lineMargin: { ...lineMargin, rally: { ...lineMargin.rally, medium: 11 } },
-    safeTargetDepth: { ...safeTargetDepth, power: 90, slice: 92, lob: 93 },
+    safeTargetDepth: { ...safeTargetDepth, power: 90, slice: 92, lob: 93, volley: 94, smash: 95 },
   },
 };
 
@@ -106,6 +106,8 @@ describe("rallyTarget", () => {
     ["slice", 92, 108],
     ["dropShot", 50, 25],
     ["lob", 93, 108],
+    ["volley", 94, 108],
+    ["smash", 95, 108],
   ] as const)("%s goes %i dm deep after a poor and %i after a good arrival", (type, safe, deep) => {
     const poor = rallyTarget({ ...SITUATION, shotType: type, arrivalQuality: 0 }, BALANCING);
     const good = rallyTarget({ ...SITUATION, shotType: type }, BALANCING);

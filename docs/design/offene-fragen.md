@@ -17,8 +17,10 @@
 - **Extremer Schlagmix:** Steht ein Schlagtyp auf 100 %, bleibt der Situationsfilter wirkungslos, weil auf 100 % hochgerechnet wird. Wie damit umgegangen wird, klärt Issue #45.
 - **Cross-Tendenz und Körperaufschlag:** Ob es einen Regler für Cross-Duelle und einen Aufschlag auf den Körper gibt, klärt Issue #45.
 - **Konter-Dynamik:** Ob und wie Konter-Beziehungen zwischen Schlagtypen (und der Rückhandtyp gegen hohen Topspin) wirken. Issue #144.
+- **Regler ganz auf „Grundlinie halten“:** Auch bei Häufigkeit 0 läuft ein Spieler ans Netz, wenn er den Ball weit vor der Grundlinie spielt, weil die Position mitzählt. Ob der Regler auch das verhindern soll, klärt Issue #45 (M6).
 - **Passierschlag:** Braucht er eine eigene Zielwahl, z. B. näher an die Seitenlinie oder flach vor die Füße? Zu beurteilen beim Zusehen in M4 (Issue #106).
 - **Erreichbarkeit von Stopps:** Ein Stop im Feld wird bisher praktisch nie erreicht. Issue #198.
+- **Lob gegen Netzspieler:** Steht der Gegner vor der Aufschlaglinie, verliert der Lobber den Punkt fast immer; nur direkt am Netz gelingt der Lob öfter. Issue #212; vorher klärt Issue #213, ob das Tempo von der Ankunftsqualität abhängt.
 - **Tagesform:** Favoriten gewinnen in echt seltener, als es ihr Punktvorteil erwarten lässt. Der Massentest in M5 zeigt, ob die Simulation dafür eine Tagesform braucht. Überraschungen entstehen immer aus der Berechnung, nie aus einem Skript (Issue #43).
 - **Laufgeschwindigkeit:** Die seitliche Bewegung wirkt beim Zusehen etwas langsam. Ob sie schneller werden soll, zeigt der Massentest in M5 (Issue #43).
 - **Slice-Ablenkung:** In welche Richtung und wie stark ein Slice nach dem Aufsetzen abweicht. Vorerst ist sie null (Issue #161).

@@ -14,6 +14,7 @@ import type {
   ShotSide,
   ShotType,
 } from "@tennis-manager/engine";
+import type { PointProgress } from "@tennis-manager/match-text";
 import { ballPath, pointBetween, rollOut, type BallPath, type BallPosition } from "./ball-path";
 import { BALL_HEIGHT, READY_TIME, ROLL_OUT, SWING, TRAIL_FADE_TIME } from "./display-values";
 
@@ -154,6 +155,14 @@ function trailPoints({ path, startTime, event }: TimedShot, time: number): Coord
   const hasBounced = path.bounceShare !== null && share > path.bounceShare;
   const passed = hasBounced ? others.slice(0, 1) : [];
   return [start, ...passed, path.positionAt(share).position];
+}
+
+/** Which shots the picture shows as hit and as arrived at `time` seconds. */
+export function pointProgressAt({ shots }: PointTimeline, time: number): PointProgress {
+  return {
+    hitShots: shots.filter(({ startTime }) => startTime <= time).length,
+    arrivedShots: shots.filter(({ endTime }) => endTime <= time).length,
+  };
 }
 
 /** The picture at `time` seconds; before 0 and after the duration it stands still. */

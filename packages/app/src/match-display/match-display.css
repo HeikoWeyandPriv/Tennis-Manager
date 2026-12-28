@@ -190,11 +190,12 @@ body {
   list-style: none;
 }
 
+/* Close together, so that all seven colors fit into a low window. */
 .trail-legend li {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  margin: 0.4rem 0;
+  margin: 0.15rem 0;
 }
 
 .trail-sample {
@@ -225,12 +226,32 @@ body {
   font-weight: 700;
 }
 
+.match-log .detail {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-bottom: 0.4rem;
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  font-size: 0.8rem;
+}
+
+.match-log .detail span {
+  font-weight: 700;
+}
+
+.match-log .detail input {
+  margin: 0 0.3rem 0 0;
+  vertical-align: middle;
+}
+
 .match-log ol {
   flex: 1;
   min-height: 0;
   margin: 0;
   padding: 0;
   overflow-y: auto;
+  /* The match log keeps the place of a reader itself. */
+  overflow-anchor: none;
   list-style: none;
 }
 

@@ -17,6 +17,8 @@ const {
   poorArrival,
   situationFilter,
   targetChoice,
+  netAttack,
+  volley,
   maxShotsPerPoint,
   defaultTactics,
 } = BALANCING;
@@ -64,6 +66,35 @@ describe("balancing values", () => {
   it("receiver and recovery position lie behind the service line", () => {
     expect(positions.receiver.distanceFromNet).toBeGreaterThan(SERVICE_LINE);
     expect(positions.recovery.distanceFromNet).toBeGreaterThan(SERVICE_LINE);
+  });
+
+  it("net position lies between net and service line", () => {
+    expect(positions.net.distanceFromNet).toBeLessThan(SERVICE_LINE);
+  });
+
+  it("net attacks get more likely from the baseline to the net", () => {
+    expectBetween(defaultTactics.rally.netAttackPercentage, 0, 100);
+    expect(Number.isInteger(defaultTactics.rally.netAttackPercentage)).toBe(true);
+    expectBetween(netAttack.arrivalQualityCurve.center, 0, 100);
+    const { from, to } = netAttack.closeness;
+    expect(from).toBeLessThanOrEqual(BASELINE);
+    expect(to).toBeLessThan(from);
+    expect(to).toBeGreaterThanOrEqual(positions.net.distanceFromNet);
+  });
+
+  it("leaves a piece of the flight in which a lob can be volleyed", () => {
+    expect(volley.minDistanceBeforeBounce).toBeGreaterThan(0);
+    expect(volley.maxLobDistanceBeforeBounce).toBeGreaterThan(volley.minDistanceBeforeBounce);
+    // Rough upper limit: a lob comes down only at the end of its flight.
+    expect(volley.maxLobDistanceBeforeBounce).toBeLessThan(SERVICE_LINE);
+  });
+
+  it("the smash is the fastest shot of the rally", () => {
+    const { smash, ...others } = ballSpeed.rally;
+    for (const other of Object.values(others)) {
+      expect(smash.atLowest).toBeGreaterThan(other.atLowest);
+      expect(smash.atHighest).toBeGreaterThan(other.atHighest);
+    }
   });
 
   it("server stands behind the baseline within the sidelines", () => {
@@ -178,6 +209,7 @@ describe("balancing values", () => {
   it.each([
     ["scatter", scatter.curve.width],
     ["net", net.curve.width],
+    ["net attack", netAttack.arrivalQualityCurve.width],
     ["feasibility", situationFilter.feasibilityCurveWidth],
     ["drop shot suitability", situationFilter.suitability.dropShotDistanceScale],
   ])("curve width of %s is not 0, the formulas divide by it", (_name, width) => {
