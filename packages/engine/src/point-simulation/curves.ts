@@ -2,7 +2,7 @@
  * Shapes in which an input changes a result.
  * See docs/design/02-punktsimulation.md ("Rechenmodell", "Zielwahl").
  */
-import type { Curve, Span, Transition } from "../balancing/balancing";
+import type { Curve, Span, SpanWithMiddle, Transition } from "../balancing/balancing";
 
 /**
  * Attributes, risk, arrival quality and frequencies are percentages of this value; only a
@@ -13,6 +13,16 @@ export const FULL_PERCENTAGE = 100;
 /** Value of a span at a share from 0 (lowest input) to 1 (highest input), linear. */
 export function valueAtShare(span: Span, share: number): number {
   return span.atLowest + (span.atHighest - span.atLowest) * share;
+}
+
+const MIDDLE_SHARE = 0.5;
+
+/** Value of a span with a middle at a share from 0 to 1, linear on both sides of the middle. */
+export function valueAtShareWithMiddle(span: SpanWithMiddle, share: number): number {
+  const { atLowest, atMiddle, atHighest } = span;
+  return share <= MIDDLE_SHARE
+    ? valueAtShare({ atLowest, atHighest: atMiddle }, share / MIDDLE_SHARE)
+    : valueAtShare({ atLowest: atMiddle, atHighest }, (share - MIDDLE_SHARE) / (1 - MIDDLE_SHARE));
 }
 
 /** Logistic curve: rises from 0 to 1 and is 0.5 at the center (issue #161). */

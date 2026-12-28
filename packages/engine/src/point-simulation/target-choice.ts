@@ -3,7 +3,7 @@
  * See docs/design/02-punktsimulation.md ("Zielwahl", "Zielwahl beim Aufschlag").
  * No randomness in here: the same situation and side always give the same target point.
  */
-import type { Balancing, Risk, ServeRisk, ShotType, TargetSideMix } from "../balancing/balancing";
+import type { Balancing, ShotType, SpanWithMiddle, TargetSideMix } from "../balancing/balancing";
 import {
   COURT,
   serviceBox,
@@ -14,7 +14,7 @@ import {
   type ServiceSide,
 } from "../court/court";
 import type { Handedness } from "../player/player";
-import { smoothTransition } from "./curves";
+import { FULL_PERCENTAGE, smoothTransition, valueAtShareWithMiddle } from "./curves";
 
 /** Side of the opponent's field, named after his forehand or backhand when he stands central. */
 export type TargetSide = "forehand" | "backhand";
@@ -36,7 +36,7 @@ export type TargetSideSituation = {
 /** What the target point of a rally shot depends on, once its side is known. */
 export type RallyTargetSituation = {
   readonly shotType: ShotType;
-  readonly risk: Risk;
+  readonly risk: number;
   readonly arrivalQuality: number;
   readonly targetSide: TargetSide;
   readonly hitterHalf: CourtHalf;
@@ -45,7 +45,7 @@ export type RallyTargetSituation = {
 
 /** What the target point of a serve depends on, once its side is known. */
 export type ServeTargetSituation = {
-  readonly risk: ServeRisk;
+  readonly risk: number;
   readonly serviceSide: ServiceSide;
   readonly targetSide: TargetSide;
   readonly serverHalf: CourtHalf;
@@ -80,6 +80,11 @@ function isOnHittersLeft(targetSide: TargetSide, opponentHandedness: Handedness)
   return (targetSide === "forehand") === (opponentHandedness === "right");
 }
 
+/** The higher the risk, the closer to the lines; at 100 the target lies on them (issue #215). */
+function lineMarginAt(risk: number, lineMargin: SpanWithMiddle): number {
+  return valueAtShareWithMiddle(lineMargin, risk / FULL_PERCENTAGE);
+}
+
 /** Target of a rally shot, between the safe and the tactical target. */
 export function rallyTarget(
   situation: RallyTargetSituation,
@@ -87,7 +92,7 @@ export function rallyTarget(
 ): Target {
   const { shotType, risk, arrivalQuality, targetSide, hitterHalf, opponentHandedness } = situation;
   const { targetChoice } = balancing;
-  const lineMargin = targetChoice.lineMargin.rally[risk];
+  const lineMargin = lineMarginAt(risk, targetChoice.lineMargin.rally);
 
   const safeDepth = targetChoice.safeTargetDepth[shotType];
   const tacticalDepth =
@@ -113,7 +118,7 @@ export function serveTarget(
   balancing: Pick<Balancing, "targetChoice">,
 ): Target {
   const { risk, serviceSide, targetSide, serverHalf, receiverHandedness } = situation;
-  const lineMargin = balancing.targetChoice.lineMargin.serve[risk];
+  const lineMargin = lineMarginAt(risk, balancing.targetChoice.lineMargin.serve);
   const box = serviceBox(serviceSide);
   const x = isOnHittersLeft(targetSide, receiverHandedness)
     ? box.minX + lineMargin

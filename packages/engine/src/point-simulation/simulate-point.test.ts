@@ -305,7 +305,7 @@ describe("simulatePoint: course", () => {
     const { defaultTactics } = TEST_BALANCING;
     const balancing: Balancing = {
       ...TEST_BALANCING,
-      defaultTactics: { ...defaultTactics, return: { risk: "aggressive" } },
+      defaultTactics: { ...defaultTactics, return: { risk: 75 } },
     };
     let laterShots = 0;
     for (const seed of SEEDS) {
@@ -314,8 +314,8 @@ describe("simulatePoint: course", () => {
         ({ shot }) => shot.kind === "rally",
       );
       rally.forEach((event, i) => {
-        // Line margins of aggressive and medium risk.
-        expect(event.intermediateValues?.targetChoice.lineMargin).toBe(i === 0 ? 5 : 12);
+        // Line margins of risk 75 and 50.
+        expect(event.intermediateValues?.targetChoice.lineMargin).toBe(i === 0 ? 6 : 12);
       });
       laterShots += Math.max(0, rally.length - 1);
     }
@@ -362,7 +362,7 @@ describe("simulatePoint: calculation of every shot", () => {
         netAttackPercentage: 60,
         shotMix: { power: 15, topspin: 35, slice: 17, dropShot: 3, lob: 30 },
       },
-      return: { risk: "aggressive" },
+      return: { risk: 90 },
     },
   };
 

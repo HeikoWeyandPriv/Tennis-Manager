@@ -6,7 +6,7 @@ Tendenzen werden vor dem Match eingestellt und können bei jedem Changeover ange
 
 ## Standardtaktik
 
-Die Standardtaktik ist eine neutrale Voreinstellung aller Regler (Issue #104, Werte im [Balancing](balancing.md#standardtaktik)): ein realistischer Schlagmix und Aufschlagmix, ausgewogene Zielseite, mittleres Risiko (beim 2. Aufschlag sicher) und gelegentliche Netzangriffe (Issue #106).
+Die Standardtaktik ist eine neutrale Voreinstellung aller Regler (Issue #104, Werte im [Balancing](balancing.md#standardtaktik)): ein realistischer Schlagmix und Aufschlagmix, ausgewogene Zielseite, Risiko 50 (beim 2. Aufschlag 10) und gelegentliche Netzangriffe (Issue #106).
 
 **Bis M6 gilt sie fest für alle Spieler.** Ausnahme ist der Massentest: Er setzt schon in M5 ein eigenes Risiko je Spieler, das von dessen Fähigkeit abhängt (Issue #43). In der [Entwickleransicht](07-entwickler-werkzeuge.md#entwickleransicht-in-m5) lassen sich ab M5 zusätzlich Risiko und Schlagmix je Spieler ändern (Issue #207). Sie steht in der Konfiguration und gehört noch nicht zu den Spielern in der Match-Konfiguration. Einstellbar werden die Regler ab M6; wie Tendenzen dort aussehen, klärt Issue #45.
 
@@ -47,9 +47,11 @@ Bestimmt, wie oft der Spieler nach einem eigenen Schlag ans Netz vorrückt. Wie 
 
 ### Risiko
 
-**sicher ← → aggressiv**
+**sicher (0) ← → aggressiv (100)**
 
-Bestimmt, **wie nah an die Linien und wie hart** innerhalb des gewählten Schlagtyps gespielt wird. Ein riskanter Topspin landet tiefer und linienäher, ein sicherer mittiger. Zielseite, Schlagtyp und Risiko bestimmen zusammen den **Zielpunkt** (Koordinate, siehe [Zielwahl](02-punktsimulation.md#zielwahl)); Risiko heißt, wie nah der Zielpunkt an der Linie liegt. Je schlechter die Ankunft, desto weniger bestimmt die Taktik das Ziel.
+Das Risiko ist **stufenlos** von 0 bis 100 einstellbar, in der Rallye, beim Return und bei beiden Aufschlägen (Issue #215). **100 heißt: Der Spieler zielt genau auf die Linie.** Das ist selten die beste Wahl, weil dann viele Bälle ins Aus gehen.
+
+Es bestimmt, **wie nah an die Linien und wie hart** innerhalb des gewählten Schlagtyps gespielt wird. Ein riskanter Topspin landet tiefer und linienäher, ein sicherer mittiger. Zielseite, Schlagtyp und Risiko bestimmen zusammen den **Zielpunkt** (Koordinate, siehe [Zielwahl](02-punktsimulation.md#zielwahl)); Risiko heißt, wie nah der Zielpunkt an der Linie liegt. Je schlechter die Ankunft, desto weniger bestimmt die Taktik das Ziel.
 
 **Risiko und Fähigkeit** (Issue #43): Schwächere Spieler streuen stärker. Mit hohem Risiko schlagen sie deshalb oft ins Aus, mit niedrigem Risiko spielen sie kürzer und geben dem Gegner die Möglichkeit, weiter im Feld zu schlagen. Beim eigenen Spieler folgt die Schlagtiefe aus dem eingestellten Risiko. CPU-Spieler berücksichtigen ihre eigene Fähigkeit, wenn sie ihr Risiko wählen (Ausarbeitung in Issue #45).
 
@@ -71,7 +73,7 @@ Die Aufschlagtypen sind in [02 Punktsimulation](02-punktsimulation.md) definiert
 
 ### Risiko
 
-**sicher ← → aggressiv**
+**sicher (0) ← → aggressiv (100)**
 
 Höheres Risiko bringt mehr Tempo und Präzision, aber auch mehr Fehler. Beim 2. Aufschlag bedeutet hohes Risiko mehr Doppelfehler.
 
@@ -81,7 +83,7 @@ Der Return ist der **erste Rückschlag** nach dem Aufschlag, kein eigener Schlag
 
 ### Risiko
 
-**sicher ← → aggressiv**
+**sicher (0) ← → aggressiv (100)**
 
 - **sicher:** mit großem Linienabstand, Ballwechsel neutralisieren
 - **aggressiv:** mit dem Return angreifen, höhere Fehlerquote

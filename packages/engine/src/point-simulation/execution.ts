@@ -3,7 +3,7 @@
  * See docs/design/02-punktsimulation.md ("Ausführung", "Rechenmodell"). Rally shots and
  * serves use the same model. Energy follows with issue #105.
  */
-import type { Balancing, Risk, Span } from "../balancing/balancing";
+import type { Balancing, Span } from "../balancing/balancing";
 import {
   crossedNet,
   toCourtPoint,
@@ -31,7 +31,8 @@ export type SurchargedResult<Influence extends string> = ModelResult<Influence> 
 /** What the model calculates with. */
 export type ExecutionInput = {
   readonly skill: number;
-  readonly risk: Risk;
+  /** From 0 to 100. */
+  readonly risk: number;
   /** 100 for a serve. */
   readonly arrivalQuality: number;
   /** Speeds of the chosen shot or serve type. */
@@ -80,15 +81,14 @@ function poorArrivalShare(
 /** Calculates net probability, scatter and ball speed without any randomness. */
 export function executionModel(
   { skill, risk, arrivalQuality, ballSpeedSpan }: ExecutionInput,
-  balancing: Pick<Balancing, "ballSpeed" | "net" | "poorArrival" | "riskValue" | "scatter">,
+  balancing: Pick<Balancing, "ballSpeed" | "net" | "poorArrival" | "scatter">,
 ): ExecutionModel {
   const { ballSpeed, net, poorArrival, scatter } = balancing;
-  const riskValue = balancing.riskValue[risk];
   const poorShare = poorArrivalShare(arrivalQuality, poorArrival);
 
   const netContributions = {
     skill: skill * net.skillWeight,
-    safety: (FULL_PERCENTAGE - riskValue) * net.safetyWeight,
+    safety: (FULL_PERCENTAGE - risk) * net.safetyWeight,
   };
   const netSum = netContributions.skill + netContributions.safety;
   const netSurcharge = poorArrival.maxNetProbabilityIncrease * poorShare;
@@ -101,7 +101,7 @@ export function executionModel(
   const scatterSurcharge = 1 + (poorArrival.maxScatterFactor - 1) * poorShare;
 
   const speedContributions = {
-    risk: riskValue * ballSpeed.riskWeight,
+    risk: risk * ballSpeed.riskWeight,
     skill: skill * ballSpeed.skillWeight,
   };
   const speedSum = speedContributions.risk + speedContributions.skill;
@@ -141,7 +141,7 @@ function netSpot(start: Coordinate, targetPoint: Coordinate): Coordinate {
 export function executeShot(
   shot: ShotToExecute,
   rngStreams: RngStreams,
-  balancing: Pick<Balancing, "ballSpeed" | "net" | "poorArrival" | "riskValue" | "scatter">,
+  balancing: Pick<Balancing, "ballSpeed" | "net" | "poorArrival" | "scatter">,
 ): Execution {
   const { hitterHalf, start, targetPoint } = shot;
   const model = executionModel(shot, balancing);
