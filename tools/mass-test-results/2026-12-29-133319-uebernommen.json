@@ -1,0 +1,1448 @@
+{
+  "formatVersion": 1,
+  "kind": "adopted",
+  "date": "2026-12-29T13:33:19.272Z",
+  "codeState": {
+    "commit": "14ecd75c7ab7c6317e13263765a327a0805ac0d2",
+    "hasUncommittedChanges": false
+  },
+  "seed": 1,
+  "matchesPerPairing": 1000,
+  "note": "Stand vor M5",
+  "measurements": {
+    "winRates.even.1-10.11-50": {
+      "value": 99.8,
+      "standardError": 0.19880597212544787
+    },
+    "pointShares.even.1-10.11-50": {
+      "value": 60.922200632453226,
+      "standardError": 0.11659042861961134
+    },
+    "winRates.even.1-10.51-100": {
+      "value": 100,
+      "standardError": 0.14071755786299353
+    },
+    "pointShares.even.1-10.51-100": {
+      "value": 65.6347589952478,
+      "standardError": 0.13045320005333785
+    },
+    "winRates.even.1-10.101-200": {
+      "value": 100,
+      "standardError": 0.14071755786299353
+    },
+    "pointShares.even.1-10.101-200": {
+      "value": 69.7051953790796,
+      "standardError": 0.1757335615511743
+    },
+    "winRates.even.11-50.51-100": {
+      "value": 91.4,
+      "standardError": 0.8924594729548818
+    },
+    "pointShares.even.11-50.51-100": {
+      "value": 54.72991480604856,
+      "standardError": 0.12992964013059075
+    },
+    "winRates.even.11-50.101-200": {
+      "value": 99.2,
+      "standardError": 0.3133954038647819
+    },
+    "pointShares.even.11-50.101-200": {
+      "value": 59.05790093717581,
+      "standardError": 0.15410757330732275
+    },
+    "winRates.even.51-100.101-200": {
+      "value": 87.6,
+      "standardError": 1.0455190763851474
+    },
+    "pointShares.even.51-100.101-200": {
+      "value": 54.05357938963267,
+      "standardError": 0.1274826918856821
+    },
+    "winRates.even.51-100.201-300": {
+      "value": 99.4,
+      "standardError": 0.28059123042081474
+    },
+    "pointShares.even.51-100.201-300": {
+      "value": 59.22399554852898,
+      "standardError": 0.11192243916016492
+    },
+    "winRates.even.51-100.301-500": {
+      "value": 100,
+      "standardError": 0.14071755786299353
+    },
+    "pointShares.even.51-100.301-500": {
+      "value": 63.31099699398798,
+      "standardError": 0.11891354934769256
+    },
+    "winRates.even.101-200.201-300": {
+      "value": 91.7,
+      "standardError": 0.8785503363193867
+    },
+    "pointShares.even.101-200.201-300": {
+      "value": 55.016505164519224,
+      "standardError": 0.10872994802055048
+    },
+    "winRates.even.101-200.301-500": {
+      "value": 99.7,
+      "standardError": 0.22216067028783365
+    },
+    "pointShares.even.101-200.301-500": {
+      "value": 59.07404646430984,
+      "standardError": 0.12925112757970764
+    },
+    "winRates.even.101-200.501-1000": {
+      "value": 100,
+      "standardError": 0.14071755786299353
+    },
+    "pointShares.even.101-200.501-1000": {
+      "value": 66.93621054848865,
+      "standardError": 0.11284577789147374
+    },
+    "winRates.even.201-300.301-500": {
+      "value": 87.4,
+      "standardError": 1.0525832838984908
+    },
+    "pointShares.even.201-300.301-500": {
+      "value": 54.228472356000765,
+      "standardError": 0.11250379525299084
+    },
+    "winRates.even.201-300.501-1000": {
+      "value": 100,
+      "standardError": 0.14071755786299353
+    },
+    "pointShares.even.201-300.501-1000": {
+      "value": 61.925204735182724,
+      "standardError": 0.1220571904445863
+    },
+    "winRates.even.301-500.501-1000": {
+      "value": 98.4,
+      "standardError": 0.41876862963995615
+    },
+    "pointShares.even.301-500.501-1000": {
+      "value": 58.04977786752828,
+      "standardError": 0.1077586293849658
+    },
+    "winRates.even.301-500.over1000": {
+      "value": 100,
+      "standardError": 0.14071755786299353
+    },
+    "pointShares.even.301-500.over1000": {
+      "value": 67.7525635363073,
+      "standardError": 0.16836988027095456
+    },
+    "winRates.even.501-1000.over1000": {
+      "value": 99.9,
+      "standardError": 0.1722570862852174
+    },
+    "pointShares.even.501-1000.over1000": {
+      "value": 59.90453024123489,
+      "standardError": 0.15413423040807114
+    },
+    "serve.even.1-10.firstServesIn": {
+      "value": 88.7733518254585,
+      "standardError": 0.0419289273204341
+    },
+    "serve.even.1-10.secondServesIn": {
+      "value": 97.74342738305863,
+      "standardError": 0.0861711209738688
+    },
+    "serve.even.1-10.firstServePointsWon": {
+      "value": 67.67719193568648,
+      "standardError": 0.09825613068343642
+    },
+    "serve.even.1-10.secondServePointsWon": {
+      "value": 55.07340844895552,
+      "standardError": 0.21816280723474232
+    },
+    "serve.even.11-50.firstServesIn": {
+      "value": 84.46189045433051,
+      "standardError": 0.06089379644392688
+    },
+    "serve.even.11-50.secondServesIn": {
+      "value": 97.38961137154091,
+      "standardError": 0.060719422227561014
+    },
+    "serve.even.11-50.firstServePointsWon": {
+      "value": 63.340693732069894,
+      "standardError": 0.0679826531962102
+    },
+    "serve.even.11-50.secondServePointsWon": {
+      "value": 49.761832753667015,
+      "standardError": 0.16737839967236134
+    },
+    "serve.even.51-100.firstServesIn": {
+      "value": 81.82615730178568,
+      "standardError": 0.042637923798315956
+    },
+    "serve.even.51-100.secondServesIn": {
+      "value": 97.11333203958858,
+      "standardError": 0.053359328233674834
+    },
+    "serve.even.51-100.firstServePointsWon": {
+      "value": 64.32848888110664,
+      "standardError": 0.08186340939017589
+    },
+    "serve.even.51-100.secondServePointsWon": {
+      "value": 50.3602270522026,
+      "standardError": 0.1532680000307802
+    },
+    "serve.even.101-200.firstServesIn": {
+      "value": 79.26072313301974,
+      "standardError": 0.05076848134881981
+    },
+    "serve.even.101-200.secondServesIn": {
+      "value": 96.73773414881991,
+      "standardError": 0.04727996297284356
+    },
+    "serve.even.101-200.firstServePointsWon": {
+      "value": 63.91372183091526,
+      "standardError": 0.0803163928517135
+    },
+    "serve.even.101-200.secondServePointsWon": {
+      "value": 49.754587111988805,
+      "standardError": 0.16454621200805047
+    },
+    "serve.even.201-300.firstServesIn": {
+      "value": 75.86169175756191,
+      "standardError": 0.05553814209025536
+    },
+    "serve.even.201-300.secondServesIn": {
+      "value": 96.04020221958146,
+      "standardError": 0.06241153673327849
+    },
+    "serve.even.201-300.firstServePointsWon": {
+      "value": 65.78268546141447,
+      "standardError": 0.09957515122298918
+    },
+    "serve.even.201-300.secondServePointsWon": {
+      "value": 51.132953332393406,
+      "standardError": 0.14969133557383163
+    },
+    "serve.even.301-500.firstServesIn": {
+      "value": 72.47696761126346,
+      "standardError": 0.07645095436047562
+    },
+    "serve.even.301-500.secondServesIn": {
+      "value": 95.24759245541057,
+      "standardError": 0.05074070917845195
+    },
+    "serve.even.301-500.firstServePointsWon": {
+      "value": 65.61849853934496,
+      "standardError": 0.08271954428751346
+    },
+    "serve.even.301-500.secondServePointsWon": {
+      "value": 50.728979266217856,
+      "standardError": 0.1085967479174714
+    },
+    "serve.even.501-1000.firstServesIn": {
+      "value": 65.21123727691936,
+      "standardError": 0.08709899863123709
+    },
+    "serve.even.501-1000.secondServesIn": {
+      "value": 92.47416532681144,
+      "standardError": 0.07696574097479927
+    },
+    "serve.even.501-1000.firstServePointsWon": {
+      "value": 64.84796256548825,
+      "standardError": 0.07920800550486616
+    },
+    "serve.even.501-1000.secondServePointsWon": {
+      "value": 48.38349298368774,
+      "standardError": 0.12349890480928588
+    },
+    "serve.even.over1000.firstServesIn": {
+      "value": 55.361250032200246,
+      "standardError": 0.06418063094502835
+    },
+    "serve.even.over1000.secondServesIn": {
+      "value": 86.00906842539159,
+      "standardError": 0.08998538717746449
+    },
+    "serve.even.over1000.firstServePointsWon": {
+      "value": 66.68505753238897,
+      "standardError": 0.13448627615443537
+    },
+    "serve.even.over1000.secondServePointsWon": {
+      "value": 47.53173948887056,
+      "standardError": 0.1265388570062644
+    },
+    "levels.even.itf.servePointsWon": {
+      "value": 63.173020819108395,
+      "standardError": 0.035280101750339826
+    },
+    "levels.even.itf.serviceGamesHeld": {
+      "value": 78.0328489610451,
+      "standardError": 0.07943076277316263
+    },
+    "levels.even.itf.aces": {
+      "value": 11.653238321063673,
+      "standardError": 0.032400007233447374
+    },
+    "levels.even.itf.doubleFaults": {
+      "value": 3.425779940658713,
+      "standardError": 0.021935615239598593
+    },
+    "levels.even.itf.pointsPerMatch": {
+      "value": 134.25166666666667,
+      "standardError": 0.35753971684668373
+    },
+    "levels.even.challenger.servePointsWon": {
+      "value": 62.140230406657906,
+      "standardError": 0.10096863139103611
+    },
+    "levels.even.challenger.serviceGamesHeld": {
+      "value": 77.69844957965442,
+      "standardError": 0.2016854083942232
+    },
+    "levels.even.challenger.aces": {
+      "value": 5.539477796281471,
+      "standardError": 0.031025773125016164
+    },
+    "levels.even.challenger.doubleFaults": {
+      "value": 0.8228197630861307,
+      "standardError": 0.011954047660531649
+    },
+    "levels.even.challenger.pointsPerMatch": {
+      "value": 155.72466666666668,
+      "standardError": 0.8683161226701304
+    },
+    "levels.even.atp.servePointsWon": {
+      "value": 60.02249566250211,
+      "standardError": 0.05164555667353791
+    },
+    "levels.even.atp.serviceGamesHeld": {
+      "value": 72.53791916368604,
+      "standardError": 0.12730352886599058
+    },
+    "levels.even.atp.aces": {
+      "value": 2.2134860164879404,
+      "standardError": 0.014109747383513513
+    },
+    "levels.even.atp.doubleFaults": {
+      "value": 0.3971247201663081,
+      "standardError": 0.005490882327655811
+    },
+    "levels.even.atp.pointsPerMatch": {
+      "value": 137.65616666666668,
+      "standardError": 0.468086516407069
+    },
+    "rallies.even.length.itf": {
+      "value": 3.240011917915358,
+      "standardError": 0.0026741591866441474
+    },
+    "rallies.even.length.challenger": {
+      "value": 4.363468429321837,
+      "standardError": 0.0049860819367441985
+    },
+    "rallies.even.length.atp": {
+      "value": 5.525645418476228,
+      "standardError": 0.004869641756565047
+    },
+    "rallies.even.shortPoints": {
+      "value": 55.538497488307215,
+      "standardError": 0.05662480986308848
+    },
+    "rallies.even.winnersWithAces": {
+      "value": 71.66842023059871,
+      "standardError": 0.049823370194346336
+    },
+    "rallies.even.forcedErrors": {
+      "value": 19.10278871148768,
+      "standardError": 0.04812188179721672
+    },
+    "rallies.even.unforcedErrors": {
+      "value": 8.83166633774731,
+      "standardError": 0.03341697427965949
+    },
+    "rallies.even.netAttackPoints": {
+      "value": 11.567347146331985,
+      "standardError": 0.041641426535242686
+    },
+    "rallies.even.dropShotWinners": {
+      "value": 96.1911670110994,
+      "standardError": 0.08576089757856317
+    },
+    "rallies.even.returnDepth.serviceBox": {
+      "value": 1.9762023242690132,
+      "standardError": 0.015360160799413403
+    },
+    "rallies.even.returnDepth.middle": {
+      "value": 2.0634524640159877,
+      "standardError": 0.017637720623075417
+    },
+    "rallies.even.returnDepth.deep": {
+      "value": 95.96034521171501,
+      "standardError": 0.02638940375346145
+    },
+    "rallies.even.rallyDepth.serviceBox": {
+      "value": 2.3438791880499332,
+      "standardError": 0.007261660625329425
+    },
+    "rallies.even.rallyDepth.middle": {
+      "value": 1.5437654663026796,
+      "standardError": 0.007543801441153036
+    },
+    "rallies.even.rallyDepth.deep": {
+      "value": 96.11235534564739,
+      "standardError": 0.008505502178591019
+    },
+    "shotTypes.even.power.winners": {
+      "value": 63.46493131952582,
+      "standardError": 0.062307090093251485
+    },
+    "shotTypes.even.power.errors": {
+      "value": 3.8164099105560947,
+      "standardError": 0.028516214478470452
+    },
+    "shotTypes.even.topspin.winners": {
+      "value": 6.545033895070245,
+      "standardError": 0.020086278656872594
+    },
+    "shotTypes.even.topspin.errors": {
+      "value": 5.062868204292161,
+      "standardError": 0.014982941670764471
+    },
+    "shotTypes.even.slice.winners": {
+      "value": 1.9498298109576415,
+      "standardError": 0.016419214216018586
+    },
+    "shotTypes.even.slice.errors": {
+      "value": 9.394670151831866,
+      "standardError": 0.037413296482155516
+    },
+    "shotTypes.even.dropShot.winners": {
+      "value": 96.1911670110994,
+      "standardError": 0.08576089757856317
+    },
+    "shotTypes.even.dropShot.errors": {
+      "value": 3.624071058069991,
+      "standardError": 0.0887519803159535
+    },
+    "shotTypes.even.lob.winners": {
+      "value": 0.19764240841391967,
+      "standardError": 0.007445714494874239
+    },
+    "shotTypes.even.lob.errors": {
+      "value": 10.957527642948193,
+      "standardError": 0.06657952030405158
+    },
+    "shotTypes.even.volley.winners": {
+      "value": 13.855411179907563,
+      "standardError": 0.12009579732842315
+    },
+    "shotTypes.even.volley.errors": {
+      "value": 8.394523415017005,
+      "standardError": 0.09911251125082597
+    },
+    "shotTypes.even.smash.winners": {
+      "value": 94.93173355399254,
+      "standardError": 0.4174386398148638
+    },
+    "shotTypes.even.smash.errors": {
+      "value": 3.6822507240380635,
+      "standardError": 0.27733721577082565
+    },
+    "winRates.varied.1-10.11-50": {
+      "value": 98.1,
+      "standardError": 0.45163317632020294
+    },
+    "pointShares.varied.1-10.11-50": {
+      "value": 60.50683530177625,
+      "standardError": 0.20486836806814104
+    },
+    "winRates.varied.1-10.51-100": {
+      "value": 100,
+      "standardError": 0.14071755786299353
+    },
+    "pointShares.varied.1-10.51-100": {
+      "value": 65.15873630201364,
+      "standardError": 0.22433127395698957
+    },
+    "winRates.varied.1-10.101-200": {
+      "value": 100,
+      "standardError": 0.14071755786299353
+    },
+    "pointShares.varied.1-10.101-200": {
+      "value": 69.12515052575388,
+      "standardError": 0.15295910495536
+    },
+    "winRates.varied.11-50.51-100": {
+      "value": 83.3,
+      "standardError": 1.1808263092650972
+    },
+    "pointShares.varied.11-50.51-100": {
+      "value": 54.43787407918968,
+      "standardError": 0.21278000607065098
+    },
+    "winRates.varied.11-50.101-200": {
+      "value": 95.6,
+      "standardError": 0.6598741280938242
+    },
+    "pointShares.varied.11-50.101-200": {
+      "value": 58.31546889887028,
+      "standardError": 0.1756029837050438
+    },
+    "winRates.varied.51-100.101-200": {
+      "value": 79.4,
+      "standardError": 1.2790503242512379
+    },
+    "pointShares.varied.51-100.101-200": {
+      "value": 53.933892494447925,
+      "standardError": 0.156992034325476
+    },
+    "winRates.varied.51-100.201-300": {
+      "value": 95.8,
+      "standardError": 0.64604294104725
+    },
+    "pointShares.varied.51-100.201-300": {
+      "value": 58.67213499352664,
+      "standardError": 0.13209954887341868
+    },
+    "winRates.varied.51-100.301-500": {
+      "value": 100,
+      "standardError": 0.14071755786299353
+    },
+    "pointShares.varied.51-100.301-500": {
+      "value": 62.39121072819959,
+      "standardError": 0.17877050621854576
+    },
+    "winRates.varied.101-200.201-300": {
+      "value": 83.7,
+      "standardError": 1.1695596679529832
+    },
+    "pointShares.varied.101-200.201-300": {
+      "value": 54.37878082829223,
+      "standardError": 0.180832151020059
+    },
+    "winRates.varied.101-200.301-500": {
+      "value": 96.8,
+      "standardError": 0.5708536160762909
+    },
+    "pointShares.varied.101-200.301-500": {
+      "value": 58.723197304315356,
+      "standardError": 0.12301157338015963
+    },
+    "winRates.varied.101-200.501-1000": {
+      "value": 100,
+      "standardError": 0.14071755786299353
+    },
+    "pointShares.varied.101-200.501-1000": {
+      "value": 66.15032404296274,
+      "standardError": 0.22179192352034602
+    },
+    "winRates.varied.201-300.301-500": {
+      "value": 78.10000000000001,
+      "standardError": 1.3076046269467838
+    },
+    "pointShares.varied.201-300.301-500": {
+      "value": 53.55803945754537,
+      "standardError": 0.17990061607715935
+    },
+    "winRates.varied.201-300.501-1000": {
+      "value": 99.3,
+      "standardError": 0.29746250155264353
+    },
+    "pointShares.varied.201-300.501-1000": {
+      "value": 61.52039374299498,
+      "standardError": 0.21489323626099327
+    },
+    "winRates.varied.301-500.501-1000": {
+      "value": 96.3,
+      "standardError": 0.6098111922334105
+    },
+    "pointShares.varied.301-500.501-1000": {
+      "value": 57.775538522532045,
+      "standardError": 0.17489599080741108
+    },
+    "winRates.varied.301-500.over1000": {
+      "value": 100,
+      "standardError": 0.14071755786299353
+    },
+    "pointShares.varied.301-500.over1000": {
+      "value": 67.27148639743952,
+      "standardError": 0.1662264194271332
+    },
+    "winRates.varied.501-1000.over1000": {
+      "value": 98.6,
+      "standardError": 0.3952190723035083
+    },
+    "pointShares.varied.501-1000.over1000": {
+      "value": 59.34622962564929,
+      "standardError": 0.165281121264967
+    },
+    "serve.varied.1-10.firstServesIn": {
+      "value": 88.66459571693198,
+      "standardError": 0.05395799645436908
+    },
+    "serve.varied.1-10.secondServesIn": {
+      "value": 97.70205771722983,
+      "standardError": 0.08283236963638325
+    },
+    "serve.varied.1-10.firstServePointsWon": {
+      "value": 67.27578375669799,
+      "standardError": 0.08337419101286561
+    },
+    "serve.varied.1-10.secondServePointsWon": {
+      "value": 56.06410215886463,
+      "standardError": 0.2733480469286345
+    },
+    "serve.varied.11-50.firstServesIn": {
+      "value": 84.29527388043607,
+      "standardError": 0.08528923624118183
+    },
+    "serve.varied.11-50.secondServesIn": {
+      "value": 97.23608371049475,
+      "standardError": 0.06479295364308152
+    },
+    "serve.varied.11-50.firstServePointsWon": {
+      "value": 62.930478431485604,
+      "standardError": 0.07732758805914632
+    },
+    "serve.varied.11-50.secondServePointsWon": {
+      "value": 49.646048508761744,
+      "standardError": 0.23734013558308026
+    },
+    "serve.varied.51-100.firstServesIn": {
+      "value": 81.73408570716342,
+      "standardError": 0.09947711200867337
+    },
+    "serve.varied.51-100.secondServesIn": {
+      "value": 96.84126944740825,
+      "standardError": 0.07744905934998207
+    },
+    "serve.varied.51-100.firstServePointsWon": {
+      "value": 64.02203688710948,
+      "standardError": 0.08358783380024076
+    },
+    "serve.varied.51-100.secondServePointsWon": {
+      "value": 50.10049378427335,
+      "standardError": 0.18343138510432544
+    },
+    "serve.varied.101-200.firstServesIn": {
+      "value": 79.1464718169653,
+      "standardError": 0.055790362927458315
+    },
+    "serve.varied.101-200.secondServesIn": {
+      "value": 96.56555380567158,
+      "standardError": 0.06602315579561431
+    },
+    "serve.varied.101-200.firstServePointsWon": {
+      "value": 63.67401641773734,
+      "standardError": 0.06751892578922125
+    },
+    "serve.varied.101-200.secondServePointsWon": {
+      "value": 49.76474385937454,
+      "standardError": 0.14549711678905294
+    },
+    "serve.varied.201-300.firstServesIn": {
+      "value": 75.91140339992555,
+      "standardError": 0.08424485116349123
+    },
+    "serve.varied.201-300.secondServesIn": {
+      "value": 95.74305877504766,
+      "standardError": 0.06254471839143275
+    },
+    "serve.varied.201-300.firstServePointsWon": {
+      "value": 65.4631642610785,
+      "standardError": 0.06820963351411984
+    },
+    "serve.varied.201-300.secondServePointsWon": {
+      "value": 51.2285581826611,
+      "standardError": 0.17315529728400583
+    },
+    "serve.varied.301-500.firstServesIn": {
+      "value": 72.7016429493121,
+      "standardError": 0.06413826571071427
+    },
+    "serve.varied.301-500.secondServesIn": {
+      "value": 94.6098216589133,
+      "standardError": 0.05562538175674578
+    },
+    "serve.varied.301-500.firstServePointsWon": {
+      "value": 65.46914108761612,
+      "standardError": 0.08200458952398545
+    },
+    "serve.varied.301-500.secondServePointsWon": {
+      "value": 50.48725481221341,
+      "standardError": 0.14850045752149663
+    },
+    "serve.varied.501-1000.firstServesIn": {
+      "value": 65.71685155837295,
+      "standardError": 0.08065678558945812
+    },
+    "serve.varied.501-1000.secondServesIn": {
+      "value": 92.08142007457857,
+      "standardError": 0.0764384643307345
+    },
+    "serve.varied.501-1000.firstServePointsWon": {
+      "value": 64.48770920081671,
+      "standardError": 0.09105989498423116
+    },
+    "serve.varied.501-1000.secondServePointsWon": {
+      "value": 48.57391599124781,
+      "standardError": 0.14901092534174173
+    },
+    "serve.varied.over1000.firstServesIn": {
+      "value": 56.27212663765305,
+      "standardError": 0.10468015402629251
+    },
+    "serve.varied.over1000.secondServesIn": {
+      "value": 86.05180830583058,
+      "standardError": 0.10739052560713702
+    },
+    "serve.varied.over1000.firstServePointsWon": {
+      "value": 66.4309089694784,
+      "standardError": 0.14183015170684043
+    },
+    "serve.varied.over1000.secondServePointsWon": {
+      "value": 47.5763201320132,
+      "standardError": 0.1765071442181388
+    },
+    "levels.varied.itf.servePointsWon": {
+      "value": 63.02559241225658,
+      "standardError": 0.06554833872399844
+    },
+    "levels.varied.itf.serviceGamesHeld": {
+      "value": 77.67738826647393,
+      "standardError": 0.12998120159786308
+    },
+    "levels.varied.itf.aces": {
+      "value": 11.639643019179735,
+      "standardError": 0.06940660658627844
+    },
+    "levels.varied.itf.doubleFaults": {
+      "value": 3.4596774397956054,
+      "standardError": 0.024748809485251225
+    },
+    "levels.varied.itf.pointsPerMatch": {
+      "value": 131.51033333333334,
+      "standardError": 0.4280766791999464
+    },
+    "levels.varied.challenger.servePointsWon": {
+      "value": 61.94036381260531,
+      "standardError": 0.050759723380416615
+    },
+    "levels.varied.challenger.serviceGamesHeld": {
+      "value": 76.90809797806767,
+      "standardError": 0.10943487937973514
+    },
+    "levels.varied.challenger.aces": {
+      "value": 5.674390635202359,
+      "standardError": 0.0543715808002251
+    },
+    "levels.varied.challenger.doubleFaults": {
+      "value": 0.8600553325450054,
+      "standardError": 0.015900853562692812
+    },
+    "levels.varied.challenger.pointsPerMatch": {
+      "value": 148.55633333333333,
+      "standardError": 0.7466845979989739
+    },
+    "levels.varied.atp.servePointsWon": {
+      "value": 59.7310013542237,
+      "standardError": 0.05969774641611799
+    },
+    "levels.varied.atp.serviceGamesHeld": {
+      "value": 71.72899497652429,
+      "standardError": 0.11208740842527257
+    },
+    "levels.varied.atp.aces": {
+      "value": 2.3667935750873417,
+      "standardError": 0.027879999814373883
+    },
+    "levels.varied.atp.doubleFaults": {
+      "value": 0.4272569446639667,
+      "standardError": 0.008201770571482601
+    },
+    "levels.varied.atp.pointsPerMatch": {
+      "value": 131.80983333333333,
+      "standardError": 0.5264265205885307
+    },
+    "rallies.varied.length.itf": {
+      "value": 3.2358002286258873,
+      "standardError": 0.003513300234731144
+    },
+    "rallies.varied.length.challenger": {
+      "value": 4.334366985363577,
+      "standardError": 0.005995659491381552
+    },
+    "rallies.varied.length.atp": {
+      "value": 5.4863951728437055,
+      "standardError": 0.006414447972843157
+    },
+    "rallies.varied.shortPoints": {
+      "value": 55.89150531257784,
+      "standardError": 0.05824648325543753
+    },
+    "rallies.varied.winnersWithAces": {
+      "value": 71.35456509946779,
+      "standardError": 0.059962465845337876
+    },
+    "rallies.varied.forcedErrors": {
+      "value": 19.1553740932328,
+      "standardError": 0.05514754944420132
+    },
+    "rallies.varied.unforcedErrors": {
+      "value": 9.062803862635437,
+      "standardError": 0.040181328849397985
+    },
+    "rallies.varied.netAttackPoints": {
+      "value": 11.481819135901596,
+      "standardError": 0.033176884588871865
+    },
+    "rallies.varied.dropShotWinners": {
+      "value": 96.19284265844115,
+      "standardError": 0.064772647955873
+    },
+    "rallies.varied.returnDepth.serviceBox": {
+      "value": 2.031791261593474,
+      "standardError": 0.020159539502281658
+    },
+    "rallies.varied.returnDepth.middle": {
+      "value": 2.0514861995753715,
+      "standardError": 0.01662435550680107
+    },
+    "rallies.varied.returnDepth.deep": {
+      "value": 95.91672253883115,
+      "standardError": 0.024325889331636076
+    },
+    "rallies.varied.rallyDepth.serviceBox": {
+      "value": 2.3547922208338763,
+      "standardError": 0.010023962566759274
+    },
+    "rallies.varied.rallyDepth.middle": {
+      "value": 1.5598960529240864,
+      "standardError": 0.008275154951572581
+    },
+    "rallies.varied.rallyDepth.deep": {
+      "value": 96.08531172624204,
+      "standardError": 0.011383391317978072
+    },
+    "shotTypes.varied.power.winners": {
+      "value": 63.41779699205213,
+      "standardError": 0.10166616971885042
+    },
+    "shotTypes.varied.power.errors": {
+      "value": 3.8546834137827215,
+      "standardError": 0.02583282096262729
+    },
+    "shotTypes.varied.topspin.winners": {
+      "value": 6.652326023850518,
+      "standardError": 0.022248684823801435
+    },
+    "shotTypes.varied.topspin.errors": {
+      "value": 5.222763519581961,
+      "standardError": 0.01561587658212051
+    },
+    "shotTypes.varied.slice.winners": {
+      "value": 1.9134853665422378,
+      "standardError": 0.01898758137660584
+    },
+    "shotTypes.varied.slice.errors": {
+      "value": 9.405810285358905,
+      "standardError": 0.03955025463421185
+    },
+    "shotTypes.varied.dropShot.winners": {
+      "value": 96.19284265844115,
+      "standardError": 0.064772647955873
+    },
+    "shotTypes.varied.dropShot.errors": {
+      "value": 3.617227886784909,
+      "standardError": 0.06742421937572321
+    },
+    "shotTypes.varied.lob.winners": {
+      "value": 0.20685309519153466,
+      "standardError": 0.01214672933891235
+    },
+    "shotTypes.varied.lob.errors": {
+      "value": 11.044912326445473,
+      "standardError": 0.08078323066506812
+    },
+    "shotTypes.varied.volley.winners": {
+      "value": 13.546014526064173,
+      "standardError": 0.1443564381256194
+    },
+    "shotTypes.varied.volley.errors": {
+      "value": 8.765284545370966,
+      "standardError": 0.09055146821290867
+    },
+    "shotTypes.varied.smash.winners": {
+      "value": 94.55909943714822,
+      "standardError": 0.3867043729234484
+    },
+    "shotTypes.varied.smash.errors": {
+      "value": 3.9399624765478425,
+      "standardError": 0.3087134005251466
+    },
+    "archetypes.counterpuncher.bigServer": {
+      "value": 100,
+      "standardError": 0.14071755786299353
+    },
+    "archetypes.counterpuncher.artist": {
+      "value": 95.3,
+      "standardError": 0.6799847244599824
+    },
+    "archetypes.bigServer.artist": {
+      "value": 0.1,
+      "standardError": 0.17225708628521746
+    },
+    "attributeWins.forehand": {
+      "value": 60.5,
+      "standardError": 1.543082086856188
+    },
+    "attributePoints.forehand": {
+      "value": 51.10909581117185,
+      "standardError": 0.08735459982080074
+    },
+    "attributeWins.backhand": {
+      "value": 60.3,
+      "standardError": 1.5444134172850008
+    },
+    "attributePoints.backhand": {
+      "value": 51.041717731261336,
+      "standardError": 0.10789469597282829
+    },
+    "attributeWins.power": {
+      "value": 62,
+      "standardError": 1.532238267453065
+    },
+    "attributePoints.power": {
+      "value": 51.02343917122513,
+      "standardError": 0.12017770808217504
+    },
+    "attributeWins.topspin": {
+      "value": 64.60000000000001,
+      "standardError": 1.5097739674818464
+    },
+    "attributePoints.topspin": {
+      "value": 51.311838784745454,
+      "standardError": 0.11326212944742928
+    },
+    "attributeWins.slice": {
+      "value": 48,
+      "standardError": 1.5767331604244823
+    },
+    "attributePoints.slice": {
+      "value": 49.920592259577795,
+      "standardError": 0.1106833412961344
+    },
+    "attributeWins.dropShot": {
+      "value": 52.400000000000006,
+      "standardError": 1.5761815921212423
+    },
+    "attributePoints.dropShot": {
+      "value": 50.20088658761463,
+      "standardError": 0.142570841387181
+    },
+    "attributeWins.lob": {
+      "value": 46.7,
+      "standardError": 1.5745727935301896
+    },
+    "attributePoints.lob": {
+      "value": 49.81276834504293,
+      "standardError": 0.07555540353587838
+    },
+    "attributeWins.netPlay": {
+      "value": 50.3,
+      "standardError": 1.5779578296186203
+    },
+    "attributePoints.netPlay": {
+      "value": 50.032923617208084,
+      "standardError": 0.103493985997611
+    },
+    "attributeWins.powerServe": {
+      "value": 54.1,
+      "standardError": 1.5727142008552155
+    },
+    "attributePoints.powerServe": {
+      "value": 50.34037110452394,
+      "standardError": 0.09579851160618762
+    },
+    "attributeWins.kickServe": {
+      "value": 54.50000000000001,
+      "standardError": 1.5716331981477496
+    },
+    "attributePoints.kickServe": {
+      "value": 50.42986906461707,
+      "standardError": 0.07906234695258522
+    },
+    "attributeWins.sliceServe": {
+      "value": 50.9,
+      "standardError": 1.5777323864942232
+    },
+    "attributePoints.sliceServe": {
+      "value": 50.12766477307434,
+      "standardError": 0.09381032760682999
+    },
+    "attributeWins.stamina": {
+      "value": 50.1,
+      "standardError": 1.5779828768664799
+    },
+    "attributePoints.stamina": {
+      "value": 49.98313171719119,
+      "standardError": 0.1016857114783517
+    },
+    "attributeWins.quickness": {
+      "value": 79.5,
+      "standardError": 1.276773218028286
+    },
+    "attributePoints.quickness": {
+      "value": 53.01360432715948,
+      "standardError": 0.11452749308484922
+    },
+    "attributeWins.regeneration": {
+      "value": 49,
+      "standardError": 1.5776728891863583
+    },
+    "attributePoints.regeneration": {
+      "value": 49.923697671863366,
+      "standardError": 0.10117992896871215
+    },
+    "attributeWins.mentalStrength": {
+      "value": 50.3,
+      "standardError": 1.5779578296186203
+    },
+    "attributePoints.mentalStrength": {
+      "value": 50.059009380032705,
+      "standardError": 0.12309397639637912
+    },
+    "attributeWins.confidence": {
+      "value": 51.800000000000004,
+      "standardError": 1.5769712780068879
+    },
+    "attributePoints.confidence": {
+      "value": 50.20704886353179,
+      "standardError": 0.1560563027925475
+    },
+    "attributeWins.gameIntelligence": {
+      "value": 83,
+      "standardError": 1.1891189971735308
+    },
+    "attributePoints.gameIntelligence": {
+      "value": 53.546931945206936,
+      "standardError": 0.10184912434362163
+    }
+  },
+  "brokenOff": [],
+  "balancing": {
+    "positions": {
+      "server": {
+        "distanceFromCenter": 5,
+        "distanceFromNet": 125
+      },
+      "receiver": {
+        "distanceFromCenter": 28,
+        "distanceFromNet": 130
+      },
+      "recovery": {
+        "distanceFromCenter": 0,
+        "distanceFromNet": 119
+      },
+      "net": {
+        "distanceFromCenter": 0,
+        "distanceFromNet": 30
+      }
+    },
+    "skill": {
+      "sideWeight": 0.5,
+      "backhandTypeBonus": 5
+    },
+    "tallPlayer": {
+      "fromHeightCm": 190,
+      "runningSpeedLossPerCm": 0.004,
+      "serveSkillBonusPerCm": 0.5
+    },
+    "ballSpeed": {
+      "rally": {
+        "power": {
+          "atLowest": 30,
+          "atHighest": 38
+        },
+        "topspin": {
+          "atLowest": 22,
+          "atHighest": 30
+        },
+        "slice": {
+          "atLowest": 18,
+          "atHighest": 24
+        },
+        "dropShot": {
+          "atLowest": 10,
+          "atHighest": 12
+        },
+        "lob": {
+          "atLowest": 12,
+          "atHighest": 16
+        },
+        "volley": {
+          "atLowest": 18,
+          "atHighest": 26
+        },
+        "smash": {
+          "atLowest": 32,
+          "atHighest": 42
+        }
+      },
+      "serve": {
+        "power": {
+          "atLowest": 45,
+          "atHighest": 55
+        },
+        "kick": {
+          "atLowest": 35,
+          "atHighest": 42
+        },
+        "slice": {
+          "atLowest": 38,
+          "atHighest": 46
+        }
+      },
+      "riskWeight": 0.5,
+      "skillWeight": 0.5,
+      "serveFlightTimeFactor": 0.8
+    },
+    "flightProfile": {
+      "rally": {
+        "power": 35,
+        "topspin": 30,
+        "slice": 20,
+        "dropShot": 10,
+        "lob": 30,
+        "volley": 20,
+        "smash": 40
+      },
+      "serve": 66
+    },
+    "movement": {
+      "runningSpeed": {
+        "atLowest": 3.4,
+        "atHighest": 4.6
+      },
+      "reactionTime": {
+        "atLowest": 0.35,
+        "atHighest": 0.15
+      },
+      "followThrough": {
+        "rally": 0.5,
+        "serve": 0.8
+      }
+    },
+    "arrival": {
+      "optimalDistancePerHeight": {
+        "forehand": 0.55,
+        "oneHandedBackhand": 0.5,
+        "twoHandedBackhand": 0.45
+      },
+      "fullQualityTimeReserve": 0.4,
+      "justInTimeQuality": 40,
+      "missedDeviationCm": 30,
+      "bands": {
+        "comfortable": 75,
+        "underPressure": 50
+      }
+    },
+    "scatter": {
+      "deviation": {
+        "atLowest": 15,
+        "atHighest": 2
+      },
+      "arrivalQualityWeight": 0.6,
+      "skillWeight": 0.4,
+      "curve": {
+        "center": 50,
+        "width": 14
+      }
+    },
+    "net": {
+      "probability": {
+        "atLowest": 0.25,
+        "atHighest": 0.02
+      },
+      "skillWeight": 0.7,
+      "safetyWeight": 0.3,
+      "curve": {
+        "center": 35,
+        "width": 10
+      }
+    },
+    "poorArrival": {
+      "belowArrivalQuality": 50,
+      "maxScatterFactor": 3,
+      "maxNetProbabilityIncrease": 0.45
+    },
+    "situationFilter": {
+      "shotDemand": {
+        "power": 65,
+        "topspin": 40,
+        "slice": 15,
+        "dropShot": 70,
+        "lob": 10
+      },
+      "feasibilityCurveWidth": 8,
+      "suitability": {
+        "dropShotDistanceScale": 30,
+        "lobAndPowerAtNet": 5
+      }
+    },
+    "targetChoice": {
+      "lineMargin": {
+        "rally": {
+          "atRisk0": 22,
+          "atRisk50": 12
+        },
+        "serve": {
+          "atRisk0": 11.5,
+          "atRisk50": 4
+        }
+      },
+      "dropShotTacticalDepth": 25,
+      "safeTargetDepth": {
+        "power": 91,
+        "topspin": 91,
+        "slice": 91,
+        "dropShot": 50,
+        "lob": 91,
+        "volley": 91,
+        "smash": 91
+      },
+      "depthTransition": {
+        "from": 0,
+        "to": 50
+      },
+      "sideTransition": {
+        "from": 40,
+        "to": 90
+      },
+      "openCourtMaxProbability": 0.8
+    },
+    "netAttack": {
+      "arrivalQualityCurve": {
+        "center": 75,
+        "width": 8
+      },
+      "closeness": {
+        "from": 119,
+        "to": 64
+      }
+    },
+    "volley": {
+      "minDistanceBeforeBounce": 20,
+      "maxLobDistanceBeforeBounce": 30
+    },
+    "maxShotsPerPoint": 100,
+    "defaultTactics": {
+      "rally": {
+        "shotMix": {
+          "power": 20,
+          "topspin": 55,
+          "slice": 17,
+          "dropShot": 3,
+          "lob": 5
+        },
+        "targetSide": {
+          "forehand": 50,
+          "backhand": 50
+        },
+        "risk": 50,
+        "netAttackPercentage": 5
+      },
+      "firstServe": {
+        "serveMix": {
+          "power": 50,
+          "kick": 25,
+          "slice": 25
+        },
+        "targetSide": {
+          "forehand": 50,
+          "backhand": 50
+        },
+        "risk": 50
+      },
+      "secondServe": {
+        "serveMix": {
+          "power": 0,
+          "kick": 60,
+          "slice": 40
+        },
+        "targetSide": {
+          "forehand": 50,
+          "backhand": 50
+        },
+        "risk": 10
+      },
+      "return": {
+        "risk": 50
+      }
+    }
+  },
+  "players": {
+    "strengths": {
+      "1-10": 78,
+      "11-50": 64,
+      "51-100": 58,
+      "101-200": 53,
+      "201-300": 47,
+      "301-500": 42,
+      "501-1000": 32,
+      "over1000": 18
+    },
+    "variation": {
+      "maxDeviation": 15,
+      "leftHandedShare": 0.15,
+      "oneHandedBackhandShare": 0.15,
+      "heights": {
+        "usual": {
+          "min": 180,
+          "max": 195
+        },
+        "short": {
+          "min": 175,
+          "max": 179,
+          "share": 0.05
+        },
+        "tall": {
+          "min": 196,
+          "max": 205,
+          "share": 0.1
+        }
+      }
+    },
+    "templates": {
+      "counterpuncher": {
+        "technical": {
+          "forehand": 60,
+          "backhand": 75,
+          "power": 45,
+          "topspin": 75,
+          "slice": 55,
+          "dropShot": 40,
+          "lob": 60,
+          "netPlay": 35,
+          "powerServe": 40,
+          "kickServe": 55,
+          "sliceServe": 50
+        },
+        "physical": {
+          "stamina": 85,
+          "quickness": 80,
+          "regeneration": 70
+        },
+        "innate": {
+          "height": 180,
+          "backhandType": "twoHanded",
+          "gameIntelligence": 75
+        },
+        "mental": {
+          "mentalStrength": 50,
+          "confidence": 50
+        }
+      },
+      "bigServer": {
+        "technical": {
+          "forehand": 65,
+          "backhand": 45,
+          "power": 75,
+          "topspin": 50,
+          "slice": 45,
+          "dropShot": 35,
+          "lob": 35,
+          "netPlay": 60,
+          "powerServe": 85,
+          "kickServe": 75,
+          "sliceServe": 70
+        },
+        "physical": {
+          "stamina": 50,
+          "quickness": 40,
+          "regeneration": 50
+        },
+        "innate": {
+          "height": 203,
+          "backhandType": "twoHanded",
+          "gameIntelligence": 45
+        },
+        "mental": {
+          "mentalStrength": 50,
+          "confidence": 50
+        }
+      },
+      "artist": {
+        "technical": {
+          "forehand": 65,
+          "backhand": 60,
+          "power": 45,
+          "topspin": 50,
+          "slice": 80,
+          "dropShot": 80,
+          "lob": 65,
+          "netPlay": 80,
+          "powerServe": 55,
+          "kickServe": 55,
+          "sliceServe": 70
+        },
+        "physical": {
+          "stamina": 50,
+          "quickness": 60,
+          "regeneration": 50
+        },
+        "innate": {
+          "height": 183,
+          "backhandType": "oneHanded",
+          "gameIntelligence": 70
+        },
+        "mental": {
+          "mentalStrength": 50,
+          "confidence": 50
+        }
+      },
+      "neutral": {
+        "technical": {
+          "forehand": 50,
+          "backhand": 50,
+          "power": 50,
+          "topspin": 50,
+          "slice": 50,
+          "dropShot": 50,
+          "lob": 50,
+          "netPlay": 50,
+          "powerServe": 50,
+          "kickServe": 50,
+          "sliceServe": 50
+        },
+        "physical": {
+          "stamina": 50,
+          "quickness": 50,
+          "regeneration": 50
+        },
+        "innate": {
+          "height": 185,
+          "backhandType": "twoHanded",
+          "gameIntelligence": 50
+        },
+        "mental": {
+          "mentalStrength": 50,
+          "confidence": 50
+        }
+      }
+    },
+    "effectiveAttributes": [
+      "forehand",
+      "backhand",
+      "power",
+      "topspin",
+      "slice",
+      "dropShot",
+      "lob",
+      "netPlay",
+      "powerServe",
+      "kickServe",
+      "sliceServe",
+      "quickness",
+      "gameIntelligence"
+    ],
+    "attributePairings": {
+      "baseStrength": 50,
+      "advantage": 15
+    }
+  }
+}
