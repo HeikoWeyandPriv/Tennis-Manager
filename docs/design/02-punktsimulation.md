@@ -231,7 +231,7 @@ Die Zielwahl bestimmt den Zielpunkt eines Schlags. Festgelegt in Issue #147. Sie
 ### Vom Sicherheitsziel zum taktischen Ziel
 
 - **Sicherheitsziel:** Bei schlechter Ankunft zielt der Spieler in die Platzmitte, um den Ball irgendwie im Feld zu halten. Jeder Schlagtyp hat eine eigene Sicherheitstiefe: Power, Topspin und Slice gehen zwischen Aufschlaglinie und Grundlinie, der Lob wird kürzer als sonst, der Stop länger. Volley und Schmetterball verhalten sich wie Power.
-- **Taktisches Ziel:** Bei guter Ankunft zielt er auf die gewürfelte Seite, in der typischen Tiefe des Schlagtyps. Das **Risiko** bestimmt den **Linienabstand**, also wie nah das Ziel an Seiten- und Grundlinie liegt. Beim Stop wirkt er nur seitlich. Wie tief die Bälle landen, ergibt sich aus Risiko und Streuung; eine eigene Regel für kurze Bälle schwächerer Spieler gibt es nicht (Issue #43).
+- **Taktisches Ziel:** Bei guter Ankunft zielt er auf die gewürfelte Seite, in der typischen Tiefe des Schlagtyps. Das **Risiko** bestimmt den **Linienabstand**, also wie nah das Ziel an Seiten- und Grundlinie liegt: Er schrumpft stufenlos, je höher das Risiko ist, und ist bei Risiko 100 null (Issue #215). Beim Stop wirkt er nur seitlich. Wie tief die Bälle landen, ergibt sich aus Risiko und Streuung; eine eigene Regel für kurze Bälle schwächerer Spieler gibt es nicht (Issue #43).
 - **Übergang:** Das Ziel wandert stufenlos vom Sicherheitsziel zum taktischen Ziel. Mit besserer Ankunft wächst **erst die Tiefe, dann die Seite**. Bei mittlerer Ankunft entsteht so der lange Verteidigungsball in die Mitte.
 
 ### Kein Zufall im Zielpunkt
@@ -335,7 +335,7 @@ Der Aufschlag wird wie ein Schlag aufgelöst, mit **derselben Mechanik** wie ein
 
 Die Taktik legt die Zielseite als **Vorhand oder Rückhand des Gegners** fest. Die Engine rechnet das abhängig von der Aufschlagseite (Einstand/Vorteil) und Händigkeit des Gegners intern in _außen_ oder _durch die Mitte_ um. Bei ausgewogener Zielseite wird 50:50 gewürfelt. Einen Körperaufschlag gibt es vorerst nicht; er wird mit den Tendenzen geklärt (Issue #45).
 
-Das Risiko bestimmt wie in der Rallye den Linienabstand, der Aufschlag hat dafür aber **eigene Werte** (siehe [Balancing](balancing.md#zielwahl)). Bis M6 hat der 1. Aufschlag mittleres und der 2. Aufschlag sicheres Risiko (Issue #147). Weil die Ankunftsqualität des Aufschlägers immer optimal ist, gibt es beim Aufschlag weder Sicherheitsziel noch Zuschläge.
+Das Risiko bestimmt wie in der Rallye den Linienabstand, der Aufschlag hat dafür aber **eigene Werte** (siehe [Balancing](balancing.md#zielwahl)). Auch hier zielt der Spieler bei Risiko 100 genau auf die Linien (Issue #215). Bis M6 hat der 1. Aufschlag Risiko 50 und der 2. Aufschlag Risiko 10 (Issue #147). Weil die Ankunftsqualität des Aufschlägers immer optimal ist, gibt es beim Aufschlag weder Sicherheitsziel noch Zuschläge.
 
 Die Seite hat **keine eigene Wirkung**, sondern wirkt implizit über die Erreichbarkeit: Zielpunkt und Position des Rückschlägers bestimmen den Laufweg und damit die Ankunft. Ein Aufschlag auf die Rückhandseite kann also einen weiten Weg bedeuten, sodass der Rückschläger den Ball nicht erreicht.
 

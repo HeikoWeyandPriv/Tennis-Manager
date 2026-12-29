@@ -10,7 +10,7 @@ const POWER = TEST_BALANCING.ballSpeed.rally.power;
 
 const SHOT: ShotToExecute = {
   skill: 60,
-  risk: "medium",
+  risk: 50,
   arrivalQuality: 100,
   ballSpeedSpan: POWER,
   hitterHalf: "lower",
@@ -81,24 +81,29 @@ describe("executionModel", () => {
   });
 
   it.each([
-    ["safe", 32.8],
-    ["medium", 34.4],
-    ["aggressive", 36],
-  ] as const)("%s risk gives %s m/s", (risk, expected) => {
+    [0, 32.4],
+    [10, 32.8],
+    [50, 34.4],
+    [100, 36.4],
+  ])("risk %i gives %s m/s", (risk, expected) => {
     expect(executionModel({ ...SHOT, risk }, TEST_BALANCING).ballSpeed.result).toBeCloseTo(
       expected,
       10,
     );
   });
 
-  it("more risk means more net balls, but the same scatter", () => {
-    const safe = executionModel({ ...SHOT, risk: "safe" }, TEST_BALANCING);
-    const aggressive = executionModel({ ...SHOT, risk: "aggressive" }, TEST_BALANCING);
-    expect(aggressive.net.result).toBeGreaterThan(safe.net.result);
-    expect(aggressive.scatter).toEqual(safe.scatter);
+  it("every bit more risk means a faster ball and more net balls, but the same scatter", () => {
+    let previous = executionModel({ ...SHOT, risk: 0 }, TEST_BALANCING);
+    for (let risk = 1; risk <= 100; risk++) {
+      const model = executionModel({ ...SHOT, risk }, TEST_BALANCING);
+      expect(model.ballSpeed.result).toBeGreaterThan(previous.ballSpeed.result);
+      expect(model.net.result).toBeGreaterThan(previous.net.result);
+      expect(model.scatter).toEqual(previous.scatter);
+      previous = model;
+    }
   });
 
-  it("accepts a serve skill above 100 and stays within the speeds up to medium risk", () => {
+  it("accepts a serve skill above 100 and stays within the speeds up to risk 50", () => {
     const model = executionModel({ ...SHOT, skill: 112.5 }, TEST_BALANCING);
     expect(model.ballSpeed.weightedSum).toBeCloseTo(81.25, 10);
     expect(model.ballSpeed.result).toBeLessThan(POWER.atHighest);
@@ -242,7 +247,7 @@ describe("executeShot", () => {
     );
   });
 
-  // Average professional with medium risk, table "Fehler pro Schlag" in docs/design/balancing.md.
+  // Average professional with risk 50, table "Fehler pro Schlag" in docs/design/balancing.md.
   it.each([
     [0.01, 73],
     [20, 37],
@@ -256,7 +261,7 @@ describe("executeShot", () => {
       const { targetPoint } = rallyTarget(
         {
           shotType: "topspin",
-          risk: "medium",
+          risk: 50,
           arrivalQuality,
           targetSide: "backhand",
           hitterHalf: "lower",

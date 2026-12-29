@@ -7,7 +7,6 @@ const {
   positions,
   skill,
   tallPlayer,
-  riskValue,
   ballSpeed,
   flightProfile,
   movement,
@@ -126,20 +125,25 @@ describe("balancing values", () => {
     expectBetween(skill.backhandTypeBonus, 0, 100);
   });
 
-  it("risk grows from safe to aggressive and moves the target closer to the line", () => {
-    expect(riskValue.safe).toBeLessThan(riskValue.medium);
-    expect(riskValue.medium).toBeLessThan(riskValue.aggressive);
-    expectBetween(riskValue.safe, 0, 100);
-    expectBetween(riskValue.aggressive, 0, 100);
-    const { rally, serve } = targetChoice.lineMargin;
-    expect(rally.safe).toBeGreaterThan(rally.medium);
-    expect(rally.medium).toBeGreaterThan(rally.aggressive);
-    expect(serve.safe).toBeGreaterThan(serve.medium);
-    expect(rally.aggressive).toBeGreaterThan(0);
-    expect(serve.medium).toBeGreaterThan(0);
-    expect(rally.safe).toBeLessThan(SIDELINE);
+  it.each([
+    ["rally", defaultTactics.rally.risk],
+    ["return", defaultTactics.return.risk],
+    ["first serve", defaultTactics.firstServe.risk],
+    ["second serve", defaultTactics.secondServe.risk],
+  ])("risk of the %s is a whole number from 0 to 100", (_name, risk) => {
+    expect(Number.isInteger(risk)).toBe(true);
+    expectBetween(risk, 0, 100);
+  });
+
+  it.each([
+    ["rally", targetChoice.lineMargin.rally, SIDELINE],
     // Both margins of the service box must leave room for a target.
-    expect(serve.safe).toBeLessThan(SIDELINE / 2);
+    ["serve", targetChoice.lineMargin.serve, SIDELINE / 2],
+  ])("more risk moves the target of the %s closer to the line", (_name, margin, max) => {
+    expect(margin.atRisk0).toBeLessThan(max);
+    expect(margin.atRisk0).toBeGreaterThan(margin.atRisk50);
+    // At risk 100 the target lies on the line, so there must be some distance left to lose.
+    expect(margin.atRisk50).toBeGreaterThan(0);
   });
 
   it.each([...Object.entries(ballSpeed.rally), ...Object.entries(ballSpeed.serve)])(

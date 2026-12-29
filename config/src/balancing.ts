@@ -16,7 +16,6 @@ export const BALANCING: Balancing = {
   },
   skill: { sideWeight: 0.5, backhandTypeBonus: 5 },
   tallPlayer: { fromHeightCm: 190, runningSpeedLossPerCm: 0.004, serveSkillBonusPerCm: 0.5 },
-  riskValue: { safe: 10, medium: 50, aggressive: 90 },
   ballSpeed: {
     rally: {
       power: { atLowest: 30, atHighest: 38 },
@@ -76,8 +75,8 @@ export const BALANCING: Balancing = {
   },
   targetChoice: {
     lineMargin: {
-      rally: { safe: 20, medium: 12, aggressive: 5 },
-      serve: { safe: 10, medium: 4 },
+      rally: { atRisk0: 22, atRisk50: 12 },
+      serve: { atRisk0: 11.5, atRisk50: 4 },
     },
     dropShotTacticalDepth: 25,
     safeTargetDepth: {
@@ -103,19 +102,19 @@ export const BALANCING: Balancing = {
     rally: {
       shotMix: { power: 20, topspin: 55, slice: 17, dropShot: 3, lob: 5 },
       targetSide: BALANCED_TARGET_SIDE,
-      risk: "medium",
+      risk: 50,
       netAttackPercentage: 5,
     },
     firstServe: {
       serveMix: { power: 50, kick: 25, slice: 25 },
       targetSide: BALANCED_TARGET_SIDE,
-      risk: "medium",
+      risk: 50,
     },
     secondServe: {
       serveMix: { power: 0, kick: 60, slice: 40 },
       targetSide: BALANCED_TARGET_SIDE,
-      risk: "safe",
+      risk: 10,
     },
-    return: { risk: "medium" },
+    return: { risk: 50 },
   },
 };

@@ -44,7 +44,7 @@ describe("chooseRallyShot", () => {
     tactics: {
       shotMix: { power: 20, topspin: 55, slice: 17, dropShot: 3, lob: 5 },
       targetSide: { forehand: 50, backhand: 50 },
-      risk: "medium",
+      risk: 50,
     },
   } as const;
   const choose = (rngStream: RngStream) => chooseRallyShot(SITUATION, rngStream, TEST_BALANCING);
@@ -81,15 +81,15 @@ describe("chooseRallyShot", () => {
     const tactics = {
       shotMix: { power: 0, topspin: 0, slice: 0, dropShot: 100, lob: 0 },
       targetSide: { forehand: 0, backhand: 100 },
-      risk: "aggressive",
+      risk: 100,
     } as const;
     const situation = { ...SITUATION, arrivalQuality: 100, tactics };
     const choice = chooseRallyShot(situation, START, TEST_BALANCING);
     expect(choice).toMatchObject({
       shotType: "dropShot",
       targetSide: "backhand",
-      lineMargin: 5,
-      targetPoint: { x: 36, y: 25 },
+      lineMargin: 0,
+      targetPoint: { x: 41, y: 25 },
     });
   });
 
@@ -172,7 +172,7 @@ describe("chooseServe", () => {
     tactics: {
       serveMix: { power: 50, kick: 30, slice: 20 },
       targetSide: { forehand: 25, backhand: 75 },
-      risk: "medium",
+      risk: 50,
     },
   } as const;
   const choose = (rngStream: RngStream) => chooseServe(SITUATION, rngStream, TEST_BALANCING);
@@ -220,7 +220,7 @@ describe("chooseServe", () => {
         tactics: {
           ...SITUATION.tactics,
           targetSide: { forehand: 100, backhand: 0 },
-          risk: "safe",
+          risk: 10,
         },
       },
       START,

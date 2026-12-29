@@ -5,7 +5,7 @@
  *
  * Units: decimeters, seconds, meters per second. Fields in centimeters say so in their name.
  * Probabilities and weights run from 0 to 1, mixes are whole percentages that add up to 100.
- * A frequency from the tactics is a single whole percentage.
+ * A frequency and a risk from the tactics are single whole percentages.
  */
 
 /** Shot type of the shot mix (Schlagmix): a player chooses it from his tactics. */
@@ -16,12 +16,6 @@ export type ShotType = ShotMixType | "volley" | "smash";
 
 /** Serve type (Aufschlagtyp). */
 export type ServeType = "power" | "kick" | "slice";
-
-/** Risk setting of the tactics. */
-export type Risk = "safe" | "medium" | "aggressive";
-
-/** Risk of a serve; the line margin of an aggressive serve is still open (issue #45). */
-export type ServeRisk = Exclude<Risk, "aggressive">;
 
 /** Results at the lowest and at the highest input; between them the result changes steadily. */
 export type Span = { readonly atLowest: number; readonly atHighest: number };
@@ -44,11 +38,17 @@ export type CourtPosition = {
  */
 export type TargetSideMix = { readonly forehand: number; readonly backhand: number };
 
+/**
+ * Risk of the tactics (Risiko): a whole number from 0 (safe) to 100 (aggressive). At 100 a
+ * player aims exactly at the lines (issue #215).
+ */
+export type Risk = number;
+
 /** Tactics for one of the two serves. */
 export type ServeTactics = {
   readonly serveMix: { readonly [T in ServeType]: number };
   readonly targetSide: TargetSideMix;
-  readonly risk: ServeRisk;
+  readonly risk: Risk;
 };
 
 /** Tactics settings (docs/design/04-taktik.md). */
@@ -64,6 +64,12 @@ export type Tactics = {
   readonly secondServe: ServeTactics;
   readonly return: { readonly risk: Risk };
 };
+
+/**
+ * Distance of the target from the lines at two risks; the engine interpolates. The distance
+ * at risk 100 is decided and therefore not part of the balancing (issue #215).
+ */
+export type LineMargins = { readonly atRisk0: number; readonly atRisk50: number };
 
 /** All balancing values of the point simulation. */
 export type Balancing = {
@@ -94,9 +100,6 @@ export type Balancing = {
     /** May raise the serve skill above 100 (issue #163). */
     readonly serveSkillBonusPerCm: number;
   };
-
-  /** Risk settings as numbers from 0 to 100. */
-  readonly riskValue: { readonly [R in Risk]: number };
 
   readonly ballSpeed: {
     readonly rally: { readonly [T in ShotType]: Span };
@@ -151,7 +154,7 @@ export type Balancing = {
     /** Probability of hitting the net from the worst to the best situation. */
     readonly probability: Span;
     readonly skillWeight: number;
-    /** Weight of the safety, which is 100 minus the risk value. */
+    /** Weight of the safety, which is 100 minus the risk. */
     readonly safetyWeight: number;
     readonly curve: Curve;
   };
@@ -182,10 +185,7 @@ export type Balancing = {
   };
 
   readonly targetChoice: {
-    readonly lineMargin: {
-      readonly rally: { readonly [R in Risk]: number };
-      readonly serve: { readonly [R in ServeRisk]: number };
-    };
+    readonly lineMargin: { readonly rally: LineMargins; readonly serve: LineMargins };
     /** Only the drop shot has its own depth; for the others the line margin decides. */
     readonly dropShotTacticalDepth: number;
     readonly safeTargetDepth: { readonly [T in ShotType]: number };
