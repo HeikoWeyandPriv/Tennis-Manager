@@ -5,6 +5,7 @@
 import { attributeNames, createEvenPlayer } from "@tennis-manager/config";
 import type { AttributeName, RankRange } from "@tennis-manager/config";
 import type { PlayerId, ShotType } from "@tennis-manager/engine";
+import { SHOT_TYPE_LABEL } from "@tennis-manager/match-text";
 import {
   ARCHETYPE_WIN_RATE,
   LEVELS,
@@ -26,7 +27,7 @@ import type { Archetype, Pairing, Pass } from "./pairings.ts";
 import type { PairingResult } from "./play.ts";
 import type { PlayerTally, Tally } from "./tally.ts";
 
-export type Area =
+export type FigureGroup =
   | "winRates"
   | "pointShares"
   | "serve"
@@ -49,7 +50,7 @@ const addShares = (a: Share, b: Share): Share => ({
 
 export type Figure = {
   readonly id: string;
-  readonly area: Area;
+  readonly group: FigureGroup;
   /** `null` for figures that do not belong to a pass of the ranks. */
   readonly pass: Pass | null;
   /** German, as it stands in the report. */
@@ -92,7 +93,7 @@ const ARCHETYPE_LABELS: { readonly [A in Archetype]: string } = {
   bigServer: "Aufschlagriese",
   artist: "Künstler",
 };
-const ATTRIBUTE_LABELS: { readonly [A in AttributeName]: string } = {
+export const ATTRIBUTE_LABELS: { readonly [A in AttributeName]: string } = {
   forehand: "Vorhand",
   backhand: "Rückhand",
   power: "Power",
@@ -111,16 +112,7 @@ const ATTRIBUTE_LABELS: { readonly [A in AttributeName]: string } = {
   confidence: "Selbstvertrauen",
   gameIntelligence: "Spielintelligenz",
 };
-const SHOT_TYPE_LABELS: { readonly [T in ShotType]: string } = {
-  power: "Power",
-  topspin: "Topspin",
-  slice: "Slice",
-  dropShot: "Stop",
-  lob: "Lob",
-  volley: "Volley",
-  smash: "Schmetterball",
-};
-const SHOT_TYPES = Object.keys(SHOT_TYPE_LABELS) as readonly ShotType[];
+const SHOT_TYPES = Object.keys(SHOT_TYPE_LABEL) as readonly ShotType[];
 
 const PLAYERS = ["playerA", "playerB"] as const satisfies readonly PlayerId[];
 
@@ -154,7 +146,7 @@ function rankFigures(pass: Pass): Figure[] {
     return [
       {
         id: `winRates.${pass}.${key}`,
-        area: "winRates",
+        group: "winRates",
         pass,
         label,
         unit: "percent",
@@ -163,7 +155,7 @@ function rankFigures(pass: Pass): Figure[] {
       },
       {
         id: `pointShares.${pass}.${key}`,
-        area: "pointShares",
+        group: "pointShares",
         pass,
         label,
         unit: "percent",
@@ -211,7 +203,7 @@ function serveFigures(pass: Pass): Figure[] {
   return RANK_RANGES.flatMap((range) =>
     SERVE_SHARES.map(({ key, label, share }): Figure => ({
       id: `serve.${pass}.${range}.${key}`,
-      area: "serve",
+      group: "serve",
       pass,
       label: `${RANK_LABELS[range]}: ${label}`,
       unit: "percent",
@@ -284,7 +276,7 @@ function levelFigures(pass: Pass): Figure[] {
   return LEVEL_IDS.flatMap((level) =>
     LEVEL_SHARES.map(({ key, label, unit, tolerance, share }): Figure => ({
       id: `levels.${pass}.${level}.${key}`,
-      area: "levels",
+      group: "levels",
       pass,
       label: `${LEVEL_LABELS[level]}: ${label}`,
       unit,
@@ -324,7 +316,7 @@ function rallyFigures(pass: Pass): Figure[] {
     share: (tally: Tally) => Share,
   ): Figure => ({
     id: `rallies.${pass}.${key}`,
-    area: "rallies",
+    group: "rallies",
     pass,
     label,
     unit: "percent",
@@ -334,7 +326,7 @@ function rallyFigures(pass: Pass): Figure[] {
   return [
     ...LEVEL_IDS.map((level): Figure => ({
       id: `rallies.${pass}.length.${level}`,
-      area: "rallies",
+      group: "rallies",
       pass,
       label: `Schläge im Schnitt (${LEVEL_LABELS[level]})`,
       unit: "number",
@@ -395,9 +387,9 @@ function shotTypeFigures(pass: Pass): Figure[] {
   return SHOT_TYPES.flatMap((shotType) =>
     (["winners", "errors"] as const).map((key): Figure => ({
       id: `shotTypes.${pass}.${shotType}.${key}`,
-      area: "shotTypes",
+      group: "shotTypes",
       pass,
-      label: `${SHOT_TYPE_LABELS[shotType]}: ${key === "winners" ? "Winner" : "Fehler"}`,
+      label: `${SHOT_TYPE_LABEL[shotType]}: ${key === "winners" ? "Winner" : "Fehler"}`,
       unit: "percent",
       benchmark: null,
       count: onLevel(pass, "atp", ({ shotTypes }) => ({
@@ -413,7 +405,7 @@ const ARCHETYPE_FIGURES = PAIRINGS.flatMap((own): Figure[] =>
     ? [
         {
           id: own.id,
-          area: "archetypes",
+          group: "archetypes",
           pass: null,
           label:
             `${ARCHETYPE_LABELS[own.archetypes.playerA]} gegen ` +
@@ -426,11 +418,16 @@ const ARCHETYPE_FIGURES = PAIRINGS.flatMap((own): Figure[] =>
     : [],
 );
 
+export const attributeFigureId = (
+  group: "attributeWins" | "attributePoints",
+  attribute: AttributeName,
+): string => `${group}.${attribute}`;
+
 const ATTRIBUTE_FIGURES = attributeNames(createEvenPlayer(ATTRIBUTE_BASE_STRENGTH)).flatMap(
   (attribute) =>
-    (["attributeWins", "attributePoints"] as const).map((area): Figure => ({
-      id: `${area}.${attribute}`,
-      area,
+    (["attributeWins", "attributePoints"] as const).map((group): Figure => ({
+      id: attributeFigureId(group, attribute),
+      group,
       pass: null,
       label: ATTRIBUTE_LABELS[attribute],
       unit: "percent",
@@ -439,7 +436,7 @@ const ATTRIBUTE_FIGURES = attributeNames(createEvenPlayer(ATTRIBUTE_BASE_STRENGT
         if (pairing.section !== "attributes" || pairing.attribute !== attribute) {
           return NOTHING;
         }
-        return area === "attributeWins" ? matchesWon(tally) : pointsWon(tally);
+        return group === "attributeWins" ? matchesWon(tally) : pointsWon(tally);
       },
     })),
 );
@@ -463,21 +460,24 @@ export type Measurement = { readonly value: number; readonly standardError: numb
 export type Measurements = { readonly [figureId: string]: Measurement };
 
 const PERCENT = 100;
-const isShareOfMatches = ({ area }: Figure): boolean =>
-  area === "winRates" || area === "archetypes" || area === "attributeWins";
+const isShareOfMatches = ({ group }: Figure): boolean =>
+  group === "winRates" || group === "archetypes" || group === "attributeWins";
 
 /**
- * Standard error of a win rate. The two added wins and losses (Agresti and Coull) keep it
- * above 0 if one player wins every match.
+ * Standard error of a share of independent cases, e.g. matches won. The two added cases on
+ * both sides (Agresti and Coull) keep it above 0 for shares of 0 and 100 percent.
  */
-function winRateError({ part, whole }: Share): number {
+function shareError({ part, whole }: Share): number {
   const total = whole + 4;
   const rate = (part + 2) / total;
   return Math.sqrt((rate * (1 - rate)) / total);
 }
 
-/** Standard error from the differences between the batches, which are independent. */
+/** Standard error from the differences between the batches; 0 if there are none. */
 function batchError(ratios: readonly number[]): number {
+  if (ratios.length < 2) {
+    return 0;
+  }
   const mean = ratios.reduce((sum, ratio) => sum + ratio, 0) / ratios.length;
   const squares = ratios.reduce((sum, ratio) => sum + (ratio - mean) ** 2, 0);
   return Math.sqrt(squares / (ratios.length - 1) / ratios.length);
@@ -497,12 +497,10 @@ function measure(figure: Figure, results: readonly PairingResult[]): Measurement
   const ratios = batches.filter(({ whole }) => whole > 0).map(({ part, whole }) => part / whole);
   const factor = figure.unit === "percent" ? PERCENT : 1;
   const value = total.part / total.whole;
-  let error: number;
-  if (isShareOfMatches(figure)) {
-    error = winRateError(total);
-  } else {
-    // A single batch says nothing about chance; then the value itself is the safe upper guess.
-    error = ratios.length > 1 ? batchError(ratios) : value;
+  let error = isShareOfMatches(figure) ? 0 : batchError(ratios);
+  if (error === 0) {
+    // Very few matches or a very rare event: the batches cannot show any influence of chance.
+    error = figure.unit === "percent" ? shareError(total) : value;
   }
   return { value: value * factor, standardError: error * factor };
 }
@@ -518,12 +516,15 @@ export function measureAll(results: readonly PairingResult[]): Measurements {
 
 export type Rating = "met" | "missed" | "warning";
 
+const DISTANCE_DIGITS = 6;
+
 /** Compares a value with its target; `null` without a target or tolerance. */
 export function rate(benchmark: Benchmark | null, value: number): Rating | null {
   if (benchmark === null || benchmark.tolerance === null) {
     return null;
   }
-  const distance = Math.abs(value - benchmark.target);
+  // Without the calculation error of the percentages, so that the limits themselves fit.
+  const distance = Number(Math.abs(value - benchmark.target).toFixed(DISTANCE_DIGITS));
   if (distance <= benchmark.tolerance.met) {
     return "met";
   }

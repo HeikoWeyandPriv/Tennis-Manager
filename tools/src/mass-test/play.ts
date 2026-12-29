@@ -3,7 +3,7 @@ import { STANDARD_SCORING_FORMAT, startMatch } from "@tennis-manager/engine";
 import type { Balancing } from "@tennis-manager/engine";
 import { PAIRINGS } from "./pairings.ts";
 import type { Pairing } from "./pairings.ts";
-import { randomSource } from "./random.ts";
+import { randomSource, SEED_RANGE } from "./random.ts";
 import { addTally, emptyTally, tallyMatch } from "./tally.ts";
 import type { Tally } from "./tally.ts";
 
@@ -22,11 +22,19 @@ export type PairingResult = {
 };
 
 const NUMBER_OF_BATCHES = 20;
-const SEED_RANGE = 2 ** 32;
 
-/** Every match of the whole mass test has its own seed, as long as they fit the range. */
-export function matchSeed(seed: number, pairingIndex: number, matches: number, match: number) {
-  return (seed + pairingIndex * matches + match) % SEED_RANGE;
+/**
+ * Every match of a run has its own seed. The start is drawn from the seed of the run: if it was
+ * the seed itself, runs with neighboring seeds would play almost the same matches.
+ */
+export function matchSeed(
+  seed: number,
+  pairingIndex: number,
+  matches: number,
+  match: number,
+): number {
+  const start = Math.floor(randomSource(seed)() * SEED_RANGE);
+  return (start + pairingIndex * matches + match) % SEED_RANGE;
 }
 
 export type PlayOptions = {

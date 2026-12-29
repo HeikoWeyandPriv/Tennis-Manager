@@ -2,7 +2,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { BALANCING } from "@tennis-manager/config";
+import { BALANCING, EFFECTIVE_ATTRIBUTES } from "@tennis-manager/config";
 import { main, parseArgs, runMassTest } from "./mass-test.ts";
 import type { MassTestOptions, Surroundings } from "./mass-test.ts";
 import { PAIRINGS } from "./mass-test/pairings.ts";
@@ -117,11 +117,24 @@ describe("runMassTest", () => {
       matchesPerPairing: 1,
       codeState: { commit: "abcdef0" },
       balancing: BALANCING,
-      players: { strengths: { "1-10": 78 }, templates: { artist: {} } },
+      players: {
+        strengths: { "1-10": 78 },
+        templates: { artist: {} },
+        effectiveAttributes: EFFECTIVE_ATTRIBUTES,
+        attributePairings: { baseStrength: 50, advantage: 15 },
+      },
     });
     // The same seed measures the same, another seed does not.
     expect(readData("2026-12-29-140200-versuch")["measurements"]).toEqual(data["measurements"]);
     expect(readData("2026-12-29-140300-versuch")["measurements"]).not.toEqual(data["measurements"]);
+  });
+
+  it("a section alone plays the same matches as within the whole run", () => {
+    const rowOf = (text: string): string | undefined =>
+      text.split("\n").find((line) => line.startsWith("| Lob |"));
+    const row = rowOf(run("--ohne-speichern"));
+    expect(row).toBeDefined();
+    expect(rowOf(run("--bereich", "attribute"))).toBe(row);
   });
 
   it("does not save a section or a run without saving", () => {

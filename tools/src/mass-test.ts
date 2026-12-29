@@ -2,20 +2,21 @@
 // the targets in docs/design/balancing.md (issue #205). It only runs when it is called, never
 // in `pnpm test` or the CI (ADR 0008).
 //   pnpm tool mass-test [--seed N] [--matches N] [--bereich <Name>] [--notiz "<Text>"] ...
-import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
 import {
   BALANCING,
+  EFFECTIVE_ATTRIBUTES,
   PLAYER_TEMPLATES,
   TEST_PLAYER_STRENGTHS,
   TEST_PLAYER_VARIATION,
 } from "@tennis-manager/config";
 import type { Balancing } from "@tennis-manager/engine";
 import { INVALID_SEED_TEXT, parseSeed } from "@tennis-manager/match-text";
+import { readCodeState } from "./mass-test/code-state.ts";
 import { measureAll } from "./mass-test/figures.ts";
 import { lastAdoptedRun, loadRun, saveRun } from "./mass-test/history.ts";
 import type { CodeState, Run } from "./mass-test/history.ts";
-import { PAIRINGS } from "./mass-test/pairings.ts";
+import { ATTRIBUTE_ADVANTAGE, ATTRIBUTE_BASE_STRENGTH, PAIRINGS } from "./mass-test/pairings.ts";
 import type { Pairing, Section } from "./mass-test/pairings.ts";
 import { playPairing } from "./mass-test/play.ts";
 import { formatOverview, formatReport } from "./mass-test/report.ts";
@@ -112,30 +113,6 @@ export function parseArgs(args: readonly string[]): MassTestOptions | string {
   };
 }
 
-function readCodeState(): CodeState {
-  const git = (...args: string[]): string =>
-    execFileSync("git", args, {
-      cwd: import.meta.dirname,
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "ignore"],
-    }).trim();
-  try {
-    const commit = git("rev-parse", "HEAD");
-    // Results of earlier runs do not change what is measured.
-    const changes = git(
-      "status",
-      "--porcelain",
-      "--",
-      ":/",
-      ":(top,exclude)tools/mass-test-results",
-    );
-    return { commit, hasUncommittedChanges: changes !== "" };
-  } catch {
-    // Without git, e.g. in an unpacked archive, the run is still useful; the report says so.
-    return null;
-  }
-}
-
 /** What a run takes from its surroundings; replaced in tests. */
 export type Surroundings = {
   readonly folder: string;
@@ -176,6 +153,11 @@ export function runMassTest(options: MassTestOptions, surroundings: Surroundings
       strengths: TEST_PLAYER_STRENGTHS,
       variation: TEST_PLAYER_VARIATION,
       templates: PLAYER_TEMPLATES,
+      effectiveAttributes: EFFECTIVE_ATTRIBUTES,
+      attributePairings: {
+        baseStrength: ATTRIBUTE_BASE_STRENGTH,
+        advantage: ATTRIBUTE_ADVANTAGE,
+      },
     },
   };
   if (!isSaved) {
@@ -198,7 +180,7 @@ export function main(args: string[]): void {
       allPairings: PAIRINGS,
       balancing: BALANCING,
       now: () => new Date(),
-      codeState: readCodeState,
+      codeState: () => readCodeState(import.meta.dirname),
       // Not on the standard output, so that the report can be redirected into a file.
       showProgress: (progress) => {
         console.error(progress);

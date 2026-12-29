@@ -68,7 +68,7 @@ describe("formatReport", () => {
     ]);
   });
 
-  it("counts the ratings per area, next to those before", () => {
+  it("counts the ratings per group, next to those before", () => {
     expect(lines).toContain(
       "| Siegquoten nach Rang, gleichmäßig | 1 (vorher 1) | 1 (vorher 0) | 1 (vorher 2) |",
     );
@@ -80,9 +80,11 @@ describe("formatReport", () => {
 
   it("names the largest outliers first, measured by their tolerance", () => {
     const start = lines.indexOf("### Größte Ausreißer");
-    expect(lines.slice(start + 2, start + 5)).toEqual([
-      "- Aufschlag nach Rang, gestreut – 1–10: 1. Aufschlag im Feld: 90,0 statt 63,0",
+    expect(lines.slice(start + 2, start + 6)).toEqual([
+      "- Aufschlag nach Rang, gemischt – 1–10: 1. Aufschlag im Feld: 90,0 statt 63,0",
       "- Siegquoten nach Rang, gleichmäßig – 51–100 gegen 101–200: 95,0 statt 59,0",
+      // Not only warnings, so that the list does not vanish with them.
+      "- Siegquoten nach Rang, gleichmäßig – 11–50 gegen 51–100: 70,0 statt 62,0",
       "",
     ]);
   });

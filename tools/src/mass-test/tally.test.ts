@@ -110,8 +110,11 @@ describe("serve", () => {
     countEvents(tally, { server: "playerA", score: { tiebreak: null } }, game("playerA"));
     countEvents(tally, { server: "playerA", score: { tiebreak: null } }, game("playerB"));
     countEvents(tally, { server: "playerA", score: { tiebreak } }, game("playerA"));
+    countEvents(tally, { server: "playerB", score: { tiebreak: null } }, game("playerB"));
+    countEvents(tally, { server: "playerB", score: { tiebreak: null } }, game("playerB"));
+    countEvents(tally, { server: "playerB", score: { tiebreak: null } }, game("playerA"));
     expect(tally.players.playerA).toMatchObject({ serviceGames: 2, serviceGamesHeld: 1 });
-    expect(tally.players.playerB).toMatchObject({ serviceGames: 0, serviceGamesHeld: 0 });
+    expect(tally.players.playerB).toMatchObject({ serviceGames: 3, serviceGamesHeld: 2 });
   });
 });
 
@@ -188,6 +191,12 @@ describe("rally", () => {
       point("playerA", "winner", 5),
     ];
     expect(count(events).netAttackPoints).toBe(expected);
+  });
+
+  it("a net attack of the receiver counts as well", () => {
+    // He plays in the upper half, where y is positive.
+    const attack = rally("playerB", "topspin", { runs: [119, 80] });
+    expect(count([serve(1), attack, point("playerB", "winner", 2)]).netAttackPoints).toBe(1);
   });
 });
 

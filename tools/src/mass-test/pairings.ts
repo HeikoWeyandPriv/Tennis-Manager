@@ -15,7 +15,6 @@ import type { Player, PlayerId } from "@tennis-manager/engine";
 
 /** Part of the mass test that can also run alone. */
 export type Section = "ranks" | "archetypes" | "attributes";
-export const SECTIONS = ["ranks", "archetypes", "attributes"] as const satisfies readonly Section[];
 
 /** Pass (Durchgang) of the ranks: all attributes equal, or with strengths and weaknesses. */
 export type Pass = "even" | "varied";

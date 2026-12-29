@@ -30,7 +30,7 @@ export type Run = {
   readonly measurements: Measurements;
   readonly brokenOff: readonly BrokenOffMatch[];
   readonly balancing: Balancing;
-  /** Strengths and variation of the test players, and the archetypes. */
+  /** All values that decide the players: test players, archetypes and attribute pairings. */
   readonly players: unknown;
 };
 

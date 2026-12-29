@@ -30,7 +30,7 @@ import {
   setResultText,
 } from "./score-text";
 
-const SHOT_TYPE_LABEL: { readonly [T in ShotType]: string } = {
+export const SHOT_TYPE_LABEL: { readonly [T in ShotType]: string } = {
   power: "Power",
   topspin: "Topspin",
   slice: "Slice",

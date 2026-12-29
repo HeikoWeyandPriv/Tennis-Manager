@@ -115,9 +115,17 @@ describe("createVariedPlayer", () => {
     const players = variedPlayers(50, 4000);
     const share = (matches: (innate: Player["innate"]) => boolean): number =>
       players.filter(({ innate }) => matches(innate)).length / players.length;
-    expect(share(({ handedness }) => handedness === "left")).toBeCloseTo(0.15, 1);
-    expect(share(({ backhandType }) => backhandType === "oneHanded")).toBeCloseTo(0.15, 1);
-    expect(share(({ height }) => height >= 180 && height <= 195)).toBeCloseTo(0.85, 1);
+    const expectShare = (matches: (innate: Player["innate"]) => boolean, expected: number) => {
+      // More than three times what chance explains for 4000 players.
+      expect(Math.abs(share(matches) - expected)).toBeLessThan(0.02);
+    };
+    expectShare(({ handedness }) => handedness === "left", 0.15);
+    expectShare(({ backhandType }) => backhandType === "oneHanded", 0.15);
+    expectShare(({ height }) => height < 180, 0.05);
+    expectShare(({ height }) => height > 195, 0.1);
+    // The usual heights are spread evenly, so both halves are equally common.
+    expectShare(({ height }) => height >= 180 && height <= 187, 0.425);
+    expectShare(({ height }) => height >= 188 && height <= 195, 0.425);
     const heights = players.map(({ innate }) => innate.height);
     expect(Math.min(...heights)).toBe(175);
     expect(Math.max(...heights)).toBe(205);

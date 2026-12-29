@@ -1,9 +1,17 @@
 /**
- * Report of the mass test in German Markdown: an overview first, then a table per area
+ * Report of the mass test in German Markdown: an overview first, then a table per group
  * (docs/design/balancing.md, "Massentest"). It must be readable without knowing the code.
  */
-import { FIGURES, isWithinChance, rate } from "./figures.ts";
-import type { Area, Benchmark, Figure, Measurement, Measurements, Rating } from "./figures.ts";
+import type { AttributeName } from "@tennis-manager/config";
+import { ATTRIBUTE_LABELS, attributeFigureId, FIGURES, isWithinChance, rate } from "./figures.ts";
+import type {
+  FigureGroup,
+  Benchmark,
+  Figure,
+  Measurement,
+  Measurements,
+  Rating,
+} from "./figures.ts";
 import type { RunKind, Run, SavedRun } from "./history.ts";
 import { ATTRIBUTE_ADVANTAGE, ATTRIBUTE_BASE_STRENGTH, PASSES } from "./pairings.ts";
 import type { Pass } from "./pairings.ts";
@@ -16,10 +24,10 @@ export type ReportedRun = Pick<
 
 const PASS_TITLES: { readonly [P in Pass]: string } = {
   even: "Durchgang 1: gleichmäßige Spieler",
-  varied: "Durchgang 2: Spieler mit Stärken und Schwächen",
+  varied: "Durchgang 2: Spieler mit gemischten Stärken und Schwächen",
 };
-const PASS_NAMES: { readonly [P in Pass]: string } = { even: "gleichmäßig", varied: "gestreut" };
-const AREA_TITLES: { readonly [A in Area]: string } = {
+const PASS_NAMES: { readonly [P in Pass]: string } = { even: "gleichmäßig", varied: "gemischt" };
+const GROUP_TITLES: { readonly [A in FigureGroup]: string } = {
   winRates: "Siegquoten nach Rang",
   pointShares: "Anteil gewonnener Punkte nach Rang",
   serve: "Aufschlag nach Rang",
@@ -30,7 +38,7 @@ const AREA_TITLES: { readonly [A in Area]: string } = {
   attributeWins: "Siege je Attribut",
   attributePoints: "Punkte je Attribut",
 };
-const AREA_NOTES: { readonly [A in Area]?: string } = {
+const GROUP_NOTES: { readonly [A in FigureGroup]?: string } = {
   winRates: "Anteil der Matches in Prozent, die der besser platzierte Spieler gewinnt.",
   pointShares:
     "Anteil der Punkte in Prozent, die der besser platzierte Spieler gewinnt. Er bewegt sich " +
@@ -43,14 +51,14 @@ const AREA_NOTES: { readonly [A in Area]?: string } = {
   shotTypes: "Anteil an allen Schlägen dieses Typs in Prozent, ATP-Ebene.",
   archetypes: "Anteil der Matches in Prozent, die der zuerst genannte Spieler gewinnt.",
 };
-const PASS_AREAS = [
+const PASS_GROUPS = [
   "winRates",
   "pointShares",
   "serve",
   "levels",
   "rallies",
   "shotTypes",
-] as const satisfies readonly Area[];
+] as const satisfies readonly FigureGroup[];
 
 const RATING_TEXTS: { readonly [R in Rating]: string } = {
   met: "getroffen",
@@ -62,7 +70,8 @@ const KIND_TEXTS: { readonly [K in RunKind]: string } = {
   trial: "Versuch",
   adopted: "übernommen",
 };
-const MAX_OUTLIERS = 10;
+/** Longest list of outliers or broken-off matches. */
+const MAX_LISTED = 10;
 const NO_VALUE = "–";
 
 const formatNumber = (value: number): string =>
@@ -106,44 +115,45 @@ function figureRow(
 
 const FIGURE_HEADER = ["Kennzahl", "Soll", "Ergebnis", "Bewertung", "Vergleich", "Änderung"];
 
-function areaSection(
-  area: Area,
+function groupSection(
+  group: FigureGroup,
   pass: Pass | null,
   heading: string,
   now: Measurements,
   before: Measurements | null,
 ): string[] {
-  const rows = FIGURES.filter((figure) => figure.area === area && figure.pass === pass)
+  const rows = FIGURES.filter((figure) => figure.group === group && figure.pass === pass)
     .map((figure) => figureRow(figure, now, before))
     .filter((row) => row !== null);
   if (rows.length === 0) {
     return [];
   }
-  const note = AREA_NOTES[area];
+  const note = GROUP_NOTES[group];
   return [
-    `${heading} ${AREA_TITLES[area]}`,
+    `${heading} ${GROUP_TITLES[group]}`,
     ...(note === undefined ? [] : [note]),
     table(FIGURE_HEADER, rows),
   ];
 }
 
+const ATTRIBUTES = Object.keys(ATTRIBUTE_LABELS) as readonly AttributeName[];
+
 /** Both figures of an attribute in one row, the strongest effect first. */
 function attributeSection(now: Measurements, before: Measurements | null): string[] {
-  const rows = FIGURES.filter(({ area }) => area === "attributePoints").flatMap((points) => {
-    const wins = FIGURES.find(
-      ({ area, label }) => area === "attributeWins" && label === points.label,
-    );
-    const pointShare = now[points.id];
-    const winRate = wins === undefined ? undefined : now[wins.id];
-    if (wins === undefined || pointShare === undefined || winRate === undefined) {
+  const rows = ATTRIBUTES.flatMap((attribute) => {
+    const pointsId = attributeFigureId("attributePoints", attribute);
+    const winsId = attributeFigureId("attributeWins", attribute);
+    const pointShare = now[pointsId];
+    const winRate = now[winsId];
+    if (pointShare === undefined || winRate === undefined) {
       return [];
     }
     const cells = [
-      points.label,
+      ATTRIBUTE_LABELS[attribute],
       formatNumber(pointShare.value),
-      formatChange(pointShare, before?.[points.id]),
+      formatChange(pointShare, before?.[pointsId]),
       formatNumber(winRate.value),
-      formatChange(winRate, before?.[wins.id]),
+      formatChange(winRate, before?.[winsId]),
     ];
     return [{ pointShare: pointShare.value, cells }];
   });
@@ -173,8 +183,8 @@ function ratedFigures(measurements: Measurements): RatedFigure[] {
   });
 }
 
-const areaName = ({ area, pass }: Figure): string =>
-  pass === null ? AREA_TITLES[area] : `${AREA_TITLES[area]}, ${PASS_NAMES[pass]}`;
+const groupName = ({ group, pass }: Figure): string =>
+  pass === null ? GROUP_TITLES[group] : `${GROUP_TITLES[group]}, ${PASS_NAMES[pass]}`;
 
 function overviewTable(now: Measurements, before: Measurements | null): string {
   const rated = ratedFigures(now);
@@ -186,13 +196,13 @@ function overviewTable(now: Measurements, before: Measurements | null): string {
         String(all.filter((entry) => entry.rating === rating).length);
       return before.length === 0 ? count(figures) : `${count(figures)} (vorher ${count(before)})`;
     });
-  const names = [...new Set(rated.map(({ figure }) => areaName(figure)))];
-  const inArea = (all: readonly RatedFigure[], name: string): RatedFigure[] =>
-    all.filter(({ figure }) => areaName(figure) === name);
+  const names = [...new Set(rated.map(({ figure }) => groupName(figure)))];
+  const inGroup = (all: readonly RatedFigure[], name: string): RatedFigure[] =>
+    all.filter(({ figure }) => groupName(figure) === name);
   return table(
-    ["Bereich", "getroffen", "daneben", "Warnung"],
+    ["Gruppe", "getroffen", "daneben", "Warnung"],
     [
-      ...names.map((name) => [name, ...counts(inArea(rated, name), inArea(ratedBefore, name))]),
+      ...names.map((name) => [name, ...counts(inGroup(rated, name), inGroup(ratedBefore, name))]),
       ["**Gesamt**", ...counts(rated, ratedBefore)],
     ],
   );
@@ -207,13 +217,13 @@ function outlierSize(benchmark: Benchmark | null, value: number): number {
 
 function outlierSection(now: Measurements): string[] {
   const outliers = ratedFigures(now)
-    .filter(({ rating }) => rating === "warning")
+    .filter(({ rating }) => rating !== "met")
     .map((entry) => ({ ...entry, size: outlierSize(entry.figure.benchmark, entry.value) }))
     .sort((a, b) => b.size - a.size)
-    .slice(0, MAX_OUTLIERS)
+    .slice(0, MAX_LISTED)
     .map(
       ({ figure, value }) =>
-        `- ${areaName(figure)} – ${figure.label}: ${formatNumber(value)} statt ` +
+        `- ${groupName(figure)} – ${figure.label}: ${formatNumber(value)} statt ` +
         formatNumber(figure.benchmark?.target ?? 0),
     );
   return outliers.length === 0 ? [] : ["### Größte Ausreißer", outliers.join("\n")];
@@ -244,7 +254,7 @@ function brokenOffSection({ brokenOff }: ReportedRun): string[] {
   if (brokenOff.length === 0) {
     return ["**Abgebrochene Matches:** keine"];
   }
-  const shown = brokenOff.slice(0, MAX_OUTLIERS);
+  const shown = brokenOff.slice(0, MAX_LISTED);
   const rest = brokenOff.length - shown.length;
   return [
     `**Abgebrochene Matches:** ${String(brokenOff.length)}. Sie zählen in keiner Kennzahl mit.`,
@@ -288,14 +298,14 @@ export function formatReport(run: ReportedRun, comparison: SavedRun | null): str
   const now = run.measurements;
   const before = comparison?.run.measurements ?? null;
   const passBlocks = PASSES.flatMap((pass) => {
-    const areas = PASS_AREAS.flatMap((area) => areaSection(area, pass, "###", now, before));
-    return areas.length === 0 ? [] : [`## ${PASS_TITLES[pass]}`, ...areas];
+    const groups = PASS_GROUPS.flatMap((group) => groupSection(group, pass, "###", now, before));
+    return groups.length === 0 ? [] : [`## ${PASS_TITLES[pass]}`, ...groups];
   });
   return joinBlocks([
     ...overviewBlocks(run, comparison),
     LEGEND,
     ...passBlocks,
-    ...areaSection("archetypes", null, "##", now, before),
+    ...groupSection("archetypes", null, "##", now, before),
     ...attributeSection(now, before),
   ]);
 }

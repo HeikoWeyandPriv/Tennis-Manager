@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { BALANCING } from "@tennis-manager/config";
 import { PAIRINGS } from "./pairings.ts";
+import type { Pairing } from "./pairings.ts";
 import { matchSeed, playPairing } from "./play.ts";
 
 const VARIED = PAIRINGS.find(({ id }) => id === "ranks.varied.201-300.301-500")!;
+const ONE_SHOT = { ...BALANCING, maxShotsPerPoint: 1 };
 const OPTIONS = { seed: 5, matches: 30, balancing: BALANCING };
 
 describe("playPairing", () => {
@@ -20,24 +22,25 @@ describe("playPairing", () => {
     expect(playPairing(VARIED, { ...OPTIONS, seed: 6 }).batches).not.toEqual(first.batches);
   });
 
-  it("goes on after a match the engine breaks off, and names its seed", () => {
-    // With so few shots allowed, some matches contain a longer point and others do not.
-    const options = {
-      seed: 5,
-      matches: 100,
-      balancing: { ...BALANCING, maxShotsPerPoint: 22 },
-    };
-    const { batches, brokenOff } = playPairing(VARIED, options);
-    const played = batches.reduce((sum, { matches }) => sum + matches, 0);
-    expect(played).toBeGreaterThan(0);
-    expect(brokenOff.length).toBeGreaterThan(0);
-    expect(played + brokenOff.length).toBe(100);
-    const seeds = brokenOff.map(({ seed }) => seed);
-    expect(new Set(seeds).size).toBe(seeds.length);
-    for (const { pairing, message } of brokenOff) {
-      expect(pairing).toBe(VARIED.id);
-      expect(message).toContain("22");
-    }
+  it("goes on after a match the engine breaks off, and counts nothing of it", () => {
+    // Every rally breaks off at once, whatever the balancing values are.
+    const { batches, brokenOff } = playPairing(VARIED, { ...OPTIONS, balancing: ONE_SHOT });
+    expect(brokenOff).toHaveLength(OPTIONS.matches);
+    expect(new Set(brokenOff.map(({ seed }) => seed)).size).toBe(OPTIONS.matches);
+    expect(brokenOff[0]).toMatchObject({ pairing: VARIED.id });
+    expect(brokenOff[0]?.message).toContain("shots");
+    expect(batches.every((batch) => batch.points === 0 && batch.matches === 0)).toBe(true);
+  });
+
+  it("plays different matches in every pairing and for every seed", () => {
+    // Broken-off matches name their seeds.
+    const seedsOf = (pairing: Pairing, seed: number): number[] =>
+      playPairing(pairing, { ...OPTIONS, seed, balancing: ONE_SHOT }).brokenOff.map(
+        (match) => match.seed,
+      );
+    const next = PAIRINGS[PAIRINGS.indexOf(VARIED) + 1]!;
+    const seeds = [...seedsOf(VARIED, 1), ...seedsOf(next, 1), ...seedsOf(VARIED, 2)];
+    expect(new Set(seeds).size).toBe(3 * OPTIONS.matches);
   });
 
   it("does not hide a mistake in the players", () => {
@@ -54,6 +57,10 @@ describe("matchSeed", () => {
       [0, 1, 2, 3].map((match) => matchSeed(4294967290, pairing, 4, match)),
     );
     expect(new Set(seeds).size).toBe(12);
+    // Whole runs with neighboring seeds must not overlap.
+    const run = (seed: number): number[] =>
+      Array.from({ length: 68000 }, (_, match) => matchSeed(seed, 0, 68000, match));
+    expect(new Set([...run(1), ...run(2), ...run(3)]).size).toBe(3 * 68000);
     expect(seeds.every((seed) => seed >= 0 && seed <= 4294967295)).toBe(true);
   });
 });

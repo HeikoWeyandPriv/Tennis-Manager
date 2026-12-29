@@ -2,8 +2,16 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { RankRange } from "@tennis-manager/config";
-import { TEST_PLAYER_STRENGTHS } from "@tennis-manager/config";
-import { LEVELS, RALLY, rankPairingKey, SERVE, TOLERANCES, WIN_RATES } from "./benchmarks.ts";
+import { TEST_PLAYER_STRENGTHS, TEST_PLAYER_VARIATION } from "@tennis-manager/config";
+import {
+  ARCHETYPE_WIN_RATE,
+  LEVELS,
+  RALLY,
+  rankPairingKey,
+  SERVE,
+  TOLERANCES,
+  WIN_RATES,
+} from "./benchmarks.ts";
 import { RANK_LABELS } from "./figures.ts";
 import { RANK_RANGES } from "./pairings.ts";
 
@@ -97,6 +105,33 @@ describe("targets agree with docs/design/balancing.md", () => {
       [RALLY.netAttackPoints],
       [RALLY.dropShotWinners],
       [serviceBox, middle, deep],
+    ]);
+  });
+
+  it("archetypes", () => {
+    const goal = tableBelow("### Designziele")[0]?.[1];
+    const { met, warning } = TOLERANCES.archetypeWinRate;
+    expect(numbersIn(goal)).toEqual([ARCHETYPE_WIN_RATE - met, ARCHETYPE_WIN_RATE + met]);
+    const line = DOCUMENT.split("\n").find((text) => text.startsWith("- **Archetypen:** 40"));
+    expect(numbersIn(line)).toEqual([40, 60, warning]);
+  });
+
+  it("variation of the test players", () => {
+    const cells = tableBelow("### Zwei Durchgänge").map(([, value]) => numbersIn(value));
+    const { maxDeviation, leftHandedShare, oneHandedBackhandShare, heights } =
+      TEST_PLAYER_VARIATION;
+    const { usual, short, tall } = heights;
+    const percent = (share: number): number => Math.round(share * 100);
+    expect(cells).toEqual([
+      [maxDeviation],
+      [
+        percent(1 - short.share - tall.share),
+        ...[usual.min, usual.max],
+        ...[percent(short.share), short.min, short.max],
+        ...[percent(tall.share), tall.min, tall.max],
+      ],
+      [percent(leftHandedShare)],
+      [percent(oneHandedBackhandShare)],
     ]);
   });
 

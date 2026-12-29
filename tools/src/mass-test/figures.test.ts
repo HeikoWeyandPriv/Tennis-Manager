@@ -27,13 +27,60 @@ const valueOf = (measurements: Measurements, id: string): number | undefined => 
 describe("FIGURES", () => {
   it("has unique ids and a target for every common pairing", () => {
     expect(new Set(FIGURES.map(({ id }) => id)).size).toBe(FIGURES.length);
-    const winRates = FIGURES.filter(({ area }) => area === "winRates");
+    const winRates = FIGURES.filter(({ group }) => group === "winRates");
     expect(winRates).toHaveLength(2 * 16);
     expect(winRates.every(({ benchmark }) => benchmark !== null)).toBe(true);
   });
 });
 
+describe("tolerances", () => {
+  // As described in docs/design/balancing.md, "Toleranzen".
+  it.each([
+    ["winRates.even.1-10.11-50", 5, 15],
+    ["archetypes.bigServer.artist", 10, 15],
+    ["serve.even.1-10.firstServesIn", 3, 9],
+    ["serve.varied.over1000.secondServePointsWon", 3, 9],
+    ["levels.even.atp.servePointsWon", 3, 9],
+    ["levels.even.itf.serviceGamesHeld", 3, 9],
+    ["levels.even.atp.aces", 1.5, 4.5],
+    ["levels.varied.challenger.doubleFaults", 1.5, 4.5],
+    ["rallies.even.length.atp", 0.5, 1.5],
+    ["rallies.even.shortPoints", 5, 15],
+    ["rallies.even.winnersWithAces", 5, 15],
+    ["rallies.even.forcedErrors", 5, 15],
+    ["rallies.even.unforcedErrors", 5, 15],
+    ["rallies.even.netAttackPoints", 5, 15],
+    ["rallies.even.dropShotWinners", 5, 15],
+    ["rallies.even.returnDepth.deep", 5, 15],
+  ])("%s: ±%d and ±%d", (id, met, warning) => {
+    const figure = FIGURES.find((candidate) => candidate.id === id);
+    expect(figure?.benchmark?.tolerance).toEqual({ met, warning });
+  });
+});
+
 describe("measureAll", () => {
+  it.each([
+    ["1-10", "atp"],
+    ["11-50", "atp"],
+    ["51-100", "atp"],
+    ["101-200", "challenger"],
+    ["201-300", "challenger"],
+    ["301-500", "itf"],
+    ["501-1000", "itf"],
+    ["over1000", "itf"],
+  ])("rank %s belongs to the level %s", (range, level) => {
+    const measurements = measureAll([
+      resultOf(`ranks.even.${range}.${range}`, (tally) => {
+        tally.matches = 1;
+        tally.points = 100;
+      }),
+    ]);
+    const levels = ["atp", "challenger", "itf"].filter(
+      (id) => valueOf(measurements, `levels.even.${id}.pointsPerMatch`) !== undefined,
+    );
+    expect(levels).toEqual([level]);
+  });
+
   it("win rate and share of points of the better player", () => {
     const measurements = measureAll([
       resultOf("ranks.even.1-10.11-50", (tally) => {
@@ -183,8 +230,18 @@ describe("measureAll", () => {
     const mixed = { ...low, batches: [low.batches[0]!, high.batches[0]!] };
     // Standard deviation 2.83 divided by the square root of 2.
     expect(measureAll([mixed])["attributePoints.lob"]!.standardError).toBeCloseTo(2);
-    expect(measureAll([low])["attributePoints.lob"]!.standardError).toBeCloseTo(0);
+    // Without any difference between the batches: that of 200 independent points.
+    expect(measureAll([low])["attributePoints.lob"]!.standardError).toBeCloseTo(3.5, 1);
   });
+});
+
+it("a rare event that never happened still has a standard error", () => {
+  const result = resultOf("ranks.even.1-10.1-10", (tally) => {
+    tally.shotTypes.dropShot.hit = 10;
+  });
+  const { value, standardError } = measureAll([result])["shotTypes.even.dropShot.errors"]!;
+  expect(value).toBe(0);
+  expect(standardError).toBeGreaterThan(1);
 });
 
 describe("rate", () => {
@@ -200,6 +257,12 @@ describe("rate", () => {
     [100, "warning"],
   ] as const)("%d is %s", (value, expected) => {
     expect(rate(benchmark, value)).toBe(expected);
+  });
+
+  it("is not misled by calculation errors at the limits", () => {
+    const { target, tolerance } = { target: 62, tolerance: { met: 5, warning: 15 } };
+    expect(rate({ target, tolerance }, (570 / 1000) * 100)).toBe("met");
+    expect(rate({ target: 71, tolerance }, (560 / 1000) * 100)).toBe("warning");
   });
 
   it("needs a target and a tolerance", () => {

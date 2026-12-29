@@ -147,7 +147,7 @@ Spieler A beginnt auf der unteren Platzhälfte, Spieler B auf der oberen. Koordi
 
 ## `mass-test` – Massentest
 
-Spielt viele Matches mit der echten Engine und den Balancing-Werten aus `config/` und vergleicht die Ergebnisse mit den Zielgrößen aus `docs/design/balancing.md`. Er läuft nur auf Aufruf, nie in `pnpm test` oder der CI.
+Spielt viele Matches mit der echten Engine und den Balancing-Werten aus `config/` und vergleicht die Ergebnisse mit den Zielgrößen aus `docs/design/balancing.md`. Er läuft nur auf Aufruf, nie in `pnpm test` oder der CI. **Claude startet ihn nur auf ausdrückliche Ansage des Projektinhabers im Gespräch.** Das gilt auch für `--uebernehmen`.
 
 ```
 pnpm tool mass-test
@@ -178,10 +178,11 @@ Ein voller Lauf spielt 68 Paarungen mit je 1000 Matches und dauert je nach Rechn
 
 ### Bericht lesen
 
-- **Übersicht:** wie viele Kennzahlen je Bereich getroffen, daneben oder eine Warnung sind, in Klammern der Vergleichsstand, darunter die größten Ausreißer.
+- **Übersicht:** wie viele Kennzahlen je Gruppe getroffen, daneben oder eine Warnung sind, in Klammern der Vergleichsstand, darunter die größten Ausreißer.
 - **Bewertung:** nach den Toleranzen in `docs/design/balancing.md`. Ein „–“ heißt, dass es keinen Sollwert oder keine Toleranz gibt. Der Vergleichsstand wird mit den heutigen Sollwerten neu bewertet.
-- **(Zufall):** Die Änderung ist so klein, dass sie auch ohne geänderte Werte vorkommt. Von 20 rein zufälligen Änderungen bleibt etwa eine ohne diesen Hinweis; eine einzelne kleine Änderung sagt deshalb wenig.
-- **Durchgang 1 und 2:** gleichmäßige Testspieler und solche mit Stärken und Schwächen.
+- **(Zufall):** Die Änderung ist so klein, dass sie auch bei zwei unabhängigen Läufen mit gleichen Werten vorkommt. Von 20 rein zufälligen Änderungen bleibt etwa eine ohne diesen Hinweis; eine einzelne kleine Änderung sagt deshalb wenig.
+- **Gleicher Seed:** Der Vergleichslauf hat normalerweise denselben Seed und damit dieselben Testspieler. Dann ist der Hinweis eher zu vorsichtig, vor allem beim Anteil gewonnener Punkte: Eine kleine echte Änderung kann „(Zufall)“ heißen. Zur Kontrolle beide Stände mit einem anderen `--seed` spielen; jeder Seed ergibt andere Matches.
+- **Durchgang 1 und 2:** gleichmäßige Testspieler und solche mit gemischten Stärken und Schwächen.
 - **Abgebrochene Matches:** Erreicht ein Ballwechsel die Obergrenze der Schläge, bricht die Engine das Match ab. Es zählt nicht mit, und der Bericht nennt Paarung, Seed und Meldung.
 
 Gleicher Seed, gleiche Zahl der Matches und gleiche Werte ergeben immer dieselben Ergebnisse. Ein Bereich allein spielt genau dieselben Matches wie im vollen Lauf.
