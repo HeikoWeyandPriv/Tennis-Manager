@@ -153,7 +153,7 @@ Spielt viele Matches mit der echten Engine und den Balancing-Werten aus `config/
 pnpm tool mass-test
 ```
 
-Ein voller Lauf spielt 68 Paarungen mit je 1000 Matches und dauert rund 15 Minuten. Danach steht die Übersicht in der Konsole, und der Lauf liegt mit zwei Dateien in `tools/mass-test-results/`:
+Ein voller Lauf spielt 68 Paarungen mit je 1000 Matches und dauert je nach Rechner 10 bis 15 Minuten. Danach steht die Übersicht in der Konsole, und der Lauf liegt mit zwei Dateien in `tools/mass-test-results/`:
 
 - **Bericht** (`.md`): zum Lesen, am bequemsten auf GitHub
 - **Daten** (`.json`): alle Ergebnisse mit Seed, Code-Stand und allen verwendeten Werten, für spätere Auswertungen
