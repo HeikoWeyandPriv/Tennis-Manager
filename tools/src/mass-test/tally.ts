@@ -4,6 +4,7 @@
  */
 import { COURT, step } from "@tennis-manager/engine";
 import type {
+  MatchEvent,
   MatchState,
   PlayerId,
   PointEnding,
@@ -154,12 +155,19 @@ function countRally(tally: Tally, rally: readonly ShotEvent[], ending: PointEndi
   tally.netAttackPoints += rally.some(isNetAttack) ? 1 : 0;
 }
 
-/** Plays the next point and counts it; returns the new state, or `null` after the match. */
-function playAndCountPoint(tally: Tally, state: MatchState): MatchState | null {
-  const { server } = state;
-  const { state: newState, events } = step(state, { kind: "playPoint" });
+/** What the counting needs to know of the state before the point. */
+export type BeforePoint = {
+  readonly server: PlayerId;
+  readonly score: Pick<MatchState["score"], "tiebreak">;
+};
+
+/** Counts the events of one point. */
+export function countEvents(
+  tally: Tally,
+  { server, score }: BeforePoint,
+  events: readonly MatchEvent[],
+): void {
   const shots = events.filter((event) => event.kind === "shot");
-  let isOver = false;
   for (const event of events) {
     if (event.kind === "point") {
       const { winningPlayer, pointEnding, shotCount } = event;
@@ -172,16 +180,14 @@ function playAndCountPoint(tally: Tally, state: MatchState): MatchState | null {
       const serves = shots.filter(({ shot }) => shot.kind === "serve");
       countServe(tally.players[server], serves, pointEnding, winningPlayer === server);
       countRally(tally, shots.slice(serves.length), pointEnding);
-    } else if (event.kind === "game" && state.score.tiebreak === null) {
+    } else if (event.kind === "game" && score.tiebreak === null) {
       tally.players[server].serviceGames += 1;
       tally.players[server].serviceGamesHeld += event.winningPlayer === server ? 1 : 0;
     } else if (event.kind === "match") {
       tally.matches += 1;
       tally.matchesWon += event.winningPlayer === "playerA" ? 1 : 0;
-      isOver = true;
     }
   }
-  return isOver ? null : newState;
 }
 
 /**
@@ -190,9 +196,11 @@ function playAndCountPoint(tally: Tally, state: MatchState): MatchState | null {
  */
 export function tallyMatch(initialState: MatchState): Tally {
   const tally = emptyTally();
-  let state: MatchState | null = initialState;
-  while (state !== null) {
-    state = playAndCountPoint(tally, state);
+  let state = initialState;
+  while (tally.matches === 0) {
+    const { state: newState, events } = step(state, { kind: "playPoint" });
+    countEvents(tally, state, events);
+    state = newState;
   }
   return tally;
 }
