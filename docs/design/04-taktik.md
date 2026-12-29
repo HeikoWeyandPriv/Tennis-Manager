@@ -8,7 +8,7 @@ Tendenzen werden vor dem Match eingestellt und können bei jedem Changeover ange
 
 Die Standardtaktik ist eine neutrale Voreinstellung aller Regler (Issue #104, Werte im [Balancing](balancing.md#standardtaktik)): ein realistischer Schlagmix und Aufschlagmix, ausgewogene Zielseite, Risiko 50 (beim 2. Aufschlag 10) und gelegentliche Netzangriffe (Issue #106).
 
-**Bis M6 gilt sie fest für alle Spieler.** Ausnahme ist der Massentest: Er setzt schon in M5 ein eigenes Risiko je Spieler, das von dessen Fähigkeit abhängt (Issue #43). In der [Entwickleransicht](07-entwickler-werkzeuge.md#entwickleransicht-in-m5) lassen sich ab M5 zusätzlich Risiko und Schlagmix je Spieler ändern (Issue #207). Sie steht in der Konfiguration und gehört noch nicht zu den Spielern in der Match-Konfiguration. Einstellbar werden die Regler ab M6; wie Tendenzen dort aussehen, klärt Issue #45.
+**Bis M6 gilt sie fest für alle Spieler.** Das gilt vorerst auch für die Testspieler im Massentest (Issue #205). Ein eigenes Risiko je Spieler wird mit Issue #219 möglich; wie es von der Fähigkeit abhängt, klärt Issue #220. In der [Entwickleransicht](07-entwickler-werkzeuge.md#entwickleransicht-in-m5) lassen sich ab M5 zusätzlich Risiko und Schlagmix je Spieler ändern (Issue #207). Sie steht in der Konfiguration und gehört noch nicht zu den Spielern in der Match-Konfiguration. Einstellbar werden die Regler ab M6; wie Tendenzen dort aussehen, klärt Issue #45.
 
 ## Übersicht
 

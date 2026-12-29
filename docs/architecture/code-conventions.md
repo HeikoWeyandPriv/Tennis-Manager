@@ -46,11 +46,15 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Ball aus der Luft       | `airShot`            |
 | Benannter Bereich       | `namedArea`          |
 | Belag                   | `surface`            |
+| Bereich (Massentest)    | `section`            |
+| Bewertung               | `rating`             |
 | Breakball               | `breakPoint`         |
 | Changeover              | `changeover`         |
 | Detailtiefe             | `detail`             |
 | Doppelfehler            | `doubleFault`        |
 | Drehbuch                | `scenario`           |
+| Durchgang               | `pass`               |
+| Ebene                   | `level`              |
 | Eignung                 | `suitability`        |
 | Eingabe                 | `input`              |
 | Einstand                | `deuce`              |
@@ -75,10 +79,13 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Gewinner                | `winningPlayer`      |
 | Gewinnsätze             | `setsToWin`          |
 | Händigkeit              | `handedness`         |
+| Kennzahl                | `figure`             |
+| Kennzahlgruppe          | `figureGroup`        |
 | Kick-Aufschlag          | `kickServe`          |
 | Kontaktpunkt            | `contactPoint`       |
 | Koordinate              | `coordinate`         |
 | Körpergröße             | `height`             |
+| Lauf (Massentest)       | `run`                |
 | Laufgeschwindigkeit     | `runningSpeed`       |
 | Laufweg                 | `movement`           |
 | Linienabstand           | `lineMargin`         |
@@ -86,11 +93,13 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Lob                     | `lob`                |
 | Machbarkeit             | `feasibility`        |
 | Markierung              | `marker`             |
+| Massentest              | `massTest`           |
 | Match-Konfiguration     | `matchConfig`        |
 | Match-Start             | `matchStart`         |
 | Match-Zustand           | `matchState`         |
 | Matchball               | `matchPoint`         |
 | Mentale Stärke          | `mentalStrength`     |
+| Mischung (Testspieler)  | `variation`          |
 | Momentum                | `momentum`           |
 | Münzwurf                | `coinToss`           |
 | Nächsten Punkt spielen  | `playPoint`          |
@@ -103,6 +112,7 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Offenes Feld            | `openCourt`          |
 | Optimale Entfernung     | `optimalDistance`    |
 | Optimaler Schlagort     | `optimalHitPoint`    |
+| Paarung                 | `pairing`            |
 | Pauseneinblendung       | `breakNotice`        |
 | Persönlicher Anspruch   | `personalShotDemand` |
 | Platzhälfte             | `courtHalf`          |
@@ -112,10 +122,12 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Protokollierter Punkt   | `loggedPoint`        |
 | Punkt (Spielstand)      | `point`              |
 | Punkt simulieren        | `simulatePoint`      |
+| Punktanteil             | `pointShare`         |
 | Punktende               | `pointEnding`        |
 | Punktfortschritt        | `pointProgress`      |
 | Punktsimulation         | `pointSimulation`    |
 | Rallye                  | `rally`              |
+| Rangbereich             | `rankRange`          |
 | Reaktionszeit           | `reactionTime`       |
 | Regeneration            | `regeneration`       |
 | Return                  | `return`             |
@@ -133,6 +145,7 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Schlagender Spieler     | `hittingPlayer`      |
 | Schlagmix               | `shotMix`            |
 | Schlagseite             | `shotSide`           |
+| Schlagtiefe             | `depth`              |
 | Schlagtyp               | `shotType`           |
 | Schlagtyp des Schlagmix | `shotMixType`        |
 | Schlagwahl              | `shotChoice`         |
@@ -144,9 +157,11 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Seed                    | `seed`               |
 | Selbstvertrauen         | `confidence`         |
 | Sicherheitsziel         | `safeTarget`         |
+| Siegquote               | `winRate`            |
 | Situationsfilter        | `situationFilter`    |
 | Slice                   | `slice`              |
 | Slice-Aufschlag         | `sliceServe`         |
+| Sollwert                | `target`             |
 | Spielball               | `gamePoint`          |
 | Spieler                 | `player`             |
 | Spielerposition         | `playerPosition`     |
@@ -154,6 +169,7 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Spielintelligenz        | `gameIntelligence`   |
 | Spielstand              | `score`              |
 | Spielzustand (ADR 0003) | `gameState`          |
+| Stärke (Testspieler)    | `strength`           |
 | Startbild               | `startScreen`        |
 | Stop                    | `dropShot`           |
 | Streuung                | `scatter`            |
@@ -161,13 +177,17 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Teilstrom               | `rngStream`          |
 | Standardtaktik          | `defaultTactics`     |
 | Tendenz                 | `tendency`           |
+| Testspieler             | `testPlayer`         |
 | Textprotokoll           | `matchLog`           |
 | Tiebreak                | `tiebreak`           |
 | Tiebreak-Punkte         | `tiebreakPoints`     |
+| Toleranz                | `tolerance`          |
 | Topspin                 | `topspin`            |
 | Übergabe                | `handover`           |
+| Übernommener Lauf       | `adopted`            |
 | Unerzwungener Fehler    | `unforcedError`      |
 | Verbleibende Abweichung | `remainingDeviation` |
+| Versuch                 | `trial`              |
 | Vorhand                 | `forehand`           |
 | Volley                  | `volley`             |
 | Volleypunkt             | `volleyPoint`        |
@@ -177,6 +197,7 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Winner                  | `winner`             |
 | Zählformat              | `scoringFormat`      |
 | Zeitreserve             | `timeReserve`        |
+| Zielgröße               | `benchmark`          |
 | Zielposition            | `targetPosition`     |
 | Zielpunkt               | `targetPoint`        |
 | Zielseite               | `targetSide`         |
@@ -220,7 +241,7 @@ packages/app/src/
 packages/app/e2e/   Browsertests gegen den Build (ADR 0008)
 packages/match-text/src/
                     deutsche Texte zum Match für app und tools (ADR 0020)
-config/src/         Balancing-Werte und Spielervorlagen (ADR 0013)
+config/src/         Balancing-Werte, Spielervorlagen und Testspieler (ADR 0013)
 tools/src/          ein Skript je Datei, exportiert main(args) (siehe overview.md)
 ```
 
@@ -272,7 +293,7 @@ Pflichtregeln zu Branches, Pull Requests und Issues stehen in `CLAUDE.md` (Regel
 | **Commit-Nachricht, Sprache:** Deutsch (wie Issues und Pull Requests).                                                                                                                                                                                                                                                                                                                                                                                                                                 | manuell                |
 | **Commit-Nachricht, Format:** Gemergt wird nur per „Squash and merge“ (ADR 0018), mit dem PR-Titel als Commit-Nachricht. Deshalb gilt das Format für den **PR-Titel**: `<typ>: <Kurzbeschreibung> (#<Issue>)` mit `<typ>` aus `feat`, `fix`, `docs`, `test`, `refactor`, `chore`, höchstens 72 Zeichen, ohne Punkt am Ende. GitHub hängt beim Squash „(#<PR>)“ an, z. B. `chore: Label-Automatik entfernen (#122) (#128)`; die doppelte Nummer ist gewollt. Zwischen-Commits auf dem Branch sind frei. | manuell                |
 | **Umfang eines Pull Requests:** Ein Pull Request enthält eine logische Änderung, die für sich baut und deren Tests grün sind, weil er als ein Commit auf `main` landet. Reine Formatierung oder Umbenennungen größeren Umfangs kommen in einen eigenen Pull Request.                                                                                                                                                                                                                                   | manuell                |
-| **Keine Geheimnisse und keine erzeugten Dateien** (`dist/`, `coverage/`, `node_modules/`) im Repository.                                                                                                                                                                                                                                                                                                                                                                                               | manuell (`.gitignore`) |
+| **Keine Geheimnisse und keine erzeugten Dateien** (`dist/`, `coverage/`, `node_modules/`) im Repository. Ausnahme: die Historie des Massentests in `tools/mass-test-results/` (Issue #205).                                                                                                                                                                                                                                                                                                            | manuell (`.gitignore`) |
 
 ## 6. Netzwerk und Abhängigkeiten
 

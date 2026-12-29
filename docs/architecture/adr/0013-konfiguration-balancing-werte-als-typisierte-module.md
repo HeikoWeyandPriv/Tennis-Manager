@@ -27,6 +27,7 @@ Dieser ADR betrifft nur das **Format und das Laden der Balancing-Werte** (M1). D
 - Eine spätere Ablage in einer Datenbank ist nicht Teil dieser Entscheidung. Da die Engine die Konfiguration als Daten erhält, lässt sich die Quelle später tauschen; dafür wäre eine eigene Entscheidung nötig.
 - **Typ aus der Engine (Ergänzung aus #163):** Der Typ der Balancing-Werte steht in der Engine, weil sie damit rechnet. `config/` importiert ihn und den Spielertyp aus der öffentlichen Schnittstelle, **nur als Typ** (per ESLint geprüft). So meldet der Compiler einen fehlenden Wert direkt in `config/`. Die Engine importiert weiterhin nichts aus dem Workspace (ADR 0003, ADR 0004).
 - **Umfang (Ergänzung aus #163):** In `config/` stehen nur die Balancing-Werte, die die Engine schon braucht, und die Spielervorlagen. Fest entschiedene Maße und Grenzen, z. B. Platzlinien, sind keine Balancing-Werte und stehen als benannte Konstanten in der Engine (Code-Konventionen §4).
+- **Testspieler (Ergänzung aus #205):** Auch die Testspieler nach Weltranglistenplatz stehen in `config/`: ihre Stärken, die Werte ihrer Mischung und die Funktionen, die daraus Spieler erzeugen. Massentest und Entwickleransicht (Issue #219) brauchen beide dieselben Spieler. Den Zufall gibt der Aufrufer vor; `config/` zieht selbst keine Zufallszahlen.
 
 ## Begründung
 

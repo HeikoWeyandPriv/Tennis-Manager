@@ -7,6 +7,7 @@ export {
   markerLines,
   matchLogHeader,
   pointLines,
+  SHOT_TYPE_LABEL,
   type LoggedPoint,
   type MatchLogDetail,
   type PointLogOptions,
