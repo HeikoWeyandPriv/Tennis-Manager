@@ -145,6 +145,47 @@ Punkt 185 | Vorteil B | Aufschlag B, Vorteilseite | Wichtigkeit 5 (Matchball) | 
 
 Spieler A beginnt auf der unteren Platzhälfte, Spieler B auf der oberen. Koordinaten sind absolut zum Platz, die Bereiche sind aus Sicht des Schlagenden benannt (`docs/design/02-punktsimulation.md`, „Koordinatensystem“ und „Zwischenwerte“). Gleiche Optionen und gleiche Balancing-Werte ergeben immer dieselbe Ausgabe. Ungültige Attributwerte lehnt die Engine mit einer englischen Meldung ab.
 
+## `mass-test` – Massentest
+
+Spielt viele Matches mit der echten Engine und den Balancing-Werten aus `config/` und vergleicht die Ergebnisse mit den Zielgrößen aus `docs/design/balancing.md`. Er läuft nur auf Aufruf, nie in `pnpm test` oder der CI.
+
+```
+pnpm tool mass-test
+```
+
+Ein voller Lauf spielt 68 Paarungen mit je 1000 Matches und dauert rund 15 Minuten. Danach steht die Übersicht in der Konsole, und der Lauf liegt mit zwei Dateien in `tools/mass-test-results/`:
+
+- **Bericht** (`.md`): zum Lesen, am bequemsten auf GitHub
+- **Daten** (`.json`): alle Ergebnisse mit Seed, Code-Stand und allen verwendeten Werten, für spätere Auswertungen
+
+| Option                | Bedeutung                                                                                         | Standard                  |
+| --------------------- | ------------------------------------------------------------------------------------------------- | ------------------------- |
+| `--seed <Zahl>`       | Seed des Laufs, ganze Dezimalzahl von 0 bis 4294967295                                            | 1                         |
+| `--matches <Zahl>`    | Matches je Paarung; weniger geht schneller, schwankt aber stärker                                 | 1000                      |
+| `--bereich <Name>`    | nur ein Teil: `raenge`, `archetypen` oder `attribute`; zeigt den ganzen Bericht und speichert nie | alles                     |
+| `--notiz "<Text>"`    | was an diesem Lauf anders ist; steht im Bericht                                                   | –                         |
+| `--vergleich <Datei>` | Name eines gespeicherten Laufs, mit dem verglichen wird                                           | letzter übernommener Lauf |
+| `--uebernehmen`       | speichert den Lauf als übernommen; nicht zusammen mit `--bereich` oder `--ohne-speichern`         | Versuch                   |
+| `--ohne-speichern`    | zeigt den ganzen Bericht, ohne ihn zu speichern                                                   | aus                       |
+
+### Arbeiten mit dem Massentest
+
+1. Werte in `config/` ändern und den betroffenen Bereich allein ausprobieren: `pnpm tool mass-test --bereich archetypen`
+2. Passt die Richtung, einen vollen Lauf speichern: `pnpm tool mass-test --notiz "Laufgeschwindigkeit +10 %"`
+3. Am Ende eines Balancing-Pull-Requests den Stand übernehmen: `pnpm tool mass-test --uebernehmen --notiz "…"`
+
+**Versuch oder übernommen:** Jeder volle Lauf bleibt in der Historie. Verglichen wird aber immer mit dem letzten **übernommenen** Lauf, damit Versuche den Vergleich nicht verfälschen.
+
+### Bericht lesen
+
+- **Übersicht:** wie viele Kennzahlen je Bereich getroffen, daneben oder eine Warnung sind, in Klammern der Vergleichsstand, darunter die größten Ausreißer.
+- **Bewertung:** nach den Toleranzen in `docs/design/balancing.md`. Ein „–“ heißt, dass es keinen Sollwert oder keine Toleranz gibt. Der Vergleichsstand wird mit den heutigen Sollwerten neu bewertet.
+- **(Zufall):** Die Änderung ist so klein, dass sie auch ohne geänderte Werte vorkommt. Von 20 rein zufälligen Änderungen bleibt etwa eine ohne diesen Hinweis; eine einzelne kleine Änderung sagt deshalb wenig.
+- **Durchgang 1 und 2:** gleichmäßige Testspieler und solche mit Stärken und Schwächen.
+- **Abgebrochene Matches:** Erreicht ein Ballwechsel die Obergrenze der Schläge, bricht die Engine das Match ab. Es zählt nicht mit, und der Bericht nennt Paarung, Seed und Meldung.
+
+Gleicher Seed, gleiche Zahl der Matches und gleiche Werte ergeben immer dieselben Ergebnisse. Ein Bereich allein spielt genau dieselben Matches wie im vollen Lauf.
+
 ## `example`
 
 `pnpm tool example [Name]` enthält keine Spiellogik und belegt nur die Ausführung.

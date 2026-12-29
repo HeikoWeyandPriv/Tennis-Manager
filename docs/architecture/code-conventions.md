@@ -46,11 +46,14 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Ball aus der Luft       | `airShot`            |
 | Benannter Bereich       | `namedArea`          |
 | Belag                   | `surface`            |
+| Bewertung               | `rating`             |
 | Breakball               | `breakPoint`         |
 | Changeover              | `changeover`         |
 | Detailtiefe             | `detail`             |
 | Doppelfehler            | `doubleFault`        |
 | Drehbuch                | `scenario`           |
+| Durchgang               | `pass`               |
+| Ebene                   | `level`              |
 | Eignung                 | `suitability`        |
 | Eingabe                 | `input`              |
 | Einstand                | `deuce`              |
@@ -75,10 +78,12 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Gewinner                | `winningPlayer`      |
 | Gewinnsätze             | `setsToWin`          |
 | Händigkeit              | `handedness`         |
+| Kennzahl                | `figure`             |
 | Kick-Aufschlag          | `kickServe`          |
 | Kontaktpunkt            | `contactPoint`       |
 | Koordinate              | `coordinate`         |
 | Körpergröße             | `height`             |
+| Lauf (Massentest)       | `run`                |
 | Laufgeschwindigkeit     | `runningSpeed`       |
 | Laufweg                 | `movement`           |
 | Linienabstand           | `lineMargin`         |
@@ -86,6 +91,7 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Lob                     | `lob`                |
 | Machbarkeit             | `feasibility`        |
 | Markierung              | `marker`             |
+| Massentest              | `massTest`           |
 | Match-Konfiguration     | `matchConfig`        |
 | Match-Start             | `matchStart`         |
 | Match-Zustand           | `matchState`         |
@@ -103,6 +109,7 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Offenes Feld            | `openCourt`          |
 | Optimale Entfernung     | `optimalDistance`    |
 | Optimaler Schlagort     | `optimalHitPoint`    |
+| Paarung                 | `pairing`            |
 | Pauseneinblendung       | `breakNotice`        |
 | Persönlicher Anspruch   | `personalShotDemand` |
 | Platzhälfte             | `courtHalf`          |
@@ -112,10 +119,12 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Protokollierter Punkt   | `loggedPoint`        |
 | Punkt (Spielstand)      | `point`              |
 | Punkt simulieren        | `simulatePoint`      |
+| Punktanteil             | `pointShare`         |
 | Punktende               | `pointEnding`        |
 | Punktfortschritt        | `pointProgress`      |
 | Punktsimulation         | `pointSimulation`    |
 | Rallye                  | `rally`              |
+| Rangbereich             | `rankRange`          |
 | Reaktionszeit           | `reactionTime`       |
 | Regeneration            | `regeneration`       |
 | Return                  | `return`             |
@@ -144,6 +153,7 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Seed                    | `seed`               |
 | Selbstvertrauen         | `confidence`         |
 | Sicherheitsziel         | `safeTarget`         |
+| Siegquote               | `winRate`            |
 | Situationsfilter        | `situationFilter`    |
 | Slice                   | `slice`              |
 | Slice-Aufschlag         | `sliceServe`         |
@@ -161,13 +171,16 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Teilstrom               | `rngStream`          |
 | Standardtaktik          | `defaultTactics`     |
 | Tendenz                 | `tendency`           |
+| Testspieler             | `testPlayer`         |
 | Textprotokoll           | `matchLog`           |
 | Tiebreak                | `tiebreak`           |
 | Tiebreak-Punkte         | `tiebreakPoints`     |
 | Topspin                 | `topspin`            |
 | Übergabe                | `handover`           |
+| Übernommener Lauf       | `adopted`            |
 | Unerzwungener Fehler    | `unforcedError`      |
 | Verbleibende Abweichung | `remainingDeviation` |
+| Versuch                 | `trial`              |
 | Vorhand                 | `forehand`           |
 | Volley                  | `volley`             |
 | Volleypunkt             | `volleyPoint`        |
@@ -177,6 +190,7 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Winner                  | `winner`             |
 | Zählformat              | `scoringFormat`      |
 | Zeitreserve             | `timeReserve`        |
+| Zielgröße               | `benchmark`          |
 | Zielposition            | `targetPosition`     |
 | Zielpunkt               | `targetPoint`        |
 | Zielseite               | `targetSide`         |

@@ -166,6 +166,13 @@ Die Richtwerte gelten vorerst und werden mit dem Auswerteskript bestätigt, soba
 | Punktenden, Schlagtiefe    | ±5 Prozentpunkte   | ±15 Prozentpunkte  |
 | Länge der Ballwechsel      | ±0,5 Schläge       | ±1,5 Schläge       |
 
+Welche Toleranz gilt (Issue #205):
+
+- **Punktenden, Schlagtiefe:** auch Punkte nach höchstens 4 Schlägen, Netzangriffe und Stopps, die direkt Winner sind
+- **Aufschlag- und Punktquoten:** auch gehaltene Aufschlagspiele
+- **Archetypen:** 40 bis 60 % sind getroffen, die Warnung kommt wie bei den Siegquoten ab ±15 Prozentpunkten
+- **Punkte je Match:** noch ohne Toleranz, der Bericht zeigt sie ohne Bewertung
+
 ### Siegquoten nach Rang
 
 Anteil der Matches, die der besser platzierte Spieler gewinnt (zwei Gewinnsätze, ohne Aufgaben):
@@ -244,6 +251,48 @@ Diese Werte folgen nicht aus den Daten, sondern sind Vorgaben des Designs:
 - Matches und Ränge (2015 bis Mitte 2026): Jeff Sackmann / Tennis Abstract, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), über eine [Archivkopie](https://github.com/Aneeshers/tennis-sackmann-archive). Aufschlagwerte der ITF-Ebene erst ab etwa 2025. Eigene Auswertung.
 - Ballwechsel: [Match Charting Project](https://github.com/JeffSackmann/tennis_MatchChartingProject), CC BY-NC-SA 4.0, eigene Auswertung. Freiwillige haben die Matches ausgewählt und erfasst.
 - Die Lizenz erlaubt nur nicht-kommerzielle Nutzung. Vor einem Verkauf des Spiels müssen passende Daten erworben werden.
+
+## Massentest
+
+Festgelegt in Issue #205. Aufruf und Aufbau des Berichts stehen in `tools/README.md`.
+
+### Testspieler nach Rang
+
+Die Stärken sind aus den echten [Siegquoten](#siegquoten-nach-rang) abgeleitet, mit Platz 200 bei 50 und Platz 1000 bei 25. Sie sind der **Maßstab** und bleiben während M5 fest; angepasst wird nur die Engine. Die Werte liegen in `config/src/test-players.ts`.
+
+| Rang      | Stärke |
+| --------- | ------ |
+| 1–10      | 78     |
+| 11–50     | 64     |
+| 51–100    | 58     |
+| 101–200   | 53     |
+| 201–300   | 47     |
+| 301–500   | 42     |
+| 501–1000  | 32     |
+| über 1000 | 18     |
+
+Alle spielen vorerst die [Standardtaktik](#standardtaktik), auch das Risiko ist für alle gleich. Wie das Risiko von der Fähigkeit abhängen soll, klärt Issue #220.
+
+### Zwei Durchgänge
+
+- **Gleichmäßig:** Alle Attribute haben den Wert des Rangs. Alle Spieler sind gleich gebaut: 185 cm, Rechtshänder, beidhändige Rückhand.
+- **Gestreut:** Für jedes Match entstehen aus dem Seed zwei neue Spieler mit Stärken und Schwächen. Der Durchschnitt ihrer wirksamen Attribute bleibt der Wert des Rangs. Ausdauer, Regeneration und die mentalen Attribute wirken noch nicht und sind deshalb nicht gestreut (Issue #221).
+
+| Parameter der Streuung            | Platzhalter                                        | Anmerkung                                         |
+| --------------------------------- | -------------------------------------------------- | ------------------------------------------------- |
+| Größte Abweichung eines Attributs | 15                                                 | vom Wert des Rangs                                |
+| Körpergröße                       | 85 % 180–195 cm · 5 % 175–179 cm · 10 % 196–205 cm | grob wie bei Profis; geschätzt, nicht ausgewertet |
+| Linkshänder                       | 15 %                                               | geschätzt                                         |
+| Einhändige Rückhand               | 15 %                                               | geschätzt                                         |
+
+### Was gemessen wird
+
+- **Nach Rang:** die 16 Paarungen aus [Siegquoten nach Rang](#siegquoten-nach-rang) und 8 innerhalb desselben Rangbereichs, in beiden Durchgängen. Zu den 16 Paarungen steht auch der **Anteil gewonnener Punkte** im Bericht. Er zeigt Fortschritt auch dann, wenn die Siegquote noch nahe 100 % liegt. Sein Richtwert folgt mit Issue #204.
+- **Ebenen:** ATP bis Rang 100, Challenger 101 bis 300, ITF ab 301. Es zählen nur Paarungen, bei denen beide Spieler zur Ebene gehören.
+- **Ballwechsel:** Länge je Ebene, alles andere für die ATP-Ebene, weil die echten Daten fast nur von dort stammen. Ein Doppelfehler zählt als 1 Schlag, wie in den Daten. Als Netzangriff zählt ein Lauf nach vorn, der vor der Grundlinie endet.
+- **Archetypen:** die 3 Paarungen untereinander.
+- **Attribute:** je Attribut ein Spieler mit 15 Punkten mehr gegen einen sonst gleichen der Stärke 50. Vorerst ohne Richtwert.
+- **Zufall:** Bei 1000 Matches je Paarung schwankt eine Siegquote um bis zu ±3 Prozentpunkte. Änderungen im Rahmen des Zufalls sind im Bericht gekennzeichnet.
 
 ## Standardtaktik
 

@@ -40,7 +40,7 @@ Festgelegt in Issue #207. Beim Balancing lassen sich Werte direkt beim Zusehen a
 - **Gruppen:** Spieler A, Spieler B und Balancing-Werte, einzeln aufklappbar.
 - **Zeitpunkt:** Änderungen sind zwischen zwei Ballwechseln möglich und wirken ab dem nächsten.
 - **Je Spieler:** alle Attribute, dazu aus der Taktik **Risiko und Schlagmix**. Die übrigen Regler folgen in M6.
-- **Spielertypen:** Je Spieler lässt sich auch mitten im Match ein vorgefertigter Spielertyp wählen: die drei Archetypen, der neutrale Testspieler und die Testspieler nach Weltranglistenplatz aus dem Massentest.
+- **Spielertypen:** Je Spieler lässt sich auch mitten im Match ein vorgefertigter Spielertyp wählen: die drei Archetypen, der neutrale Testspieler und die [Testspieler nach Weltranglistenplatz](balancing.md#testspieler-nach-rang) aus dem Massentest.
 - **Balancing-Werte:** zunächst Tempo der Schläge, Streuung, Linienabstand, Laufgeschwindigkeit und Reaktionszeit.
 - **Letzten Ballwechsel wiederholen:** mit den geänderten Werten und demselben Zufall. Der wiederholte Ballwechsel **ersetzt den ursprünglichen**, das Match läuft mit seinem Ergebnis weiter.
 - **Zurücksetzen:** Ein Knopf stellt alle Werte vom Match-Start wieder her.
