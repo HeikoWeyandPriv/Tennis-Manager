@@ -16,7 +16,7 @@ import { measureAll } from "./mass-test/figures.ts";
 import { lastAdoptedRun, loadRun, saveRun } from "./mass-test/history.ts";
 import type { CodeState, Run } from "./mass-test/history.ts";
 import { PAIRINGS } from "./mass-test/pairings.ts";
-import type { Section } from "./mass-test/pairings.ts";
+import type { Pairing, Section } from "./mass-test/pairings.ts";
 import { playPairing } from "./mass-test/play.ts";
 import { formatOverview, formatReport } from "./mass-test/report.ts";
 
@@ -139,6 +139,7 @@ function readCodeState(): CodeState {
 /** What a run takes from its surroundings; replaced in tests. */
 export type Surroundings = {
   readonly folder: string;
+  readonly allPairings: readonly Pairing[];
   readonly balancing: Balancing;
   readonly now: () => Date;
   readonly codeState: () => CodeState;
@@ -148,11 +149,14 @@ export type Surroundings = {
 /** Plays the mass test, saves it if wanted and returns the text for the console. */
 export function runMassTest(options: MassTestOptions, surroundings: Surroundings): string {
   const { seed, matches, section, note, isAdopted, isSaved } = options;
-  const { folder, balancing, now, codeState, showProgress } = surroundings;
+  const { folder, allPairings, balancing, showProgress } = surroundings;
   // Before the matches: a wrong name should not show only after minutes.
   const comparison =
     options.comparison === null ? lastAdoptedRun(folder) : loadRun(folder, options.comparison);
-  const pairings = PAIRINGS.filter((pairing) => section === null || pairing.section === section);
+  // Also before: files changed during the run have no influence on it.
+  const date = surroundings.now().toISOString();
+  const codeState = surroundings.codeState();
+  const pairings = allPairings.filter((pairing) => section === null || pairing.section === section);
   const results = pairings.map((pairing, index) => {
     showProgress(`Paarung ${String(index + 1)} von ${String(pairings.length)}: ${pairing.id}`);
     return playPairing(pairing, { seed, matches, balancing });
@@ -160,8 +164,8 @@ export function runMassTest(options: MassTestOptions, surroundings: Surroundings
   const run: Run = {
     formatVersion: 1,
     kind: isAdopted ? "adopted" : "trial",
-    date: now().toISOString(),
-    codeState: codeState(),
+    date,
+    codeState,
     seed,
     matchesPerPairing: matches,
     note,
@@ -191,6 +195,7 @@ export function main(args: string[]): void {
   try {
     const text = runMassTest(options, {
       folder: RESULTS_FOLDER,
+      allPairings: PAIRINGS,
       balancing: BALANCING,
       now: () => new Date(),
       codeState: readCodeState,

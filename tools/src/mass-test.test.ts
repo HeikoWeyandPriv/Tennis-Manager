@@ -5,6 +5,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BALANCING } from "@tennis-manager/config";
 import { main, parseArgs, runMassTest } from "./mass-test.ts";
 import type { MassTestOptions, Surroundings } from "./mass-test.ts";
+import { PAIRINGS } from "./mass-test/pairings.ts";
+
+// One of every section is enough here and much faster than all of them.
+const SOME_PAIRINGS = PAIRINGS.filter(({ id }) =>
+  ["ranks.varied.1-10.11-50", "archetypes.counterpuncher.artist", "attributes.lob"].includes(id),
+);
 
 function optionsFor(...args: string[]): MassTestOptions {
   const options = parseArgs(args);
@@ -72,6 +78,7 @@ describe("runMassTest", () => {
     let minute = 0;
     surroundings = {
       folder,
+      allPairings: SOME_PAIRINGS,
       balancing: BALANCING,
       now: () => {
         minute += 1;
@@ -123,9 +130,23 @@ describe("runMassTest", () => {
     expect(existsSync(folder)).toBe(false);
   });
 
+  it("states time and code of the beginning, whatever changes during the run", () => {
+    const calls: string[] = [];
+    surroundings = {
+      ...surroundings,
+      codeState: () => {
+        calls.push("codeState");
+        return null;
+      },
+      showProgress: () => calls.push("match"),
+    };
+    run("--bereich", "archetypen");
+    expect(calls).toEqual(["codeState", "match"]);
+  });
+
   it("goes on if the engine breaks matches off", () => {
     surroundings = { ...surroundings, balancing: { ...BALANCING, maxShotsPerPoint: 1 } };
-    expect(run("--bereich", "archetypen")).toContain("**Abgebrochene Matches:** 3.");
+    expect(run("--bereich", "archetypen")).toContain("**Abgebrochene Matches:** 1.");
   });
 
   it("rejects an unknown comparison before the first match", () => {
