@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { logistic, smoothTransition, valueAtShare, valueAtShareWithMiddle } from "./curves";
+import { logistic, smoothTransition, valueAtShare } from "./curves";
 
 describe("valueAtShare", () => {
   it.each([
@@ -12,19 +12,6 @@ describe("valueAtShare", () => {
 
   it("falls if the highest input has the lower value", () => {
     expect(valueAtShare({ atLowest: 15, atHighest: 2 }, 0.5)).toBeCloseTo(8.5, 10);
-  });
-});
-
-describe("valueAtShareWithMiddle", () => {
-  it.each([
-    [0, 22],
-    [0.25, 17],
-    [0.5, 12],
-    [0.75, 6],
-    [1, 0],
-  ])("at a share of %s is %s", (share, expected) => {
-    const span = { atLowest: 22, atMiddle: 12, atHighest: 0 };
-    expect(valueAtShareWithMiddle(span, share)).toBeCloseTo(expected, 10);
   });
 });
 

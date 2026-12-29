@@ -20,9 +20,6 @@ export type ServeType = "power" | "kick" | "slice";
 /** Results at the lowest and at the highest input; between them the result changes steadily. */
 export type Span = { readonly atLowest: number; readonly atHighest: number };
 
-/** Like `Span`, with a given result at the middle input as well; linear in between. */
-export type SpanWithMiddle = Span & { readonly atMiddle: number };
-
 /** Logistic curve: input with the middle result, and how gradual the change around it is. */
 export type Curve = { readonly center: number; readonly width: number };
 
@@ -41,12 +38,17 @@ export type CourtPosition = {
  */
 export type TargetSideMix = { readonly forehand: number; readonly backhand: number };
 
+/**
+ * Risk of the tactics (Risiko): a whole number from 0 (safe) to 100 (aggressive). At 100 a
+ * player aims exactly at the lines (issue #215).
+ */
+export type Risk = number;
+
 /** Tactics for one of the two serves. */
 export type ServeTactics = {
   readonly serveMix: { readonly [T in ServeType]: number };
   readonly targetSide: TargetSideMix;
-  /** From 0 (safe) to 100 (aggressive: he aims exactly at the lines), issue #215. */
-  readonly risk: number;
+  readonly risk: Risk;
 };
 
 /** Tactics settings (docs/design/04-taktik.md). */
@@ -54,15 +56,20 @@ export type Tactics = {
   readonly rally: {
     readonly shotMix: { readonly [T in ShotMixType]: number };
     readonly targetSide: TargetSideMix;
-    /** As for the serve. */
-    readonly risk: number;
+    readonly risk: Risk;
     /** Frequency of net attacks; the arrival quality decides how much of it applies. */
     readonly netAttackPercentage: number;
   };
   readonly firstServe: ServeTactics;
   readonly secondServe: ServeTactics;
-  readonly return: { readonly risk: number };
+  readonly return: { readonly risk: Risk };
 };
+
+/**
+ * Distance of the target from the lines at two risks; the engine interpolates. The distance
+ * at risk 100 is decided and therefore not part of the balancing (issue #215).
+ */
+export type LineMargins = { readonly atRisk0: number; readonly atRisk50: number };
 
 /** All balancing values of the point simulation. */
 export type Balancing = {
@@ -178,8 +185,7 @@ export type Balancing = {
   };
 
   readonly targetChoice: {
-    /** Distance of the target from the lines, by risk. */
-    readonly lineMargin: { readonly rally: SpanWithMiddle; readonly serve: SpanWithMiddle };
+    readonly lineMargin: { readonly rally: LineMargins; readonly serve: LineMargins };
     /** Only the drop shot has its own depth; for the others the line margin decides. */
     readonly dropShotTacticalDepth: number;
     readonly safeTargetDepth: { readonly [T in ShotType]: number };

@@ -76,8 +76,8 @@ export const TEST_BALANCING: Balancing = {
   },
   targetChoice: {
     lineMargin: {
-      rally: { atLowest: 22, atMiddle: 12, atHighest: 0 },
-      serve: { atLowest: 11.5, atMiddle: 4, atHighest: 0 },
+      rally: { atRisk0: 22, atRisk50: 12 },
+      serve: { atRisk0: 11.5, atRisk50: 4 },
     },
     dropShotTacticalDepth: 25,
     safeTargetDepth: {

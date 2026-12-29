@@ -9,7 +9,7 @@ const { lineMargin, safeTargetDepth } = TEST_BALANCING.targetChoice;
 const BALANCING = {
   targetChoice: {
     ...TEST_BALANCING.targetChoice,
-    lineMargin: { ...lineMargin, rally: { ...lineMargin.rally, atMiddle: 11 } },
+    lineMargin: { ...lineMargin, rally: { ...lineMargin.rally, atRisk50: 11 } },
     safeTargetDepth: { ...safeTargetDepth, power: 90, slice: 92, lob: 93, volley: 94, smash: 95 },
   },
 };
@@ -92,6 +92,7 @@ describe("rallyTarget", () => {
 
   it.each([
     [0, 22, 19, 97],
+    [25, 16.5, 25, 103],
     [50, 11, 30, 108],
     [75, 5.5, 36, 114],
     // Exactly at both lines (issue #215).

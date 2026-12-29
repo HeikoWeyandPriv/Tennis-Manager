@@ -3,7 +3,7 @@
  * See docs/design/02-punktsimulation.md ("Ausführung", "Rechenmodell"). Rally shots and
  * serves use the same model. Energy follows with issue #105.
  */
-import type { Balancing, Span } from "../balancing/balancing";
+import type { Balancing, Risk, Span } from "../balancing/balancing";
 import {
   crossedNet,
   toCourtPoint,
@@ -31,8 +31,7 @@ export type SurchargedResult<Influence extends string> = ModelResult<Influence> 
 /** What the model calculates with. */
 export type ExecutionInput = {
   readonly skill: number;
-  /** From 0 to 100. */
-  readonly risk: number;
+  readonly risk: Risk;
   /** 100 for a serve. */
   readonly arrivalQuality: number;
   /** Speeds of the chosen shot or serve type. */

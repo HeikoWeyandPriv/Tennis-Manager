@@ -3,7 +3,7 @@
  * See docs/design/02-punktsimulation.md ("Zielwahl", "Zielwahl beim Aufschlag").
  * No randomness in here: the same situation and side always give the same target point.
  */
-import type { Balancing, ShotType, SpanWithMiddle, TargetSideMix } from "../balancing/balancing";
+import type { Balancing, LineMargins, Risk, ShotType, TargetSideMix } from "../balancing/balancing";
 import {
   COURT,
   serviceBox,
@@ -14,7 +14,7 @@ import {
   type ServiceSide,
 } from "../court/court";
 import type { Handedness } from "../player/player";
-import { FULL_PERCENTAGE, smoothTransition, valueAtShareWithMiddle } from "./curves";
+import { FULL_PERCENTAGE, smoothTransition, valueAtShare } from "./curves";
 
 /** Side of the opponent's field, named after his forehand or backhand when he stands central. */
 export type TargetSide = "forehand" | "backhand";
@@ -36,7 +36,7 @@ export type TargetSideSituation = {
 /** What the target point of a rally shot depends on, once its side is known. */
 export type RallyTargetSituation = {
   readonly shotType: ShotType;
-  readonly risk: number;
+  readonly risk: Risk;
   readonly arrivalQuality: number;
   readonly targetSide: TargetSide;
   readonly hitterHalf: CourtHalf;
@@ -45,7 +45,7 @@ export type RallyTargetSituation = {
 
 /** What the target point of a serve depends on, once its side is known. */
 export type ServeTargetSituation = {
-  readonly risk: number;
+  readonly risk: Risk;
   readonly serviceSide: ServiceSide;
   readonly targetSide: TargetSide;
   readonly serverHalf: CourtHalf;
@@ -80,9 +80,20 @@ function isOnHittersLeft(targetSide: TargetSide, opponentHandedness: Handedness)
   return (targetSide === "forehand") === (opponentHandedness === "right");
 }
 
-/** The higher the risk, the closer to the lines; at 100 the target lies on them (issue #215). */
-function lineMarginAt(risk: number, lineMargin: SpanWithMiddle): number {
-  return valueAtShareWithMiddle(lineMargin, risk / FULL_PERCENTAGE);
+// Full risk means aiming exactly at the lines. This is decided and not balanced (issue #215,
+// docs/design/04-taktik.md, "Risiko").
+const LINE_MARGIN_AT_FULL_RISK = 0;
+// Risk of `LineMargins.atRisk50`, where both linear parts meet.
+const MIDDLE_RISK = 50;
+
+/** The higher the risk, the closer to the lines; linear on both sides of the middle risk. */
+function lineMarginAt(risk: Risk, { atRisk0, atRisk50 }: LineMargins): number {
+  return risk <= MIDDLE_RISK
+    ? valueAtShare({ atLowest: atRisk0, atHighest: atRisk50 }, risk / MIDDLE_RISK)
+    : valueAtShare(
+        { atLowest: atRisk50, atHighest: LINE_MARGIN_AT_FULL_RISK },
+        (risk - MIDDLE_RISK) / (FULL_PERCENTAGE - MIDDLE_RISK),
+      );
 }
 
 /** Target of a rally shot, between the safe and the tactical target. */

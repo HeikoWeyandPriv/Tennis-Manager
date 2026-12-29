@@ -140,11 +140,10 @@ describe("balancing values", () => {
     // Both margins of the service box must leave room for a target.
     ["serve", targetChoice.lineMargin.serve, SIDELINE / 2],
   ])("more risk moves the target of the %s closer to the line", (_name, margin, max) => {
-    expect(margin.atLowest).toBeLessThan(max);
-    expect(margin.atLowest).toBeGreaterThan(margin.atMiddle);
-    expect(margin.atMiddle).toBeGreaterThan(margin.atHighest);
-    // Decided, not balanced: full risk means aiming exactly at the line (issue #215).
-    expect(margin.atHighest).toBe(0);
+    expect(margin.atRisk0).toBeLessThan(max);
+    expect(margin.atRisk0).toBeGreaterThan(margin.atRisk50);
+    // At risk 100 the target lies on the line, so there must be some distance left to lose.
+    expect(margin.atRisk50).toBeGreaterThan(0);
   });
 
   it.each([...Object.entries(ballSpeed.rally), ...Object.entries(ballSpeed.serve)])(
