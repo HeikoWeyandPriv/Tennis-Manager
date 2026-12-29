@@ -44,20 +44,18 @@ function fakeView(): CourtView {
 let testRun = 0;
 let latestPass: Promise<void> = Promise.resolve();
 
-async function advance(milliseconds: number): Promise<void> {
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(milliseconds);
-  });
-}
-
 /**
  * Vitest does not stop a test that runs into the time limit. Without the check it would go on
  * fast-forwarding in the background and make the following tests fail as well (issue #217).
  */
 async function pass(milliseconds: number): Promise<void> {
   const ownRun = testRun;
-  // Awaited here and after the test. The result of `act` itself may be awaited only once.
-  latestPass = advance(milliseconds);
+  // Awaited here and after the test, but the result of `act` itself may be awaited only once.
+  latestPass = (async () => {
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(milliseconds);
+    });
+  })();
   await latestPass;
   if (testRun !== ownRun) {
     throw new Error("The test is already over.");
@@ -156,8 +154,8 @@ beforeEach(() => {
 
 afterEach(async () => {
   testRun++;
-  // The pass of a test that ran into the time limit needs the fake timers to finish. React
-  // renders nothing in the following tests while it is unfinished.
+  // A test that ran into the time limit may leave an unfinished pass behind. React renders
+  // nothing in the following tests until it is finished.
   await Promise.allSettled([latestPass]);
   vi.useRealTimers();
   vi.restoreAllMocks();
