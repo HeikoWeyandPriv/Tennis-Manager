@@ -41,10 +41,25 @@ function fakeView(): CourtView {
   };
 }
 
+let testRun = 0;
+let latestPass: Promise<void> = Promise.resolve();
+
+/**
+ * Vitest does not stop a test that runs into the time limit. Without the check it would go on
+ * fast-forwarding in the background and make the following tests fail as well (issue #217).
+ */
 async function pass(milliseconds: number): Promise<void> {
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(milliseconds);
-  });
+  const ownRun = testRun;
+  // Awaited here and after the test, but the result of `act` itself may be awaited only once.
+  latestPass = (async () => {
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(milliseconds);
+    });
+  })();
+  await latestPass;
+  if (testRun !== ownRun) {
+    throw new Error("The test is already over.");
+  }
 }
 
 async function renderMatch(): Promise<ReturnType<typeof render>> {
@@ -137,7 +152,11 @@ beforeEach(() => {
   });
 });
 
-afterEach(() => {
+afterEach(async () => {
+  testRun++;
+  // A test that ran into the time limit may leave an unfinished pass behind. React renders
+  // nothing in the following tests until it is finished.
+  await Promise.allSettled([latestPass]);
   vi.useRealTimers();
   vi.restoreAllMocks();
 });
@@ -279,7 +298,10 @@ describe("MatchDisplay", () => {
     await renderMatch();
     click("Durchlaufen");
     click("Match");
-    while (columns().includes("Punkte")) {
+    // Checked thousands of times. Queries of the Testing Library search the whole page and
+    // would take most of the time limit (issue #217).
+    const scoreboard = screen.getByRole("table", { name: "Spielstand" });
+    while (scoreboard.textContent.includes("Punkte")) {
       await pass(100);
     }
     expect(screen.queryByRole("region", { name: "Endstand" })).toBeNull();
