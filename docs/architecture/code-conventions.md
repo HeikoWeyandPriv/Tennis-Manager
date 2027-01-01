@@ -55,6 +55,7 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Drehbuch                | `scenario`           |
 | Durchgang               | `pass`               |
 | Ebene                   | `level`              |
+| Echte Daten             | `realData`           |
 | Eignung                 | `suitability`        |
 | Eingabe                 | `input`              |
 | Einstand                | `deuce`              |

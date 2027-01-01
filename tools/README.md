@@ -187,6 +187,41 @@ Ein voller Lauf spielt 68 Paarungen mit je 1000 Matches und dauert je nach Rechn
 
 Gleicher Seed, gleiche Zahl der Matches und gleiche Werte ergeben immer dieselben Ergebnisse. Ein Bereich allein spielt genau dieselben Matches wie im vollen Lauf.
 
+## `real-data` – Zielgrößen aus echten Daten
+
+Berechnet die Sollwerte in `docs/design/balancing.md` aus echten Matches der Herren auf Hartplatz und stellt beides nebeneinander. Das Werkzeug läuft nur auf Aufruf, nie in `pnpm test` oder der CI, und lädt selbst nichts aus dem Netz (ADR 0019).
+
+### Daten holen
+
+Die Rohdaten gehören nicht ins Repository. Einmalig einen Ordner **außerhalb** davon anlegen, z. B. `tennis-daten` neben dem Repository, und darin ausführen (zusammen etwa 1,5 GB):
+
+```
+git clone https://github.com/Aneeshers/tennis-sackmann-archive
+git -C tennis-sackmann-archive checkout 83733587353df8a41f2fd4f516147d5aa83f5a8d
+git clone https://github.com/JeffSackmann/tennis_MatchChartingProject
+git -C tennis_MatchChartingProject checkout 4d704ceefc1348940b5daaab15d8c424ee21d984
+```
+
+- **Fester Datenstand:** Die Sollwerte stammen aus genau diesen Commits. Bei einem anderen Stand rechnet das Werkzeug trotzdem, warnt aber am Ende der Ausgabe.
+- **Aufheben:** Die Original-Repositories der Matchdaten sind nicht mehr öffentlich. Auch die Archivkopie kann verschwinden.
+- **Lizenz:** Daten von Jeff Sackmann / Tennis Abstract und dem Match Charting Project, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), nur nicht-kommerzielle Nutzung.
+
+### Aufruf
+
+```
+pnpm tool real-data --daten ../tennis-daten
+```
+
+Das dauert einige Sekunden. Die Ausgabe ist Markdown und lässt sich mit `pnpm -s tool real-data --daten ../tennis-daten > auswertung.md` in eine Datei leiten. Fehlen Dateien, nennt das Werkzeug sie.
+
+### Ausgabe lesen
+
+- **Soll:** der Wert aus `docs/design/balancing.md`, **Ergebnis:** der Wert aus den Daten mit einer Nachkommastelle mehr
+- **Urteil:** „bestätigt“, wenn das Ergebnis gerundet den Sollwert ergibt, sonst „weicht ab“. Sollwerte ändert nur der Projektinhaber.
+- **Letzte Spalte:** wie viele Matches, Punkte oder Schläge hinter dem Wert stehen
+
+Was gezählt wird, z. B. welche Turniere zu einer Ebene gehören, steht in `docs/design/balancing.md` bei den Zielgrößen.
+
 ## `example`
 
 `pnpm tool example [Name]` enthält keine Spiellogik und belegt nur die Ausführung.

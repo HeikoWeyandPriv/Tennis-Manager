@@ -10,6 +10,8 @@ export type Tolerance = { readonly met: number; readonly warning: number };
 /** In percentage points; the rally length in shots. */
 export const TOLERANCES = {
   winRate: { met: 5, warning: 15 },
+  /** Narrow: one point more or less is worth about seven points of the win rate. */
+  pointShare: { met: 1, warning: 3 },
   /** The goal is a range from 40 to 60 percent and not a single value. */
   archetypeWinRate: { met: 10, warning: 15 },
   serve: { met: 3, warning: 9 },
@@ -36,6 +38,26 @@ export const WIN_RATES: ReadonlyMap<string, number> = new Map([
   ["301-500.501-1000", 66],
   ["301-500.over1000", 83],
   ["501-1000.over1000", 71],
+]);
+
+/** Percentage of points the better player wins, by both ranges (issue #204). */
+export const POINT_SHARES: ReadonlyMap<string, number> = new Map([
+  ["1-10.11-50", 52.8],
+  ["1-10.51-100", 53.5],
+  ["1-10.101-200", 54],
+  ["11-50.51-100", 51.3],
+  ["11-50.101-200", 51.9],
+  ["51-100.101-200", 51],
+  ["51-100.201-300", 52.2],
+  ["51-100.301-500", 53.1],
+  ["101-200.201-300", 51.3],
+  ["101-200.301-500", 52],
+  ["101-200.501-1000", 53.4],
+  ["201-300.301-500", 51],
+  ["201-300.501-1000", 52.5],
+  ["301-500.501-1000", 51.8],
+  ["301-500.over1000", 54.6],
+  ["501-1000.over1000", 53.1],
 ]);
 
 export const rankPairingKey = (better: RankRange, worse: RankRange): string => `${better}.${worse}`;

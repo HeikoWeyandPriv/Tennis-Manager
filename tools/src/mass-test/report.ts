@@ -42,7 +42,7 @@ const GROUP_NOTES: { readonly [A in FigureGroup]?: string } = {
   winRates: "Anteil der Matches in Prozent, die der besser platzierte Spieler gewinnt.",
   pointShares:
     "Anteil der Punkte in Prozent, die der besser platzierte Spieler gewinnt. Er bewegt sich " +
-    "auch dann, wenn die Siegquote nahe 100 % liegt. Der Sollwert folgt mit Issue #204.",
+    "auch dann, wenn die Siegquote nahe 100 % liegt.",
   serve: "In Prozent, aus allen Matches des Rangs.",
   levels: "Anteile in Prozent, nur Matches innerhalb der Ebene.",
   rallies:
