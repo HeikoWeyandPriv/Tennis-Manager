@@ -33,7 +33,7 @@ export const WIN_RATES: ReadonlyMap<string, number> = new Map([
   ["101-200.201-300", 61],
   ["101-200.301-500", 67],
   ["101-200.501-1000", 78],
-  ["201-300.301-500", 60],
+  ["201-300.301-500", 59],
   ["201-300.501-1000", 73],
   ["301-500.501-1000", 66],
   ["301-500.over1000", 83],
@@ -91,7 +91,7 @@ export const SERVE: { readonly [R in RankRange]: ServeBenchmark } = {
   "101-200": serveBenchmark(61, 90, 72, 51),
   "201-300": serveBenchmark(61, 90, 71, 50),
   "301-500": serveBenchmark(61, 89, 70, 50),
-  "501-1000": serveBenchmark(62, 89, 69, 49),
+  "501-1000": serveBenchmark(62, 89, 68, 49),
   over1000: serveBenchmark(61, 87, 65, 46),
 };
 
@@ -112,7 +112,7 @@ export const LEVELS: {
     serviceGamesHeld: 72,
     aces: 5,
     doubleFaults: 4.4,
-    pointsPerMatch: 134,
+    pointsPerMatch: 133,
   },
   challenger: {
     servePointsWon: 62.4,
@@ -137,7 +137,7 @@ export const RALLY = {
   winnersWithAces: 31,
   forcedErrors: 33,
   unforcedErrors: 32,
-  netAttackPoints: 24,
-  dropShotWinners: 21,
+  netAttackPoints: 22,
+  dropShotWinners: 20,
   returnDepth: { serviceBox: 25, middle: 44, deep: 31 },
 } as const;

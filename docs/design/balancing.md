@@ -193,7 +193,7 @@ Anteil der Matches, die der besser platzierte Spieler gewinnt (zwei Gewinnsätze
 | 101–200       | 201–300           | 61 %      |
 | 101–200       | 301–500           | 67 %      |
 | 101–200       | 501–1000          | 78 %      |
-| 201–300       | 301–500           | 60 %      |
+| 201–300       | 301–500           | 59 %      |
 | 201–300       | 501–1000          | 73 %      |
 | 301–500       | 501–1000          | 66 %      |
 | 301–500       | über 1000         | 83 %      |
@@ -238,7 +238,7 @@ Gezählt sind alle Matches des Rangs, auch gegen stärkere und schwächere Gegne
 | 101–200   | 61 %                 | 90 %                 | 72 %                     | 51 %                     |
 | 201–300   | 61 %                 | 90 %                 | 71 %                     | 50 %                     |
 | 301–500   | 61 %                 | 89 %                 | 70 %                     | 50 %                     |
-| 501–1000  | 62 %                 | 89 %                 | 69 %                     | 49 %                     |
+| 501–1000  | 62 %                 | 89 %                 | 68 %                     | 49 %                     |
 | über 1000 | 61 %                 | 87 %                 | 65 %                     | 46 %                     |
 
 ### Ebenen
@@ -251,7 +251,7 @@ Gezählt ist nach Turnier: ITF, Challenger mit Qualifikation, ATP ohne Qualifika
 | Gehaltene Aufschlagspiele      | 72 %   | 77 %       | 80 %   |
 | Asse je Aufschlagpunkt         | 5,0 %  | 7,3 %      | 8,9 %  |
 | Doppelfehler je Aufschlagpunkt | 4,4 %  | 4,3 %      | 3,8 %  |
-| Punkte je Match                | 134    | 143        | 147    |
+| Punkte je Match                | 133    | 143        | 147    |
 
 ### Ballwechsel
 
@@ -263,8 +263,8 @@ Für die ITF-Ebene gelten die Challenger-Werte als Näherung, weil es dort fast 
 | Punkte nach höchstens 4 Schlägen | 62 %           |                                                                                                                    |
 | Winner einschließlich Asse       | 31 %           |                                                                                                                    |
 | Erzwungene / unerzwungene Fehler | 33 % / 32 %    |                                                                                                                    |
-| Punkte mit Netzangriff           | 24 %           | jeder Punkt zählt einmal, auch wenn beide Spieler am Netz waren (Issue #204)                                       |
-| Stopps, die direkt Winner sind   | 21 %           | Issue #198                                                                                                         |
+| Punkte mit Netzangriff           | 22 %           | jeder Punkt zählt einmal, auch wenn beide Spieler am Netz waren (Issue #204)                                       |
+| Stopps, die direkt Winner sind   | 20 %           | Issue #198                                                                                                         |
 | Tiefe der Returns im Feld        | 25 / 44 / 31 % | im Aufschlagfeld / dahinter bis 91,5 dm vom Netz / bis zur Grundlinie; für die übrigen Schläge gibt es keine Daten |
 
 ### Designziele
