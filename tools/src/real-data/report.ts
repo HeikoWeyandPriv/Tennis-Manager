@@ -252,7 +252,7 @@ export function formatRealData(
   const confirmed = figures.filter(isConfirmed).length;
   return [
     "# Zielgrößen aus echten Daten",
-    `Herren, Hartplatz, ab ${String(FIRST_YEAR)}, ohne Aufgaben. Matches bis zum Datenstand vom ${MATCH_SOURCE.date}, ohne Davis Cup und Olympia.`,
+    `Herren, Hartplatz, ab ${String(FIRST_YEAR)}. Ränge und Ebenen: nur zu Ende gespielte Matches bis zum Datenstand vom ${MATCH_SOURCE.date}, ohne Davis Cup. Ballwechsel: alle erfassten Matches, auch Davis Cup und Aufgaben.`,
     `**${String(confirmed)} von ${String(figures.length)} Sollwerten bestätigt.** „Weicht ab“ heißt: Gerundet wie in \`docs/design/balancing.md\` ergibt sich ein anderer Wert.`,
     ...groups.flatMap(({ title, note, caseLabel, figures: rows }) => [
       `## ${title}`,

@@ -112,7 +112,7 @@ export const LEVELS: {
     serviceGamesHeld: 72,
     aces: 5,
     doubleFaults: 4.4,
-    pointsPerMatch: 133,
+    pointsPerMatch: 134,
   },
   challenger: {
     servePointsWon: 62.4,

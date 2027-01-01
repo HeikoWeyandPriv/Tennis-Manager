@@ -4,6 +4,7 @@
  * middle, forehand return to the middle and deep, backhand winner. The codes are explained in
  * the sheet "Instructions" of the spreadsheet in the source.
  */
+import { MAX_SHORT_POINT_SHOTS } from "../mass-test/tally.ts";
 import type { Row } from "./csv.ts";
 import { count, countIf, emptyShare } from "./share.ts";
 import type { Share } from "./share.ts";
@@ -41,8 +42,6 @@ export const emptyRallyCounts = (): RallyCounts => ({
   returnDepth: { serviceBox: emptyShare(), middle: emptyShare(), deep: emptyShare() },
   skipped: 0,
 });
-
-const MAX_SHORT_POINT_SHOTS = 4;
 
 /** Repeated serves (let) stand as `c` in front; 4, 5, 6 are directions and 0 is unknown. */
 const SERVE = /^c*[0456](\+?)/;

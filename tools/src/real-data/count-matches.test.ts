@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { Level } from "../mass-test/benchmarks.ts";
-import { countMatch, emptyMatchCounts, MATCH_COLUMNS, rankRangeOf } from "./count-matches.ts";
+import {
+  countMatch,
+  emptyMatchCounts,
+  MATCH_COLUMNS,
+  rankRangeOf,
+  setsToWinOf,
+} from "./count-matches.ts";
 import type { MatchCounts, MatchRow } from "./count-matches.ts";
 
 /** Invented match: 100 serve points each; the winner wins 70 of his own, the loser 60. */
@@ -54,6 +60,38 @@ describe("rankRangeOf", () => {
   });
   it("has no range for a player without a rank", () => {
     expect(["", "0", "x"].map(rankRangeOf)).toEqual([null, null, null]);
+  });
+});
+
+describe("setsToWinOf", () => {
+  it.each([
+    ["6-4 6-4", "3", 2],
+    ["7-6(4) 3-6 7-5", "3", 2],
+    ["6-3 4-6 [10-7]", "3", 2],
+    ["6-4 3-6 6-3 7-6(2)", "5", 3],
+    ["6-4 3-6 9-7", "3", 2],
+    // NextGen Finals: short sets, and sometimes listed with two sets to win.
+    ["4-1 3-4(5) 4-3(2) 4-2", "3", 3],
+  ])("%s (best of %s) has %i sets to win", (score, bestOf, sets) => {
+    expect(setsToWinOf(score, bestOf)).toBe(sets);
+  });
+
+  it.each([
+    ["retired", "6-4 2-1 RET", "3"],
+    ["default", "6-4 2-1 DEF", "3"],
+    ["not played", "W/O", "3"],
+    ["empty", "", "3"],
+    ["unreadable", "&nbsp;", "3"],
+    ["second set without a game", "6-4 0-0", "3"],
+    ["broken off in a set like a short one", "6-4 4-2", "3"],
+    ["broken off in the last set", "6-4 2-6 5-3", "3"],
+    ["broken off before the end of a set", "6-4 6-5", "3"],
+    ["broken off at the start of a set", "6-4 3-0", "3"],
+    ["only one set", "6-4", "3"],
+    ["no winner", "6-4 4-6", "3"],
+    ["two sets of five", "6-4 6-4", "5"],
+  ])("leaves out: %s", (_, score, bestOf) => {
+    expect(setsToWinOf(score, bestOf)).toBeNull();
   });
 });
 
@@ -111,7 +149,7 @@ describe("countMatch", () => {
   });
 
   it("uses matches with three sets to win only for serve and level", () => {
-    const { pairings, serve, levels } = countAll([{ best_of: "5" }]);
+    const { pairings, serve, levels } = countAll([{ best_of: "5", score: "6-4 6-4 6-4" }]);
     expect(pairings.get("1-10.11-50")?.winRate.whole).toBe(0);
     expect(serve.get("1-10")?.matches).toBe(1);
     expect(levels.atp).toMatchObject({ matches: 1, pointsPerMatch: { whole: 0 } });
@@ -119,11 +157,8 @@ describe("countMatch", () => {
 
   it.each([
     ["clay", { surface: "Clay" }],
-    ["retired", { score: "6-4 2-1 RET" }],
-    ["not played", { score: "W/O" }],
-    ["without a score", { score: "" }],
+    ["not played to its end", { score: "6-4 0-0" }],
     ["Davis Cup", { tourney_level: "D" }],
-    ["Olympics", { tourney_level: "O" }],
   ])("leaves out: %s", (_, row) => {
     expect(countAll([row])).toEqual(emptyMatchCounts());
   });

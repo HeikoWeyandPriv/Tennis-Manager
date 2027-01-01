@@ -224,7 +224,7 @@ Anteil der Punkte, die der besser platzierte Spieler gewinnt (zwei Gewinnsätze,
 | 301–500       | über 1000         | 54,6 %      |
 | 501–1000      | über 1000         | 53,1 %      |
 
-Nicht zu jedem Match gibt es Punktzahlen. Paarungen mit Spielern ab Rang 301 beruhen deshalb auf deutlich weniger Matches als ihre Siegquoten.
+Nicht zu jedem Match gibt es Punktzahlen, auf der ITF-Ebene erst ab etwa 2025. Vier Paarungen beruhen deshalb nur auf 24 bis 53 % der Matches ihrer Siegquote, und die stammen überwiegend aus Challengern: 201–300 gegen 501–1000, 301–500 gegen 501–1000, 301–500 gegen über 1000 und 501–1000 gegen über 1000. Das verschiebt ihre Werte um bis zu 0,4 Prozentpunkte.
 
 ### Aufschlag nach Rang
 
@@ -251,7 +251,7 @@ Gezählt ist nach Turnier: ITF, Challenger mit Qualifikation, ATP ohne Qualifika
 | Gehaltene Aufschlagspiele      | 72 %   | 77 %       | 80 %   |
 | Asse je Aufschlagpunkt         | 5,0 %  | 7,3 %      | 8,9 %  |
 | Doppelfehler je Aufschlagpunkt | 4,4 %  | 4,3 %      | 3,8 %  |
-| Punkte je Match                | 133    | 143        | 147    |
+| Punkte je Match                | 134    | 143        | 147    |
 
 ### Ballwechsel
 
@@ -280,8 +280,8 @@ Diese Werte folgen nicht aus den Daten, sondern sind Vorgaben des Designs:
 
 ### Quellen
 
-- Matches und Ränge (2015 bis Mitte 2026, ohne Davis Cup und Olympia, Datenstand 25.06.2026, Commit `8373358`): Jeff Sackmann / Tennis Abstract, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), über eine [Archivkopie](https://github.com/Aneeshers/tennis-sackmann-archive). Aufschlagwerte der ITF-Ebene erst ab etwa 2025. Eigene Auswertung.
-- Ballwechsel: [Match Charting Project](https://github.com/JeffSackmann/tennis_MatchChartingProject) (ab 2015, Datenstand 09.12.2026, Commit `4d704ce`), CC BY-NC-SA 4.0, eigene Auswertung. Freiwillige haben die Matches ausgewählt und erfasst.
+- Matches und Ränge (2015 bis Mitte 2026, nur zu Ende gespielt, ohne Davis Cup, Datenstand 25.06.2026, Commit `8373358`): Jeff Sackmann / Tennis Abstract, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), über eine [Archivkopie](https://github.com/Aneeshers/tennis-sackmann-archive). Aufschlagwerte der ITF-Ebene erst ab etwa 2025. Eigene Auswertung.
+- Ballwechsel: [Match Charting Project](https://github.com/JeffSackmann/tennis_MatchChartingProject) (ab 2015, auch Davis Cup und Aufgaben, Datenstand 09.12.2026, Commit `4d704ce`), CC BY-NC-SA 4.0, eigene Auswertung. Freiwillige haben die Matches ausgewählt und erfasst.
 - Die Lizenz erlaubt nur nicht-kommerzielle Nutzung. Vor einem Verkauf des Spiels müssen passende Daten erworben werden.
 
 ## Massentest
@@ -321,7 +321,7 @@ Alle spielen vorerst die [Standardtaktik](#standardtaktik), auch das Risiko ist 
 
 - **Nach Rang:** die 16 Paarungen aus [Siegquoten nach Rang](#siegquoten-nach-rang) und 8 innerhalb desselben Rangbereichs, in beiden Durchgängen. Zu den 16 Paarungen steht auch der **Anteil gewonnener Punkte** im Bericht. Er zeigt Fortschritt auch dann, wenn die Siegquote noch nahe 100 % liegt.
 - **Aufschlag nach Rang:** Es zählen alle Matches des Rangs, auch gegen stärkere und schwächere Gegner. Die echten Daten sind genauso gezählt. Dort sind die Gegner anders verteilt, das verschiebt die Werte aber um höchstens 0,6 Prozentpunkte (geprüft in Issue #204).
-- **Ebenen:** ATP bis Rang 100, Challenger 101 bis 300, ITF ab 301. Es zählen nur Paarungen, bei denen beide Spieler zur Ebene gehören. Die Sollwerte gelten dagegen nach Turnier. Nach Rang gezählt lägen die echten Werte auf der ITF-Ebene etwas höher, z. B. 74 statt 72 % gehaltene Aufschlagspiele und 6,1 statt 5,0 % Asse; das liegt innerhalb der Toleranz (Issue #204).
+- **Ebenen:** ATP bis Rang 100, Challenger 101 bis 300, ITF ab 301. Es zählen nur Paarungen, bei denen beide Spieler zur Ebene gehören. Die Sollwerte gelten dagegen nach Turnier. Nach Rang gezählt lägen die echten Werte auf der ITF-Ebene etwas höher, z. B. 73,0 statt 71,7 % gehaltene Aufschlagspiele und 5,5 statt 5,0 % Asse (ab 2025, vorher fehlen Aufschlagwerte der ITF-Turniere); das liegt innerhalb der Toleranz (Issue #204).
 - **Ballwechsel:** Länge je Ebene, alles andere für die ATP-Ebene, weil die echten Daten fast nur von dort stammen. Ein Doppelfehler zählt als 1 Schlag, wie in den Daten. Als Netzangriff zählt ein Lauf nach vorn, der vor der Grundlinie endet. Läufe, die noch hinter der Grundlinie enden, fehlen; das betrifft etwa jeden zehnten Punkt mit Netzangriff.
 - **Archetypen:** die 3 Paarungen untereinander.
 - **Attribute:** je Attribut ein Spieler mit 15 Punkten mehr gegen einen sonst gleichen der Stärke 50. Vorerst ohne Sollwert.

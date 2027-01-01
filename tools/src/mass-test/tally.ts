@@ -50,7 +50,7 @@ export type Tally = {
   players: { [P in PlayerId]: PlayerTally };
 };
 
-const MAX_SHORT_POINT_SHOTS = 4;
+export const MAX_SHORT_POINT_SHOTS = 4;
 /** Middle of the area between service line and baseline (docs/design/balancing.md). */
 const MIDDLE_DEPTH = (COURT.serviceLineY + COURT.baselineY) / 2;
 

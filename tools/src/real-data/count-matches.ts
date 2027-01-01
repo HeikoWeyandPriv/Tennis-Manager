@@ -22,7 +22,7 @@ const SERVE_COLUMNS = [
   "bpFaced",
 ] as const;
 type ServeColumn = (typeof SERVE_COLUMNS)[number];
-/** Winner and loser of the match, as the columns of the source begin. */
+/** Winning and losing player, as the columns of the source begin. */
 type Side = "w" | "l";
 
 export const MATCH_COLUMNS = [
@@ -108,11 +108,53 @@ export function rankRangeOf(text: string): RankRange | null {
   return RANK_RANGES.find((range) => rank <= Number(range.split("-")[1] ?? Infinity)) ?? null;
 }
 
-/** Retired, not played or broken off: the result says nothing about the strength. */
-const UNFINISHED = /RET|W\/?O|DEF|ABN|ABD|UNF|WALKOVER|IN PROGRESS/i;
-/** Davis Cup and Olympics: no level of the tour. */
-const TEAM_LEVELS = ["D", "O"];
-const TWO_SETS_TO_WIN = "3";
+/** Davis Cup: no level of the tour. The Olympics count like any other tournament. */
+const TEAM_LEVEL = "D";
+const TWO_SETS_TO_WIN = 2;
+
+/** One set from the view of the winning player, e.g. `7-6(4)`; `[10-7]` is a match tiebreak. */
+const SET = /^(\[?)(\d+)-(\d+)(?:\(\d+\))?\]?$/;
+/** Games that win a set, and those that win it by a tiebreak. */
+const USUAL_SET = { games: 6, tiebreakGames: 7 };
+/** The NextGen Finals play a tiebreak at 3:3. */
+const SHORT_SET = { games: 4, tiebreakGames: 4 };
+
+/** Whether the set was played to its end. */
+function isSetFinished(
+  more: number,
+  less: number,
+  { games, tiebreakGames }: typeof SHORT_SET,
+): boolean {
+  return (more >= games && more - less >= 2) || (more === tiebreakGames && more - less === 1);
+}
+
+/**
+ * Sets the winning player won, or `null` if the match was not played to its end. The source does
+ * not mark every retirement with a word: many scores on the ITF level just stop, e.g. `6-4 0-0`.
+ */
+export function setsToWinOf(score: string, bestOf: string): number | null {
+  let won = 0;
+  let lost = 0;
+  let format: typeof SHORT_SET | null = null;
+  for (const text of score.trim().split(/\s+/)) {
+    const parts = SET.exec(text);
+    if (parts === null) {
+      return null;
+    }
+    const [own, other] = [Number(parts[2]), Number(parts[3])];
+    const more = Math.max(own, other);
+    // All sets have the format of the first one, so `6-4 4-2` was broken off.
+    format ??= more <= SHORT_SET.games ? SHORT_SET : USUAL_SET;
+    if (parts[1] === "" && !isSetFinished(more, Math.min(own, other), format)) {
+      return null;
+    }
+    won += own > other ? 1 : 0;
+    lost += own > other ? 0 : 1;
+  }
+  // The sets count and not `best_of`: it is 3 for the NextGen Finals, which play up to 5 sets.
+  const isWon = won > lost && won >= (Number(bestOf) + 1) / 2;
+  return isWon ? won : null;
+}
 
 type ServeNumbers = { readonly [C in ServeColumn]: number };
 
@@ -164,15 +206,15 @@ function countLevel(
 /** The pairing in both directions: who of the two is the better one. */
 function findPairing(
   counts: MatchCounts,
-  winner: RankRange,
-  loser: RankRange,
-): { readonly pairing: PairingCounts; readonly isBetterWinner: boolean } | null {
-  const won = counts.pairings.get(rankPairingKey(winner, loser));
+  winningRange: RankRange,
+  losingRange: RankRange,
+): { readonly pairing: PairingCounts; readonly hasBetterPlayerWon: boolean } | null {
+  const won = counts.pairings.get(rankPairingKey(winningRange, losingRange));
   if (won !== undefined) {
-    return { pairing: won, isBetterWinner: true };
+    return { pairing: won, hasBetterPlayerWon: true };
   }
-  const lost = counts.pairings.get(rankPairingKey(loser, winner));
-  return lost === undefined ? null : { pairing: lost, isBetterWinner: false };
+  const lost = counts.pairings.get(rankPairingKey(losingRange, winningRange));
+  return lost === undefined ? null : { pairing: lost, hasBetterPlayerWon: false };
 }
 
 /**
@@ -180,46 +222,43 @@ function findPairing(
  * match still counts for the ranks.
  */
 export function countMatch(counts: MatchCounts, row: MatchRow, level: Level | null): void {
-  if (
-    row.surface !== "Hard" ||
-    TEAM_LEVELS.includes(row.tourney_level) ||
-    row.score === "" ||
-    UNFINISHED.test(row.score)
-  ) {
+  const setsToWin = setsToWinOf(row.score, row.best_of);
+  if (row.surface !== "Hard" || row.tourney_level === TEAM_LEVEL || setsToWin === null) {
     return;
   }
-  const winner = rankRangeOf(row.winner_rank);
-  const loser = rankRangeOf(row.loser_rank);
-  const winnerServe = serveNumbers(row, "w");
-  const loserServe = serveNumbers(row, "l");
-  const hasTwoSetsToWin = row.best_of === TWO_SETS_TO_WIN;
+  const winningRange = rankRangeOf(row.winner_rank);
+  const losingRange = rankRangeOf(row.loser_rank);
+  const winningServe = serveNumbers(row, "w");
+  const losingServe = serveNumbers(row, "l");
+  const hasTwoSetsToWin = setsToWin === TWO_SETS_TO_WIN;
 
   for (const [range, serve] of [
-    [winner, winnerServe],
-    [loser, loserServe],
+    [winningRange, winningServe],
+    [losingRange, losingServe],
   ] as const) {
     const serveCounts = range === null ? undefined : counts.serve.get(range);
     if (serveCounts !== undefined && serve !== null) {
       countServe(serveCounts, serve);
     }
   }
-  if (level !== null && winnerServe !== null && loserServe !== null) {
-    countLevel(counts.levels[level], [winnerServe, loserServe], hasTwoSetsToWin);
+  if (level !== null && winningServe !== null && losingServe !== null) {
+    countLevel(counts.levels[level], [winningServe, losingServe], hasTwoSetsToWin);
   }
 
   const found =
-    winner === null || loser === null || !hasTwoSetsToWin
+    winningRange === null || losingRange === null || !hasTwoSetsToWin
       ? null
-      : findPairing(counts, winner, loser);
+      : findPairing(counts, winningRange, losingRange);
   if (found === null) {
     return;
   }
-  const { pairing, isBetterWinner } = found;
-  countIf(pairing.winRate, isBetterWinner);
-  if (winnerServe !== null && loserServe !== null) {
-    const points = winnerServe.svpt + loserServe.svpt;
-    const winnerPoints = servePointsWon(winnerServe) + loserServe.svpt - servePointsWon(loserServe);
+  const { pairing, hasBetterPlayerWon } = found;
+  countIf(pairing.winRate, hasBetterPlayerWon);
+  if (winningServe !== null && losingServe !== null) {
+    const points = winningServe.svpt + losingServe.svpt;
+    const winningPoints =
+      servePointsWon(winningServe) + losingServe.svpt - servePointsWon(losingServe);
     pairing.matches += 1;
-    count(pairing.pointShare, isBetterWinner ? winnerPoints : points - winnerPoints, points);
+    count(pairing.pointShare, hasBetterPlayerWon ? winningPoints : points - winningPoints, points);
   }
 }

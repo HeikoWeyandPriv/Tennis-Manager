@@ -193,7 +193,7 @@ Berechnet die Sollwerte in `docs/design/balancing.md` aus echten Matches der Her
 
 ### Daten holen
 
-Die Rohdaten gehören nicht ins Repository. Einmalig einen Ordner **außerhalb** davon anlegen, z. B. `tennis-daten` neben dem Repository, und darin ausführen (zusammen etwa 1,5 GB):
+Die Rohdaten gehören nicht ins Repository. Einmalig einen Ordner **außerhalb** davon anlegen, z. B. `tennis-daten` neben dem Repository, und darin ausführen (zusammen gut 2 GB):
 
 ```
 git clone https://github.com/Aneeshers/tennis-sackmann-archive

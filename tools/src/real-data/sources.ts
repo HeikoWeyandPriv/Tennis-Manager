@@ -110,13 +110,16 @@ export function countRallies(folder: string): ChartedCounts {
       matches.add(row.match_id);
     }
   }
+  // Some listed matches have no points.
+  const counted = new Set<string>();
   const rallies = emptyRallyCounts();
   for (const path of CHARTED_POINT_FILES) {
     for (const row of readRows(readFileSync(join(folder, path), "utf8"), CHARTED_POINT_COLUMNS)) {
       if (matches.has(row.match_id)) {
+        counted.add(row.match_id);
         countChartedPoint(rallies, row);
       }
     }
   }
-  return { matches: matches.size, rallies };
+  return { matches: counted.size, rallies };
 }
