@@ -17,7 +17,7 @@ describe("playPairing", () => {
   });
 
   it("repeats its results for the same seed only", () => {
-    // Few matches: whole ones are slow and came close to the time limit in the CI (issue #225).
+    // Few matches: whole ones are slow, and 30 exceeded the time limit in the CI (issue #225).
     const options = { ...OPTIONS, matches: 2 };
     const first = playPairing(VARIED, options);
     expect(playPairing(VARIED, options).batches).toEqual(first.batches);
