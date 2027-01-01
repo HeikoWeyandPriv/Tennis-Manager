@@ -251,7 +251,7 @@ Gezählt ist nach Turnier: ITF, Challenger mit Qualifikation, ATP ohne Qualifika
 | Gehaltene Aufschlagspiele      | 72 %   | 77 %       | 80 %   |
 | Asse je Aufschlagpunkt         | 5,0 %  | 7,3 %      | 8,9 %  |
 | Doppelfehler je Aufschlagpunkt | 4,4 %  | 4,3 %      | 3,8 %  |
-| Punkte je Match                | 134    | 143        | 147    |
+| Punkte je Match                | 135    | 143        | 147    |
 
 ### Ballwechsel
 
