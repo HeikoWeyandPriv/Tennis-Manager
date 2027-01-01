@@ -21,7 +21,8 @@ const RUN: Run = {
     "winRates.even.1-10.11-50": 76, // target 74: met
     "winRates.even.11-50.51-100": 70, // target 62: missed
     "winRates.even.51-100.101-200": 95, // target 59: warning, 2.4 times its limit
-    "pointShares.even.1-10.11-50": 55.55,
+    "pointShares.even.1-10.11-50": 55.55, // target 52.8: missed, 0.9 times its limit
+    "shotTypes.even.lob.winners": 5,
     "serve.varied.1-10.firstServesIn": 90, // target 63: warning, 3 times its limit
     "archetypes.bigServer.artist": 58, // 40 to 60: met
     "attributePoints.lob": 50.4,
@@ -75,15 +76,16 @@ describe("formatReport", () => {
     // Not measured before.
     expect(lines).toContain("| Archetypen gegeneinander | 1 | 0 | 0 |");
     // The figure that this run lacks does not count.
-    expect(lines).toContain("| **Gesamt** | 2 (vorher 1) | 1 (vorher 0) | 2 (vorher 2) |");
+    expect(lines).toContain("| **Gesamt** | 2 (vorher 1) | 2 (vorher 0) | 2 (vorher 2) |");
   });
 
   it("names the largest outliers first, measured by their tolerance", () => {
     const start = lines.indexOf("### Größte Ausreißer");
-    expect(lines.slice(start + 2, start + 6)).toEqual([
+    expect(lines.slice(start + 2, start + 7)).toEqual([
       "- Aufschlag nach Rang, gemischt – 1–10: 1. Aufschlag im Feld: 90,0 statt 63,0",
       "- Siegquoten nach Rang, gleichmäßig – 51–100 gegen 101–200: 95,0 statt 59,0",
       // Not only warnings, so that the list does not vanish with them.
+      "- Anteil gewonnener Punkte nach Rang, gleichmäßig – 1–10 gegen 11–50: 55,6 statt 52,8",
       "- Siegquoten nach Rang, gleichmäßig – 11–50 gegen 51–100: 70,0 statt 62,0",
       "",
     ]);
@@ -98,8 +100,9 @@ describe("formatReport", () => {
     expect(lines).toContain(
       "| 51–100 gegen 101–200 | 59,0 | 95,0 | **Warnung** | 95,0 | ±0,0 (Zufall) |",
     );
-    // Without target and comparison.
-    expect(lines).toContain("| 1–10 gegen 11–50 | – | 55,6 | – | – | – |");
+    // Without a comparison, and without target and comparison.
+    expect(lines).toContain("| 1–10 gegen 11–50 | 52,8 | 55,6 | daneben | – | – |");
+    expect(lines).toContain("| Lob: Winner | – | 5,0 | – | – | – |");
   });
 
   it("sorts the attributes by their effect", () => {
@@ -122,7 +125,7 @@ describe("formatReport", () => {
     expect(text).toContain("- **Code-Stand:** unbekannt");
     expect(text).toContain("- **Notiz:** keine");
     expect(text).toContain("noch kein übernommener Lauf");
-    expect(text).toContain("| **Gesamt** | 2 | 1 | 2 |");
+    expect(text).toContain("| **Gesamt** | 2 | 2 | 2 |");
     expect(text).not.toContain("vorher");
   });
 

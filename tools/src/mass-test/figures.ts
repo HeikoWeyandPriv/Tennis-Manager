@@ -9,6 +9,7 @@ import { SHOT_TYPE_LABEL } from "@tennis-manager/match-text";
 import {
   ARCHETYPE_WIN_RATE,
   LEVELS,
+  POINT_SHARES,
   RALLY,
   rankPairingKey,
   SERVE,
@@ -72,7 +73,7 @@ export const RANK_LABELS: { readonly [R in RankRange]: string } = {
   "501-1000": "501–1000",
   over1000: "über 1000",
 };
-const LEVEL_LABELS: { readonly [L in Level]: string } = {
+export const LEVEL_LABELS: { readonly [L in Level]: string } = {
   itf: "ITF",
   challenger: "Challenger",
   atp: "ATP",
@@ -143,6 +144,7 @@ function rankFigures(pass: Pass): Figure[] {
       pairing.ranges.playerA === better &&
       pairing.ranges.playerB === worse;
     const target = WIN_RATES.get(key);
+    const pointShareTarget = POINT_SHARES.get(key);
     return [
       {
         id: `winRates.${pass}.${key}`,
@@ -159,8 +161,10 @@ function rankFigures(pass: Pass): Figure[] {
         pass,
         label,
         unit: "percent",
-        // The target follows with the analysis of the real data (issue #204).
-        benchmark: null,
+        benchmark:
+          pointShareTarget === undefined
+            ? null
+            : { target: pointShareTarget, tolerance: TOLERANCES.pointShare },
         count: (tally, pairing) => (isOwn(pairing) ? pointsWon(tally) : NOTHING),
       },
     ];

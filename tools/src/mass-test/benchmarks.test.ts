@@ -6,6 +6,7 @@ import { TEST_PLAYER_STRENGTHS, TEST_PLAYER_VARIATION } from "@tennis-manager/co
 import {
   ARCHETYPE_WIN_RATE,
   LEVELS,
+  POINT_SHARES,
   RALLY,
   rankPairingKey,
   SERVE,
@@ -52,8 +53,8 @@ describe("targets agree with docs/design/balancing.md", () => {
       met: numbersIn(met)[0],
       warning: numbersIn(warning)[0],
     }));
-    const { winRate, serve, acesAndDoubleFaults, rally, rallyLength } = TOLERANCES;
-    expect(rows).toEqual([winRate, serve, acesAndDoubleFaults, rally, rallyLength]);
+    const { winRate, pointShare, serve, acesAndDoubleFaults, rally, rallyLength } = TOLERANCES;
+    expect(rows).toEqual([winRate, pointShare, serve, acesAndDoubleFaults, rally, rallyLength]);
   });
 
   it("win rates", () => {
@@ -62,6 +63,14 @@ describe("targets agree with docs/design/balancing.md", () => {
         [rankPairingKey(rangeOf(better), rangeOf(worse)), numbersIn(target)[0]] as const,
     );
     expect(rows).toEqual([...WIN_RATES]);
+  });
+
+  it("point shares", () => {
+    const rows = tableBelow("### Anteil gewonnener Punkte nach Rang").map(
+      ([better, worse, target]) =>
+        [rankPairingKey(rangeOf(better), rangeOf(worse)), numbersIn(target)[0]] as const,
+    );
+    expect(rows).toEqual([...POINT_SHARES]);
   });
 
   it("serve", () => {
