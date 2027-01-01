@@ -201,8 +201,10 @@ describe("rally", () => {
 });
 
 describe("whole matches", () => {
-  it("agrees with the final score and with the points played", () => {
-    for (let seed = 1; seed <= 10; seed += 1) {
+  // One test per match, so that each has its own time limit (issue #225).
+  it.each([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])(
+    "agrees with the final score and with the points played, seed %i",
+    (seed) => {
       const tally = tallyMatch(newMatch(seed));
       let state = newMatch(seed);
       let points = 0;
@@ -225,8 +227,8 @@ describe("whole matches", () => {
         0,
       );
       expect(playerA.serviceGames + playerB.serviceGames).toBe(games);
-    }
-  });
+    },
+  );
 
   it("passes the error of the engine on if a rally does not end", () => {
     expect(() => tallyMatch(newMatch(1, { ...BALANCING, maxShotsPerPoint: 1 }))).toThrow();

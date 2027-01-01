@@ -10,16 +10,18 @@ const OPTIONS = { seed: 5, matches: 30, balancing: BALANCING };
 
 describe("playPairing", () => {
   it("spreads all matches over 20 batches", () => {
-    const { batches, brokenOff } = playPairing(VARIED, OPTIONS);
-    expect(batches).toHaveLength(20);
-    expect(batches.reduce((sum, { matches }) => sum + matches, 0)).toBe(30);
+    // One more than batches, so that they have different sizes.
+    const { batches, brokenOff } = playPairing(VARIED, { ...OPTIONS, matches: 21 });
+    expect(batches.map(({ matches }) => matches)).toEqual([2, ...Array<number>(19).fill(1)]);
     expect(brokenOff).toEqual([]);
   });
 
   it("repeats its results for the same seed only", () => {
-    const first = playPairing(VARIED, OPTIONS);
-    expect(playPairing(VARIED, OPTIONS).batches).toEqual(first.batches);
-    expect(playPairing(VARIED, { ...OPTIONS, seed: 6 }).batches).not.toEqual(first.batches);
+    // Few matches: whole ones are slow, and 30 exceeded the time limit in the CI (issue #225).
+    const options = { ...OPTIONS, matches: 2 };
+    const first = playPairing(VARIED, options);
+    expect(playPairing(VARIED, options).batches).toEqual(first.batches);
+    expect(playPairing(VARIED, { ...options, seed: 6 }).batches).not.toEqual(first.batches);
   });
 
   it("goes on after a match the engine breaks off, and counts nothing of it", () => {
