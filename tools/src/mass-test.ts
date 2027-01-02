@@ -19,6 +19,7 @@ import type { CodeState, Run } from "./mass-test/history.ts";
 import { ATTRIBUTE_ADVANTAGE, ATTRIBUTE_BASE_STRENGTH, PAIRINGS } from "./mass-test/pairings.ts";
 import type { Pairing, Section } from "./mass-test/pairings.ts";
 import { playPairing } from "./mass-test/play.ts";
+import { toRawCounts } from "./mass-test/raw-counts.ts";
 import { formatOverview, formatReport } from "./mass-test/report.ts";
 
 const RESULTS_FOLDER = resolve(import.meta.dirname, "../mass-test-results");
@@ -139,7 +140,7 @@ export function runMassTest(options: MassTestOptions, surroundings: Surroundings
     return playPairing(pairing, { seed, matches, balancing });
   });
   const run: Run = {
-    formatVersion: 1,
+    formatVersion: 2,
     kind: isAdopted ? "adopted" : "trial",
     date,
     codeState,
@@ -147,6 +148,7 @@ export function runMassTest(options: MassTestOptions, surroundings: Surroundings
     matchesPerPairing: matches,
     note,
     measurements: measureAll(results),
+    rawCounts: toRawCounts(results),
     brokenOff: results.flatMap(({ brokenOff }) => brokenOff),
     balancing,
     players: {

@@ -156,7 +156,7 @@ pnpm tool mass-test
 Ein voller Lauf spielt 68 Paarungen mit je 1000 Matches und dauert je nach Rechner 10 bis 15 Minuten. Danach steht die Übersicht in der Konsole, und der Lauf liegt mit zwei Dateien in `tools/mass-test-results/`:
 
 - **Bericht** (`.md`): zum Lesen, am bequemsten auf GitHub
-- **Daten** (`.json`): alle Ergebnisse mit Seed, Code-Stand und allen verwendeten Werten, für spätere Auswertungen
+- **Daten** (`.json`): alle Ergebnisse mit Seed, Code-Stand und allen verwendeten Werten, für spätere Auswertungen. Dazu kommen die **Rohzählungen** (`rawCounts`): eine Zeile je Paarung, darin je Zähler eine Liste mit einer Zahl je Gruppe von Matches, z. B. `"points":[6512,6498,…]`.
 
 | Option                | Bedeutung                                                                                         | Standard                  |
 | --------------------- | ------------------------------------------------------------------------------------------------- | ------------------------- |
@@ -186,6 +186,12 @@ Ein voller Lauf spielt 68 Paarungen mit je 1000 Matches und dauert je nach Rechn
 - **Abgebrochene Matches:** Erreicht ein Ballwechsel die Obergrenze der Schläge, bricht die Engine das Match ab. Es zählt nicht mit, und der Bericht nennt Paarung, Seed und Meldung.
 
 Gleicher Seed, gleiche Zahl der Matches und gleiche Werte ergeben immer dieselben Ergebnisse. Ein Bereich allein spielt genau dieselben Matches wie im vollen Lauf.
+
+### Rohzählungen auswerten
+
+Neue Kennzahlen lassen sich auch für alte Läufe berechnen: `fromRawCounts` in `tools/src/mass-test/raw-counts.ts` macht aus den Rohzählungen wieder die Zählungen des Laufs, und `measureAll` berechnet daraus die Kennzahlen. Läufe der Formatversion 1 haben keine Rohzählungen.
+
+**Grenze:** Die Rohzählungen müssen zu den heutigen Zählern und Paarungen passen. Nach einem neuen oder umbenannten Zähler oder einer entfernten Paarung lehnt `fromRawCounts` ältere Läufe ganz ab, auch für Kennzahlen, die davon nicht abhängen. Die Daten bleiben erhalten. Wer so etwas ändert, legt dabei fest, wie ältere Läufe gelesen werden.
 
 ## `real-data` – Zielgrößen aus echten Daten
 

@@ -5,7 +5,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BALANCING, EFFECTIVE_ATTRIBUTES } from "@tennis-manager/config";
 import { main, parseArgs, runMassTest } from "./mass-test.ts";
 import type { MassTestOptions, Surroundings } from "./mass-test.ts";
+import { measureAll } from "./mass-test/figures.ts";
+import { loadRun, saveRun } from "./mass-test/history.ts";
+import type { Run } from "./mass-test/history.ts";
 import { PAIRINGS } from "./mass-test/pairings.ts";
+import { fromRawCounts } from "./mass-test/raw-counts.ts";
 
 // One of every section is enough here and much faster than all of them.
 const SOME_PAIRINGS = PAIRINGS.filter(({ id }) =>
@@ -96,6 +100,14 @@ describe("runMassTest", () => {
   const readData = (name: string): Record<string, unknown> =>
     JSON.parse(readFileSync(join(folder, `${name}.json`), "utf8")) as Record<string, unknown>;
 
+  const loadNewRun = (name: string): Extract<Run, { formatVersion: 2 }> => {
+    const saved = loadRun(folder, name).run;
+    if (saved.formatVersion !== 2) {
+      throw new Error(`Expected a run with raw counts in ${name}.`);
+    }
+    return saved;
+  };
+
   it("saves every complete run and compares it with the last adopted one", () => {
     const adopted = "2026-12-29-140100-uebernommen";
     expect(run("--uebernehmen", "--notiz", "Stand vor M5")).toContain(
@@ -127,6 +139,26 @@ describe("runMassTest", () => {
     // The same seed measures the same, another seed does not.
     expect(readData("2026-12-29-140200-versuch")["measurements"]).toEqual(data["measurements"]);
     expect(readData("2026-12-29-140300-versuch")["measurements"]).not.toEqual(data["measurements"]);
+  });
+
+  it("saves the raw counts, from which the same figures follow exactly", () => {
+    // More than one match, so that the differences between the batches count as well.
+    runMassTest(optionsFor("--matches", "3"), surroundings);
+    const { measurements, rawCounts } = loadNewRun("2026-12-29-140100-versuch");
+    expect(Object.keys(rawCounts)).toEqual(SOME_PAIRINGS.map(({ id }) => id));
+    expect(rawCounts["attributes.lob"]?.matches).toEqual([1, 1, 1]);
+    expect(measureAll(fromRawCounts(rawCounts))).toEqual(measurements);
+  });
+
+  it("still compares with a run without raw counts", () => {
+    run("--uebernehmen");
+    const { rawCounts, ...old } = loadNewRun("2026-12-29-140100-uebernommen");
+    expect(rawCounts).not.toEqual({});
+    const date = "2026-12-30T00:00:00.000Z";
+    const { name } = saveRun(folder, { ...old, formatVersion: 1, date }, "");
+    const text = run("--ohne-speichern");
+    expect(text).toContain(`- **Vergleich mit:** ${name}`);
+    expect(text).toMatch(/\| Lob \|.*±0,0/);
   });
 
   it("a section alone plays the same matches as within the whole run", () => {

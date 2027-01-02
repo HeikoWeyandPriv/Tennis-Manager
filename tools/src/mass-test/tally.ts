@@ -205,7 +205,8 @@ export function tallyMatch(initialState: MatchState): Tally {
   return tally;
 }
 
-type Counters = { [key: string]: number | Counters };
+/** Any part of a tally. */
+export type Counters = { [key: string]: number | Counters };
 
 function addCounters(sum: Counters, added: Counters): void {
   for (const [key, value] of Object.entries(added)) {

@@ -7,6 +7,7 @@ import { basename, join } from "node:path";
 import type { Balancing } from "@tennis-manager/engine";
 import type { Measurements } from "./figures.ts";
 import type { BrokenOffMatch } from "./play.ts";
+import type { RawCounts } from "./raw-counts.ts";
 
 /** A trial, unless the project owner adopts the values of the run on purpose. */
 export type RunKind = "trial" | "adopted";
@@ -17,9 +18,7 @@ export type CodeState = {
   readonly hasUncommittedChanges: boolean;
 } | null;
 
-/** Everything about a run, so that later evaluations need nothing else. Plain data. */
-export type Run = {
-  readonly formatVersion: 1;
+type RunData = {
   readonly kind: RunKind;
   /** ISO 8601, UTC. */
   readonly date: string;
@@ -33,6 +32,13 @@ export type Run = {
   /** All values that decide the players: test players, archetypes and attribute pairings. */
   readonly players: unknown;
 };
+
+/**
+ * Everything about a run, so that later evaluations need nothing else. Plain data. The raw counts
+ * are saved since format version 2 (issue #223).
+ */
+export type Run = RunData &
+  ({ readonly formatVersion: 1 } | { readonly formatVersion: 2; readonly rawCounts: RawCounts });
 
 /** A run together with the name of its files, without extension. */
 export type SavedRun = { readonly name: string; readonly run: Run };
@@ -82,16 +88,29 @@ export function lastAdoptedRun(folder: string): SavedRun | null {
   return last === undefined ? null : readRun(folder, last);
 }
 
+/**
+ * The data as JSON, indented and easy to read. Only the raw counts stand on one line per pairing:
+ * they are more than 80,000 numbers, and each would get its own line.
+ */
+function formatData(run: Run): string {
+  if (run.formatVersion === 1) {
+    return `${JSON.stringify(run, null, 2)}\n`;
+  }
+  const { rawCounts, ...data } = run;
+  const text = JSON.stringify(data, null, 2);
+  const lines = Object.entries(rawCounts).map(
+    ([id, counts]) => `    ${JSON.stringify(id)}: ${JSON.stringify(counts)}`,
+  );
+  const withoutEnd = text.slice(0, -"\n}".length);
+  return `${withoutEnd},\n  "rawCounts": {\n${lines.join(",\n")}\n  }\n}\n`;
+}
+
 /** Saves data and report. Throws if the files already exist, so that no run gets lost. */
 export function saveRun(folder: string, run: Run, report: string): SavedRun {
   const name = runName(run);
   mkdirSync(folder, { recursive: true });
   const options = { flag: "wx" } as const;
-  writeFileSync(
-    join(folder, `${name}${DATA_EXTENSION}`),
-    `${JSON.stringify(run, null, 2)}\n`,
-    options,
-  );
+  writeFileSync(join(folder, `${name}${DATA_EXTENSION}`), formatData(run), options);
   writeFileSync(join(folder, `${name}${REPORT_EXTENSION}`), report, options);
   return { name, run };
 }
