@@ -187,6 +187,16 @@ describe("balancing values", () => {
     expect(ballSpeed.serveFlightTimeFactor).toBeLessThanOrEqual(1);
   });
 
+  it("poor arrival never makes a shot faster, and every ball still flies", () => {
+    const { belowArrivalQuality, atArrivalQuality0 } = ballSpeed.speedShare;
+    expectBetween(belowArrivalQuality, 1, 100);
+    for (const share of Object.values(atArrivalQuality0)) {
+      // The flight time is divided by the speed, so 0 would never arrive.
+      expect(share).toBeGreaterThan(0);
+      expect(share).toBeLessThanOrEqual(1);
+    }
+  });
+
   it("follow-through takes longer after the serve", () => {
     expect(movement.followThrough.serve).toBeGreaterThan(movement.followThrough.rally);
   });

@@ -30,6 +30,7 @@ const BALANCING = {
     riskWeight: 0.5,
     skillWeight: 0.5,
     serveFlightTimeFactor: 0.8,
+    speedShare: TEST_BALANCING.ballSpeed.speedShare,
   },
   movement: {
     runningSpeed: { atLowest: 5, atHighest: 5 },

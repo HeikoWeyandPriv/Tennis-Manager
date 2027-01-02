@@ -109,6 +109,14 @@ export type Balancing = {
     readonly skillWeight: number;
     /** The serve slows down on its way; its flight time uses this share of the speed. */
     readonly serveFlightTimeFactor: number;
+    /**
+     * Share of the full speed that is left after a poor arrival: 1 from the threshold
+     * upwards, falling linearly to the share of the shot type at arrival quality 0.
+     */
+    readonly speedShare: {
+      readonly belowArrivalQuality: number;
+      readonly atArrivalQuality0: { readonly [T in ShotType]: number };
+    };
   };
 
   /** Distance from the bounce point to the optimal hit point, in flight direction. */

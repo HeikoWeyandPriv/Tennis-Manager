@@ -178,6 +178,7 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Taktik                  | `tactics`            |
 | Teilstrom               | `rngStream`          |
 | Standardtaktik          | `defaultTactics`     |
+| Tempoanteil             | `speedShare`         |
 | Tendenz                 | `tendency`           |
 | Testspieler             | `testPlayer`         |
 | Textprotokoll           | `matchLog`           |

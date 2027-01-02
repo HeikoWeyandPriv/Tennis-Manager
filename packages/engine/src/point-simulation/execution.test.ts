@@ -13,6 +13,7 @@ const SHOT: ShotToExecute = {
   risk: 50,
   arrivalQuality: 100,
   ballSpeedSpan: POWER,
+  lowestSpeedShare: 1,
   hitterHalf: "lower",
   start: { x: 10, y: -120 },
   targetPoint: { x: -20, y: 60 },
@@ -58,14 +59,13 @@ describe("executionModel", () => {
     expect(ballSpeed.result).toBeCloseTo(34.4, 10);
   });
 
-  it("adds the surcharges after a poor arrival, but not to the ball speed", () => {
+  it("adds the surcharges after a poor arrival", () => {
     const poor = executionModel({ ...SHOT, arrivalQuality: 20 }, TEST_BALANCING);
     // Shortfall (50 - 20) / 50 = 0.6, squared 0.36.
     expect(poor.net.surcharge).toBeCloseTo(0.162, 10);
     expect(poor.net.result).toBeCloseTo(0.204943, 5);
     expect(poor.scatter.surcharge).toBeCloseTo(1.72, 10);
     expect(poor.scatter.result).toBeCloseTo(19.78647, 4);
-    expect(poor.ballSpeed).toEqual(executionModel(SHOT, TEST_BALANCING).ballSpeed);
   });
 
   it.each([
@@ -78,6 +78,41 @@ describe("executionModel", () => {
     const model = executionModel({ ...SHOT, arrivalQuality }, TEST_BALANCING);
     expect(model.net.surcharge).toBeCloseTo(net, 6);
     expect(model.scatter.surcharge).toBeCloseTo(scatter, 6);
+  });
+
+  // Full speed 34.4 m/s; below the threshold of 75 linear down to 60 % of it.
+  it.each([
+    [0, 0.6],
+    [25, 0.733333],
+    [50, 0.866667],
+    [74, 0.994667],
+    [75, 1],
+    [100, 1],
+  ])("arrival quality %s leaves the speed share %s", (arrivalQuality, share) => {
+    const shot = { ...SHOT, arrivalQuality };
+    const full = executionModel(shot, TEST_BALANCING);
+    const slowed = executionModel({ ...shot, lowestSpeedShare: 0.6 }, TEST_BALANCING);
+    expect(slowed.ballSpeed.result).toBeCloseTo(34.4 * share, 4);
+    // With a share of 1 the rule has no effect, not even by rounding.
+    expect(full.ballSpeed.result).toBe(executionModel(SHOT, TEST_BALANCING).ballSpeed.result);
+    // Only the result changes: no intermediate value, no net probability, no scatter.
+    expect({ ...slowed, ballSpeed: { ...slowed.ballSpeed, result: 0 } }).toEqual({
+      ...full,
+      ballSpeed: { ...full.ballSpeed, result: 0 },
+    });
+  });
+
+  it("uses a threshold of its own, not the one of the surcharges", () => {
+    const { ballSpeed } = TEST_BALANCING;
+    const balancing = {
+      ...TEST_BALANCING,
+      ballSpeed: { ...ballSpeed, speedShare: { ...ballSpeed.speedShare, belowArrivalQuality: 40 } },
+    };
+    const speedAt = (arrivalQuality: number): number =>
+      executionModel({ ...SHOT, arrivalQuality, lowestSpeedShare: 0.5 }, balancing).ballSpeed
+        .result;
+    expect(speedAt(40)).toBeCloseTo(34.4, 10);
+    expect(speedAt(20)).toBeCloseTo(34.4 * 0.75, 10);
   });
 
   it.each([
