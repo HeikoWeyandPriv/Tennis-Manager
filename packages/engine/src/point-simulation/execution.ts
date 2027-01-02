@@ -36,6 +36,8 @@ export type ExecutionInput = {
   readonly arrivalQuality: number;
   /** Speeds of the chosen shot or serve type. */
   readonly ballSpeedSpan: Span;
+  /** Speed share of the shot type at arrival quality 0; 1 for a serve. */
+  readonly lowestSpeedShare: number;
 };
 
 /** All results of the model, before anything is drawn. */
@@ -44,7 +46,10 @@ export type ExecutionModel = {
   readonly net: SurchargedResult<"skill" | "safety">;
   /** Standard deviation in decimeters; the surcharge is a factor. */
   readonly scatter: SurchargedResult<"arrivalQuality" | "skill">;
-  /** Meters per second; the initial speed for a serve. */
+  /**
+   * Meters per second; the initial speed for a serve. The speed share after a poor arrival
+   * is part of the result only, not an intermediate value of its own (issue #230).
+   */
   readonly ballSpeed: ModelResult<"risk" | "skill">;
 };
 
@@ -68,20 +73,34 @@ export type Execution = {
   readonly rngStreams: RngStreams;
 };
 
+/** 0 from the threshold upwards, growing linearly to 1 at arrival quality 0. */
+function arrivalShortfall(arrivalQuality: number, belowArrivalQuality: number): number {
+  return Math.max(0, (belowArrivalQuality - arrivalQuality) / belowArrivalQuality);
+}
+
 /** 0 from the threshold upwards, 1 at arrival quality 0, growing with the square. */
 function poorArrivalShare(
   arrivalQuality: number,
   { belowArrivalQuality }: Balancing["poorArrival"],
 ): number {
-  const shortfall = Math.max(0, (belowArrivalQuality - arrivalQuality) / belowArrivalQuality);
+  const shortfall = arrivalShortfall(arrivalQuality, belowArrivalQuality);
   return shortfall * shortfall;
+}
+
+/** 1 from the threshold upwards, falling linearly to the lowest share at arrival quality 0. */
+function speedShare(
+  { arrivalQuality, lowestSpeedShare }: ExecutionInput,
+  { belowArrivalQuality }: Balancing["ballSpeed"]["speedShare"],
+): number {
+  return 1 - (1 - lowestSpeedShare) * arrivalShortfall(arrivalQuality, belowArrivalQuality);
 }
 
 /** Calculates net probability, scatter and ball speed without any randomness. */
 export function executionModel(
-  { skill, risk, arrivalQuality, ballSpeedSpan }: ExecutionInput,
+  input: ExecutionInput,
   balancing: Pick<Balancing, "ballSpeed" | "net" | "poorArrival" | "scatter">,
 ): ExecutionModel {
+  const { skill, risk, arrivalQuality, ballSpeedSpan } = input;
   const { ballSpeed, net, poorArrival, scatter } = balancing;
   const poorShare = poorArrivalShare(arrivalQuality, poorArrival);
 
@@ -122,7 +141,9 @@ export function executionModel(
     ballSpeed: {
       contributions: speedContributions,
       weightedSum: speedSum,
-      result: valueAtShare(ballSpeedSpan, speedSum / FULL_PERCENTAGE),
+      result:
+        valueAtShare(ballSpeedSpan, speedSum / FULL_PERCENTAGE) *
+        speedShare(input, ballSpeed.speedShare),
     },
   };
 }

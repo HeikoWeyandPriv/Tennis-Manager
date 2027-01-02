@@ -34,6 +34,18 @@ export const BALANCING: Balancing = {
     riskWeight: 0.5,
     skillWeight: 0.5,
     serveFlightTimeFactor: 0.8,
+    speedShare: {
+      belowArrivalQuality: 75,
+      atArrivalQuality0: {
+        power: 1,
+        topspin: 1,
+        slice: 1,
+        dropShot: 1,
+        lob: 1,
+        volley: 1,
+        smash: 1,
+      },
+    },
   },
   flightProfile: {
     rally: { power: 35, topspin: 30, slice: 20, dropShot: 10, lob: 30, volley: 20, smash: 40 },

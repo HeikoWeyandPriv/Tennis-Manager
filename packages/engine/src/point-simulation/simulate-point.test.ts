@@ -351,9 +351,27 @@ const DIFFERENT_PLAYERS: PointSituation["players"] = {
   }),
 };
 
+/** A different share for every shot type, so that a mixed-up shot type shows. */
+const SLOWED_SPEED: Balancing["ballSpeed"] = {
+  ...TEST_BALANCING.ballSpeed,
+  speedShare: {
+    belowArrivalQuality: 75,
+    atArrivalQuality0: {
+      power: 0.55,
+      topspin: 0.6,
+      slice: 0.9,
+      dropShot: 0.95,
+      lob: 0.85,
+      volley: 0.8,
+      smash: 0.5,
+    },
+  },
+};
+
 describe("simulatePoint: calculation of every shot", () => {
   const B: Balancing = {
     ...TEST_BALANCING,
+    ballSpeed: SLOWED_SPEED,
     defaultTactics: {
       ...TEST_BALANCING.defaultTactics,
       // Often at the net and many lobs, so that there are enough volleys and smashes.
@@ -415,6 +433,7 @@ describe("simulatePoint: calculation of every shot", () => {
                 risk,
                 arrivalQuality: 100,
                 ballSpeedSpan: B.ballSpeed.serve[shot.serveType],
+                lowestSpeedShare: 1,
               },
               B,
             ),
@@ -451,6 +470,7 @@ describe("simulatePoint: calculation of every shot", () => {
                 risk,
                 arrivalQuality,
                 ballSpeedSpan: B.ballSpeed.rally[shot.shotType],
+                lowestSpeedShare: B.ballSpeed.speedShare.atArrivalQuality0[shot.shotType],
               },
               B,
             ),
@@ -587,6 +607,44 @@ describe("simulatePoint: calculation of every shot", () => {
       return second?.shot.kind === "serve" && isIn(second);
     });
     expect(landedSecondServes.length).toBeGreaterThan(0);
+  });
+});
+
+describe("simulatePoint: speed after a poor arrival", () => {
+  it("slows down the first shot after a poor arrival, but never a serve", () => {
+    const slowed: Balancing = { ...TEST_BALANCING, ballSpeed: SLOWED_SPEED };
+    const shotTypes = new Set<string>();
+    for (const seed of SEEDS) {
+      const situation = situationWith(seed, { withIntermediateValues: true });
+      const full = simulatePoint(situation, TEST_BALANCING).shotEvents;
+      const slow = simulatePoint(situation, slowed).shotEvents;
+      // Both points are the same until the first shot that is hit after a poor arrival.
+      const index = full.findIndex(
+        (_event, shotIndex) =>
+          (full[shotIndex - 1]?.intermediateValues?.opponentArrival?.arrivalQuality ?? 100) < 75,
+      );
+      const serves = (events: typeof full) => events.filter(({ shot }) => shot.kind === "serve");
+      expect(serves(slow)).toEqual(serves(full));
+      const [fullShot, slowShot] = [full[index], slow[index]];
+      if (!fullShot || !slowShot) {
+        expect(slow).toEqual(full);
+        continue;
+      }
+      expect(slow.slice(0, index)).toEqual(full.slice(0, index));
+      expect(slowShot.shot).toEqual(fullShot.shot);
+      expect(slowShot.ballSpeed).toBeLessThan(fullShot.ballSpeed);
+      if (fullShot.opponentArrival === null) {
+        // Nobody plays the ball, so it flies the same way and only takes longer.
+        expect(slowShot.flightTime / fullShot.flightTime).toBeCloseTo(
+          fullShot.ballSpeed / slowShot.ballSpeed,
+          10,
+        );
+      }
+      if (fullShot.shot.kind === "rally") {
+        shotTypes.add(fullShot.shot.shotType);
+      }
+    }
+    expect(shotTypes.size).toBeGreaterThan(2);
   });
 });
 

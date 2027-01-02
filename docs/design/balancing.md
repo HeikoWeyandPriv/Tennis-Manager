@@ -133,15 +133,23 @@ Startwerte für das Rechenmodell (siehe [02 Punktsimulation](02-punktsimulation.
 
 ### Tempo bei schlechter Ankunft
 
-Festgelegt in Issue #213 (Regel: [02 Punktsimulation](02-punktsimulation.md#rechenmodell)). Noch nicht umgesetzt, die Werte stehen deshalb noch nicht in `config/`.
+Festgelegt in Issue #213, umgesetzt ohne Wirkung mit Issue #230 (Regel: [02 Punktsimulation](02-punktsimulation.md#rechenmodell)).
 
-| Parameter                                  | Platzhalter                       | Anmerkung                                                              |
-| ------------------------------------------ | --------------------------------- | ---------------------------------------------------------------------- |
-| Grenzwert                                  | Ankunftsqualität 75               | ab hier volles Tempo, darunter linear weniger                          |
-| Anteil des Tempos bei Ankunftsqualität 0   | zuerst 100 % für alle Schlagtypen | Einbau ohne Wirkung                                                    |
-| Startwert beim Einschalten: Topspin        | 60 %                              | Beispiel: 94 km/h bei bequemer Ankunft, rund 81 bei 50, rund 69 bei 25 |
-| Startwert beim Einschalten: Lob, Stop      | 100 %                             | verlieren kein Tempo                                                   |
-| Startwert beim Einschalten: übrige Schläge | offen                             | Verlust: Schmetterball > Power > Topspin > Volley > Slice              |
+| Parameter                          | Platzhalter                | Anmerkung                                     |
+| ---------------------------------- | -------------------------- | --------------------------------------------- |
+| Grenzwert                          | Ankunftsqualität 75        | ab hier volles Tempo, darunter linear weniger |
+| Tempoanteil bei Ankunftsqualität 0 | 100 % für alle Schlagtypen | noch ohne Wirkung                             |
+
+**Startwerte zum Einschalten,** noch nicht in `config/`. Die Beispiele gelten für einen Spieler mit Fähigkeit 50 und Risiko 50:
+
+| Schlagtyp     | Tempoanteil bei Ankunftsqualität 0 | Tempo ab 75 → bei 50 → bei 25 |
+| ------------- | ---------------------------------- | ----------------------------- |
+| Schmetterball | 50 %                               | 133 → 111 → 89 km/h           |
+| Power         | 55 %                               | 122 → 104 → 86 km/h           |
+| Topspin       | 60 %                               | 94 → 81 → 69 km/h             |
+| Volley        | 80 %                               | 79 → 74 → 69 km/h             |
+| Slice         | 90 %                               | 76 → 73 → 71 km/h             |
+| Lob, Stop     | 100 %                              | kein Verlust                  |
 
 **Einschalten:** im ersten Balancing-Schritt von M5, zusammen mit mehr [Streuung in der Länge](#streuung-in-der-länge). Echte Vergleichsdaten gibt es dafür nicht. Es entscheidet der Eindruck des Projektinhabers beim Zusehen, und der Massentest darf keine neuen Warnungen zeigen, außer bei den Assen (Issue #231). Dass Favoriten dadurch eher noch öfter gewinnen, wird beim Abschwächen der Attribute ausgeglichen. Danach wird gemessen, ob die Zuschläge auf Netz und Streuung noch passen.
 
