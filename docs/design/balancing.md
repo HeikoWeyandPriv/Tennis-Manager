@@ -131,6 +131,20 @@ Startwerte für das Rechenmodell (siehe [02 Punktsimulation](02-punktsimulation.
 | Slice-Ablenkung                                   | 0                                                                      | vorerst ohne Wirkung, Richtung noch zu klären (Issue #161)                                                                                                          |
 | Obergrenze Schläge pro Punkt                      | 100                                                                    | keine Spielregel; ab M6 erneut prüfen (Issue #107)                                                                                                                  |
 
+### Tempo bei schlechter Ankunft
+
+Festgelegt in Issue #213 (Regel: [02 Punktsimulation](02-punktsimulation.md#rechenmodell)). Noch nicht umgesetzt, die Werte stehen deshalb noch nicht in `config/`.
+
+| Parameter                                  | Platzhalter                       | Anmerkung                                                              |
+| ------------------------------------------ | --------------------------------- | ---------------------------------------------------------------------- |
+| Grenzwert                                  | Ankunftsqualität 75               | ab hier volles Tempo, darunter linear weniger                          |
+| Anteil des Tempos bei Ankunftsqualität 0   | zuerst 100 % für alle Schlagtypen | Einbau ohne Wirkung                                                    |
+| Startwert beim Einschalten: Topspin        | 60 %                              | Beispiel: 94 km/h bei bequemer Ankunft, rund 81 bei 50, rund 69 bei 25 |
+| Startwert beim Einschalten: Lob, Stop      | 100 %                             | verlieren kein Tempo                                                   |
+| Startwert beim Einschalten: übrige Schläge | offen                             | Verlust: Schmetterball > Power > Topspin > Volley > Slice              |
+
+**Einschalten:** im ersten Balancing-Schritt von M5, zusammen mit Schlagtiefe und Stärke der Schlagtypen. Echte Vergleichsdaten gibt es dafür nicht. Es entscheidet der Eindruck des Projektinhabers beim Zusehen, und der Massentest darf keine neuen Warnungen zeigen. Dass Favoriten dadurch eher noch öfter gewinnen, wird beim Abschwächen der Attribute ausgeglichen. Danach wird gemessen, ob die Zuschläge auf Netz und Streuung noch passen.
+
 ### Zielbild des Ballwechsels
 
 Entschieden in Issue #155: **möglichst real**. Im Schnitt **4,7 Schläge** auf Hartplatz, auf jedem Niveau etwa gleich (Issue #43, ersetzt etwa 4 Schläge). Auch die Art der Punktenden und die Schlagtiefe gehören zum Zielbild. Alle Vergleichszahlen: [Zielgrößen](#zielgrößen).
