@@ -143,11 +143,35 @@ Festgelegt in Issue #213 (Regel: [02 Punktsimulation](02-punktsimulation.md#rech
 | Startwert beim Einschalten: Lob, Stop      | 100 %                             | verlieren kein Tempo                                                   |
 | Startwert beim Einschalten: übrige Schläge | offen                             | Verlust: Schmetterball > Power > Topspin > Volley > Slice              |
 
-**Einschalten:** im ersten Balancing-Schritt von M5, zusammen mit Schlagtiefe und Stärke der Schlagtypen. Echte Vergleichsdaten gibt es dafür nicht. Es entscheidet der Eindruck des Projektinhabers beim Zusehen, und der Massentest darf keine neuen Warnungen zeigen. Dass Favoriten dadurch eher noch öfter gewinnen, wird beim Abschwächen der Attribute ausgeglichen. Danach wird gemessen, ob die Zuschläge auf Netz und Streuung noch passen.
+**Einschalten:** im ersten Balancing-Schritt von M5, zusammen mit mehr [Streuung in der Länge](#streuung-in-der-länge). Echte Vergleichsdaten gibt es dafür nicht. Es entscheidet der Eindruck des Projektinhabers beim Zusehen, und der Massentest darf keine neuen Warnungen zeigen, außer bei den Assen (Issue #231). Dass Favoriten dadurch eher noch öfter gewinnen, wird beim Abschwächen der Attribute ausgeglichen. Danach wird gemessen, ob die Zuschläge auf Netz und Streuung noch passen.
+
+### Streuung in der Länge
+
+Festgelegt in Issue #231 (Regel: [02 Punktsimulation](02-punktsimulation.md#rechenmodell)). Noch nicht umgesetzt, die Werte stehen deshalb noch nicht in `config/`.
+
+| Parameter                               | Platzhalter                                     | Anmerkung                                       |
+| --------------------------------------- | ----------------------------------------------- | ----------------------------------------------- |
+| Beim Einbau                             | 2 dm (beste Lage) bis 15 dm (schlechteste Lage) | wie die Seite, ohne Wirkung                     |
+| Startwert beim Einschalten: Ballwechsel | 12 dm bis 25 dm                                 | für alle Schlagtypen                            |
+| Startwert beim Einschalten: Aufschlag   | 6 dm bis 15 dm                                  | beim Aufschlag ist die Ankunft immer optimal    |
+| Seite                                   | unverändert                                     | siehe Streuung im [Rechenmodell](#rechenmodell) |
+
+**Einschalten:** im ersten Balancing-Schritt von M5, zusammen mit dem [Tempo bei schlechter Ankunft](#tempo-bei-schlechter-ankunft). Gut eingestellt ist sie, wenn sich die Punktenden den Zielwerten nähern und die kürzeren Bälle beim Zusehen glaubwürdig wirken. Zu kurze Ballwechsel werden danach über das Risiko gelöst (Issue #220), zu viele Asse im Schritt für Asse und Winner.
+
+**Wegwerfversuch** (150 Matches je Paarung, zwei gleichmäßige Spieler desselben Rangs, Risiko 50, Aufschlag unverändert, ohne weniger Tempo):
+
+| Rang    | Länge               | Winner mit Assen | Fehler erzwungen / unerzwungen | Schläge im Schnitt | Returns tief |
+| ------- | ------------------- | ---------------- | ------------------------------ | ------------------ | ------------ |
+| 1–10    | 2 bis 15 dm (heute) | 76 %             | 15 / 9 %                       | 6,4                | 97 %         |
+| 1–10    | 12 bis 25 dm        | 38 %             | 33 / 29 %                      | 3,9                | 80 %         |
+| 101–200 | 2 bis 15 dm (heute) | 66 %             | 24 / 10 %                      | 4,6                | 95 %         |
+| 101–200 | 12 bis 25 dm        | 40 %             | 37 / 23 %                      | 3,3                | 75 %         |
+
+Mit 6 bis 15 dm beim Aufschlag sinkt der 1. Aufschlag im Feld bei Rang 101–200 von 79 auf 65 %, die Asse steigen von 5 auf 12 %. Bei Rang 501–1000 steigen sie von 11 auf 19 %.
 
 ### Zielbild des Ballwechsels
 
-Entschieden in Issue #155: **möglichst real**. Im Schnitt **4,7 Schläge** auf Hartplatz, auf jedem Niveau etwa gleich (Issue #43, ersetzt etwa 4 Schläge). Auch die Art der Punktenden und die Schlagtiefe gehören zum Zielbild. Alle Vergleichszahlen: [Zielgrößen](#zielgrößen).
+Entschieden in Issue #155: **möglichst real**. Im Schnitt **4,7 Schläge** auf Hartplatz, auf jedem Niveau etwa gleich (Issue #43, ersetzt etwa 4 Schläge). Auch die Art der Punktenden gehört zum Zielbild. Alle Vergleichszahlen: [Zielgrößen](#zielgrößen).
 
 **Überschlagssimulation** mit den Startwerten: zwei Durchschnittsprofis, Risiko 50. Beide spielen die [Standardtaktik](#standardtaktik).
 
@@ -271,15 +295,17 @@ Gezählt ist nach Turnier: ITF, Challenger mit Qualifikation, ATP ohne Qualifika
 
 Für die ITF-Ebene gelten die Challenger-Werte als Näherung, weil es dort fast keine Daten gibt. Die Werte unten stammen fast nur von der ATP-Ebene.
 
-| Kennzahl                         | Sollwert       | Anmerkung                                                                                                          |
-| -------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Schläge im Schnitt               | 4,7            | auf jedem Niveau etwa gleich; ein Doppelfehler zählt in den Daten als 1 Schlag, in der Engine als 0                |
-| Punkte nach höchstens 4 Schlägen | 62 %           |                                                                                                                    |
-| Winner einschließlich Asse       | 31 %           |                                                                                                                    |
-| Erzwungene / unerzwungene Fehler | 33 % / 32 %    |                                                                                                                    |
-| Punkte mit Netzangriff           | 22 %           | jeder Punkt zählt einmal, auch wenn beide Spieler am Netz waren (Issue #204)                                       |
-| Stopps, die direkt Winner sind   | 20 %           | Issue #198                                                                                                         |
-| Tiefe der Returns im Feld        | 25 / 44 / 31 % | im Aufschlagfeld / dahinter bis 91,5 dm vom Netz / bis zur Grundlinie; für die übrigen Schläge gibt es keine Daten |
+| Kennzahl                         | Sollwert       | Anmerkung                                                                                                 |
+| -------------------------------- | -------------- | --------------------------------------------------------------------------------------------------------- |
+| Schläge im Schnitt               | 4,7            | auf jedem Niveau etwa gleich; ein Doppelfehler zählt in den Daten als 1 Schlag, in der Engine als 0       |
+| Punkte nach höchstens 4 Schlägen | 62 %           |                                                                                                           |
+| Winner einschließlich Asse       | 31 %           |                                                                                                           |
+| Erzwungene / unerzwungene Fehler | 33 % / 32 %    |                                                                                                           |
+| Punkte mit Netzangriff           | 22 %           | jeder Punkt zählt einmal, auch wenn beide Spieler am Netz waren (Issue #204)                              |
+| Stopps, die direkt Winner sind   | 20 %           | Issue #198                                                                                                |
+| Tiefe der Returns im Feld        | 25 / 44 / 31 % | im Aufschlagfeld / dahinter bis 91,5 dm vom Netz / bis zur Grundlinie; **Zielwert entfällt** (Issue #231) |
+
+Der Zielwert für die **Tiefe der Returns entfällt** (Issue #231): Der Bericht soll die Schlagtiefe nur noch ohne Bewertung zeigen. Zeile und Toleranz stehen hier, bis der Massentest angepasst ist; ein Test gleicht beides ab. Für die übrigen Schläge gibt es keine Daten.
 
 ### Designziele
 
