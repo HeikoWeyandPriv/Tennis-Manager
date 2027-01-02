@@ -185,11 +185,13 @@ Ein voller Lauf spielt 68 Paarungen mit je 1000 Matches und dauert je nach Rechn
 - **Durchgang 1 und 2:** gleichmäßige Testspieler und solche mit gemischten Stärken und Schwächen.
 - **Abgebrochene Matches:** Erreicht ein Ballwechsel die Obergrenze der Schläge, bricht die Engine das Match ab. Es zählt nicht mit, und der Bericht nennt Paarung, Seed und Meldung.
 
+Gleicher Seed, gleiche Zahl der Matches und gleiche Werte ergeben immer dieselben Ergebnisse. Ein Bereich allein spielt genau dieselben Matches wie im vollen Lauf.
+
 ### Rohzählungen auswerten
 
-Neue Kennzahlen lassen sich auch für alte Läufe berechnen: `fromRawCounts` in `tools/src/mass-test/raw-counts.ts` macht aus den Rohzählungen wieder die Zählungen des Laufs, und `measureAll` berechnet daraus die Kennzahlen. Läufe der Formatversion 1 haben keine Rohzählungen. Kommt später ein neuer Zähler dazu, fehlt er in älteren Läufen, und `fromRawCounts` meldet das.
+Neue Kennzahlen lassen sich auch für alte Läufe berechnen: `fromRawCounts` in `tools/src/mass-test/raw-counts.ts` macht aus den Rohzählungen wieder die Zählungen des Laufs, und `measureAll` berechnet daraus die Kennzahlen. Läufe der Formatversion 1 haben keine Rohzählungen.
 
-Gleicher Seed, gleiche Zahl der Matches und gleiche Werte ergeben immer dieselben Ergebnisse. Ein Bereich allein spielt genau dieselben Matches wie im vollen Lauf.
+**Grenze:** Die Rohzählungen müssen zu den heutigen Zählern und Paarungen passen. Nach einem neuen oder umbenannten Zähler oder einer entfernten Paarung lehnt `fromRawCounts` ältere Läufe ganz ab, auch für Kennzahlen, die davon nicht abhängen. Die Daten bleiben erhalten. Wer so etwas ändert, legt dabei fest, wie ältere Läufe gelesen werden.
 
 ## `real-data` – Zielgrößen aus echten Daten
 

@@ -6,7 +6,7 @@
 import type { CountedPairing } from "./figures.ts";
 import { PAIRINGS } from "./pairings.ts";
 import { emptyTally } from "./tally.ts";
-import type { Tally } from "./tally.ts";
+import type { Counters, Tally } from "./tally.ts";
 
 /**
  * The counters of `Tally`, each with a list of its values in all batches. One object per batch
@@ -18,25 +18,26 @@ type CountsOfBatches<T> = {
 /** By the id of the pairing. */
 export type RawCounts = { readonly [pairingId: string]: CountsOfBatches<Tally> };
 
-type Counters = { readonly [key: string]: number | Counters };
 type CounterLists = { readonly [key: string]: readonly number[] | CounterLists };
+
+const isNumber = (value: unknown): value is number => typeof value === "number";
+const isList = (value: unknown): value is readonly number[] => Array.isArray(value);
 
 /** `batches` are the same part of every tally; `shape` names its counters. */
 function toLists(shape: Counters, batches: readonly Counters[]): CounterLists {
-  return Object.fromEntries(
-    Object.entries(shape).map(([key, value]) => {
-      const parts = batches.map((batch) => batch[key]);
-      return [
-        key,
-        typeof value === "number"
-          ? parts.filter((part) => typeof part === "number")
-          : toLists(
-              value,
-              parts.filter((part) => typeof part === "object"),
-            ),
-      ];
-    }),
-  );
+  const lists: { [key: string]: readonly number[] | CounterLists } = {};
+  for (const [key, value] of Object.entries(shape)) {
+    const parts = batches.map((batch) => batch[key]);
+    // All tallies have the same shape: the filters drop nothing, they only tell the type.
+    lists[key] =
+      typeof value === "number"
+        ? parts.filter(isNumber)
+        : toLists(
+            value,
+            parts.filter((part) => typeof part === "object"),
+          );
+  }
+  return lists;
 }
 
 export function toRawCounts(results: readonly CountedPairing[]): RawCounts {
@@ -49,35 +50,40 @@ export function toRawCounts(results: readonly CountedPairing[]): RawCounts {
   );
 }
 
-const isList = (value: CounterLists[string] | undefined): value is readonly number[] =>
-  Array.isArray(value);
-
-/** The counters of one batch. A missing one must not become a wrong figure. */
-function readBatch(
+/**
+ * Checks that every counter of `shape` has as many numbers as `matches`. Otherwise a damaged file,
+ * or one from before a new counter, would lead to wrong figures without notice.
+ */
+function checkLists(
   shape: Counters,
   lists: CounterLists,
-  batch: number,
+  matches: readonly number[],
   place: string,
-): { [key: string]: number | Counters } {
-  return Object.fromEntries(
-    Object.entries(shape).map(([key, value]) => {
-      const name = `${place}.${key}`;
-      const list = lists[key];
-      if (typeof value === "object") {
-        if (list === undefined || isList(list)) {
-          throw new Error(`Invalid raw counts: expected counters in ${name}.`);
-        }
-        return [key, readBatch(value, list, batch, name)];
+): void {
+  for (const [key, value] of Object.entries(shape)) {
+    const list = lists[key];
+    const name = `${place}.${key}`;
+    if (typeof value === "object") {
+      if (typeof list !== "object" || isList(list)) {
+        throw new Error(`Invalid raw counts: expected a group of counters in ${name}.`);
       }
-      const count = isList(list) ? list[batch] : undefined;
-      if (typeof count !== "number") {
-        throw new Error(
-          `Invalid raw counts: expected a number in ${name}, batch ${String(batch)}.`,
-        );
-      }
-      return [key, count];
-    }),
-  );
+      checkLists(value, list, matches, name);
+    } else if (!isList(list) || list.length !== matches.length || !list.every(isNumber)) {
+      throw new Error(
+        `Invalid raw counts: expected one number per batch in ${name}, as many as in "matches".`,
+      );
+    }
+  }
+}
+
+/** The counters of one batch; the lists must have passed `checkLists`. */
+function readBatch(lists: CounterLists, batch: number): Counters {
+  const counters: Counters = {};
+  for (const [key, list] of Object.entries(lists)) {
+    // `checkLists` has made sure that there is a number; the 0 is only for the type.
+    counters[key] = isList(list) ? (list[batch] ?? 0) : readBatch(list, batch);
+  }
+  return counters;
 }
 
 /** The results the raw counts came from; `measureAll` calculates the same figures from them. */
@@ -87,10 +93,16 @@ export function fromRawCounts(rawCounts: RawCounts): CountedPairing[] {
     if (pairing === undefined) {
       throw new Error(`Invalid raw counts: unknown pairing ${id}.`);
     }
+    // Not as the type says: the file may be damaged.
+    const matches: unknown = lists.matches;
+    if (!isList(matches) || matches.length === 0) {
+      throw new Error(`Invalid raw counts: expected the matches of every batch in ${id}.matches.`);
+    }
+    checkLists(emptyTally(), lists, matches, id);
     return {
       pairing,
-      // `readBatch` has checked every counter of a tally.
-      batches: lists.matches.map((_, batch) => readBatch(emptyTally(), lists, batch, id) as Tally),
+      // `checkLists` has found every counter of a tally.
+      batches: matches.map((_, batch) => readBatch(lists, batch) as Tally),
     };
   });
 }

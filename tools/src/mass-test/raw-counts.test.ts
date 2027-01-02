@@ -68,11 +68,21 @@ describe("fromRawCounts", () => {
   });
 
   it.each([
-    ["a missing counter", "points", undefined, `${ID}.points, batch 0`],
-    ["too few batches", "points", [1, 2], `${ID}.points, batch 2`],
-    ["a missing group of counters", "players", undefined, `${ID}.players`],
-    ["a list instead of a group", "players", [1, 2, 3], `${ID}.players`],
-    ["a missing counter in a group", "returnDepth", { deep: [1, 2, 3] }, "returnDepth.serviceBox"],
+    ["a missing counter", "points", undefined, `per batch in ${ID}.points,`],
+    ["a counter with too few batches", "points", [1, 2], `per batch in ${ID}.points,`],
+    ["a counter with too many batches", "points", [1, 2, 3, 4], `per batch in ${ID}.points,`],
+    ["something else than numbers", "points", [1, null, 3], `per batch in ${ID}.points,`],
+    ["no matches", "matches", undefined, `every batch in ${ID}.matches.`],
+    ["an empty list of matches", "matches", [], `every batch in ${ID}.matches.`],
+    ["matches with too few batches", "matches", [1, 2], `per batch in ${ID}.matchesWon,`],
+    ["a missing group of counters", "players", undefined, `group of counters in ${ID}.players.`],
+    [
+      "a list instead of a group",
+      "pointEndings",
+      [1, 2, 3],
+      `group of counters in ${ID}.pointEndings.`,
+    ],
+    ["a missing counter in a group", "returnDepth", { deep: [1, 2, 3] }, "returnDepth.serviceBox,"],
   ])("rejects %s", (_, key, value, place) => {
     const rawCounts = changedCounts((counts) => {
       counts[key] = value;

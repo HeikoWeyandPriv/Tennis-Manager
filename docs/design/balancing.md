@@ -329,7 +329,7 @@ Alle spielen vorerst die [Standardtaktik](#standardtaktik), auch das Risiko ist 
 
 ### Historie
 
-Jeder vollständige Lauf bleibt mit Bericht und Daten im Repository (`tools/mass-test-results/`). Die Daten enthalten neben den Kennzahlen auch die **Rohzählungen**: je Paarung alles, was der Massentest zählt, getrennt nach den bis zu 20 Gruppen von Matches, aus denen er die Zufallsschwankung berechnet (Issue #223). Daraus lassen sich neue Kennzahlen und Trends auch für alte Läufe berechnen. Nachspielen geht nicht mehr, sobald sich die Engine geändert hat. Die allerersten Daten vom 29.12.2026 haben noch keine Rohzählungen. Derselbe Stand vor M5 liegt als zweiter Lauf mit Rohzählungen vor.
+Jeder vollständige Lauf bleibt mit Bericht und Daten im Repository (`tools/mass-test-results/`). Die Daten enthalten neben den Kennzahlen auch die **Rohzählungen**: je Paarung alles, was der Massentest zählt, getrennt nach den bis zu 20 Gruppen von Matches, aus denen er die Zufallsschwankung berechnet (Issue #223). Daraus lassen sich neue Kennzahlen und Trends auch für alte Läufe berechnen, soweit die damals gezählten Werte reichen. Nachspielen geht nicht mehr, sobald sich die Engine geändert hat. Die allerersten Daten vom 29.12.2026 haben noch keine Rohzählungen. Derselbe Stand vor M5 liegt als zweiter Lauf mit Rohzählungen vor.
 
 ## Standardtaktik
 

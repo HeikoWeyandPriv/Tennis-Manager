@@ -18,10 +18,7 @@ export type CodeState = {
   readonly hasUncommittedChanges: boolean;
 } | null;
 
-/** Everything about a run, so that later evaluations need nothing else. Plain data. */
-export type Run = {
-  /** 2 since the raw counts are saved (issue #223). */
-  readonly formatVersion: 1 | 2;
+type RunData = {
   readonly kind: RunKind;
   /** ISO 8601, UTC. */
   readonly date: string;
@@ -30,13 +27,18 @@ export type Run = {
   readonly matchesPerPairing: number;
   readonly note: string | null;
   readonly measurements: Measurements;
-  /** Missing in runs of format version 1. */
-  readonly rawCounts?: RawCounts;
   readonly brokenOff: readonly BrokenOffMatch[];
   readonly balancing: Balancing;
   /** All values that decide the players: test players, archetypes and attribute pairings. */
   readonly players: unknown;
 };
+
+/**
+ * Everything about a run, so that later evaluations need nothing else. Plain data. The raw counts
+ * are saved since format version 2 (issue #223).
+ */
+export type Run = RunData &
+  ({ readonly formatVersion: 1 } | { readonly formatVersion: 2; readonly rawCounts: RawCounts });
 
 /** A run together with the name of its files, without extension. */
 export type SavedRun = { readonly name: string; readonly run: Run };
@@ -90,11 +92,12 @@ export function lastAdoptedRun(folder: string): SavedRun | null {
  * The data as JSON, indented and easy to read. Only the raw counts stand on one line per pairing:
  * they are more than 80,000 numbers, and each would get its own line.
  */
-function formatData({ rawCounts, ...run }: Run): string {
-  const text = JSON.stringify(run, null, 2);
-  if (rawCounts === undefined) {
-    return `${text}\n`;
+function formatData(run: Run): string {
+  if (run.formatVersion === 1) {
+    return `${JSON.stringify(run, null, 2)}\n`;
   }
+  const { rawCounts, ...data } = run;
+  const text = JSON.stringify(data, null, 2);
   const lines = Object.entries(rawCounts).map(
     ([id, counts]) => `    ${JSON.stringify(id)}: ${JSON.stringify(counts)}`,
   );
