@@ -121,19 +121,20 @@ Der Ball setzt am Aufsetzpunkt auf oder wird vorher aus der Luft gespielt. Liegt
 
 ### Rechenmodell
 
-Festgelegt in Issue #42, ergänzt durch Issue #161.
+Festgelegt in Issue #42, ergänzt durch Issue #161 und Issue #213.
 
 **Rechenform:** Jedes Ergebnis hat eine **eigene Liste von Einflüssen**, die gewichtet summiert werden. Bei **Netz und Streuung** übersetzt eine **glatte Kurve** die Summe in das Ergebnis (Wahrscheinlichkeit oder Größe). **Geschwindigkeit, Laufgeschwindigkeit und Reaktionszeit** steigen dagegen gleichmäßig (linear) in ihrer Spanne. Jedes Ergebnis liefert seine Zwischenwerte mit (Issue #108).
 
-| Ergebnis                                    | Einflüsse                                                                                    |
-| ------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Streuung des Aufsetzpunkts um den Zielpunkt | Ankunftsqualität, Fähigkeit des gewählten Schlags, Energie                                   |
-| Netz ja/nein                                | Fähigkeit des gewählten Schlags, Risiko, Energie, Ankunftsqualität (nur unter dem Grenzwert) |
-| Geschwindigkeit, beim Slice auch Ablenkung  | Risiko, Fähigkeit des gewählten Schlags                                                      |
-| Laufgeschwindigkeit                         | Schnelligkeit, Körpergröße (Malus ab 190 cm), Energie                                        |
+| Ergebnis                                    | Einflüsse                                                                                                                                |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Streuung des Aufsetzpunkts um den Zielpunkt | Ankunftsqualität, Fähigkeit des gewählten Schlags, Energie                                                                               |
+| Netz ja/nein                                | Fähigkeit des gewählten Schlags, Risiko, Energie, Ankunftsqualität (nur unter dem Grenzwert)                                             |
+| Geschwindigkeit, beim Slice auch Ablenkung  | Risiko, Fähigkeit des gewählten Schlags; auf die Geschwindigkeit auch Ankunftsqualität (nur unter einem eigenen Grenzwert, je Schlagtyp) |
+| Laufgeschwindigkeit                         | Schnelligkeit, Körpergröße (Malus ab 190 cm), Energie                                                                                    |
 
 - **Relativ und absolut:** Welchen Schlag ein Spieler wählt, zählt relativ zum Spieler ([Situationsfilter](#situationsfilter)). Die Ergebnisse rechnen absolut: Ein schwacher Spieler wählt seinen relativ besten Schlag, trifft aber trotzdem schlechter als ein starker.
-- **Zuschläge bei schlechter Ankunft:** Unter einem Grenzwert der Ankunftsqualität (siehe [Balancing](balancing.md#zielwahl), Issue #147) steigen Netzwahrscheinlichkeit und Streuung zusätzlich an, zuerst langsam, dann immer schneller. Am Grenzwert ist der Zuschlag null. Auf die Geschwindigkeit wirkt die Ankunftsqualität nicht.
+- **Zuschläge bei schlechter Ankunft:** Unter einem Grenzwert der Ankunftsqualität (siehe [Balancing](balancing.md#zielwahl), Issue #147) steigen Netzwahrscheinlichkeit und Streuung zusätzlich an, zuerst langsam, dann immer schneller. Am Grenzwert ist der Zuschlag null.
+- **Weniger Tempo bei schlechter Ankunft** (Issue #213): Ein knapp erreichter Ball soll sichtbar schwächer zurückkommen. Ab einem eigenen Grenzwert der Ankunftsqualität gilt das volle Tempo, darunter sinkt es linear. Wie viel verloren geht, hat **je Schlagtyp einen eigenen Wert**: beim Schmetterball am meisten, dann Power, Topspin, Volley und Slice; Lob und Stop verlieren nichts. Die Fähigkeit mildert den Verlust nicht. Der Aufschlag ist nicht betroffen. Die Zuschläge auf Netz und Streuung bleiben daneben bestehen. Die Regel wird zuerst ohne Wirkung eingebaut und im ersten Balancing-Schritt von M5 eingeschaltet (siehe [Balancing](balancing.md#tempo-bei-schlechter-ankunft)).
 - **Risiko** legt den Zielpunkt näher an die Linie (seitlich und an der Grundlinie), macht den Ball schneller und Netzfehler wahrscheinlicher. Auf die Streuung wirkt es nicht direkt.
 - **Energie** ist in den Listen vorgesehen, wirkt bis M7 aber neutral (Issue #105).
 - **Länge des Ballwechsels** ist kein eigener Einfluss (Issue #107). Sie wirkt nur indirekt über die Energie: Sinkt sie im Ballwechsel, werden Fehler wahrscheinlicher und Bälle schwerer erreichbar.
