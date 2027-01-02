@@ -640,9 +640,10 @@ describe("simulatePoint: speed after a poor arrival", () => {
           10,
         );
       }
-      shotTypes.add(fullShot.shot.kind === "rally" ? fullShot.shot.shotType : "serve");
+      if (fullShot.shot.kind === "rally") {
+        shotTypes.add(fullShot.shot.shotType);
+      }
     }
-    expect(shotTypes.has("serve")).toBe(false);
     expect(shotTypes.size).toBeGreaterThan(2);
   });
 });

@@ -73,12 +73,17 @@ export type Execution = {
   readonly rngStreams: RngStreams;
 };
 
+/** 0 from the threshold upwards, growing linearly to 1 at arrival quality 0. */
+function arrivalShortfall(arrivalQuality: number, belowArrivalQuality: number): number {
+  return Math.max(0, (belowArrivalQuality - arrivalQuality) / belowArrivalQuality);
+}
+
 /** 0 from the threshold upwards, 1 at arrival quality 0, growing with the square. */
 function poorArrivalShare(
   arrivalQuality: number,
   { belowArrivalQuality }: Balancing["poorArrival"],
 ): number {
-  const shortfall = Math.max(0, (belowArrivalQuality - arrivalQuality) / belowArrivalQuality);
+  const shortfall = arrivalShortfall(arrivalQuality, belowArrivalQuality);
   return shortfall * shortfall;
 }
 
@@ -87,8 +92,7 @@ function speedShare(
   { arrivalQuality, lowestSpeedShare }: ExecutionInput,
   { belowArrivalQuality }: Balancing["ballSpeed"]["speedShare"],
 ): number {
-  const shortfall = Math.max(0, (belowArrivalQuality - arrivalQuality) / belowArrivalQuality);
-  return 1 - (1 - lowestSpeedShare) * shortfall;
+  return 1 - (1 - lowestSpeedShare) * arrivalShortfall(arrivalQuality, belowArrivalQuality);
 }
 
 /** Calculates net probability, scatter and ball speed without any randomness. */
