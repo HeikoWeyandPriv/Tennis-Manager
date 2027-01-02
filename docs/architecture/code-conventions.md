@@ -133,6 +133,7 @@ Mehrwortbegriffe werden je nach Kontext zu `camelCase` (Variable, Funktion), `Pa
 | Regeneration            | `regeneration`       |
 | Return                  | `return`             |
 | Risiko                  | `risk`               |
+| Rohzählungen            | `rawCounts`          |
 | Rückhand                | `backhand`           |
 | Rückhandtyp             | `backhandType`       |
 | Rückschläger            | `receiver`           |

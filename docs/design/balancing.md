@@ -327,6 +327,10 @@ Alle spielen vorerst die [Standardtaktik](#standardtaktik), auch das Risiko ist 
 - **Attribute:** je Attribut ein Spieler mit 15 Punkten mehr gegen einen sonst gleichen der Stärke 50. Vorerst ohne Sollwert.
 - **Zufall:** Bei 1000 Matches je Paarung schwankt eine Siegquote um bis zu ±3 Prozentpunkte. Änderungen im Rahmen des Zufalls sind im Bericht gekennzeichnet. Die Kennzeichnung rechnet mit zwei unabhängigen Läufen und ist bei gleichem Seed eher zu vorsichtig (siehe `tools/README.md`).
 
+### Historie
+
+Jeder vollständige Lauf bleibt mit Bericht und Daten im Repository (`tools/mass-test-results/`). Die Daten enthalten neben den Kennzahlen auch die **Rohzählungen**: je Paarung alles, was der Massentest zählt, getrennt nach den bis zu 20 Gruppen von Matches, aus denen er die Zufallsschwankung berechnet (Issue #223). Daraus lassen sich neue Kennzahlen und Trends auch für alte Läufe berechnen. Nachspielen geht nicht mehr, sobald sich die Engine geändert hat. Die allerersten Daten vom 29.12.2026 haben noch keine Rohzählungen. Derselbe Stand vor M5 liegt als zweiter Lauf mit Rohzählungen vor.
+
 ## Standardtaktik
 
 Neutrale Voreinstellung der Taktik-Regler (siehe [04 Taktik](04-taktik.md#standardtaktik), Issue #104). Bis M6 gilt sie für alle Spieler. Alles Platzhalter, die über den Massentest (Issue #43) justiert werden.

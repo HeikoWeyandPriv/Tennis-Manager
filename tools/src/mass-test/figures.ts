@@ -487,7 +487,10 @@ function batchError(ratios: readonly number[]): number {
   return Math.sqrt(squares / (ratios.length - 1) / ratios.length);
 }
 
-function measure(figure: Figure, results: readonly PairingResult[]): Measurement | null {
+/** What the figures need of a result; the raw counts of a saved run hold the same. */
+export type CountedPairing = Pick<PairingResult, "pairing" | "batches">;
+
+function measure(figure: Figure, results: readonly CountedPairing[]): Measurement | null {
   const batches: Share[] = [];
   for (const { pairing, batches: tallies } of results) {
     for (const [index, tally] of tallies.entries()) {
@@ -510,7 +513,7 @@ function measure(figure: Figure, results: readonly PairingResult[]): Measurement
 }
 
 /** Calculates all figures for which the results hold any counts. */
-export function measureAll(results: readonly PairingResult[]): Measurements {
+export function measureAll(results: readonly CountedPairing[]): Measurements {
   const entries = FIGURES.flatMap((figure) => {
     const measurement = measure(figure, results);
     return measurement === null ? [] : [[figure.id, measurement] as const];

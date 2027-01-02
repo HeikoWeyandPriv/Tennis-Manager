@@ -156,7 +156,7 @@ pnpm tool mass-test
 Ein voller Lauf spielt 68 Paarungen mit je 1000 Matches und dauert je nach Rechner 10 bis 15 Minuten. Danach steht die Übersicht in der Konsole, und der Lauf liegt mit zwei Dateien in `tools/mass-test-results/`:
 
 - **Bericht** (`.md`): zum Lesen, am bequemsten auf GitHub
-- **Daten** (`.json`): alle Ergebnisse mit Seed, Code-Stand und allen verwendeten Werten, für spätere Auswertungen
+- **Daten** (`.json`): alle Ergebnisse mit Seed, Code-Stand und allen verwendeten Werten, für spätere Auswertungen. Dazu kommen die **Rohzählungen** (`rawCounts`): eine Zeile je Paarung, darin je Zähler eine Liste mit einer Zahl je Gruppe von Matches, z. B. `"points":[6512,6498,…]`.
 
 | Option                | Bedeutung                                                                                         | Standard                  |
 | --------------------- | ------------------------------------------------------------------------------------------------- | ------------------------- |
@@ -184,6 +184,10 @@ Ein voller Lauf spielt 68 Paarungen mit je 1000 Matches und dauert je nach Rechn
 - **Gleicher Seed:** Der Vergleichslauf hat normalerweise denselben Seed und damit dieselben Testspieler. Dann ist der Hinweis eher zu vorsichtig, vor allem beim Anteil gewonnener Punkte: Eine kleine echte Änderung kann „(Zufall)“ heißen. Zur Kontrolle beide Stände mit einem anderen `--seed` spielen; jeder Seed ergibt andere Matches.
 - **Durchgang 1 und 2:** gleichmäßige Testspieler und solche mit gemischten Stärken und Schwächen.
 - **Abgebrochene Matches:** Erreicht ein Ballwechsel die Obergrenze der Schläge, bricht die Engine das Match ab. Es zählt nicht mit, und der Bericht nennt Paarung, Seed und Meldung.
+
+### Rohzählungen auswerten
+
+Neue Kennzahlen lassen sich auch für alte Läufe berechnen: `fromRawCounts` in `tools/src/mass-test/raw-counts.ts` macht aus den Rohzählungen wieder die Zählungen des Laufs, und `measureAll` berechnet daraus die Kennzahlen. Läufe der Formatversion 1 haben keine Rohzählungen. Kommt später ein neuer Zähler dazu, fehlt er in älteren Läufen, und `fromRawCounts` meldet das.
 
 Gleicher Seed, gleiche Zahl der Matches und gleiche Werte ergeben immer dieselben Ergebnisse. Ein Bereich allein spielt genau dieselben Matches wie im vollen Lauf.
 

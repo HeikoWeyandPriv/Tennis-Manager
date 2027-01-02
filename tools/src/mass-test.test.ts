@@ -5,7 +5,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BALANCING, EFFECTIVE_ATTRIBUTES } from "@tennis-manager/config";
 import { main, parseArgs, runMassTest } from "./mass-test.ts";
 import type { MassTestOptions, Surroundings } from "./mass-test.ts";
+import { measureAll } from "./mass-test/figures.ts";
+import { loadRun, saveRun } from "./mass-test/history.ts";
 import { PAIRINGS } from "./mass-test/pairings.ts";
+import { fromRawCounts } from "./mass-test/raw-counts.ts";
 
 // One of every section is enough here and much faster than all of them.
 const SOME_PAIRINGS = PAIRINGS.filter(({ id }) =>
@@ -127,6 +130,31 @@ describe("runMassTest", () => {
     // The same seed measures the same, another seed does not.
     expect(readData("2026-12-29-140200-versuch")["measurements"]).toEqual(data["measurements"]);
     expect(readData("2026-12-29-140300-versuch")["measurements"]).not.toEqual(data["measurements"]);
+  });
+
+  it("saves the raw counts, from which the same figures follow exactly", () => {
+    // More than one match, so that the differences between the batches count as well.
+    runMassTest(optionsFor("--matches", "3"), surroundings);
+    const {
+      formatVersion,
+      measurements,
+      rawCounts = {},
+    } = loadRun(folder, "2026-12-29-140100-versuch").run;
+    expect(formatVersion).toBe(2);
+    expect(Object.keys(rawCounts)).toEqual(SOME_PAIRINGS.map(({ id }) => id));
+    expect(rawCounts["attributes.lob"]?.matches).toEqual([1, 1, 1]);
+    expect(measureAll(fromRawCounts(rawCounts))).toEqual(measurements);
+  });
+
+  it("still compares with a run without raw counts", () => {
+    run("--uebernehmen");
+    const { rawCounts, ...old } = loadRun(folder, "2026-12-29-140100-uebernommen").run;
+    expect(rawCounts).toBeDefined();
+    const date = "2026-12-30T00:00:00.000Z";
+    const { name } = saveRun(folder, { ...old, formatVersion: 1, date }, "");
+    const text = run("--ohne-speichern");
+    expect(text).toContain(`- **Vergleich mit:** ${name}`);
+    expect(text).toMatch(/\| Lob \|.*±0,0/);
   });
 
   it("a section alone plays the same matches as within the whole run", () => {

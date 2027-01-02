@@ -7,6 +7,7 @@ import { basename, join } from "node:path";
 import type { Balancing } from "@tennis-manager/engine";
 import type { Measurements } from "./figures.ts";
 import type { BrokenOffMatch } from "./play.ts";
+import type { RawCounts } from "./raw-counts.ts";
 
 /** A trial, unless the project owner adopts the values of the run on purpose. */
 export type RunKind = "trial" | "adopted";
@@ -19,7 +20,8 @@ export type CodeState = {
 
 /** Everything about a run, so that later evaluations need nothing else. Plain data. */
 export type Run = {
-  readonly formatVersion: 1;
+  /** 2 since the raw counts are saved (issue #223). */
+  readonly formatVersion: 1 | 2;
   readonly kind: RunKind;
   /** ISO 8601, UTC. */
   readonly date: string;
@@ -28,6 +30,8 @@ export type Run = {
   readonly matchesPerPairing: number;
   readonly note: string | null;
   readonly measurements: Measurements;
+  /** Missing in runs of format version 1. */
+  readonly rawCounts?: RawCounts;
   readonly brokenOff: readonly BrokenOffMatch[];
   readonly balancing: Balancing;
   /** All values that decide the players: test players, archetypes and attribute pairings. */
@@ -82,16 +86,28 @@ export function lastAdoptedRun(folder: string): SavedRun | null {
   return last === undefined ? null : readRun(folder, last);
 }
 
+/**
+ * The data as JSON, indented and easy to read. Only the raw counts stand on one line per pairing:
+ * they are more than 80,000 numbers, and each would get its own line.
+ */
+function formatData({ rawCounts, ...run }: Run): string {
+  const text = JSON.stringify(run, null, 2);
+  if (rawCounts === undefined) {
+    return `${text}\n`;
+  }
+  const lines = Object.entries(rawCounts).map(
+    ([id, counts]) => `    ${JSON.stringify(id)}: ${JSON.stringify(counts)}`,
+  );
+  const withoutEnd = text.slice(0, -"\n}".length);
+  return `${withoutEnd},\n  "rawCounts": {\n${lines.join(",\n")}\n  }\n}\n`;
+}
+
 /** Saves data and report. Throws if the files already exist, so that no run gets lost. */
 export function saveRun(folder: string, run: Run, report: string): SavedRun {
   const name = runName(run);
   mkdirSync(folder, { recursive: true });
   const options = { flag: "wx" } as const;
-  writeFileSync(
-    join(folder, `${name}${DATA_EXTENSION}`),
-    `${JSON.stringify(run, null, 2)}\n`,
-    options,
-  );
+  writeFileSync(join(folder, `${name}${DATA_EXTENSION}`), formatData(run), options);
   writeFileSync(join(folder, `${name}${REPORT_EXTENSION}`), report, options);
   return { name, run };
 }

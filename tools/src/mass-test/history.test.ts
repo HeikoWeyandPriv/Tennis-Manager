@@ -5,6 +5,9 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { BALANCING } from "@tennis-manager/config";
 import { lastAdoptedRun, loadRun, runName, saveRun } from "./history.ts";
 import type { Run } from "./history.ts";
+import { PAIRINGS } from "./pairings.ts";
+import { toRawCounts } from "./raw-counts.ts";
+import { emptyTally } from "./tally.ts";
 
 const RUN: Run = {
   formatVersion: 1,
@@ -40,6 +43,20 @@ describe("saveRun", () => {
     expect(readdirSync(results)).toEqual([`${name}.json`, `${name}.md`]);
     expect(readFileSync(join(results, `${name}.md`), "utf8")).toBe("# Bericht\n");
     expect(loadRun(results, name)).toEqual({ name, run: RUN });
+  });
+
+  it("writes the raw counts of every pairing on one line and reads them again", () => {
+    const pairings = PAIRINGS.slice(0, 2);
+    const batches = [emptyTally(), { ...emptyTally(), points: 7 }];
+    const rawCounts = toRawCounts(pairings.map((pairing) => ({ pairing, batches })));
+    const run: Run = { ...RUN, formatVersion: 2, rawCounts };
+    const { name } = saveRun(folder, run, "");
+    expect(loadRun(folder, name).run).toEqual(run);
+    const lines = readFileSync(join(folder, `${name}.json`), "utf8").split("\n");
+    const countLines = lines.filter((line) => line.includes('"points":[0,7]'));
+    expect(countLines.map((line) => line.trim().split(":")[0])).toEqual(
+      pairings.map(({ id }) => JSON.stringify(id)),
+    );
   });
 
   it("never overwrites a run", () => {
