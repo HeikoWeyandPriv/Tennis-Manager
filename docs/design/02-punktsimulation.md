@@ -107,7 +107,7 @@ Gelingt der Schlag?
 **Ergebnis:**
 
 1. **Netz ja/nein:** Zuerst entscheidet die Engine, ob der Ball im Netz landet. Er bleibt an der **Netzstelle** hängen, wo die Linie vom Startpunkt zum Zielpunkt das Netz kreuzt. Das gilt auch, wenn die Streuung den Aufsetzpunkt auf die eigene Platzhälfte oder die Netzlinie legt (Issue #165).
-2. Sonst bestimmt sie die **Streuung**: wie weit der Aufsetzpunkt vom Zielpunkt abweicht, längs und quer zum Platz. Ein abweichender Ball kann im Aus landen oder für den Gegner leichter zu erreichen sein.
+2. Sonst bestimmt sie die **Streuung**: wie weit der Aufsetzpunkt vom Zielpunkt abweicht, längs und quer zum Platz, beide mit eigenen Werten (Issue #231). Ein abweichender Ball kann im Aus landen oder für den Gegner leichter zu erreichen sein.
 3. Dazu bestimmt sie die **Geschwindigkeit** des Balls (beim Slice auch die Ablenkung, siehe Flugprofil). Ein schneller Ball ist für den Gegner schwerer zu erreichen.
 4. **Aus** ist kein eigenes Würfelergebnis: Es folgt daraus, dass der Aufsetzpunkt außerhalb der Linien liegt (siehe [In, Aus und Linienball](#in-aus-und-linienball)).
 
@@ -121,7 +121,7 @@ Der Ball setzt am Aufsetzpunkt auf oder wird vorher aus der Luft gespielt. Liegt
 
 ### Rechenmodell
 
-Festgelegt in Issue #42, ergänzt durch Issue #161 und Issue #213.
+Festgelegt in Issue #42, ergänzt durch Issue #161, Issue #213 und Issue #231.
 
 **Rechenform:** Jedes Ergebnis hat eine **eigene Liste von Einflüssen**, die gewichtet summiert werden. Bei **Netz und Streuung** übersetzt eine **glatte Kurve** die Summe in das Ergebnis (Wahrscheinlichkeit oder Größe). **Geschwindigkeit, Laufgeschwindigkeit und Reaktionszeit** steigen dagegen gleichmäßig (linear) in ihrer Spanne. Jedes Ergebnis liefert seine Zwischenwerte mit (Issue #108).
 
@@ -133,6 +133,7 @@ Festgelegt in Issue #42, ergänzt durch Issue #161 und Issue #213.
 | Laufgeschwindigkeit                         | Schnelligkeit, Körpergröße (Malus ab 190 cm), Energie                                                                                    |
 
 - **Relativ und absolut:** Welchen Schlag ein Spieler wählt, zählt relativ zum Spieler ([Situationsfilter](#situationsfilter)). Die Ergebnisse rechnen absolut: Ein schwacher Spieler wählt seinen relativ besten Schlag, trifft aber trotzdem schlechter als ein starker.
+- **Länge und Seite streuen verschieden stark** (Issue #231): Beide nutzen dieselben Einflüsse, Gewichte, dieselbe Kurve und denselben Zuschlag. Für die Länge gilt aber eine eigene, größere Spanne, beim Aufschlag wieder eine andere als im Ballwechsel. So entstehen kürzere Bälle und mehr Fehler, ohne dass das Ziel kürzer wird. Das gilt für alle Schlagtypen gleich. Die Regel wird zuerst ohne Wirkung eingebaut und im ersten Balancing-Schritt von M5 eingeschaltet (siehe [Balancing](balancing.md#streuung-in-der-länge)).
 - **Zuschläge bei schlechter Ankunft:** Unter einem Grenzwert der Ankunftsqualität (siehe [Balancing](balancing.md#zielwahl), Issue #147) steigen Netzwahrscheinlichkeit und Streuung zusätzlich an, zuerst langsam, dann immer schneller. Am Grenzwert ist der Zuschlag null.
 - **Weniger Tempo bei schlechter Ankunft** (Issue #213): Ein knapp erreichter Ball soll sichtbar schwächer zurückkommen. Ab einem eigenen Grenzwert der Ankunftsqualität gilt das volle Tempo, darunter sinkt es linear. Wie viel verloren geht, hat **je Schlagtyp einen eigenen Wert**: beim Schmetterball am meisten, dann Power, Topspin, Volley und Slice; Lob und Stop verlieren nichts. Die Fähigkeit mildert den Verlust nicht. Der Aufschlag ist nicht betroffen. Die Zuschläge auf Netz und Streuung bleiben daneben bestehen. Die Regel wird zuerst ohne Wirkung eingebaut und im ersten Balancing-Schritt von M5 eingeschaltet (siehe [Balancing](balancing.md#tempo-bei-schlechter-ankunft)).
 - **Risiko** legt den Zielpunkt näher an die Linie (seitlich und an der Grundlinie), macht den Ball schneller und Netzfehler wahrscheinlicher. Auf die Streuung wirkt es nicht direkt.
@@ -232,7 +233,7 @@ Die Zielwahl bestimmt den Zielpunkt eines Schlags. Festgelegt in Issue #147. Sie
 ### Vom Sicherheitsziel zum taktischen Ziel
 
 - **Sicherheitsziel:** Bei schlechter Ankunft zielt der Spieler in die Platzmitte, um den Ball irgendwie im Feld zu halten. Jeder Schlagtyp hat eine eigene Sicherheitstiefe: Power, Topspin und Slice gehen zwischen Aufschlaglinie und Grundlinie, der Lob wird kürzer als sonst, der Stop länger. Volley und Schmetterball verhalten sich wie Power.
-- **Taktisches Ziel:** Bei guter Ankunft zielt er auf die gewürfelte Seite, in der typischen Tiefe des Schlagtyps. Das **Risiko** bestimmt den **Linienabstand**, also wie nah das Ziel an Seiten- und Grundlinie liegt: Er schrumpft stufenlos, je höher das Risiko ist, und ist bei Risiko 100 null (Issue #215). Beim Stop wirkt er nur seitlich. Wie tief die Bälle landen, ergibt sich aus Risiko und Streuung; eine eigene Regel für kurze Bälle schwächerer Spieler gibt es nicht (Issue #43).
+- **Taktisches Ziel:** Bei guter Ankunft zielt er auf die gewürfelte Seite, in der typischen Tiefe des Schlagtyps. Das **Risiko** bestimmt den **Linienabstand**, also wie nah das Ziel an Seiten- und Grundlinie liegt: Er schrumpft stufenlos, je höher das Risiko ist, und ist bei Risiko 100 null (Issue #215). Beim Stop wirkt er nur seitlich. Wie tief die Bälle landen, ergibt sich aus Risiko und Streuung; eine eigene Regel für kurze Bälle schwächerer Spieler gibt es nicht (Issue #43). Ob sie kürzer spielen, hat auch kein eigenes Ziel (Issue #231).
 - **Übergang:** Das Ziel wandert stufenlos vom Sicherheitsziel zum taktischen Ziel. Mit besserer Ankunft wächst **erst die Tiefe, dann die Seite**. Bei mittlerer Ankunft entsteht so der lange Verteidigungsball in die Mitte.
 
 ### Kein Zufall im Zielpunkt
